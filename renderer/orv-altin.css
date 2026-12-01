@@ -30,3 +30,32 @@
 .ah-grh small{display:block;font-size:11px;margin-top:1px}
 .ah-grg{min-width:110px}.ah-grg input,.ah-grg select{width:100%}.ah-grg small{display:block;font-size:11px;margin-top:3px;white-space:nowrap}
 .ah-gr b{color:var(--yazi);font-weight:700}
+/* 0.9.17 · Çoklu alım: türe göre gruplu liste ve yatay kaymayan tablolar. Tablo min-width:900 (gg-tab) kaldırıldı; ek bilgiler hücrede
+   ikinci satırda (small). 1024 / 1280 / 1440 px pencerede tablo kapsayıcısı kaymaz (smoke: orv-altin-yerlesim-test.js). */
+.ah-tab{min-width:0;table-layout:auto}
+.ah-tab td{padding:8px 10px;vertical-align:top}
+.ah-tab td small{display:block;font-size:11px;font-weight:500;margin-top:2px;line-height:1.35}
+.ah-tab th{padding-left:10px;padding-right:10px}
+.ah-tab .ah-grp{border-top:1px solid rgba(255,255,255,.10);background:rgba(253,230,138,.045)}
+.ah-tab .ah-grp td{padding-top:12px;padding-bottom:10px}
+.ah-tab .ah-grp .gg-kr{width:26px;height:26px}
+.ah-gad{display:flex;flex-direction:column;min-width:0}.ah-gad b{line-height:1.25}
+.ah-tab .ah-alim td:first-child{padding-left:46px}
+.ah-at{display:flex;flex-direction:column;min-width:0}.ah-at .ah-not{margin-left:0;overflow-wrap:anywhere}
+.ah-tab .ah-grh small{white-space:normal}
+.ah-tab td.gg-is{white-space:nowrap;text-align:right;width:1%}
+.ah-tab .gg-is .gg-kalem+.gg-kalem{margin-left:4px}
+.gg-kalem.ah-art{font-size:18px;font-weight:700;line-height:1}
+.gg-kalem.ah-silb:hover{color:#ff9a85}
+.ah-isk{width:1%}
+/* Düzenleme satırı: alanlar hücreye sığar */
+.ah-tab .gg-ed td{vertical-align:top}
+.ah-tab .gg-ed input,.ah-tab .gg-ed select{width:100%;min-width:0}
+.ah-tab .gg-ed input.gg-tin{width:100%;min-width:64px}
+.ah-edt{min-width:150px}.ah-edt select,.ah-edt input{display:block}.ah-edt input{margin-top:6px}
+.ah-edm .ah-grg{margin-top:6px;min-width:0}
+/* Alım gücü: tür toplamı ve dolar/euro hücresi */
+.ah-ag .ah-agtur td{background:rgba(253,230,138,.035)}
+.ah-ag .ah-agal td:first-child{padding-left:14px}
+.ah-dv{display:block}
+.ah-edm .ah-grg small{white-space:normal}

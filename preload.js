@@ -58,6 +58,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   fikirTasarim: { baslat: o => ipcRenderer.invoke('fikirTasarim:baslat', o), hazirla: o => ipcRenderer.invoke('fikirTasarim:hazirla', o), durum: () => ipcRenderer.invoke('fikirTasarim:durum'), kopyala: ad => ipcRenderer.invoke('fikirTasarim:kopyala', ad) },
   toplanti: { kaydet: o => ipcRenderer.invoke('toplanti:kaydet', o) },
+  smoke: { boyut: (w, h) => ipcRenderer.invoke('smoke:boyut', { w, h }) },
   piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o) },
   gizli: { klasorler: () => ipcRenderer.invoke('gizli:klasorler') },
   apify: { durum: () => ipcRenderer.invoke('apify:durum'), kaydet: t => ipcRenderer.invoke('apify:kaydet', t), sil: () => ipcRenderer.invoke('apify:sil'), calisanlar: L => ipcRenderer.invoke('apify:calisanlar', L), test: () => ipcRenderer.invoke('apify:test') },

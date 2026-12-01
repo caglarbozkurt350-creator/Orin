@@ -24,6 +24,11 @@ window.__varlikTelTest=function(){var R=[];
   var ag=bulutOzet().aile.altin.ag,A=AH.alimGucu(AH.hesap(),AH._ag);
   t('Altın: alım gücü özeti (nominal, reel, dolar/euro) masaüstüyle aynı',ag&&ag.satir.length==1&&ag.satir[0].id==k1.id&&ag.satir[0].nominal==A.satir.filter(function(o){return o.id==k1.id})[0].nominal&&ag.top.reel==A.top.reel&&ag.top.usd==10800&&ag.guncel==1,function(){return JSON.stringify(ag)});
   t('Altın: gram, ayar ve has telefona gider; eski kayıt standart ağırlıkla (≈) işaretli',function(){var c=al.kalem[1],g=al.kalem[0];return g.gram==10&&g.ayar==24&&g.has==9.95&&!g.gramStd&&c.gram==3.5&&c.gramStd==1&&c.ayar==22&&c.has==3.206&&al.top.gramTop==13.5&&al.top.has==13.156&&al.top.gramStd==1&&al.top.gram==10},function(){return JSON.stringify(al.top)});
+  // 0.9.17 · Çoklu alım: aynı türden ikinci alım ayrı kayıt; özette tür toplamı (grup) ve alımlar sırayla
+  var k3=AH.ekle({tur:'gram',miktar:'5',alis:'5.500',tarih:gunEk(bugun,-100)}),az=bulutOzet().aile.altin,gg=az.grup.filter(function(g){return g.tur=='gram'})[0],gc=az.grup.filter(function(g){return g.tur=='ceyrek'})[0];
+  t('Altın: çoklu alım telefona tür toplamıyla gider (alımlar ayrı, toplam = alımların toplamı)',az.kalem.length==3&&gg&&gg.n==2&&gg.ids[0]==k1.id&&gg.ids[1]==k3.id&&gg.miktar==15&&gg.deger==15150&&gg.alis==14500&&gg.ortAlis==966.67&&gg.kar==650&&gg.birim=='gr'&&gc&&gc.n==1&&gc.alis===null&&az.grup[0].tur=='gram',function(){return JSON.stringify(az.grup)});
+  t('Altın: alım gücü tür toplamı (iki alımlı tür)',function(){var a2=bulutOzet().aile.altin.ag,tt=a2&&a2.tur.filter(function(x){return x.tur=='gram'})[0];return tt&&tt.n==2&&tt.alis==14500&&tt.deger==15150},function(){return JSON.stringify(bulutOzet().aile.altin.ag)});
+  AH.silKayit(k3.id);
   t('Altın: özet kayıtları değiştirmez',JSON.stringify(OA.st().altin.kalem)==once);
 
   // FuzulEv: uydurma sözleşme (3. taksit 3 gün gecikmiş, 4. teslimat)

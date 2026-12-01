@@ -5,6 +5,7 @@
 // Veri tasarrufu: özet bulut.js'te yalnız değişince gönderilir; burada zaman damgası yok, tutarlar kuruşa yuvarlanır.
 //  • aile.altin  = {fiyat:{t:{tur:[satis,alis,deg%,kapali?1:0]},kaynak,tarih,eski}, kalem:[{id,tur,ad,birim,miktar,tarih,alis,not,deger,kar,gunluk}],
 //                   (0.9.15 kalem: gram, gramStd (1 = standart ağırlıkla), ayar, has)
+//                   (0.9.17 grup:[{tur,ad,birim,n,ids,miktar,gram,gramStd,has,deger,gunluk,eksik,alis,ortAlis,kar,karP,fiyat}] · ag.tur:[{tur,n,alis,deger,nominal,reel,usd,eur}])
 //                   top:{deger,bozdur,alis,karDeger,kar,karP,gunluk,gunlukP,gram,adet,eksik,gramTop,has,gramStd}, ag:{guncel,tufeSon,kurTarih,uyari,top,satir}|null}
 //  • aile.fuzulev = {soz:{plan,tarih,kampanya,finTur,bedel,orgUcret,pesinat,taksitSay,teslimat,durum}, bugun, ozet:{…}, sonraki, geciken:[…], teslim, son,
 //                   taksit:[[no,tur,vade,tutar,odenen,kalan,durum,gecikmeGun,odemeTarih]]}
@@ -31,7 +32,10 @@ OVT.altin=function(){if(typeof AH=='undefined')return null;var st=AH.st();if(!st
   fy={t:t,kaynak:String(f.kaynak||'Truncgil'),tarih:String(f.tarih||'').slice(0,16),eski:f.eski?1:0}}
  var kalem=T.satir.map(function(r){return{id:r.id,tur:r.k.tur,ad:r.ad,birim:r.birim=='gram'?'gr':'adet',miktar:r.miktar,tarih:r.k.tarih||'',alis:r2(r.alis),not:String(r.k.not||'').slice(0,80),deger:r2(r.deger),kar:r2(r.kar),gunluk:r2(r.gunluk),gram:r.gram,gramStd:r.gramStd?1:0,ayar:r.ayar,has:r.has}});
  var top={};['deger','bozdur','alis','karDeger','kar','karP','gunluk','gunlukP','gram','adet','eksik','gramTop','has','gramStd'].forEach(function(k){top[k]=T[k]==null?null:k=='gram'||k=='gramTop'||k=='has'?Math.round(T[k]*1000)/1000:r2(T[k])});
- return{fiyat:fy,kalem:kalem,top:top,ag:OVT.ag(T)}};
+ // 0.9.17 · Çoklu alım: tür başına toplam (alımların toplamı) ve alım kimlikleri, işlem tarihi sırasıyla. Telefon alımları tür altında alt alta gösterir.
+ var grup=AH.gruplar(T).map(function(g){return{tur:g.tur,ad:g.ad,birim:g.birim=='gram'?'gr':'adet',n:g.n,ids:g.satir.map(function(r){return r.id}),miktar:g.miktar,gram:g.gram,gramStd:g.gramStd,has:g.has,
+  deger:r2(g.deger),gunluk:r2(g.gunluk),eksik:g.eksik,alis:g.alisTop?r2(g.alisTop):null,ortAlis:r2(g.ortAlis),kar:r2(g.kar),karP:g.karP,fiyat:g.fiyat?r2(g.fiyat.satis):null}});
+ return{fiyat:fy,kalem:kalem,grup:grup,top:top,ag:OVT.ag(T)}};
 // Alım gücü: masaüstündeki AH.alimGucu sonucunun özeti; veri yoksa null (telefon "masaüstünde henüz alınmadı" yazar)
 OVT.ag=function(T){var ag=AH._ag;if(!ag)return null;var A=AH.alimGucu(T,ag),t=A.top,uy=[];
  if(!ag.tufe||!A.guncel)uy.push(ag.tufe?'TÜFE güncel değil; reel getiri gösterilmiyor.':'TÜFE alınamadı; reel getiri gösterilmiyor.');if(!ag.bugun)uy.push('Kur alınamadı; dolar/euro karşılaştırması yok.');
@@ -39,7 +43,10 @@ OVT.ag=function(T){var ag=AH._ag;if(!ag)return null;var A=AH.alimGucu(T,ag),t=A.
   if(o.enf!=null){x.enf=o.enf;x.reel=o.reel}else x.tufeNeden=o.tufeNeden||'';if(o.usd!=null){x.usd=o.usd;if(o.eur!=null)x.eur=o.eur}else x.kurNeden=o.kurNeden||'';
   if(o.asAlis!=null){x.asAlis=o.asAlis;x.asBugun=o.asBugun}else x.asNeden=o.asNeden||'';return x});
  return{guncel:A.guncel?1:0,tufeSon:ag.tufeSon||'',kurTarih:ag.bugun&&ag.bugun.d||'',uyari:uy.join(' '),satir:satir,
-  top:{n:t.n,alis:t.alis,deger:t.deger,nominal:t.nominal==null?null:t.nominal,reel:t.reel!=null&&A.guncel?t.reel:null,usd:t.usdTam&&t.n?t.usd:null,eur:t.eurTam&&t.n?t.eur:null}}};
+  top:OVT.agT(t,A.guncel),
+  // 0.9.17 · tür toplamı (türde birden çok hesaplanan alım varsa)
+  tur:AH.gruplar(T).map(function(g){var L=A.satir.filter(function(o){return o.tur==g.tur&&o.nominal!=null});return L.length>1?Object.assign({tur:g.tur},OVT.agT(AH.agTopla(L),A.guncel)):null}).filter(Boolean)}};
+OVT.agT=function(t,guncel){return{n:t.n,alis:t.alis,deger:t.deger,nominal:t.nominal==null?null:t.nominal,reel:t.reel!=null&&guncel?t.reel:null,usd:t.usdTam&&t.n?t.usd:null,eur:t.eurTam&&t.n?t.eur:null}};
 
 // ---------- FuzulEv ----------
 OVT.fuzulev=function(){if(typeof FE=='undefined')return null;var f=FE.st();if(!f.taksit.length&&!Object.keys(f.soz).length)return null;var b=FE.bugun(),H=FE.hesap(b),soz={};

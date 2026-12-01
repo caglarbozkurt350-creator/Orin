@@ -37,3 +37,12 @@
 .fe-sd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;max-height:60vh;overflow:auto}
 @media (max-width:720px){.fe-sg,.fe-sd{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.fe-gec{animation:none!important}.fe-yi i,.fe-bar i{transition:none!important}}
+/* 0.9.17 · Yatay kayma yok: gg-tab'ın min-width:900'ü FuzulEv'de kaldırıldı, hücre boşlukları daraltıldı; 1024 / 1280 / 1440 px pencerede
+   tablo kapsayıcısı kaymaz (smoke: orv-altin-yerlesim-test.js). Düzenleme satırındaki alanlar hücreye sığar. */
+.fe-tab{min-width:0}
+.fe-tab td,.fe-tab th{padding-left:8px;padding-right:8px}
+.fe-tab th:nth-child(7),.fe-tab td:nth-child(7){padding-left:12px}
+/* Düzenleme satırı tek hücre: alanlar yan yana, sığmazsa alt satıra geçer */
+.fe-edf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fe-edf select{min-width:110px}.fe-edf input.gg-tin{width:110px}
+.fe-tab td.gg-is{padding-left:4px;padding-right:4px}

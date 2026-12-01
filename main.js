@@ -314,6 +314,8 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
     return { ok: true, info: dataInfo() };
   } catch (err) { return { ok: false, err: err.message }; }
 });
+// Yalnız smoke: yerleşim testleri pencere içerik genişliğini değiştirir (1024 / 1280 / 1440 px). Smoke dışında hiçbir şey yapmaz.
+ipcMain.handle('smoke:boyut', async (e, o) => { if (!SMOKE) return null; const w = BrowserWindow.fromWebContents(e.sender); const W = Math.round(+(o && o.w) || 0), H = Math.round(+(o && o.h) || 0); if (!w || W < 600 || H < 400) return null; w.setMinimumSize(600, 400); w.setContentSize(W, H); await new Promise(s => setTimeout(s, 350)); return w.getContentSize(); });
 ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents') }; });
 
 ipcMain.handle('notes:list', (e, dir) => {

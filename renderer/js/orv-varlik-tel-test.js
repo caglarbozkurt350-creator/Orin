@@ -48,6 +48,22 @@ window.__varlikTelTest=function(){var R=[];
   t('Veri tasarrufu: değişiklik yokken özet aynı kalır (zaman damgası yok)',JSON.stringify(bulutOzet().aile)==JSON.stringify(bulutOzet().aile));
   var a1=JSON.stringify(bulutOzet().aile.altin);AH.guncelle(k2.id,{tur:'ceyrek',miktar:'3',alis:'',tarih:''});
   t('Veri tasarrufu: kayıt değişince özet değişir',JSON.stringify(bulutOzet().aile.altin)!=a1&&bulutOzet().aile.altin.top.deger==10*1010+3*1650);
+  // 0.9.26 · Telefondan düzenleme (iki eş): kayıt bazında birleştirme, bütçeye tek kayıt
+  t('Ortak düzenleme: taksit kimliği telefona gider',bulutOzet().aile.fuzulev.taksit.every(function(r){return typeof r[9]=='string'&&!!FE.bul(r[9])}));
+  var esU=function(tur,v){return OAI.uygula({id:'tst'+tur+Math.random(),tur:tur,veri:v,ts:Date.now()},'es')};
+  var aYeni='autst'+Date.now().toString(36);
+  t('Ortak düzenleme: eş altın alımı ekler',esU('altin_kaydet',{id:aYeni,tur:'ceyrek',miktar:'1',alis:'4.000',tarih:gunEk(bugun,-5),not:'eş'})&&AH.st().kalem.filter(function(k){return k.id==aYeni&&k.miktar==1&&k.alis==4000&&k.not=='eş'}).length==1);
+  t('Ortak düzenleme: yalnız gelen alan değişir (öteki alanlar korunur)',function(){bulutUygula({id:'tstb1',tur:'altin_kaydet',veri:{id:aYeni,miktar:'2'},ts:Date.now()});var k=AH.st().kalem.filter(function(x){return x.id==aYeni})[0];return k.miktar==2&&k.alis==4000&&k.not=='eş'&&k.tarih==gunEk(bugun,-5)});
+  t('Ortak düzenleme: iki tarafın farklı kayıt değişikliği birlikte kalır',function(){var n0=AH.st().kalem.length;esU('altin_kaydet',{id:k1.id,not:'eşten'});bulutUygula({id:'tstb2',tur:'altin_kaydet',veri:{id:aYeni,alis:'4.200'},ts:Date.now()});var a=AH.st().kalem;return a.length==n0&&a.filter(function(x){return x.id==k1.id})[0].not=='eşten'&&a.filter(function(x){return x.id==aYeni})[0].alis==4200});
+  t('Ortak düzenleme: geçersiz altın olayı kayıt eklemez',function(){var n0=AH.st().kalem.length;return !esU('altin_kaydet',{id:'autstx',tur:'yok',miktar:'1'})&&AH.st().kalem.length==n0});
+  var t3=FE.st().taksit.filter(function(x){return x.no==3})[0],fk=function(){return fnS().kayit.filter(function(x){return x.id=='fe'+t3.id})};
+  t('Ortak düzenleme: eş taksit vadesini düzeltir, ödendi bilgisi korunur',function(){var t1=FE.st().taksit.filter(function(x){return x.no==1})[0];esU('fe_taksit',{id:t1.id,vade:gunEk(bugun,-59)});return t1.vade==gunEk(bugun,-59)&&t1.odendi&&t1.tutar==5000});
+  t('Ortak düzenleme: eşin ödemesi Aile Bütçesine bir kez yazılır',function(){esU('fe_odendi',{id:t3.id,odenen:11000,odemeTarih:bugun});var r=fk();return t3.odendi&&t3.odenen==11000&&r.length==1&&r[0].tutar==11000&&t3.butceId==r[0].id},function(){return JSON.stringify(t3)+' '+JSON.stringify(fk())});
+  t('Ortak düzenleme: aynı ödeme öteki telefondan da gelirse çift kayıt olmaz, tutar güncellenir',function(){bulutUygula({id:'tstb3',tur:'fe_odendi',veri:{id:t3.id,odenen:11500,odemeTarih:bugun},ts:Date.now()});var r=fk();return r.length==1&&+r[0].tutar==11500&&t3.odenen==11500},function(){return JSON.stringify(fk())});
+  var tYeni='fttst'+Date.now().toString(36);
+  t('Ortak düzenleme: eş yeni taksit ekler; aynı numara ikinci kez eklenmez',function(){var n0=FE.st().taksit.length;esU('fe_taksit',{id:tYeni,no:7,tur:'Finansman',vade:gunEk(bugun,90),tutar:'12.000'});var ok1=FE.st().taksit.length==n0+1&&FE.bul(tYeni).tutar==12000;
+   esU('fe_taksit',{id:tYeni+'b',no:7,tur:'Finansman',vade:'',tutar:''});return ok1&&FE.st().taksit.length==n0+1});
+  AH.silKayit(aYeni);
   AH.silKayit(k1.id);AH.silKayit(k2.id);OA.st().fuzulev={};
   t('Kayıtlar silinince bloklar özetten kalkar',function(){var o=bulutOzet().aile;return o.altin===undefined&&o.fuzulev===undefined});
  }catch(e){t('test',false,e.stack)}

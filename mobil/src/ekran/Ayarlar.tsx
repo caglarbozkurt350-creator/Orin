@@ -45,8 +45,8 @@ function CubukSecimi() {
 export function AyarlarSayfasi() {
   const g = useGorunumAyari(), { o } = useVeri(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es';
   const YETKI: [string, boolean][] = es
-    ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, şekerin, sporun, randevuların, özel günlerin', true], ['Menü, market, satın alma ve ev işleri', true], ['Altın ve FuzulEv (yalnız görüntüleme)', false], [AD.cagla + '’ın izin günleri (yalnız görüntüleme)', false], [AD.cagla + '’ın günlük adım sayısı (yalnız görüntüleme)', false], ['İş kayıtları ve iş raporu', false]]
-    : [['Tüm iş kayıtları ve izinler', true], ['Ortak bütçe, kendi cep harçlığın, ilaç ve şekerin', true], [AD.kubra + '’nın ilaç, randevu ve harcamaları (yalnız görüntüleme)', false], [AD.kubra + '’nın günlük adım sayısı (yalnız görüntüleme)', false]];
+    ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, şekerin, sporun, randevuların, özel günlerin', true], ['Menü, market, satın alma ve ev işleri', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], [AD.cagla + '’ın izin günleri (yalnız görüntüleme)', false], [AD.cagla + '’ın günlük adım sayısı (yalnız görüntüleme)', false], ['İş kayıtları ve iş raporu', false]]
+    : [['Tüm iş kayıtları ve izinler', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], ['Ortak bütçe, kendi cep harçlığın, ilaç ve şekerin', true], [AD.kubra + '’nın ilaç, randevu ve harcamaları (yalnız görüntüleme)', false], [AD.kubra + '’nın günlük adım sayısı (yalnız görüntüleme)', false]];
   return (
     <View style={{ gap: 14 }}>
       <SayfaBasligi ust="Profil · görünüm · eşitleme" baslik="Ayarlar" />

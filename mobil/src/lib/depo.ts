@@ -22,7 +22,7 @@ export type Aile = {
   menu?: Record<string, string>; market?: MarketMadde[]; oneri?: Oneri[]; ev?: EvIsi[];
   /** 0.9.4 spor: "YYYY-MM-DD|cagla|kubra" → günlük kayıt */
   spor?: Record<string, Spor>;
-  /** 0.9.14 Altın Hesabım ve FuzulEv (masaüstü orv-varlik-tel.js; salt okunur, yalnız Çağlar'ın telefonuna gelir) */
+  /** 0.9.14 Altın Hesabım ve FuzulEv (masaüstü orv-varlik-tel.js; 0.9.26: iki eşin ortak kaydı, telefondan olayla düzenlenir) */
   altin?: Altin; fuzulev?: FuzulEv;
 };
 /** Altın kaydı: miktar gram (gr) ya da adet; alis toplam alış tutarı (yoksa null); deger/kar/gunluk fiyat yoksa null */
@@ -56,8 +56,8 @@ export type FuzulEv = {
   sonraki: FeTaksitKisa | null; geciken: FeTaksitKisa[];
   teslim: { no: number; vade: string; taksit: number; gun: number | null; tamam: 0 | 1 } | null;
   son: { no: number; vade: string } | null;
-  /** [no, tür, vade, tutar, ödenen, kalan, durum, gecikme gün, ödeme tarihi] */
-  taksit: [number, string, string, number | null, number | null, number | null, FeDurum, number, string][];
+  /** [no, tür, vade, tutar, ödenen, kalan, durum, gecikme gün, ödeme tarihi, id (0.9.26; eski özette yok)] */
+  taksit: [number, string, string, number | null, number | null, number | null, FeDurum, number, string, string?][];
 };
 /** Günlük spor: adım, yürüyüş dk, başka aktivite (tur: kosu|bisiklet|fitness|yuzme|yoga|diger) ve dakikası, yazıldığı saat */
 export type Spor = { adim: number; dk: number; tur: string; tdk: number; s?: string };

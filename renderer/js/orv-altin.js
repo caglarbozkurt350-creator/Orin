@@ -8,7 +8,7 @@
 //  • 0.9.15 gram ve ayar: kalem.gram (isteğe bağlı) adetli üründe toplam ağırlık (adet başı ağırlık × adet). Yoksa türün standart ağırlığıyla
 //    GÖSTERİLİR (≈), veriye yazılmaz. Standart ağırlığa eşit girilen gram da yazılmaz (aynı sonuç). kalem.ayar yalnız Bilezik/Takı'da (24/22/18/14);
 //    değeri o ayarın gram fiyatıyla (24 → gram altın, 22 → 22 ayar, 18, 14) hesaplanır, işçilik hesaba girmez. Has karşılığı = gram × milyem.
-//  • Altın Aile Bütçesine işlenmez. 0.9.14: salt okunur özet yalnız Çağlar'ın telefonuna gider (orv-varlik-tel.js), eşe gitmez.
+//  • Altın Aile Bütçesine işlenmez. 0.9.26: iki eşin ortak hesabı; iki telefon da alım ekler/düzeltir (orv-varlik-tel.js OVT.altinKaydet).
 // ========================================================================
 var AH=window.AH||{};
 (function(){

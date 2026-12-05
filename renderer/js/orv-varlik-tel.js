@@ -8,7 +8,10 @@
 //                   (0.9.17 grup:[{tur,ad,birim,n,ids,miktar,gram,gramStd,has,deger,gunluk,eksik,alis,ortAlis,kar,karP,fiyat}] · ag.tur:[{tur,n,alis,deger,nominal,reel,usd,eur}])
 //                   top:{deger,bozdur,alis,karDeger,kar,karP,gunluk,gunlukP,gram,adet,eksik,gramTop,has,gramStd}, ag:{guncel,tufeSon,kurTarih,uyari,top,satir}|null}
 //  • aile.fuzulev = {soz:{plan,tarih,kampanya,finTur,bedel,orgUcret,pesinat,taksitSay,teslimat,durum}, bugun, ozet:{…}, sonraki, geciken:[…], teslim, son,
-//                   taksit:[[no,tur,vade,tutar,odenen,kalan,durum,gecikmeGun,odemeTarih]]}
+//                   taksit:[[no,tur,vade,tutar,odenen,kalan,durum,gecikmeGun,odemeTarih,id]]}  (0.9.26: id telefondan düzenleme için)
+// 0.9.26 · Ortak ve düzenlenebilir: iki eşin telefonu da olay yazar (altin_kaydet, fe_taksit, fe_odendi). Masaüstü olayı kayıt bazında (id) işler:
+//   yalnız gelen alanlar değişir, öteki alanlar ve öteki kayıtlar korunur (aynı anda iki taraf yazarsa kayıt kaybolmaz). Silme telefondan yapılmaz.
+//   fe_odendi Aile Bütçesine FE.butceYaz ile yazar (kayıt id 'fe'+taksit id) → aynı taksit kim girerse girsin bir kez yazılır.
 // Telefondaki karşılığı: mobil/src/bilesen/Varlik.tsx (tipler lib/depo.ts → Altin, FuzulEv). Birini değiştirirken ötekini de güncelle.
 // ========================================================================
 var OVT=window.OVT||{};
@@ -58,12 +61,36 @@ OVT.fuzulev=function(){if(typeof FE=='undefined')return null;var f=FE.st();if(!f
   geciken:H.geciken.map(function(r){return Object.assign(kis(r),{gun:r.gecikme})}),
   teslim:H.teslim?{no:H.teslim.r.t.no,vade:H.teslim.r.t.vade||'',taksit:H.teslim.taksit,gun:H.teslim.gun,tamam:H.teslim.tamam?1:0}:null,
   son:H.son?{no:H.son.t.no,vade:H.son.t.vade||''}:null,
-  taksit:H.satir.map(function(r){return[r.t.no,r.t.tur,r.t.vade||'',r2(r.tutar),r2(r.odenen),r2(r.kalan),r.durum,r.gecikme||0,r.t.odemeTarih||'']})}};
+  taksit:H.satir.map(function(r){return[r.t.no,r.t.tur,r.t.vade||'',r2(r.tutar),r2(r.odenen),r2(r.kalan),r.durum,r.gecikme||0,r.t.odemeTarih||'',r.t.id]})}};
 
 // ---------- Özet: yalnız Çağlar'ın telefonu ----------
 var _ovtOz=bulutOzet;bulutOzet=function(){var oz=_ovtOz();try{OVT.tazele();oz.aile=oz.aile||OT9.aile();var al=OVT.altin(),fe=OVT.fuzulev();
  if(al)oz.aile.altin=al;else delete oz.aile.altin;if(fe)oz.aile.fuzulev=fe;else delete oz.aile.fuzulev}catch(e){if(window.console)console.warn('[telefon] altın/FuzulEv özeti',e)}return oz};
 // Eşin özeti: güvence olarak iki blok da silinir (OT9.aile zaten içermez)
-// 0.9.24: altın ve FuzulEv eşin özetine de gider (Çağlar'ın isteği: eş aynı sekmeleri kullanır); salt okunur
+// 0.9.24: altın ve FuzulEv eşin özetine de gider (Çağlar'ın isteği: eş aynı sekmeleri kullanır); 0.9.26'dan beri eş de düzenler
 if(typeof OAI!='undefined'&&OAI.esOzet){var _ovtEs=OAI.esOzet;OAI.esOzet=function(){var o=_ovtEs.apply(this,arguments);try{if(o&&o.aile){var al=OVT.altin(),fe=OVT.fuzulev();if(al)o.aile.altin=al;if(fe)o.aile.fuzulev=fe}}catch(e){}return o}}
+// ---------- 0.9.26 · Telefondan düzenleme (iki eş) ----------
+OVT.OLAY={altin_kaydet:1,fe_taksit:1,fe_odendi:1};
+var idOk=function(x){return typeof x=='string'&&/^[\w-]{1,40}$/.test(x)};
+var cizYenile=function(){try{if(typeof AH!='undefined'&&AH.cizYenile)AH.cizYenile();if(typeof pg!='undefined'&&pg=='fuzulev'&&typeof ORV!='undefined'&&ORV.yenile)ORV.yenile()}catch(e){}};
+// Altın alımı ekle/düzelt: v={id, tur, miktar, alis, tarih, not}. Var olan kayıtta gelmeyen alanlar (gram, ayar…) korunur.
+OVT.altinKaydet=function(v){if(typeof AH=='undefined'||!idOk(v.id))return false;var st=AH.st(),k=st.kalem.filter(function(x){return x.id==v.id})[0],o=Object.assign({},k||{});
+ ['tur','miktar','alis','tarih','not'].forEach(function(a){if(v[a]!==undefined)o[a]=v[a]});if(o.alis==null)o.alis='';
+ var d=AH.dogrula(o);if(d.hata){if(window.console)console.warn('[telefon] altın',d.hata);return false}
+ if(!k){k={id:v.id};st.kalem.push(k)}k.tur=d.tur;k.miktar=d.miktar;k.tarih=d.tarih;k.not=d.not;if(d.alis)k.alis=d.alis;else delete k.alis;if(d.gram)k.gram=d.gram;else delete k.gram;if(d.ayar)k.ayar=d.ayar;else delete k.ayar;k.ts=Date.now();
+ OA.kaydet();return true};
+// FuzulEv taksidi ekle/düzelt: v={id, no, tur, vade, tutar}. Ödendi bilgisi ve bütçe bağı korunur; ödenmişse bütçe kaydı tutar/tarihe göre güncellenir.
+OVT.feTaksit=function(v){if(typeof FE=='undefined'||!idOk(v.id))return false;var t=FE.bul(v.id),o=t?{no:t.no,tur:t.tur,vade:t.vade,tutar:t.tutar,odendi:t.odendi,odenen:t.odenen,odemeTarih:t.odemeTarih}:{};
+ ['no','tur','vade','tutar'].forEach(function(a){if(v[a]!==undefined)o[a]=v[a]});
+ var d=FE.dogrula(o);if(d.hata){if(window.console)console.warn('[telefon] FuzulEv',d.hata);return false}if(FE.st().taksit.some(function(x){return x.no==d.no&&x.id!=v.id}))return false;
+ if(!t){t={id:v.id,odendi:false,odenen:null};FE.st().taksit.push(t)}t.no=d.no;t.tur=d.tur;t.vade=d.vade;t.tutar=d.tutar;if(t.odendi&&t.butceId)FE.butceGuncelle(t);
+ FE.sirala();FE.st().ts=Date.now();OA.kaydet();return true};
+// Ödendi: v={id, odenen, odemeTarih}. Bütçeye yazma masaüstündeki varsayılanla (FE.varsayilanYaz) ve Aile Bütçesi kasasından; var olan kayda dokunulmaz, ikinci kez yazılmaz.
+OVT.feOdendi=function(v){if(typeof FE=='undefined')return false;var t=FE.bul(v.id);if(!t)return false;var once=!!t.odendi,tarih=FE.tarihOku(v.odemeTarih)||FE.bugun();
+ var r=FE.odendi(v.id,{tutar:v.odenen==null?'':String(v.odenen),odemeTarih:tarih,butce:!once&&FE.varsayilanYaz(tarih),kasa:'aile'});if(!r)return false;
+ if(once&&t.butceId){FE.butceGuncelle(t);OA.kaydet()}return true};
+OVT.olay=function(e){var v=e.veri||{},r=false;try{r=e.tur=='altin_kaydet'?OVT.altinKaydet(v):e.tur=='fe_taksit'?OVT.feTaksit(v):e.tur=='fe_odendi'?OVT.feOdendi(v):false}catch(x){if(window.console)console.warn('[telefon] varlık olayı',e.tur,x)}if(r)cizYenile();return r};
+// Çağlar'ın telefonu (orvane_olay) ve eşin telefonu (orvane_aile_olay) aynı işleyiciyi kullanır
+var _ovtBu=bulutUygula;bulutUygula=function(e){if(e&&OVT.OLAY[e.tur])return OVT.olay(e);return _ovtBu(e)};
+if(typeof OAI!='undefined'&&OAI.uygula){Object.keys(OVT.OLAY).forEach(function(t){OAI.ES_TUR[t]=1});var _ovtUy=OAI.uygula;OAI.uygula=function(e,kaynak){if(e&&OVT.OLAY[e.tur])return OVT.olay(e);return _ovtUy.apply(this,arguments)}}
 })();

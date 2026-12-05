@@ -1,11 +1,12 @@
-// 0.9.14 · Ailem › Altın Hesabım ve FuzulEv (salt okunur). Veri masaüstünden gelir (renderer/js/orv-varlik-tel.js → aile.altin / aile.fuzulev);
-// yalnız Çağlar'ın telefonuna gelir, eşin özetinde yoktur. Telefon değiştirmez; kayıt ekleme/düzeltme masaüstündedir.
+// 0.9.14 · Ailem › Altın Hesabım ve FuzulEv. Veri masaüstünden gelir (renderer/js/orv-varlik-tel.js → aile.altin / aile.fuzulev);
+// 0.9.24'ten beri iki eşin telefonuna gelir. 0.9.26: ortak ve düzenlenebilir: alım ekle/düzelt, taksit ekle/düzelt, ödendi (VarlikDuzen.tsx; silme masaüstünde).
 // Tasarım: masaüstündeki Claude Design "Orvane · FuzulEv ve Altın Hesabım" dili (altın tonları, taksit türü renkleri, ▲ / ▼).
 // FuzulEv gecikmesi telefonda bugünün tarihine göre yeniden hesaplanır (masaüstü kapalıyken de uyarı güncel kalır).
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Bos } from '@/bilesen/formlar';
-import { Bolumler, Ekran, Hap, Ikon, s } from '@/bilesen/ortak';
+import { AltPencere, Bos } from '@/bilesen/formlar';
+import { AltinFormu, BekleyenNot, OdendiFormu, TaksitFormu } from '@/bilesen/VarlikDuzen';
+import { Bolumler, Dugme, Ekran, Hap, Ikon, s } from '@/bilesen/ortak';
 import type { Altin, AltinGrup, AltinKalem, FeDurum, FuzulEv, Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { yeniGoruldu } from '@/lib/yeni';
@@ -76,9 +77,9 @@ export function altinGruplar(a: Altin): AltinGrup[] {
     ortAlis: g.alis != null && _am ? Math.round((g.alis / _am) * 100) / 100 : null, karP: g.kar != null && _ka ? Math.round((g.kar / _ka) * 1000) / 10 : null }));
 }
 
-export function AltinPanel({ o }: { o: Ozet }) {
+export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
   const a = o.aile?.altin;
-  if (!a || !a.kalem.length) return <Bos yazi={o.ts ? 'Henüz altın kaydı yok. Masaüstünde Ailem › Altın Hesabım’dan ekleyince burada görünür.' : 'Bilgisayarla eşitlenince Altın Hesabım burada görünür.'} ikon="altin" />;
+  if (!a || !a.kalem.length) return <Bos yazi={o.ts ? 'Henüz altın kaydı yok. “Alım ekle” ile ya da masaüstünde Ailem › Altın Hesabım’dan ekleyebilirsin.' : 'Bilgisayarla eşitlenince Altın Hesabım burada görünür.'} ikon="altin" />;
   const T = a.top, f = a.fiyat;
   // Türlere göre dağılım
   const G: Record<string, { ad: string; v: number; tur: string }> = {};
@@ -180,7 +181,7 @@ export function AltinPanel({ o }: { o: Ozet }) {
               </View>
             </View>
             {g.ids.map((id) => kmap[id]).filter(Boolean).map((k) => (
-              <View key={k.id} accessible accessibilityLabel={k.ad + ' alımı, ' + (k.tarih ? tarihY(k.tarih) : 'işlem tarihi yok') + ', ' + miktar(k.miktar, k.birim) + gramYaz(k).replace(/ · /g, ', ') + (k.deger != null ? ', değer ' + tl(k.deger) : '') + (k.alis != null ? ', alış ' + tl(k.alis) : '')}
+              <Pressable key={k.id} onPress={() => ac?.({ t: 'altin', k })} accessibilityRole="button" accessibilityHint="Alımı düzelt" accessibilityLabel={k.ad + ' alımı, ' + (k.tarih ? tarihY(k.tarih) : 'işlem tarihi yok') + ', ' + miktar(k.miktar, k.birim) + gramYaz(k).replace(/ · /g, ', ') + (k.deger != null ? ', değer ' + tl(k.deger) : '') + (k.alis != null ? ', alış ' + tl(k.alis) : '')}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginLeft: 38, paddingVertical: 6, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' }}>
                 <View style={{ flex: 1, gap: 1 }}>
                   <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>{k.tarih ? tarihY(k.tarih) : 'İşlem tarihi yok'}{k.not ? <Text style={{ color: R.soluk, fontWeight: '400', fontSize: 11.5 }}>  {k.not}</Text> : null}</Text>
@@ -191,7 +192,7 @@ export function AltinPanel({ o }: { o: Ozet }) {
                   {k.kar != null ? <Text style={{ color: renk(k.kar), fontSize: 11, fontWeight: '600' }}>{ok(k.kar)}{tl(Math.abs(k.kar))}</Text>
                     : k.gunluk ? <Text style={{ color: renk(k.gunluk), fontSize: 11 }}>{ok(k.gunluk)}{tl(Math.abs(k.gunluk))} bugün</Text> : null}
                 </View>
-              </View>
+              </Pressable>
             ))}
           </View>
         ))}
@@ -235,19 +236,19 @@ export function AltinPanel({ o }: { o: Ozet }) {
                 </View>)] : [])]; })}
             </>); })()}
       </View>
-      <SaltOkunur yazi={(f ? (f.eski ? 'Son bilinen fiyat · ' : '') + f.kaynak + (f.tarih ? ' · ' + f.tarih : '') + ' · ' : '') + 'Salt okunur · kayıtlar masaüstünde düzenlenir · ▲ / ▼ değişim'} />
+      <SaltOkunur yazi={(f ? (f.eski ? 'Son bilinen fiyat · ' : '') + f.kaynak + (f.tarih ? ' · ' + f.tarih : '') + ' · ' : '') + 'Ortak hesap · alıma dokunup düzelt · silme masaüstünde · ▲ / ▼ değişim'} />
     </>
   );
 }
 
 // ======================= FuzulEv =======================
 const FE_RENK: Record<string, string> = { Tasarruf: '#5fe0f5', Tahsisat: '#fde68a', Finansman: '#c4b0ff' };
-type Satir = { no: number; tur: string; vade: string; tutar: number | null; odenen: number | null; kalan: number | null; durum: FeDurum; gecikme: number; odemeTarih: string };
+type Satir = { id?: string; no: number; tur: string; vade: string; tutar: number | null; odenen: number | null; kalan: number | null; durum: FeDurum; gecikme: number; odemeTarih: string };
 /** Taksitler; gecikme telefonun bugününe göre yeniden hesaplanır */
 function satirlar(fe: FuzulEv, bugun: string): Satir[] {
-  return fe.taksit.map(([no, tur, vade, tutar, odenen, kalan, durum, , odemeTarih]) => {
+  return fe.taksit.map(([no, tur, vade, tutar, odenen, kalan, durum, , odemeTarih, id]) => {
     const odenmis = durum === 'odendi' || durum === 'girilmedi', gec = !odenmis && /^\d{4}-\d{2}-\d{2}$/.test(vade) && vade < bugun;
-    return { no, tur, vade, tutar, odenen, kalan, odemeTarih, durum: odenmis ? durum : gec ? 'gecikti' : 'bekliyor', gecikme: gec ? gunFark(vade, bugun) : 0 };
+    return { id, no, tur, vade, tutar, odenen, kalan, odemeTarih, durum: odenmis ? durum : gec ? 'gecikti' : 'bekliyor', gecikme: gec ? gunFark(vade, bugun) : 0 };
   });
 }
 function feHesap(fe: FuzulEv) {
@@ -278,9 +279,9 @@ function DurumHap({ r }: { r: Satir }) {
   return <View style={{ height: 22, paddingHorizontal: 8, borderRadius: 11, backgroundColor: bg, justifyContent: 'center' }}><Text style={{ color: c, fontSize: 11, fontWeight: '600' }}>{y}</Text></View>;
 }
 
-export function FuzulEvPanel({ o }: { o: Ozet }) {
+export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
   const fe = o.aile?.fuzulev, [suz, setSuz] = useState<'tum' | 'acik' | 'odendi'>('acik'), [hepsi, setHepsi] = useState(false);
-  if (!fe || (!fe.taksit.length && !Object.keys(fe.soz).length)) return <Bos yazi={o.ts ? 'Henüz FuzulEv sözleşmesi yok. Masaüstünde Ailem › FuzulEv’den girince burada görünür.' : 'Bilgisayarla eşitlenince FuzulEv burada görünür.'} ikon="ev" />;
+  if (!fe || (!fe.taksit.length && !Object.keys(fe.soz).length)) return <Bos yazi={o.ts ? 'Henüz FuzulEv sözleşmesi yok. Sözleşme masaüstünde Ailem › FuzulEv’den girilir; taksitler buradan da eklenebilir.' : 'Bilgisayarla eşitlenince FuzulEv burada görünür.'} ikon="ev" />;
   const H = feHesap(fe), Z = fe.ozet, S = fe.soz, n = H.L.length;
   const liste = H.L.filter((r) => (suz === 'tum' ? true : suz === 'odendi' ? r.durum === 'odendi' || r.durum === 'girilmedi' : r.durum === 'gecikti' || r.durum === 'bekliyor'));
   const gorunen = hepsi ? liste : liste.slice(0, 8);
@@ -359,7 +360,7 @@ export function FuzulEvPanel({ o }: { o: Ozet }) {
         <View style={{ gap: 6 }}>
           <Bolumler secenek={[['acik', 'Ödenmemiş'], ['odendi', 'Ödenmiş'], ['tum', 'Tümü']]} deger={suz} sec={(v) => { setSuz(v); setHepsi(false); }} />
           {gorunen.length ? gorunen.map((r, i) => (
-            <View key={r.no} accessible accessibilityLabel={r.no + '. taksit, ' + r.tur + ', vade ' + tarihY(r.vade)}
+            <Pressable key={r.no} onPress={() => ac?.({ t: 'taksit', r })} accessibilityRole="button" accessibilityHint="Taksiti düzelt" accessibilityLabel={r.no + '. taksit, ' + r.tur + ', vade ' + tarihY(r.vade)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 4, borderBottomWidth: i < gorunen.length - 1 ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: r.durum === 'gecikti' ? 'rgba(255,107,90,0.06)' : 'transparent', borderRadius: r.durum === 'gecikti' ? 10 : 0 }}>
               <Text style={{ width: 24, color: R.yazi2, fontSize: 13, fontWeight: '700', textAlign: 'center' }}>{r.no}</Text>
               <View style={{ flex: 1, gap: 2 }}>
@@ -369,8 +370,9 @@ export function FuzulEvPanel({ o }: { o: Ozet }) {
               <View style={{ alignItems: 'flex-end', gap: 3 }}>
                 <Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '700' }}>{r.durum === 'odendi' ? tl(r.odenen || 0) : r.tutar != null ? tl(r.tutar) : '—'}</Text>
                 <DurumHap r={r} />
+                {!!ac && !!r.id && <Pressable onPress={() => ac({ t: 'odendi', r })} accessibilityRole="button" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>{r.durum === 'odendi' || r.durum === 'girilmedi' ? 'Ödemeyi düzelt' : 'Ödendi'}</Text></Pressable>}
               </View>
-            </View>
+            </Pressable>
           )) : <Text style={s.soluk}>{suz === 'acik' ? 'Ödenmemiş taksit yok.' : 'Bu süzgeçte taksit yok.'}</Text>}
           {liste.length > gorunen.length && (
             <Pressable onPress={() => setHepsi(true)} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 40, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
@@ -379,14 +381,14 @@ export function FuzulEvPanel({ o }: { o: Ozet }) {
           )}
         </View>
       )}
-      <SaltOkunur yazi="Salt okunur · ödendi işareti ve düzenleme masaüstünde · gecikme bugüne göre hesaplanır" />
+      <SaltOkunur yazi="Ortak hesap · taksite dokunup düzelt · silme masaüstünde · gecikme bugüne göre hesaplanır" />
     </>
   );
 }
 
 // ======================= Tam sayfa (0.9.14) =======================
 // Kutucuk → app/altin.tsx, app/fuzulev.tsx. Geri ok ve Android geri tuşu Ailem'e döner (Stack).
-// Eşin profilinde açılmaz: Ailem'e geri yönlendirilir (masaüstü de eşin özetine bu veriyi koymaz).
+// 0.9.24-26: iki eşte de açılır; ikisi de düzenler (masaüstü kayıt bazında birleştirir).
 const ESKI = 6 * 36e5;
 const saatY = (t: number) => { const d = new Date(t); return d.getDate() + ' ' + AY[d.getMonth()].slice(0, 3) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 /** Masaüstü özeti yalnız değişince gönderilir; 6 saatten eskiyse küçük not (veri tasarrufu kuralı gereği zaman = son değişim) */
@@ -396,12 +398,15 @@ export function EskiOzetNotu({ ts, simdi }: { ts?: number; simdi: number }) {
   return <Text style={[s.sub, { fontSize: 11, color: '#f7bd55' }]}>Masaüstü özeti {sure}tir güncellenmedi · son: {saatY(ts)}. Bilgisayar açılınca yenilenir.</Text>;
 }
 
+type Form = { t: 'altin'; k?: AltinKalem } | { t: 'taksit'; r?: Satir } | { t: 'odendi'; r: Satir };
+type Ac = (f: Form) => void;
 const SAYFA = {
   altin: { ad: 'Altın Hesabım', harf: 'Au', renk: '#fde68a', Govde: AltinPanel },
   fuzulev: { ad: 'FuzulEv', harf: 'FE', renk: '#fdba74', Govde: FuzulEvPanel },
 };
 export function VarlikSayfa({ id }: { id: 'altin' | 'fuzulev' }) {
-  const o = useGorunum(), p = SAYFA[id], [simdi] = useState(Date.now);
+  const o = useGorunum(), p = SAYFA[id], [simdi] = useState(Date.now), [form, setForm] = useState<Form | null>(null), kapat = () => setForm(null);
+  const sonNo = (o.aile?.fuzulev?.taksit || []).reduce((m, r) => Math.max(m, r[0]), 0);
   useEffect(() => { yeniGoruldu(id); }, [id]);
   const { Govde } = p;
   return (
@@ -414,8 +419,15 @@ export function VarlikSayfa({ id }: { id: 'altin' | 'fuzulev' }) {
     }>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 36 }}>
         <EskiOzetNotu ts={o.ts} simdi={simdi} />
-        <Govde o={o} />
+        <BekleyenNot olaySira={o.olaySira || 0} />
+        <Govde o={o} ac={o.ts ? setForm : undefined} />
+        {!!o.ts && <Dugme yazi={id === 'altin' ? 'Alım ekle' : 'Taksit ekle'} ikon="arti" tur="ikinci" onPress={() => setForm(id === 'altin' ? { t: 'altin' } : { t: 'taksit' })} />}
       </ScrollView>
+      <AltPencere acik={!!form} kapat={kapat}>
+        {form?.t === 'altin' && <AltinFormu key={form.k?.id || 'yeni'} k={form.k} kapat={kapat} />}
+        {form?.t === 'taksit' && <TaksitFormu key={form.r?.id || 'yeni'} r={form.r} sonNo={sonNo} kapat={kapat} />}
+        {form?.t === 'odendi' && <OdendiFormu key={form.r.id} r={form.r} kapat={kapat} />}
+      </AltPencere>
     </Ekran>
   );
 }

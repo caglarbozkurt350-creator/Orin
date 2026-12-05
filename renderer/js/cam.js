@@ -22,10 +22,10 @@ function camGen(){camSet('camGen',!S.camGen)}
 function camRail(){var r=document.getElementById('rail');if(!r)return;
  [].forEach.call(r.querySelectorAll('.rb'),function(b){if(!b.getAttribute('data-l')&&b.title)b.setAttribute('data-l',b.title)});
  if(!document.getElementById('r_gen')){var g=document.createElement('div');g.className='rb';g.id='r_gen';g.onclick=camGen;r.insertBefore(g,r.firstChild)}}
-// Açılış efekti D: cam panel yükselir, ORVANE, "Ekip hazırlanıyor", ilerleme çubuğu. Testte ve kapalıyken gösterilmez.
+// Açılış efekti D: cam panel yükselir, ORVANE, "Hazırlanıyor", ilerleme çubuğu. Testte ve kapalıyken gösterilmez.
 function camAcilis(){if(INFO.smoke||!camAcik()||S.theme=='light'||document.getElementById('acilis'))return;
  var a=document.createElement('div');a.id='acilis';if(S.camHafif)a.className='hafif';a.setAttribute('aria-hidden','true');
- a.innerHTML='<div class="ap"><div class="ad">ORVANE</div><div class="as">Ekip hazırlanıyor</div><div class="ab"><i></i></div></div>';
+ a.innerHTML='<div class="ap"><div class="ad">ORVANE</div><div class="as">Hazırlanıyor</div><div class="ab"><i></i></div></div>';
  document.body.appendChild(a);var kapat=function(){if(!a.parentNode)return;a.classList.add('git');setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},500)};
  a.onclick=kapat;setTimeout(kapat,1900)}
 // Ayarlar › Görünüm sayfasının başına cam ayarları

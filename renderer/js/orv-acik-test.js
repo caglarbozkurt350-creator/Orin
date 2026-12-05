@@ -13,7 +13,8 @@
  window.__acikKontrast=function(kokler){var kotu=[];
   kokler.forEach(function(kok){if(!kok)return;[].forEach.call(kok.querySelectorAll('*'),function(el){
    var yazi=[].some.call(el.childNodes,function(n){return n.nodeType==3&&n.textContent.trim().length>0});if(!yazi)return;
-   if(!el.getClientRects().length)return;var cs=getComputedStyle(el);if(cs.visibility=='hidden')return;
+   if(!el.getClientRects().length||el.closest('[aria-hidden="true"]'))return; // süs simgesi (ekran okuyucuya kapalı) ölçülmez
+   var cs=getComputedStyle(el);if(cs.visibility=='hidden')return;
    var op=1,e=el;while(e&&e.nodeType==1){op*=parseFloat(getComputedStyle(e).opacity);e=e.parentElement}if(op<0.6)return; // devre dışı/soluk bırakılmış öğe
    if(cs.webkitTextFillColor&&/rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor))return; // degrade yazı
    var fg=rgba(cs.color);if(!fg||fg[3]==0)return;var bg=zemin(el);if(!bg)return;
@@ -22,11 +23,13 @@
   return kotu};
  window.__acikTest=function(){var R=[],bk=S.orvAcik,h=document.documentElement;function t(n,f,m){var ok=false,er='';try{ok=!!f()}catch(e){er=e.message}R.push({n:n,ok:ok,m:ok?'':(er||m||'beklenmeyen sonuç')})}
   t('Açık sıvı cam: varsayılan kapalı; kapalıyken sınıf yok',function(){if(bk===undefined){ORV.git0('anasayfa');return !h.classList.contains('orv-acik')}return true});
-  t('Açık sıvı cam: açınca yalnız Anasayfa açık, Bütçe koyu kalır',function(){S.orvAcik=true;ORV.git0('anasayfa');var a=h.classList.contains('orv-acik');ORV.git0('butce');var b=!h.classList.contains('orv-acik');ORV.git0('anasayfa');return a&&b&&h.classList.contains('orv-acik')});
+  t('Açık sıvı cam: açınca tüm sayfalar açık (Anasayfa ve Bütçe)',function(){S.orvAcik=true;ORV.git0('anasayfa');var a=h.classList.contains('orv-acik');ORV.git0('butce');var b=h.classList.contains('orv-acik');ORV.git0('anasayfa');return a&&b});
   t('Açık sıvı cam: zemin açık, yazı koyu, kart sahte cam',function(){var w=getComputedStyle(document.querySelector('.w')),c=document.querySelector('#ct .oa-card:nth-child(2)');return /radial-gradient/.test(w.backgroundImage)&&getComputedStyle(h).getPropertyValue('--yazi').trim()=='#14161c'&&(!c||getComputedStyle(c).backdropFilter=='none')});
-  t('Açık sıvı cam: Anasayfa, üst çubuk ve menüde okunmayan yazı yok (kontrast ≥ 4,5 / büyük yazı ≥ 3)',function(){var k=window.__acikKontrast([document.getElementById('ct'),document.querySelector('.mb'),document.getElementById('orvNav')]);if(k.length)throw new Error(k.length+' öğe: '+k.slice(0,12).join(' ; '));return true});
+  t('Açık sıvı cam: tüm sayfalarda, üst çubukta ve menüde okunmayan yazı yok (kontrast ≥ 4,5 / büyük yazı ≥ 3)',function(){var ids=[],hepsi=[];ORV.KAT.forEach(function(k){k.alt.forEach(function(a){if(ids.indexOf(a.id)<0)ids.push(a.id)})});
+   ids.forEach(function(id){try{ORV.git0(id)}catch(e){hepsi.push(id+': açılamadı');return}ORV.acikUygula();var k=window.__acikKontrast([document.getElementById('ct'),document.querySelector('.mb'),document.getElementById('orvNav')]);k.forEach(function(x){hepsi.push(id+' › '+x)})});
+   ORV.git0('anasayfa');window.__acikRapor=hepsi;if(hepsi.length)throw new Error(hepsi.length+' öğe: '+hepsi.slice(0,40).join(' ; '));return true});
   t('Açık sıvı cam: Ayarlar\'da deneysel anahtar var',function(){ORV.git0('ayarlar');var x=document.getElementById('ct').innerHTML;ORV.git0('anasayfa');return /Açık sıvı cam/.test(x)&&/Deneysel/.test(x)});
-  t('Açık sıvı cam: kapatınca sınıf kalkar, menü ve sayfadaki satır içi renkler eski hâline döner',function(){S.orvAcik=true;ORV.git0('anasayfa');var n=document.querySelectorAll('[data-acik-c],[data-acik-s],[data-acik-f]').length;S.orvAcik=false;ORV.acikUygula();return n>0&&!h.classList.contains('orv-acik')&&document.querySelectorAll('[data-acik-c],[data-acik-s],[data-acik-f]').length==0});
+  t('Açık sıvı cam: kapatınca sınıf kalkar, menü ve sayfadaki satır içi renkler eski hâline döner',function(){S.orvAcik=true;ORV.git0('anasayfa');var n=document.querySelectorAll('[data-acik-c],[data-acik-s],[data-acik-f],[data-acik-b]').length;S.orvAcik=false;ORV.acikUygula();return n>0&&!h.classList.contains('orv-acik')&&document.querySelectorAll('[data-acik-c],[data-acik-s],[data-acik-f],[data-acik-b]').length==0});
   if(bk===undefined)delete S.orvAcik;else S.orvAcik=bk;ORV.acikUygula();return R};
  (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){return x.concat(window.__acikTest())})}})();
  var sr=window.__smokeRoutes,sg=window.__smokeGo,bk0;

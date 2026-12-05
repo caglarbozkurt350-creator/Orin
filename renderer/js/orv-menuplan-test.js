@@ -39,7 +39,7 @@ window.__menuPlanTest=function(){var R=[];
    try{bulutUygula({id:'t-iz',tur:'izin',veri:{t:'yillik',b:g[0],s:g[1]}});bulutUygula({id:'t-iz2',tur:'izin',veri:{t:'uydurma',b:g[0]}});
     t('Telefon izni: iş günlerine yıllık izin işlenir, bilinmeyen tür yok sayılır',D[g[0]]=='yillik'&&D[g[1]]=='yillik',JSON.stringify([D[g[0]],D[g[1]]]))}
    finally{delete D[g[0]];delete D[g[1]];dayTypeChanged=dc}
-   t('Telefon özeti: yz bayrağı manuel modu bildirir',typeof bulutOzet!='function'||bulutOzet().zeka.yz===!yzKapali())})();
+   t('Telefon özeti: ekip alanı boş (eski telefon uygulaması uyumu)',typeof bulutOzet!='function'||(bulutOzet().ekip.gorev.length==0&&Object.keys(bulutOzet().ekip.sohbet).length==0))})();
  }finally{ORV.yenile=yen;if(mp0===undefined)delete a.mplan;else a.mplan=mp0;a.menu=JSON.parse(menu0);a.market=JSON.parse(mk0);MP.ui=JSON.parse(ui0)}
  return Promise.resolve(R)};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__menuPlanTest()}catch(e){y=Promise.resolve([{n:'Menü: test çöktü',ok:false,m:String(e&&e.message||e)}])}return y.then(function(y){return x.concat(y)})})}})();

@@ -59,5 +59,5 @@ html.orv.orv-acik .oa-card{background:rgba(255,255,255,.74);border-color:rgba(25
 html.orv.orv-acik .oa-card:first-child{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
 html.orv.orv-acik .mb,html.orv.orv-acik #orvNav{text-shadow:none}
 /* renkli dolgu üstündeki yazılar beyaz kalır */
-html.orv.orv-acik .oa-btn:not(.ghost),html.orv.orv-acik .oa-tab.on,html.orv.orv-acik .oa-chip.on,html.orv.orv-acik .orv-btn:not(.hayalet),html.orv.orv-acik .orv-chip.on,html.orv.orv-acik .bt.p,html.orv.orv-acik .bt.on{color:#fff}
+html.orv.orv-acik .oa-btn:not(.ghost),html.orv.orv-acik .oa-tab.on,html.orv.orv-acik .oa-chip.on,html.orv.orv-acik .orv-btn:not(.hayalet),html.orv.orv-acik .orv-chip.on{color:#fff}
 html.orv.orv-acik .oa-in{color-scheme:light}

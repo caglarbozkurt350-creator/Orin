@@ -102,7 +102,7 @@ function nav(a,p,g,noh){EDIT=null;closeCx();if(!noh){hist=hist.slice(0,hp+1);his
 if(a=='plan')loadNotes();if(a=='img'||(a=='home'&&p=='proje'))loadImages();render();save()}
 function back(){if(hp>0){hp--;var h=hist[hp];nav(h[0],h[1],h[2],true)}}
 function fwd(){if(hp<hist.length-1){hp++;var h=hist[hp];nav(h[0],h[1],h[2],true)}}
-function openArea(a){if(a=='home')nav('home','gun',sel);else if(a=='msg')nav('msg','haber','gel');else if(a=='cal')nav('cal','takvim');else if(a=='img')nav('img','gorsel','');else if(a=='plan')nav('plan','notlar','');else if(a=='team')nav('team','calisan',TM_SEL());else nav('set','huk')}
+function openArea(a){if(a=='home')nav('home','gun',sel);else if(a=='msg')nav('msg','haber','gel');else if(a=='cal')nav('cal','takvim');else if(a=='img')nav('img','gorsel','');else if(a=='plan')nav('plan','notlar','');else nav('set','huk')}
 function stepTab(d){openArea(AREAS[(AREAS.indexOf(area)+d+AREAS.length)%AREAS.length])}
 function stepSb(d){var a=[].slice.call(document.querySelectorAll('#sb .si[data-nav]')),i=a.findIndex(function(x){return x.classList.contains('on')});if(!a.length)return;a[(i+d+a.length)%a.length].click()}
 function togSb(){sbOn=!sbOn;render();save()}
@@ -135,7 +135,6 @@ h+=gh('izn','İzinler',1);if(op('izn'))h+=si('home','yil','','Yıllık İzinler'
 else if(area=='set'){h+=gh('set','Ayarlar');if(op('set'))h+=si('set','huk','','Hukuki Sorumluluk','l2','ti-scale')+si('set','kur','','Uygulama Kuralları','l2','ti-adjustments')+si('set','baglanti','','Google Sheets','l2','ti-table')+si('set','ice','','Geçmiş raporlar','l2','ti-file-import')+si('set','aktar','','Dışa aktar','l2','ti-file-export')+si('set','tema','','Görünüm','l2','ti-palette')}
 else if(area=='msg'){h+=gh('msg','Haberler');if(op('msg'))h+=si('msg','haber','gel',HN.gel,'l2','ti-bulb')+si('msg','haber','bil',HN.bil,'l2','ti-bell')+si('msg','haber','sir',HN.sir,'l2','ti-ship')}
 else if(area=='cal'){h+=gh('cal','Takvim');if(op('cal'))h+=si('cal','takvim','','Ay takvimi','l2','ti-calendar-month')+'<div class="si l2" onclick="cm(0)"><i class="ti ti-calendar-event"></i>Bugüne git</div>'}
-else if(area=='team'){h+=teamSb()}
 else if(area=='plan'){h+=gh('plan','Planlar');if(op('plan')){h+='<div class="si l2" onclick="newNote()"><i class="ti ti-plus"></i>Yeni not</div>'+gh('notl','Notlar',1);
 if(op('notl')){if(!N.length)h+='<div class="hn" style="padding:4px 8px 4px 32px">Henüz not yok</div>';N.slice().reverse().forEach(function(n){h+=siX('plan','notlar',n.id,ntitle(n)+(n.sv?'':' •'),'l3','ti-note','n',n.id)})}
 h+='<div class="hn" style="padding:10px 8px">'+(S.npath?'Not klasörü ayarlı':'Not klasörü ayarlanmadı')+'</div>'}}
@@ -143,13 +142,13 @@ else{h+=gh('img','Görseller');if(op('img')){h+=si('img','gorsel','','Tüm proje
 h+='<div class="hn" style="padding:10px 8px">'+(S.path?'Klasör ayarlı':'Klasör ayarlanmadı')+'</div>'}}
 return h}
 function titleOf(){var m={gun:'İş Raporu › İş Günleri › '+lab(arg||sel),proje:'İş Raporu › Projeler › '+arg,yeni:'İş Raporu › Projeler › Yeni proje',yil:'İş Raporu › İzinler › Yıllık İzinler',maz:'İş Raporu › İzinler › Mazeret İzinleri',ref:'İş Raporu › İzinler › Refakat İzinleri',huk:'Ayarlar › Hukuki Sorumluluk',kur:'Ayarlar › Uygulama Kuralları',ice:'Ayarlar › Geçmiş raporlar',baglanti:'Ayarlar › Google Sheets bağlantısı',aktar:'Dosya › Excel ve PDF olarak aktar',belge:'Yardım › Belgeler',tema:'Ayarlar › Görünüm',kisa:'Yardım › Klavye kısayolları',yenilik:'Yardım › Yenilikler',sorun:'Yardım › Sorun giderme ve sistem durumu'};
-if(area=='team')return teamTitle();if(area=='msg')return 'Haberler › '+HN[arg||'gel'];if(area=='cal')return 'Takvim › '+AY[calM]+' '+calY;if(area=='img')return 'Görseller'+(arg?' › '+arg:'');if(area=='plan'){var n=arg?nobj(arg):null;return 'Planlar'+(n?' › '+ntitle(n):'')}return m[pg]}
+if(area=='msg')return 'Haberler › '+HN[arg||'gel'];if(area=='cal')return 'Takvim › '+AY[calM]+' '+calY;if(area=='img')return 'Görseller'+(arg?' › '+arg:'');if(area=='plan'){var n=arg?nobj(arg):null;return 'Planlar'+(n?' › '+ntitle(n):'')}return m[pg]}
 function render(){AREAS.forEach(function(x){document.getElementById('r_'+x).className='rb'+(x==area?' on':'')});
 document.getElementById('rail').style.display=railOn?'flex':'none';
 document.getElementById('nsb').setAttribute('data-tip','Kenar çubuğunu '+(sbOn?'gizle':'göster')+'  Ctrl+Shift+S');
 var sb=document.getElementById('sb'),st=sb.scrollTop;sb.innerHTML=sbH();sb.style.display=sbOn?'block':'none';sb.scrollTop=st;
 document.getElementById('tl').textContent=titleOf();document.getElementById('tr').textContent='Sürüm '+INFO.version;
-var P2=(area=='home'||area=='set')?P[pg]:area=='team'?teamPage:area=='orv'?orvPage:area=='msg'?P.haber:area=='cal'?P.takvim:area=='plan'?P.notlar:P.gorsel;var CT=document.getElementById('ct');CT.className='ct'+(area=='team'?' tmc':'');CT.innerHTML=P2?P2():'';if(area=='team')teamAfter();
+var P2=(area=='home'||area=='set')?P[pg]:area=='orv'?orvPage:area=='msg'?P.haber:area=='cal'?P.takvim:area=='plan'?P.notlar:P.gorsel;var CT=document.getElementById('ct');CT.className='ct';CT.innerHTML=P2?P2():'';
 document.getElementById('nbk').className='nb'+(hp>0?'':' off');document.getElementById('nfw').className='nb'+(hp<hist.length-1?'':' off');banner();syncLabel()}
 
 // ---------- Notlar (.txt dosyaları) ----------

@@ -100,7 +100,6 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
 .orv-nav .orv-it .orv-sq svg{transform-origin:50% 50%}
 .orv-bdg{position:absolute;top:-6px;right:-7px;min-width:18px;height:18px;box-sizing:border-box;border-radius:9px;background:var(--kirmizi);color:#fff;font:700 10.5px var(--font-ana);display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #2a2a2e;z-index:1}
 .orv-nav.open .orv-it .orv-bdg{display:none}
-.orv-rb{min-width:20px;height:20px;border-radius:10px;background:var(--kirmizi);color:#fff;font:700 11px var(--font-ana);display:inline-flex;align-items:center;justify-content:center;padding:0 6px;box-sizing:border-box}
 .orv-sw{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 /* alt menü akordeonu */
 .orv-accw{display:flex;flex-direction:column;padding:2px 0 6px 46px;gap:2px;animation:orvAcc .32s ease;transform-origin:top center}
@@ -118,20 +117,8 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
 @keyframes orvFan{from{opacity:0;transform:translateX(-24px) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
 .orv-tipl{display:flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;white-space:nowrap;font:600 12.5px var(--font-ana);color:var(--yazi);background:rgba(48,48,52,.92);border:1px solid var(--cam-kenar);animation:orvTip .25s var(--ease-yay) backwards;pointer-events:none}
 @keyframes orvTip{from{opacity:0;transform:translateX(-8px) scale(.9)}to{opacity:1;transform:none}}
-/* alt blok: ekip durumu, zamanlanmış işler, otomatik daralt, profil */
+/* alt blok: zamanlanmış işler, profil */
 .orv-alt{flex:none;display:flex;flex-direction:column}
-.orv-mc{margin:6px 0;padding:12px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);transition:padding .4s,background .3s}
-.orv-nav.dock .orv-mc{padding:0;background:none;border-color:transparent;display:flex;justify-content:center}
-.orv-mc .stk{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #2c2c30;margin-left:-8px;background:#26262a}
-.orv-mc .stk:first-child{margin-left:0}
-.orv-mc .orv-foto{position:relative;width:46px;height:46px;border-radius:30%;background:#26262a;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(0,0,0,.35)}
-.orv-mc .orv-foto img{width:100%;height:100%;border-radius:30%;object-fit:cover;display:block}
-.orv-api{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
-.orv-api .s1{display:flex;justify-content:space-between;font-size:12px;color:var(--yazi2)}.orv-api .s1 b{color:var(--yazi);font-weight:600}
-.orv-api .bar08{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
-.orv-api .bar08 i{display:block;height:100%;border-radius:3px;transition:width .6s var(--ease-akis)}
-.orv-api .s2{font-size:11px;color:var(--yazi3)}
-.orv-api.uyari .s2{color:#f5a524;font-weight:600}
 .orv-prow{cursor:default;height:58px;border-top:1px solid rgba(255,255,255,.07);border-radius:0;margin-top:4px;width:100%;display:flex;align-items:center;gap:12px;padding:0 10px;box-sizing:border-box}
 .orv-nav.dock .orv-prow{justify-content:center;gap:0;padding:0}
 .orv-prow .orv-sq{overflow:visible;border-radius:50%;padding:2px;box-sizing:border-box}
@@ -150,19 +137,14 @@ html.orv.orv-gizli #orvEdge{display:flex}
 .ic-aile svg{animation:orvBeat 2.8s ease-in-out infinite}
 .orv-it:hover .ic-aile svg{animation:orvBeat .8s ease-in-out infinite}
 @keyframes orvBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(.96)}45%{transform:scale(1.1)}60%{transform:scale(1)}}
-.orv-it:hover .ic-gorev svg{transform:rotate(90deg) scale(1.08)}
-.orv-it:hover .ic-ekip svg{animation:orvNod .7s ease}
 @keyframes orvNod{0%,100%{transform:none}30%{transform:translateY(-3px)}60%{transform:translateY(1.5px)}}
 .ic-merkez svg{transform-origin:50% 12%;animation:orvBell 6s ease-in-out infinite}
 .orv-it:hover .ic-merkez svg{animation:orvBell .9s ease-in-out}
 @keyframes orvBell{0%,8%,100%{transform:none}1%{transform:rotate(16deg)}2.5%{transform:rotate(-14deg)}4%{transform:rotate(10deg)}5.5%{transform:rotate(-6deg)}7%{transform:rotate(3deg)}}
-.ic-izin svg{animation:orvSpin 14s linear infinite}
-.orv-it:hover .ic-izin svg{animation:orvSpin 2.2s linear infinite}
 .orv-it:hover .ic-date{animation:orvFlip .6s ease}
 @keyframes orvFlip{0%{transform:none}50%{transform:rotateX(70deg)}100%{transform:none}}
 .orv-it:hover .ic-zp svg{animation:orvTick .8s steps(4)}
 @keyframes orvTick{0%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-4deg)}100%{transform:none}}
-.ic-bell svg{transform-origin:50% 12%}
 
 /* zamanlanmış işler paneli (içeriği sonraki aşamada; kabuk yer tutar) */
 #orvZp{position:absolute;bottom:100px;width:470px;max-height:calc(100% - 160px);box-sizing:border-box;border-radius:24px;padding:18px;background:rgba(38,38,42,.95);z-index:40;display:none;flex-direction:column;gap:12px;animation:orvRise .35s var(--ease-akis)}

@@ -85,16 +85,12 @@ window.__bordroTest=function(){var R=[];
   IP.ui.duz='tB';var ipd=IP.sayfa();
   t('İlaç: düzeltme formu dolu gelir',/İlacı düzelt/.test(ipd)&&/value="Örnek B"/.test(ipd)&&/value="tok" selected/.test(ipd));
   t('İlaç: ekip üyesi adı geçmez',!/Iris/.test(ip));
-  // Pasif ekip (yapay zekâ kapalı): aynı adımda kurulur ve geri alınır
-  var yz0=S.yzAcik,ar0=arg,P={};
-  try{S.yzAcik=false;['anasayfa','butce','saglik','market','satinalma','evisleri','ekip'].forEach(function(id){try{P[id]=ORV.sayfalar[id].ciz('')}catch(e){P[id]='HATA '+e.message}});
-   S.yzAcik=true;P.butceAcik=ORV.sayfalar.butce.ciz('')}finally{arg=ar0;if(yz0===undefined)delete S.yzAcik;else S.yzAcik=yz0}
-  t('Pasif: Ailem sayfaları hatasız ve persona adı yok',['butce','saglik','market','satinalma','evisleri'].every(function(id){return P[id].indexOf('HATA')!==0&&!/b(Otto|Iris|Marco|Nerya|Mia|Remy|Sage)b/.test(P[id].replace(/<[^>]+>/g,' '))}),JSON.stringify(['butce','saglik','market','satinalma','evisleri'].map(function(id){var m=P[id].replace(/<[^>]+>/g,' ').match(/.{0,30}b(Otto|Iris|Marco|Nerya|Mia|Remy|Sage)b.{0,30}/);return id+':'+(m?m[0]:'')})));
-  t('Pasif: Anasayfa persona adı yok, "Ay özeti" var',P.anasayfa.indexOf('HATA')!==0&&/Ay özeti/.test(P.anasayfa)&&!/b(Otto|Sage)b/.test(P.anasayfa.replace(/<[^>]+>/g,' ')),(P.anasayfa.replace(/<[^>]+>/g,' ').match(/.{0,30}b(Otto|Sage)b.{0,30}/)||[''])[0]);
-  t('Pasif: avatar yerine işlev simgesi, yapay zekâ düğmeleri yok',!/<img class="oa-av/.test(P.butce)&&/oa-isl/.test(P.butce)&&(P.butce+P.saglik+P.market+P.satinalma+P.evisleri).indexOf('OA.hyAc(')<0&&String(P.butce+P.saglik+P.market+P.satinalma+P.evisleri));
-  t('Pasif: Ailem eylemleri nötr (Takvime ekle; Sağlık›İlaç Planı)',/Takvime ekle/.test(P.butce)&&P.saglik.indexOf("ORV.git0('ilac')")>=0&&!/’ya yaz/.test(P.butce));
-  t('Pasif: Ekip sade tablo, durum Kapalı, Hiyerarşi kalır',/oa-trow/.test(P.ekip)&&/Kapalı/.test(P.ekip)&&/Hiyerarşi/.test(P.ekip)&&!/oa-id /.test(P.ekip)&&!/Sesli sohbet/.test(P.ekip));
-  t('Pasif: yapay zekâ açıkken eski görünüm aynen döner',/Mia’ya yaz/.test(P.butceAcik)&&/Son hareketler · Otto/.test(P.butceAcik));
+  // 0.9.23: ekip kaldırıldı — Ailem ve Anasayfa'da çalışan izi kalmaz
+  var ar0=arg,P={};
+  try{['anasayfa','butce','saglik','market','satinalma','evisleri'].forEach(function(id){try{P[id]=ORV.sayfalar[id].ciz('')}catch(e){P[id]='HATA '+e.message}})}finally{arg=ar0}
+  t('Ekipsiz: Ailem sayfaları hatasız ve persona adı yok',['butce','saglik','market','satinalma','evisleri'].every(function(id){return P[id].indexOf('HATA')!==0&&!/b(Otto|Iris|Marco|Nerya|Mia|Remy|Sage)b/.test(P[id].replace(/<[^>]+>/g,' '))}),JSON.stringify(['butce','saglik','market','satinalma','evisleri'].map(function(id){var m=P[id].replace(/<[^>]+>/g,' ').match(/.{0,30}b(Otto|Iris|Marco|Nerya|Mia|Remy|Sage)b.{0,30}/);return id+':'+(m?m[0]:'')})));
+  t('Ekipsiz: Anasayfa persona adı yok, "Ay özeti" var',P.anasayfa.indexOf('HATA')!==0&&/Ay özeti/.test(P.anasayfa)&&!/b(Otto|Sage)b/.test(P.anasayfa.replace(/<[^>]+>/g,' ')),(P.anasayfa.replace(/<[^>]+>/g,' ').match(/.{0,30}b(Otto|Sage)b.{0,30}/)||[''])[0]);
+  t('Ekipsiz: avatar, çalışana yaz ve çalışan sayfası düğmesi yok; Sağlık›İlaç Planı var',function(){var h=P.butce+P.saglik+P.market+P.satinalma+P.evisleri+P.anasayfa;return !/<img class="oa-av/.test(h)&&h.indexOf('OA.hyAc(')<0&&!/’(y)?[ae] yaz|’ye ilet|’ya ilet| sayfası<\/button>/.test(h)&&h.indexOf("nav('team'")<0&&P.saglik.indexOf("ORV.git0('ilac')")>=0});
  }finally{S.bordro=b0;BR.ui=JSON.parse(u0);a.ilac=il0;a.ilacAl=al0;IP.ui=JSON.parse(ip0);if(!b0)delete S.bordro}
  return Promise.resolve(R)};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__bordroTest()}catch(e){y=Promise.resolve([{n:'Bordro: test çöktü',ok:false,m:String(e&&e.message||e)}])}return y.then(function(y){return x.concat(y)})})}})();
@@ -106,7 +102,3 @@ window.__bordroTest=function(){var R=[];
    S.bordro={aylar:[{ay:'2030-01',h:{tip:'NORMAL',lokasyon:'Örnek Fabrika',sicil:'X000',ad:'Örnek Kişi',pozisyon:'100',medeni:'Evli',cocuk:0,gorev:'Operatör',birim:250},v:v1,duz:{}},{ay:'2030-02',h:{tip:'NORMAL',lokasyon:'Örnek Fabrika',sicil:'X000',ad:'Örnek Kişi',pozisyon:'100',medeni:'Evli',cocuk:0,gorev:'Operatör',birim:250},v:v2,duz:{bes:1}}]};BR.ui={ay:'2030-02',duz:'',bas:false,er:'',ok:''}}
   else{var a=OA.st();a.ilac=[{id:'s1',eklendi:Date.now()-5*864e5,ad:'Örnek vitamin',miktar:'1 tablet',saat:'08:00',tekrar:'gun',actok:'tok'},{id:'s2',ad:'Örnek şurup',miktar:'5 ml',saat:'13:00',tekrar:'gun'},{id:'s3',ad:'Örnek damla',miktar:'2 damla',saat:'21:30',tekrar:'gun'}];a.ilacAl[OA.bugunKey()+'|s1']=Date.now()}
   try{ORV.zpTog(false)}catch(e){}ORV.git0(r[1]);return {}}catch(e){return {error:e.message}}}})();
-// Ekran görüntüleri: pasif ekip (yapay zekâ kapalı) — sonda 'geri' ayarı eski hâline getirir
-(function(){var sr=window.__smokeRoutes,sg=window.__smokeGo,yz0;window.__smokeRoutes=function(){return sr().concat([['orvpas','anasayfa',''],['orvpas','butce',''],['orvpas','ekip',''],['orvpas','geri','']])};
- window.__smokeGo=function(r){if(r[0]!='orvpas')return sg(r);try{if(r[1]=='geri'){if(yz0===undefined)delete S.yzAcik;else S.yzAcik=yz0;ORV.git0('anasayfa');return {}}
-  if(!('_y' in window.__smokeGo)){window.__smokeGo._y=1;yz0=S.yzAcik}S.yzAcik=false;try{ORV.zpTog(false)}catch(e){}ORV.git0(r[1]);return {}}catch(e){return {error:e.message}}}})();

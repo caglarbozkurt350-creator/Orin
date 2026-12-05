@@ -188,41 +188,11 @@ function mainTests() {
       const pi = ft.anaIstem(ft.anaBaglam());
       t('Ana sekme istemi uygulamanın kendi paketinden (gerçek veri dosyası yok)', /Sürüm: \d+\.\d+\.\d+/.test(pi) && !/durum\.json/i.test(pi), pi.slice(0, 200));
     }
-    // 0.7.14 geliştirme kipi: düzenleme yalnız çalışma klasöründe, gerçek veri ve kişisel dosya yasak, git push/merge yok
-    const ga = ab.argsOf({ mod: 'gelistir', koru: ['C:\\Users\\PC\\Documents\\Orin\\Veriler', 'C:\\k\\renderer\\js\\kisisel.js'] }, 'x.txt'), gj = ga.join(' ');
-    t('Geliştirme kipi: düzenleme yalnız çalışma klasöründe (acceptEdits), Edit genel izinli değil', ga[ga.indexOf('--permission-mode') + 1] === 'acceptEdits' && !ga.slice(ga.indexOf('--allowedTools'), ga.indexOf('--disallowedTools')).some(x => /^(Edit|Write)/.test(x)), gj);
-    t('Geliştirme kipi: gerçek veri ve kişisel dosya yasak', ga.includes('Read(//c/Users/PC/Documents/Orin/Veriler/**)') && ga.includes('Edit(//c/Users/PC/Documents/Orin/Veriler/**)') && ga.includes('Read(//c/k/renderer/js/kisisel.js)'), gj);
-    t('Geliştirme kipi: git push/merge ve yayın yasak, internet yok', ['Bash(git push:*)', 'Bash(git merge:*)', 'Bash(npx eas-cli:*)', 'WebFetch'].every(x => ga.slice(ga.indexOf('--disallowedTools')).includes(x)) && ga.includes('--strict-mcp-config'), gj);
-    const gl = require('./gelistir'), e1 = gl.emirYaz({ id: 'test1', kim: 'ada', kimAd: 'Ada', baslik: 'Deneme', metin: 'Bir düğme ekle', maddeler: ['a', 'b'] }), ej = gl.emirOku(e1.dosya), em = fs.readFileSync(e1.md, 'utf8');
-    t('İş emri Giden klasörüne .md + .json yazılır', /^is-emri-ada-\d{4}/.test(e1.dosya) && ej.durum === 'onaylandi' && /Giden/.test(e1.md) && /main dalına dokunma/.test(em) && /is_sonuc/.test(em) && /kisisel\.js/.test(em), e1.md);
-    let ge = null; try { gl.emirOku('..\\durum'); } catch (e) { ge = e; }
-    t('İş emri adı doğrulanır (klasör dışı okunmaz)', ge && /Geçersiz/.test(ge.message));
-    const tk1 = gl.testKarsilastir({ dusen: ['A', 'B'], gecen: 8, toplam: 10 }, { dusen: ['A', 'B'], gecen: 9, toplam: 11 }), tk2 = gl.testKarsilastir({ dusen: ['A'] }, { dusen: ['A', 'C'], gecen: 9, toplam: 11, hatalar: ['TEST C: x'] });
-    t('İş emri testi: yalnız yeni düşen testler hata sayılır (kişisel veri eksikliği değil)', tk1.ok && tk1.kisiselEksik === 2 && !tk2.ok && tk2.yeniHata.join() === 'C' && tk2.hatalar.length === 1, JSON.stringify([tk1, tk2]));
     const tx = tcmbAyikla('<Tarih_Date Tarih="12.11.2026"><Currency CrossOrder="0" Kod="USD" CurrencyCode="USD"><Unit>1</Unit><ForexBuying>41.1000</ForexBuying><ForexSelling>41.2000</ForexSelling></Currency><Currency CurrencyCode="EUR"><ForexBuying>47.5</ForexBuying><ForexSelling>47.6</ForexSelling></Currency></Tarih_Date>');
     const ex = ecbAyikla({ base: 'USD', date: '2026-11-11', rates: { TRY: 50, EUR: 0.9, GBP: 0.75 } });
     t('Yedek kur kaynağı (ECB) okunur', ex.kur.usd.satis === 50 && Math.abs(ex.kur.eur.satis - 55.5556) < 0.001 && ex.tarih === '11.11.2026' && /ECB/.test(ex.kaynak), JSON.stringify(ex));
     t('TCMB kur listesi okunur (dolar, euro)', tx.tarih === '12.11.2026' && tx.kur.usd.satis === 41.2 && tx.kur.eur.alis === 47.5 && !tx.kur.gbp, JSON.stringify(tx));
-    const am = ab.argsOf({ mcpDosya: 'C:/t/mcp.json' }, 'x.txt'), ad = ab.argsOf({}, 'x.txt'), hz = abonelikHazirla({ kim: 'sage', mcp: { mcpServers: { kotu: {} } }, mcpDosya: 'C:/kotu.json' });
-    t('Apify: MCP bağlantısı yalnız ana süreç verirse eklenir; arayüzün gönderdiği yapılandırma silinir', am.includes('--mcp-config') && am[am.indexOf('--mcp-config') + 1] === 'C:/t/mcp.json' && am.includes('mcp__apify') && am.includes('--strict-mcp-config') && !ad.includes('--mcp-config') && !hz.mcpDosya && !(hz.mcp && hz.mcp.mcpServers && hz.mcp.mcpServers.kotu), am.join(' '));
-    t('Apify: anahtar biçimi denetlenir', apify.gecerli('apify_api_' + 'A'.repeat(30)) && !apify.gecerli('sk-ant-123') && !apify.gecerli(''));
-    const gK = gizliKlasorler(), g1 = abonelikHazirla({ kim: 'otto', istem: 'Belgelerim Finans klasöründeki faturaları özetle' }), g2 = abonelikHazirla({ kim: 'otto', istem: 'Günlük piyasa takibi' }), g3 = abonelikHazirla({ kim: 'sage', istem: 'Belgelerim içindeki dosyaları oku' }), g4 = abonelikHazirla({ kim: 'iris', istem: 'Sağlık klasöründeki ölçümleri özetle' }), g5 = abonelikHazirla({ kim: 'otto', tur: 'sohbet', istem: 'Belgelerim' }), g6 = abonelikHazirla({ kim: 'iris', okuDizin: ['C:/x'], istem: 'merhaba' });
-    t('Gizli klasör: Finans Uzmanı görevde, klasörü anınca, internetsiz ve yalnız okuyarak ulaşır', g1.okuDizin && g1.okuDizin[0] === gK.finans.yol && g1.araclar === 'Read,Glob,Grep' && !g1.mcp && g1.gizliSonuc && g1.koruEk.indexOf(gK.saglik.yol) >= 0 && g1.koruEk.indexOf(gK.finans.yol) < 0, JSON.stringify(g1));
-    t('Gizli klasör: klasörü anmayan görevde ve sohbette sahibi de okuyamaz', !g2.okuDizin && g2.koruEk.length === 2 && !g5.okuDizin && g5.koruEk.length === 2, JSON.stringify([g2, g5]));
-    t('Gizli klasör: başka çalışan (Sage) ulaşamaz; Sağlık yalnız Sağlıklı Yaşam Koçu’nda', !g3.okuDizin && g3.koruEk.length === 2 && g4.okuDizin && g4.okuDizin[0] === gK.saglik.yol && g4.koruEk.indexOf(gK.finans.yol) >= 0, JSON.stringify([g3, g4]));
-    t('Gizli klasör: arayüz okuma izni gönderemez', !g6.okuDizin && g6.koruEk.length === 2);
-    const ga2 = ab.argsOf({ okuDizin: ['C:\\Users\\PC\\Documents\\Orin\\Belgelerim\\Finans'], koruEk: ['C:\\Users\\PC\\Documents\\Orin\\Belgelerim\\Sağlık'], araclar: 'Read,Glob,Grep' }, 'x.txt'), gj2 = ga2.join(' ');
-    t('Gizli klasör: Claude Code bayrakları (yalnız okuma izni, diğer klasöre yasak, yazma aracı yok)', ga2.includes('--add-dir') && ga2.includes('Read(//c/Users/PC/Documents/Orin/Belgelerim/Finans/**)') && ga2.includes('Read(//c/Users/PC/Documents/Orin/Belgelerim/Sağlık/**)') && ga2[ga2.indexOf('--tools') + 1] === 'Read,Glob,Grep', gj2);
-    t('İş emri durumu güncellenir', gl.emirGuncelle(e1.dosya, { durum: 'inceleme', dal: 'is-emri/ada-x' }).durum === 'inceleme' && gl.emirler().some(x => x.id === 'test1' && x.dal === 'is-emri/ada-x'));
   } catch (e) { t('Ana süreç testleri', false, e.stack); }
-  // 0.7.20 (Ada): atomik yazım ve bozuk dosya yedeği
-  try {
-    const zk = require('./zeka')._test, d = path.join(DATA(), 'ada-k'); fs.mkdirSync(d, { recursive: true });
-    const f = path.join(d, 'h.json'); zk.yazJ(f, { a: 1 });
-    t('Harcama dosyası atomik yazılır (geçici dosya kalmaz)', zk.okuJ(f, null).a === 1 && !fs.existsSync(f + '.tmp'));
-    fs.writeFileSync(f, '{bozuk'); const v = zk.okuJ(f, 'yok');
-    t('Bozuk harcama dosyası sessizce silinmez, yedeği alınır', v === 'yok' && fs.readdirSync(d).some(x => /^h\.json\.bozuk-\d+$/.test(x)), fs.readdirSync(d).join(','));
-  } catch (e) { t('Atomik yazım testleri', false, e.stack); }
   try { fs.unlinkSync(LOC()); } catch (e) {}
   KONUM_OK = bkK; DWARN = bkW;
   return R;
@@ -280,11 +250,6 @@ async function pbTests() {
 // ---- IPC ----
 const ipcHandlers = {}; { const h = ipcMain.handle.bind(ipcMain); ipcMain.handle = (ch, fn) => { ipcHandlers[ch] = fn; return h(ch, fn); }; }
 const wrap = fn => async (e, a) => { try { return { ok: true, v: await fn(a, e) }; } catch (err) { return { ok: false, err: err.message }; } };
-// Manuel mod: yapay zekâ varsayılan KAPALI (smoke'ta açık, eski testler değişmesin). Ayar userData/yz.json'da; arayüz 'yz:ayar' ile bildirir.
-const YZ_FILE = () => path.join(app.getPath('userData'), 'yz.json');
-let YZ_ACIK = null;
-function yzAcik() { if (YZ_ACIK === null) { const c = readJSON(YZ_FILE(), null); YZ_ACIK = c && typeof c.acik === 'boolean' ? c.acik : !!SMOKE; } return YZ_ACIK; }
-const yzGerek = fn => (a, e) => { if (!yzAcik()) throw new Error('Yapay zekâ kapalı (Merkez › Ayarlar › Yapay zekâ)'); return fn(a, e); };
 // 0.8.3: Bordro ilk içe aktarma — yalnız Belgeler\Orin\Bordro-gecici\bordro.json okunur (smoke'ta okunmaz)
 // 0.9.7: Belgeler\Orin\İçe Aktar\*.json — bakiye, cep harçlığı ayarı ve banka/harcama kayıtları bir kez işlenir, sonra İşlendi'ye taşınır
 const ICE = () => path.join(app.getPath('documents'), 'Orin', 'İçe Aktar');
@@ -299,10 +264,6 @@ ipcMain.handle('bordro:sec', async (e, yol) => {
   return { klasor: path.dirname(f), ad: path.basename(f), metin: fs.readFileSync(f, 'utf8') };
 });
 ipcMain.handle('bordro:oku', () => { if (SMOKE) return null; try { const p = path.join(app.getPath('documents'), 'Orin', 'Bordro-gecici', 'bordro.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; } catch (e) { return null; } });
-ipcMain.handle('yz:durum', wrap(() => ({ acik: yzAcik() })));
-ipcMain.handle('yz:ayar', wrap(o => { YZ_ACIK = !!(o && o.acik); if (!SMOKE) fs.writeFileSync(YZ_FILE(), JSON.stringify({ acik: YZ_ACIK })); return { acik: YZ_ACIK }; }));
-// Yalnız smoke: korumayı test etmek için kanalı yapay zekâ kapalıymış gibi çağırır. Koruma eşzamanlı attığından bayrak aynı adımda geri alınır, paralel testler etkilenmez.
-if (SMOKE) ipcMain.handle('yz:dene', (e, ch) => { const h = ipcHandlers[ch]; if (!h) return { ok: false, err: 'kanal yok' }; const eski = YZ_ACIK; YZ_ACIK = false; let p; try { p = h(e, {}); } finally { YZ_ACIK = eski; } return p; });
 ipcMain.on('state:load', e => { const f = STATE_FILE(); e.returnValue = f ? readJSON(f, null) : null; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet
 function stateKaydet(v) { const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; try { writeJSON(f, v); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
@@ -474,78 +435,14 @@ ipcMain.handle('bulut:pull', wrap(s => bulut.pull(s)));
 ipcMain.handle('bulut:push', wrap(v => bulut.push(v)));
 ipcMain.handle('bulut:aileYayin', wrap(o => bulut.aileYayin(o)));
 ipcMain.handle('bulut:ailePull', wrap(s => bulut.ailePull(s)));
-// Yapay zekâ çalışanları (Claude API)
-const zeka = require('./zeka');
-ipcMain.handle('zeka:status', wrap(() => zeka.status()));
-ipcMain.handle('zeka:setKey', wrap(k => zeka.setKey(k)));
-ipcMain.handle('zeka:clearKey', wrap(() => zeka.clearKey()));
-ipcMain.handle('zeka:setBudget', wrap(b => zeka.setBudget(b)));
-ipcMain.handle('zeka:sor', wrap(yzGerek(o => zeka.sor(o))));
-// Gelen kutusu: Claude Code Belgeler\Orin\Gelen\*.json bırakır (çalışana mesaj / gelişim talebi); uygulama iletir, dosya İşlenen'e taşınır
-const GELEN = () => path.join(SMOKE ? DATA() : app.getPath('documents'), 'Orin', 'Gelen');
-ipcMain.handle('gelen:al', wrap(() => {
-  const d = GELEN(), out = []; if (!fs.existsSync(d)) return out;
-  for (const f of fs.readdirSync(d).filter(x => /\.json$/i.test(x)).sort()) {
-    const p = path.join(d, f);
-    try { if (Date.now() - fs.statSync(p).mtimeMs < 2000) continue; } catch (e) { continue; } // hâlâ yazılıyor olabilir
-    try { const j = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')); (Array.isArray(j) ? j : [j]).forEach(x => { if (x && typeof x === 'object') out.push(Object.assign({}, x, { _dosya: f })); }); }
-    catch (e) {
-      // 0.7.20 (Ada): yeni dosya yarım yazılmış olabilir → ilk 30 sn bozuk sayılmaz, sonraki turda yeniden okunur
-      try { if (Date.now() - fs.statSync(p).mtimeMs < 30000) continue; } catch (er) { continue; }
-      out.push({ tur: 'hata', dosya: f, hata: e.message }); try { fs.mkdirSync(path.join(d, 'Hatalı'), { recursive: true }); fs.renameSync(p, path.join(d, 'Hatalı', f)); } catch (er) {} }
-  }
-  return out;
-}));
-// 0.7.20 (Ada): {tamam:[...], hatali:[...]} — işlenemeyen öğe içeren dosya İşlenen'e değil Hatalı'ya gider (eski biçim: dizi = tamam)
-ipcMain.handle('gelen:tamam', wrap(a => {
-  const d = GELEN(), o = Array.isArray(a) ? { tamam: a, hatali: [] } : (a || {}), hatali = new Set(o.hatali || []); let n = 0;
-  const tasi = (liste, klasor) => { const hedef = path.join(d, klasor); fs.mkdirSync(hedef, { recursive: true }); [...new Set(liste)].forEach(f => { if (!/^[^\\/:*?"<>|]+\.json$/i.test(f)) return; try { fs.renameSync(path.join(d, f), path.join(hedef, f)); n++; } catch (e) {} }); };
-  tasi((o.tamam || []).filter(f => !hatali.has(f)), 'İşlenen'); if (hatali.size) tasi([...hatali], 'Hatalı'); return n;
-}));
-// Ofis oyunu (Unity) özeti: oyun YALNIZ bu dosyayı okur (durum.json'u değil); atomik yazım
-const OFIS_OZET = () => path.join(SMOKE ? DATA() : app.getPath('documents'), 'Orin', 'Veriler', 'ofis-ozet.json');
-ipcMain.handle('ofis:yaz', wrap(v => { if (!v || typeof v !== 'object') throw new Error('Geçersiz özet'); const f = OFIS_OZET(); writeJSON(f, v); return f; }));
-ipcMain.handle('ofis:oku', wrap(() => readJSON(OFIS_OZET(), null)));
-// Ada'nın soracağı geliştirme fikirleri: GitHub main'deki güncel liste, yoksa uygulamayla gelen
-ipcMain.handle('fikir:liste', wrap(async () => { if (!SMOKE) { try { const r = await fetch('https://raw.githubusercontent.com/caglarbozkurt350-creator/Orin/main/fikirler.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(6000) }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.fikirler)) return { kaynak: 'github', fikirler: j.fikirler }; } } catch (e) {} } return { kaynak: 'yerel', fikirler: readJSON(path.join(__dirname, 'fikirler.json'), { fikirler: [] }).fikirler }; }));
 // Claude aboneliği (Claude Code CLI, headless): ağır işler abonelikte
 const abonelik = require('./abonelik');
 abonelik.init(DATA(), app.getPath('documents'));
 ipcMain.handle('abonelik:status', wrap(() => abonelik.status()));
 ipcMain.handle('abonelik:ayar', wrap(a => abonelik.setAyar(a)));
-ipcMain.handle('abonelik:isler', wrap(() => abonelik.isler()));
-ipcMain.handle('abonelik:test', wrap(() => SMOKE ? abonelik.status() : abonelik.test()));
-ipcMain.handle('abonelik:calistir', wrap(yzGerek(o => { if (SMOKE) throw new Error('Testte abonelik çalıştırılmaz'); const h = abonelikHazirla(o); return abonelik.calistirIzle(h).then(r => { if (h.gizliSonuc) r.gizli = true; return r; }); })));
-// Arayüz MCP yapılandırması gönderemez; Apify bağlantısını yalnız ana süreç, izinli çalışanın görevine ekler
-function abonelikHazirla(o) { o = Object.assign({}, o || {}); delete o.mcp; delete o.mcpDosya; delete o.okuDizin; delete o.koruEk; delete o.gizliSonuc; if (!o.mod && o.tur !== 'sohbet' && o.tur !== 'toplanti' && apify.izinli(o.kim)) o.mcp = apify.mcp();
-  // Gizli klasörler: yalnız sahibi, yalnız görevde, görev metni klasörü anıyorsa ve internetsiz okur; herkes için diğer durumlarda yasak
-  const K = gizliKlasorler(), sahip = Object.keys(K).filter(k => K[k].kim === o.kim && !o.mod && o.tur !== 'sohbet' && o.tur !== 'toplanti' && K[k].anahtar.test(String(o.istem || '')));
-  if (sahip.length) { o.okuDizin = sahip.map(k => K[k].yol); o.araclar = 'Read,Glob,Grep'; delete o.mcp; o.gizliSonuc = true; }
-  o.koruEk = Object.keys(K).filter(k => sahip.indexOf(k) < 0).map(k => K[k].yol); return o; }
-// Gizli klasör sahipleri (Çağlar'ın kararı, 2026-11-12): içerik arşivlenmez, kopyalanmaz, taşınmaz; telefona ve toplantıya gitmez
-function gizliKlasorler() { const b = path.join(SMOKE ? DATA() : app.getPath('documents'), 'Orin', 'Belgelerim'); return { finans: { yol: path.join(b, 'Finans'), kim: 'otto', unvan: 'Finans Uzmanı', anahtar: /belgelerim|finans klas|gizli klas/i }, saglik: { yol: path.join(b, 'Sağlık'), kim: 'iris', unvan: 'Sağlıklı Yaşam Koçu', anahtar: /belgelerim|sağlık klas|saglik klas|gizli klas/i } }; }
-ipcMain.handle('gizli:klasorler', wrap(() => { const K = gizliKlasorler(), r = {}; Object.keys(K).forEach(k => { r[k] = { kim: K[k].kim, unvan: K[k].unvan, yol: K[k].yol, var: fs.existsSync(K[k].yol) }; }); return r; }));
-const apify = require('./apify');
-apify.init(DATA());
-ipcMain.handle('apify:durum', wrap(() => apify.durum()));
-ipcMain.handle('apify:kaydet', wrap(t => apify.kaydet(t)));
-ipcMain.handle('apify:sil', wrap(() => apify.sil()));
-ipcMain.handle('apify:calisanlar', wrap(yzGerek(L => apify.calisanlar(L))));
-ipcMain.handle('apify:test', wrap(async () => { if (SMOKE) throw new Error('Testte Apify çalıştırılmaz'); const m = apify.mcp(); if (!m) throw new Error('Apify anahtarı kayıtlı değil');
-  try { const r = await abonelik.calistir({ test: true, kim: 'sage', mcp: m, araclar: '', model: 'haiku', maxTur: 6, zamanAsimiMs: 180000, sistem: 'Orvane Apify bağlantı denemesi. Yalnız Apify araçlarını kullan. Hiçbir aktörü ÇALIŞTIRMA; yalnız ara. Kısa yaz.', istem: 'Apify aktör arama aracıyla "instagram" aktörlerini ara ve ilk 3 aktörün adını tek satırda yaz.' });
-    return apify.testKaydet({ ok: r.tur >= 2 && !!String(r.metin).trim(), ts: Date.now(), metin: String(r.metin).slice(0, 300), adim: r.tur, hata: r.tur >= 2 ? '' : 'Apify aracı kullanılmadı' }); }
-  catch (e) { return apify.testKaydet({ ok: false, ts: Date.now(), hata: String(e.message).slice(0, 300) }); } }));
-// İş emirleri (0.7.14): onaylı iş isteği → Belgeler\Orin\Giden; tam otomatik kipte Claude Code ayrı git dalında yapar (main'e dokunmaz)
-const gelistir = require('./gelistir');
-gelistir.init(SMOKE ? DATA() : app.getPath('documents'), abonelik, kay => [dataDir(), DATA(), path.join(app.getPath('documents'), 'Orin', 'Veriler'), path.join(app.getPath('documents'), 'Orin', 'Belgelerim'), kay && path.join(kay, 'renderer', 'js', 'kisisel.js')].filter(Boolean));
-ipcMain.handle('isemri:yaz', wrap(o => gelistir.emirYaz(o)));
-ipcMain.handle('isemri:liste', wrap(() => gelistir.emirler()));
-ipcMain.handle('isemri:durum', wrap(() => gelistir.durum()));
-ipcMain.handle('isemri:gelistir', wrap(yzGerek(o => { if (SMOKE) throw new Error('Testte geliştirme çalıştırılmaz'); return gelistir.gelistir(o); })));
 // 0.9.11 · Geliştirme fikirleri + Claude Design (tek düğme; telefondan gelen istek de buraya düşer)
 const fikirTasarim = require('./fikir-tasarim');
 fikirTasarim.init(SMOKE ? DATA() : app.getPath('documents'), abonelik, kay => [dataDir(), DATA(), path.join(app.getPath('documents'), 'Orin', 'Veriler'), path.join(app.getPath('documents'), 'Orin', 'Belgelerim'), kay && path.join(kay, 'renderer', 'js', 'kisisel.js')].filter(Boolean));
-ipcMain.handle('fikirTasarim:baslat', wrap(yzGerek(o => { if (SMOKE) throw new Error('Testte abonelik çalıştırılmaz'); return fikirTasarim.calistir(o); })));
 ipcMain.handle('fikirTasarim:hazirla', wrap(o => fikirTasarim.hazirla(o).then(h => ({ ad: h.ad, md: h.md }))));
 ipcMain.handle('fikirTasarim:durum', wrap(() => fikirTasarim.durum()));
 // 0.9.19 · Anasayfa düğmesi: Claude Code masaüstünde Orvane ana sekmesi açılır, istem panoya kopyalanır (smoke: pano ve açma taklit, gerçek uygulama açılmaz)
@@ -554,24 +451,6 @@ ipcMain.handle('fikirTasarim:anaSekme', wrap(() => fikirTasarim.anaSekmeAc({ lin
   pano: m => { if (SMOKE) ANA_TAKLIT = Object.assign({}, ANA_TAKLIT, { pano: m }); else require('electron').clipboard.writeText(m); },
   ac: u => { if (SMOKE) { ANA_TAKLIT = Object.assign({}, ANA_TAKLIT, { ac: u }); return null; } return shell.openExternal(u); } })));
 ipcMain.handle('fikirTasarim:kopyala', wrap(ad => { require('electron').clipboard.writeText(fikirTasarim.istemOku(ad)); if (!SMOKE) shell.openExternal('https://claude.ai/new'); return true; }));
-// Jarvis (0.7.14): Jarvis projesinin giden/ klasöründeki prompt taslakları (yalnız okuma; şirkete yalnız Çağlar'ın düğmesiyle gider)
-const JARVIS_DIR = () => path.join(app.getPath('documents'), 'Cloude Dosyaları', 'Jarvis');
-const JARVIS = () => path.join(JARVIS_DIR(), 'giden');
-// Jarvis planlama sohbeti (0.7.15): Çağlar'ın aboneliğinde, Jarvis klasöründe, Jarvis'in kendi kurallarıyla; yalnız okuma
-function jarvisSistem() {
-  const oku = f => { try { return fs.readFileSync(path.join(JARVIS_DIR(), f), 'utf8'); } catch (e) { return ''; } };
-  return oku('CLAUDE.md') + '\n\n## Çağlar hakkında bildiklerin (hafiza/caglar.md)\n' + oku(path.join('hafiza', 'caglar.md')).slice(0, 6000) + '\n\n## Olgunlaşan fikirler (hafiza/fikirler.md)\n' + oku(path.join('hafiza', 'fikirler.md')).slice(0, 4000) +
-    '\n\n## Bu ortam: Orvane › Jarvis sayfası (planlama sohbeti)\n- Çağlar seninle Orvane masaüstündeki Jarvis sayfasından yazışıyor. Kısa, net, Türkçe cevap ver; her seferinde tek soru.\n' +
-    '- Bu sohbette token tahmini/onayı isteme: Orvane her cevabı abonelik sayacında tutuyor ve Çağlar ekranda görüyor.\n- Dosya değiştiremezsin, kaydedemezsin, gönderemezsin (yalnız Read/Glob/Grep). Kayıt ve gönderimi Çağlar sayfadaki düğmelerle yapar: "Prompt oluştur" → "Şirkete gönder" (yalnız CEO Orin\'e).\n' +
-    '- Orvane verisi (durum.json) büyüktür; tamamını okuma. Gerekirse Grep ile küçük parça ara.';
-}
-function jarvisIstem(o) {
-  const G = (o.gecmis || []).slice(-24).map(m => (m.r === 'ben' ? 'Çağlar' : 'Jarvis') + ': ' + String(m.t || '').slice(0, 4000)).join('\n\n');
-  if (o.mod === 'prompt') return 'Aşağıda Çağlar’la planlama sohbetimiz var.\n\n' + G + '\n\nGörev: Aramızda KARARLAŞTIRILAN konuyu CEO Orin’e gidecek net bir iş promptuna çevir. Ölçütler: Amaç (neden) · Kapsam (ne dahil, ne değil) · Beklenen çıktı (biçim, uzunluk, süre) · Ölçüt (iyi iş neye benzer) · Kısıtlar (veri güvenliği, abonelik öncelikli düşük maliyet, sade görünüm, önceki sürümü koruma, her yayın onaylı) · Kime rapor verilecek ve hangi çalışana verilmesi gerektiği önerisi. İlk satır kısa bir başlık olsun ("# Başlık"). Yalnız promptu yaz; açıklama, soru ya da "Çağlar’dan" öneki yazma. Karar verilmemiş bir nokta varsa promptun sonunda "Açık nokta:" diye tek satırla belirt.';
-  return (G ? 'Sohbetin şimdiye kadarki kısmı:\n\n' + G + '\n\n' : '') + 'Çağlar’ın son mesajı: ' + String(o.mesaj || '') + '\n\nJarvis olarak cevap ver (başına adını yazma).';
-}
-ipcMain.handle('jarvis:sor', wrap(o => { if (!yzAcik()) throw new Error('Yapay zekâ kapalı (Merkez › Ayarlar › Yapay zekâ)'); if (SMOKE) throw new Error('Testte Jarvis çalıştırılmaz'); if (!fs.existsSync(JARVIS_DIR())) throw new Error('Jarvis klasörü bulunamadı: ' + JARVIS_DIR());
-  return abonelik.calistirIzle({ koruEk: Object.values(gizliKlasorler()).map(x => x.yol), kim: 'jarvis', tur: 'sohbet', mod: 'jarvis', cwd: JARVIS_DIR(), sistemTam: true, araclar: 'Read,Glob,Grep', maxTur: 8, model: (o && o.model) || 'sonnet', zamanAsimiMs: 240000, sistem: jarvisSistem(), istem: jarvisIstem(o || {}) }); }));
 // Piyasa (0.7.18): TCMB günlük resmî döviz kurları (anahtarsız, herkese açık XML); gün içinde önbellekten
 function tcmbAyikla(xml) { const tarih = (String(xml).match(/Tarih="([\d.]+)"/) || [])[1] || '', kur = {};
   ['USD', 'EUR', 'GBP'].forEach(k => { const b = String(xml).match(new RegExp('CurrencyCode="' + k + '"[\\s\\S]*?</Currency>')); if (!b) return; const al = (b[0].match(/<ForexBuying>([\d.]+)</) || [])[1], sat = (b[0].match(/<ForexSelling>([\d.]+)</) || [])[1]; if (sat) kur[k.toLowerCase()] = { alis: +al || null, satis: +sat }; });
@@ -624,16 +503,6 @@ ipcMain.handle('piyasa:alimgucu', wrap(async o => { if (SMOKE) throw new Error('
 function ecbAyikla(j) { const t = j && j.rates && +j.rates.TRY; if (!t) throw new Error('ECB kur listesi okunamadı'); const kur = { usd: { alis: null, satis: Math.round(t * 10000) / 10000 } };
   if (j.rates.EUR) kur.eur = { alis: null, satis: Math.round(t / j.rates.EUR * 10000) / 10000 }; if (j.rates.GBP) kur.gbp = { alis: null, satis: Math.round(t / j.rates.GBP * 10000) / 10000 };
   const d = String(j.date || ''); return { tarih: d.split('-').reverse().join('.'), kur, kaynak: 'ECB (Frankfurter)', alindi: Date.now() }; }
-// Toplantı kayıtları (0.7.16): Belgeler\Orin\Toplantılar\<ad>.md — kişisel veri dosyasına dokunmadan okunabilsin
-const TOPLANTI_DIR = () => path.join(SMOKE ? DATA() : app.getPath('documents'), 'Orin', 'Toplantılar');
-ipcMain.handle('toplanti:kaydet', wrap(o => { const ad = String(o && o.ad || ''); if (!/^[\w.-]{5,90}\.md$/.test(ad)) throw new Error('Geçersiz toplantı dosya adı'); fs.mkdirSync(TOPLANTI_DIR(), { recursive: true });
-  const f = path.join(TOPLANTI_DIR(), ad), tmp = f + '.tmp'; fs.writeFileSync(tmp, String(o.md || ''), 'utf8'); fs.renameSync(tmp, f); return f; }));
-// Şirkete giden iş dosyası: Jarvis\giden\YYYY-MM-DD-orin-<konu>.md
-function jarvisDosyaAdi(metin, d) { d = d || new Date(); const p = n => String(n).padStart(2, '0'), bas = String(metin || '').split(/\r?\n/).find(x => x.trim()) || 'is', konu = bas.replace(/^#+\s*/, '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'is';
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '-orin-' + konu + '.md'; }
-ipcMain.handle('jarvis:kaydet', wrap(o => { const t = String(o && o.metin || '').trim(); if (!t) throw new Error('Boş iş dosyası'); const d = SMOKE ? path.join(DATA(), 'jarvis-giden') : JARVIS(); fs.mkdirSync(d, { recursive: true });
-  const f = path.join(d, jarvisDosyaAdi(t)); fs.writeFileSync(f, '<!-- Orvane › Jarvis sayfasından şirkete (CEO Orin) gönderildi: ' + new Date().toLocaleString('tr-TR') + ' -->\n' + t + '\n', 'utf8'); return f; }));
-ipcMain.handle('jarvis:taslaklar', wrap(() => { if (SMOKE) return []; const d = JARVIS(); if (!fs.existsSync(d)) return []; return fs.readdirSync(d).filter(f => /\.md$/i.test(f)).map(f => { const p = path.join(d, f), st = fs.statSync(p); return { ad: f, ts: st.mtimeMs, metin: st.size < 60000 ? fs.readFileSync(p, 'utf8') : '' }; }).sort((a, b) => b.ts - a.ts).slice(0, 15); }));
 ipcMain.handle('sheets:config', wrap(p => sheets.setConfig(p)));
 ipcMain.handle('sheets:login', wrap(() => sheets.login()));
 ipcMain.handle('sheets:cancel', wrap(() => sheets.cancel()));

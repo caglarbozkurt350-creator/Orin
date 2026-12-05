@@ -1,22 +1,12 @@
 // Orvane 0.6.0 · Telefon eşitlemesi: telefondan gelen olayları işler, güncel özeti telefona yayınlar.
-// Olay kuralları telefondaki mobil/src/lib/ekip.ts → uygula() ile aynıdır; birini değiştirirken ötekini de güncelle.
+// Olay kuralları telefondaki uygula() ile aynıdır; birini değiştirirken ötekini de güncelle. (0.9.23: ekip olayları kaldırıldı)
 var BL={st:null,busy:false,yayin:''};
 function BLS(){if(!S.bulut)S.bulut={olaySira:0};return S.bulut}
 
 // ---------- Olayı uygula ----------
-function bulutUygula(e){var v=e.veri||{},T=TMS();
-function psh(kim,m){var a=tmChat(kim);if(a.some(function(x){return x.id==m.id}))return;tmPush(kim,m)}
-if(e.tur=='mesaj')psh(v.kim,{id:e.id,r:'ben',t:v.t,ts:e.ts,tur:v.mod=='not'?'not':v.mod=='ses'?'ses':'mesaj',bek:v.bek?1:undefined,kaynak:'telefon'});
-else if(e.tur=='cevap')psh(v.kim,{id:e.id,r:'o',t:v.t,ts:e.ts,qr:v.qr,kaynak:'telefon'});
-else if(e.tur=='gorev'){if(T.gorev.some(function(g){return g.id==v.id}))return;var c=tm(v.kim)||{ad:v.ad||v.kim};
-T.gorev.push({id:v.id,kim:v.kim,metin:v.metin,onc:v.onc||'normal',son:v.son||'',durum:'acik',bilgi:!!v.bilgi,yol:'dogrudan',ts:e.ts,kaynak:'telefon'});
-psh(v.kim,{id:e.id+'s',r:'sys',t:'Çağlar doğrudan görev verdi'+(v.onc=='acil'?' (acil)':'')+': '+v.metin+(v.son?' · son tarih '+v.son:''),ts:e.ts});
-if(v.bilgi&&v.kim!='orin')psh('orin',{id:e.id+'b',r:'sys',t:bilgiNotu(c.ad),ts:e.ts})}
-else if(e.tur=='gorev_durum'){var g=T.gorev.filter(function(x){return x.id==v.id})[0];if(g){g.durum=v.durum;g.bts=v.durum=='bitti'?e.ts:null}}
-else if(e.tur=='gelisim'){if(T.gel.some(function(x){return x.id==v.id}))return;var o={id:v.id,kim:v.kim,tur:v.gtur,ad:v.ad||'',metin:v.metin||'',asama:'ik',kimden:v.kimden||'cagla',ts:e.ts};if(v.kimden=='nika'){o.ik={ts:e.ts,ok:1};o.asama=tmGelSonraki(o)}T.gel.push(o)}
-else if(e.tur=='gelisim_karar'){var x=T.gel.filter(function(y){return y.id==v.id})[0];if(!x||x.asama!=v.asama)return;
-if(v.asama=='ik'){x.ik={ts:e.ts,ok:v.ok?1:0};x.asama=v.ok?tmGelSonraki(x):'red'}else if(v.asama=='orin'){x.orin={ts:e.ts,ok:v.ok?1:0,kim:'cagla'};x.asama=v.ok?'ceo':'red'}else{x.ceo={ts:e.ts,ok:v.ok?1:0};x.asama=v.ok?'tamam':'red';if(v.ok)tmGelApply(x)}}
-else if(e.tur=='kayit'){var k=v.k;if(!k||!v.kod||!v.dk)return;var en={k:String(v.kod),i:String(v.is||''),d:+v.dk,st:1,u:uid(),src:'telefon',pid:e.id};
+// 0.9.23: ekip kaldırıldı; telefondan gelen eski ekip olayları (mesaj, cevap, gorev, gorev_durum, gelisim, gelisim_karar) yok sayılır.
+function bulutUygula(e){var v=e.veri||{};
+if(e.tur=='kayit'){var k=v.k;if(!k||!v.kod||!v.dk)return;var en={k:String(v.kod),i:String(v.is||''),d:+v.dk,st:1,u:uid(),src:'telefon',pid:e.id};
 if((E[k]||[]).some(function(z){return z.pid==e.id}))return;(E[k]=E[k]||[]).push(en);entryAdded(k,en)}
 else if(e.tur=='izin'){var tur=v.t;if(!v.b||!tur||!IZL[tur])return;var d=pk(v.b),son=pk(v.s||v.b),n=0;if(isNaN(d)||isNaN(son))return;
  while(d<=son&&n<31){var gk=key(d);d.setDate(d.getDate()+1);n++;if(!lim(gk))continue;if(D[gk]&&D[gk]!=tur)continue;
@@ -26,12 +16,11 @@ else if(e.tur=='izin'){var tur=v.t;if(!v.b||!tur||!IZL[tur])return;var d=pk(v.b)
   if(v.a&&window.OB){var b2=OB.st();b2.izinNot=b2.izinNot||{};b2.izinNot[gk]=String(v.a)}}}}
 
 // ---------- Telefona gidecek özet ----------
-function bulutOzet(){var T=TMS(),so={},gun={},sy={};
-Object.keys(T.sohbet).forEach(function(id){so[id]=T.sohbet[id].slice(-60).map(function(m,i){return Object.assign({id:m.id||('m'+m.ts+'_'+i)},m)})});
+function bulutOzet(){var gun={},sy={};
 var d=pk(TODAY);for(var i=0;i<45;i++){var k=key(d);d.setDate(d.getDate()-1);var a=E[k]||[];if(!a.length&&!lim(k)&&!D[k])continue;gun[k]={L:lim(k),T:tot(k),OT:OT[k]||0,e:a.map(function(x){return[x.k,x.i,x.d]})};if(D[k])gun[k].D=D[k];a.forEach(function(x){if(SPECIAL.indexOf(x.k)<0&&x.k!='?')sy[x.k]=(sy[x.k]||0)+1})}
 // Önümüzdeki 14 gün de gider: telefonda ileri tarihli kayıt ve Günü doldur iş süresini bilsin
 var f=pk(TODAY);for(var j=0;j<14;j++){f.setDate(f.getDate()+1);var k2=key(f),a2=E[k2]||[];if(!a2.length&&!lim(k2)&&!D[k2])continue;gun[k2]={L:lim(k2),T:tot(k2),OT:OT[k2]||0,e:a2.map(function(x){return[x.k,x.i,x.d]})};if(D[k2])gun[k2].D=D[k2]}
-return{v:1,ts:Date.now(),olaySira:BLS().olaySira,bugun:TODAY,ekip:{m:T.m,gorev:T.gorev,gel:T.gel,sohbet:so},gun:gun,proj:Object.keys(sy).sort(function(a,b){return sy[b]-sy[a]}).slice(0,8),ayar:{w1:S.w1,w2:S.w2}}}
+return{v:1,ts:Date.now(),olaySira:BLS().olaySira,bugun:TODAY,ekip:{m:{},gorev:[],gel:[],sohbet:{}},gun:gun,proj:Object.keys(sy).sort(function(a,b){return sy[b]-sy[a]}).slice(0,8),ayar:{w1:S.w1,w2:S.w2}}}
 
 // ---------- Eşitleme ----------
 function bulutDurum(){if(!API||!API.bulut)return Promise.resolve(null);return call(API.bulut.status()).then(function(s){BL.st=s;return s},function(){return null})}
@@ -50,7 +39,7 @@ function bulutDurumYaz(tam){var e=document.getElementById('blSon');if(tam||!e){r
 function bulutSimdi(){if(!BL.st||!BL.st.eposta){toast('Önce giriş yap');return}bulutTick(true).then(function(){toast(BLS().hata?'Eşitlenemedi: '+BLS().hata:'Telefonla eşitlendi')})}
 // 0.7.13: telefon mesajları 10 sn'de bir alınır (yalnız küçük bir okuma; özet değişmediyse gönderilmez); cevap yazılınca hemen gönderilir
 bulutDurum().then(function(){bulutTick()});setInterval(function(){bulutTick()},10000);
-var _blZam=null;tmPushKanca(90,'bulut-yayin',function(id,m,_blPush){var r=_blPush(id,m);if(m&&(m.r=='o'||m.r=='sys')&&!INFO.smoke){clearTimeout(_blZam);_blZam=setTimeout(function(){bulutTick()},800)}return r});window.addEventListener('online',function(){bulutTick()});
+window.addEventListener('online',function(){bulutTick()});
 
 // ---------- Ayarlar › Telefon eşitleme ----------
 function bulutAdres(){var u=document.getElementById('bu').value.trim(),a=document.getElementById('ba').value.trim();if(!/^https:\/\/.+/.test(u)||!a){toast('Proje adresini ve publishable anahtarı yaz');return}if(/secret|service_role/i.test(a)){toast('Gizli anahtar değil, publishable anahtarı yaz');return}

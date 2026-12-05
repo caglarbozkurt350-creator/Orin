@@ -88,13 +88,6 @@ html.orv :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @keyframes orvIdle{0%,88%{background-position:130% 0}100%{background-position:-30% 0}}
 .orv-sq:not(.duz)::after{opacity:1;animation:orvIdle 8s ease-in-out infinite}
 .orv-par:hover .orv-sq svg{transform:scale(1.12) rotate(-6deg)}
-
-/* durum noktası: halka şeklinde atım */
-.orv-dot{position:relative;display:inline-block;width:14px;height:14px;border-radius:50%;box-sizing:border-box;background:var(--cevrimdisi);color:var(--cevrimdisi)}
-.orv-dot.hz{background:var(--hazir);color:var(--hazir)}
-.orv-dot.cl{background:var(--gorevde);color:var(--gorevde)}
-.orv-dot.hz::after,.orv-dot.cl::after{content:'';position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:50%;border:2px solid currentColor;pointer-events:none;animation:orvRing 1.8s ease-out infinite}
-.orv-dot.cl::after{animation-duration:1.1s}
 @keyframes orvRing{from{transform:scale(.7);opacity:.95}to{transform:scale(2.1);opacity:0}}
 
 /* ---------- Düğmeler: hover'da hafif yükselir, basınca yaylanarak küçülür ---------- */

@@ -1,8 +1,8 @@
-// Orvane 0.8.0 · Aşama 4A: Anasayfa, Hiyerarşi, Ekip, Ailem (Bütçe, Sağlık, Menü & Market, Satın Alma, Ev İşleri)
+// Orvane 0.8.0 · Aşama 4A: Anasayfa, Ailem (Bütçe, Sağlık, Menü & Market, Satın Alma, Ev İşleri)
 // Tasarım: Program kurulum\Tasarim\Main.dc.html (pAna, pAgac, pEk, pAi). Sayfalar ORV.sayfa(...) ile kaydolur.
-// GERÇEK VERİ: finans S.finans (sirketim.js), piyasa S.finans.piyasa (TCMB / Otto), çalışanlar TMS()/tm(), görev/mesaj tmTaskNew/tmSend.
+// GERÇEK VERİ: finans S.finans (sirketim.js), piyasa S.finans.piyasa (TCMB). 0.9.23: ekip kaldırıldı.
 // Bu sayfalara özgü kalıcı durum S.orvA içinde (durum.json): cep oranları, bakiyeler, ilaç planı, menü, market, öneriler, ev işleri, kur geçmişi.
-// Ortak yardımcılar (sonraki sayfa ajanları): OA.kart/OA.hd/OA.ico/OA.bos/OA.sekmeler/OA.foto/OA.yazKutusu/OA.dlg/OA.say* ve grafik: OA.yol, OA.seri, OA.gauge...
+// Ortak yardımcılar (sonraki sayfa ajanları): OA.kart/OA.hd/OA.ico/OA.bos/OA.sekmeler/OA.dlg/OA.say* ve grafik: OA.yol, OA.seri, OA.gauge...
 var OA=window.OA||{};
 (function(){
 var AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],AYU=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -23,34 +23,6 @@ OA.tarihSaat=function(ts){var d=new Date(ts||Date.now()),b=new Date();return (d.
 OA.gunKisa=function(t){var p=String(t||'').split('-');return p.length==3?(+p[2])+' '+AYK[+p[1]-1]:String(t||'')};
 OA.yuzde=function(n){return (n>0?'+':'')+(Math.round(n*10)/10).toLocaleString('tr-TR')+'%'};
 
-// ---------- Çalışan bilgisi (tasarımdaki tablo; calisanlar.json değişmez) ----------
-var GR={yonetim:'linear-gradient(135deg,#ff8a3d,#ffc24a)',aile:'linear-gradient(135deg,#ff7ac6,#a855f7)',is:'linear-gradient(135deg,#38d6f0,#3b82f6)',plan:'linear-gradient(135deg,#6ee7b7,#16a34a)',teknik:'linear-gradient(135deg,#fde68a,#f59e0b)',servis:'linear-gradient(135deg,#e5e7eb,#6b7280)',diger:'linear-gradient(135deg,#8f9bb3,#5b6578)'};
-OA.DEPAD={yonetim:'Yönetim',aile:'Aile',is:'İş',plan:'Plan & İletişim',teknik:'Teknik',servis:'Ortak servis',diger:'Diğer'};
-OA.DEPRENK={yonetim:'#ff8a3d',aile:'#ff7ac6',is:'#38d6f0',plan:'#6ee7b7',teknik:'#fbbf24',servis:'#9ca3af',diger:'#8f9bb3'};
-OA.P={
- orin:{g:'yonetim',un:'CEO',bag:'Çağlar',ajan:'Yönetim',is:'Herkesi denetler, işi Orla’ya verir, başarılı ve başarısız işleri Çağlar’a raporlar; çok önemli kararları sorar.'},
- orla:{g:'yonetim',un:'Koordinatör',bag:'Orin',ajan:'Yönetim',is:'İşi dağıtır, ekibi denetler, hatalı işi düzeltmeden yukarı geçirmez.'},
- nika:{g:'yonetim',un:'İK Müdürü',bag:'Orla',ajan:'Yönetim',is:'Yeni çalışan profillerini ve gereken yetenekleri hazırlar.'},
- sage:{g:'servis',un:'Araştırmacı',bag:'Orla (ortak servis)',ajan:'Çağıran ajan',is:'Herkes için araştırma yapar; maliyeti çağıran ajana yazılır.'},
- mia:{g:'aile',un:'Aile Yöneticisi',bag:'Orla',ajan:'Ev',is:'Aile işlerinde tek muhatap; Çağlar ve Kübra’ya yanıt verir.'},
- otto:{g:'aile',un:'Finans U.',bag:'Mia',ajan:'Ev',is:'Gelir-gider kaydı; Çağlar ve Kübra bakiyelerini ayrı tutar.'},
- iris:{g:'aile',un:'Sağlık Y.K.',bag:'Mia',ajan:'Ev',is:'Sağlık takibi ve günlük ilaç planı. Tanı koymaz, doz önermez.'},
- marco:{g:'aile',un:'Aşçı',bag:'Mia',ajan:'Ev',is:'Yemek menüsü ve market listesi.'},
- nerya:{g:'aile',un:'Satın Alma U.',bag:'Mia · Otto',ajan:'Ev',is:'Alışveriş araştırır, yalnızca öneri sunar; kararı Çağlar verir.'},
- echo:{g:'is',un:'İş Raporu',bag:'Orla',ajan:'İş',is:'Günlük iş raporu ve kayıtlar.'},
- vera:{g:'is',un:'Kalite Kontrol',bag:'Orla',ajan:'İş',is:'İş standartları ve kalite kontrol.'},
- luca:{g:'is',un:'Proje Arama',bag:'Orla',ajan:'İş',is:'Çağlar’ın kendi notlarında proje ve çizim arar.'},
- remy:{g:'plan',un:'Takvim',bag:'Orla',ajan:'Plan ve iletişim',is:'Takvim ve hatırlatmalar.'},
- cleo:{g:'plan',un:'Yazışma',bag:'Orla',ajan:'Plan ve iletişim',is:'Yazışma ve mesaj taslakları.'},
- ada:{g:'teknik',un:'Kod · Geliştirme',bag:'Orla',ajan:'Teknik',is:'Program ve kod yazımı, güncellemeler.'},
- kai:{g:'teknik',un:'Bakım Onarım',bag:'Orla',ajan:'Teknik',is:'Hata ayıklama ve optimizasyon; Ada ile birlikte çalışır.'}};
-OA.bilgi=function(c){var p=OA.P[c.id]||{};return{g:p.g||'diger',un:p.un||c.gorev||'',bag:p.bag||c.bagli||'Orla',ajan:p.ajan||'—',is:(typeof tmDesc=='function'?(p.is||tmDesc(c)):p.is)||''}};
-OA.grad=function(g){return GR[g]||GR.diger};
-OA.foto=function(id){var c=typeof tm=='function'?tm(id):null;return c&&c.foto?'../'+c.foto:''};
-OA.imgAv=function(id,cls,st){var u=OA.foto(id);return u?'<img class="'+(cls||'oa-av')+'" src="'+esc(u)+'" alt=""'+(st?' style="'+st+'"':'')+'>':'<span class="'+(cls||'oa-av')+'" style="display:inline-flex;align-items:center;justify-content:center;background:#26262a;font-weight:700;'+(st||'')+'">'+esc((id||'?').charAt(0).toUpperCase())+'</span>'};
-// durum: 'hz' hazır, 'cl' görevde, '' çevrimdışı (tmStat: ok/bz/id)
-OA.durum=function(c){var s=typeof tmStat=='function'?tmStat(c):'id';return s=='bz'?'cl':s=='ok'?'hz':''};
-OA.durumYazi=function(c){var d=OA.durum(c);return d=='cl'?'Görev üzerinde':d=='hz'?'Bağlı ve hazır':'Çevrimdışı'};
 
 // ---------- Ortak parçalar ----------
 OA.ico=function(grad,ikon,boyut,st){return '<span class="oa-ico" style="background:'+grad+(st||'')+'">'+ORV.svg(ikon,boyut||20,2.1)+'</span>'};
@@ -83,33 +55,16 @@ OA.alan=function(p,W,H){return p.length?OA.yol(p)+' L'+fix(p[p.length-1][0],1)+'
 OA.cubuk=function(v,W,H,mx,x0,gen,taban){var n=v.length,s=W/n,b=gen*s,out='';taban=taban==null?H-10:taban;v.forEach(function(x,i){if(!(x>0))return;var h=Math.max(2,x/mx*(taban-6)),x1=i*s+x0*s;out+='M'+fix(x1,1)+' '+taban+' V'+fix(taban-h,1)+' H'+fix(x1+b,1)+' V'+taban+' Z '});return out};
 OA.gauge=function(oran){oran=Math.max(0,Math.min(1,oran||0));return{dash:fix(oran*201,1),ibre:fix(-90+oran*180,0)}};
 
-// ---------- Yazma kutusu (Hiyerarşi kartı ve Ekip çalışan sayfası ortak) ----------
-// OA.yazKutusu(kimlik, kip, kuyruk): kip 'gorev'|'mesaj'|'not'; gönderme işlevleri mevcut sistemdekilerdir.
-OA.KIPLER={gorev:{ad:'Görev ver',alt:'Doğrudan görev · Orin/Orla’yı atlar',yer:'Görevi yaz…',ikon:'arti'},mesaj:{ad:'Mesaj',alt:'Çalışana mesaj',yer:'Mesajını yaz…',ikon:'mesaj'},not:{ad:'Not',alt:'Çevrimdışıyken de saklanır',yer:'Notunu yaz…',ikon:'not'}};
-OA.gonder=function(id,kip,metin){var c=tm(id);if(!c)return{ok:false,m:'Çalışan bulunamadı'};metin=String(metin||'').trim();if(!metin)return{ok:false,m:'Önce bir şey yaz'};
- var on=typeof tmOnline=='function'?tmOnline():true;
- if(kip=='gorev'){tmTaskNew(id,metin,'normal','',id!='orin');return{ok:true,m:c.ad+'’ya görev verildi'}}
- if(kip=='mesaj'){tmSend(id,metin,on?'mesaj':'not');return{ok:true,m:on?'Mesaj gönderildi':'Çevrimdışı · not olarak saklandı, bağlanınca iletilir'}}
- if(kip=='not'){tmSend(id,metin,'not');return{ok:true,m:on?'Not kaydedildi':'Not saklandı · bağlanınca iletilir'}}
- return{ok:false,m:'Bilinmeyen tür'}};
-// Çalışanın geçmişi: görev, mesaj, not (en yeni üstte)
-OA.gecmis=function(id,n){var L=[];if(typeof TMS!='function')return L;var T=TMS();
- T.gorev.filter(function(g){return g.kim==id&&g.yol=='dogrudan'}).forEach(function(g){L.push({tur:'Görev',t:g.metin,ts:g.ts})});
- (T.sohbet[id]||[]).forEach(function(m){if(m.r=='ben')L.push({tur:m.tur=='not'?'Not':m.tur=='ses'?'Sesli':'Mesaj',t:m.t,ts:m.ts})});
- T.not.filter(function(x){return x.kim==id&&x.durum=='bekliyor'}).forEach(function(x){L.push({tur:'Not',t:x.metin+' (bekliyor)',ts:x.ts})});
- L.sort(function(a,b){return (b.ts||0)-(a.ts||0)});return L.slice(0,n||8)};
-OA.tarihKisa=function(ts){if(!ts)return '';var d=new Date(ts),b=new Date();return d.toDateString()==b.toDateString()?OA.saat(ts):d.getDate()+' '+AYK[d.getMonth()]};
-OA.gecmisHtml=function(id){var L=OA.gecmis(id);return L.length?L.map(function(h){return '<div class="oa-rdh"><span class="oa-rdht">'+esc(h.tur)+'</span><span style="flex:1;min-width:0;font-size:12.5px;line-height:17px;color:#d8d8dc;overflow-wrap:anywhere">'+esc(String(h.t).slice(0,140))+'</span><span class="oa-sub" style="flex:none">'+OA.tarihKisa(h.ts)+'</span></div>'}).join(''):'<span class="oa-sub" style="padding:4px 2px 6px">Henüz gönderilen bir şey yok.</span>'};
 
 // ========================================================================
 // ANASAYFA
 // ========================================================================
 var KATR=['#ff8a3d','#a78bfa','#38d6f0','#3ecf5a','#f472b6','#fbbf24','#9ca3af'];
 OA.aylar=function(n){var d=new Date(),r=[];for(var i=n-1;i>=0;i--){var x=new Date(d.getFullYear(),d.getMonth()-i,1);r.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return r};
-OA.fin=function(){var f=typeof fnS=='function'?fnS():{kayit:[],katki:[],ayar:{},piyasa:{}},A=OA.aylar(6),T=A.map(function(ay){try{return fnAyToplam(ay)}catch(e){return{gelir:0,gider:0,net:0,isletme:0,abonelik:0,token:0}}});
+OA.fin=function(){var f=typeof fnS=='function'?fnS():{kayit:[],katki:[],ayar:{},piyasa:{}},A=OA.aylar(6),T=A.map(function(ay){try{return fnAyToplam(ay)}catch(e){return{gelir:0,gider:0,net:0,isletme:0}}});
  var bu=T[5],once=T[4],var0=T.some(function(x){return x.gelir>0||x.gider>0});
- // kategori: bu ayın giderleri (kalem) + abonelik + token
- var g={};f.kayit.forEach(function(k){if(fnAy(k.tarih)==A[5]&&k.tur=='gider')g[k.kalem]=(g[k.kalem]||0)+(+k.tutar||0)});if(bu.abonelik)g['Claude aboneliği']=(g['Claude aboneliği']||0)+bu.abonelik;if(bu.token)g['API token']=(g['API token']||0)+bu.token;
+ // kategori: bu ayın giderleri (kalem)
+ var g={};f.kayit.forEach(function(k){if(fnAy(k.tarih)==A[5]&&k.tur=='gider')g[k.kalem]=(g[k.kalem]||0)+(+k.tutar||0)});
  var top=Object.keys(g).map(function(k){return[k,g[k]]}).sort(function(a,b){return b[1]-a[1]}),sum=top.reduce(function(s,x){return s+x[1]},0),kat=top.slice(0,6).map(function(x,i){return{ad:x[0],tutar:x[1],p:sum?Math.round(x[1]/sum*100):0,renk:KATR[i]}});if(top.length>6){var r=top.slice(6).reduce(function(s,x){return s+x[1]},0);kat.push({ad:'Diğer',tutar:r,p:sum?Math.round(r/sum*100):0,renk:KATR[6]})}
  var hk=function(kim,ay){return f.kayit.filter(function(k){return k.hk==kim&&k.tur=='gider'&&(!ay||fnAy(k.tarih)==ay)}).reduce(function(s,k){return s+(+k.tutar||0)},0)};
  return{A:A,T:T,bu:bu,once:once,var0:var0,kat:kat,katTop:sum,hk:hk,f:f}};
@@ -123,7 +78,7 @@ OA.cepUyari=function(k,oran){var a=OA.st(),r=k=='c'?[20,35]:[15,30],ad=k=='c'?'�
  if(!(oran>=0&&oran<=100))m.push('Hatalı değer: yüzde 0–100 arasında olmalı.');else if(oran<r[0]||oran>r[1])m.push(ad+' için öneri aralığı %'+r[0]+'–'+r[1]+'. Bu değer aralığın dışında.');
  if(a.cep.c+a.cep.e>50)m.push('Toplam %'+(a.cep.c+a.cep.e)+' oldu; en fazla %50 önerilir.');return m.join(' ')};
 OA.cepAdim=function(k,yon){var a=OA.st(),v=(k=='c'?a.cep.c:a.cep.e)+yon*5;v=Math.max(0,Math.min(100,v));if(k=='c')a.cep.c=v;else a.cep.e=v;a.cep[k=='c'?'kc':'ke']=Date.now();OA.kaydet();
- try{if(typeof tm=='function'&&tm('otto'))tmPush('otto',{r:'sys',t:'Cep harçlığı oranı güncellendi: Çağlar %'+a.cep.c+', eşi %'+a.cep.e+' (kalan paranın yüzdesi).'})}catch(e){}
+
  ORV.yenile()};
 // kur geçmişi: her gün görülen son değer birikir (grafikler gerçek veriden çizilir)
 OA.kurDeger=function(){var f=typeof fnS=='function'?fnS():{piyasa:{}},p=f.piyasa||{},t=p.tcmb&&p.tcmb.kur,o=p.otto&&p.otto.veri||{},n=function(x){x=+x;return isFinite(x)&&x>0?x:null};
@@ -152,15 +107,14 @@ OA.kurKarti=function(k,gec){var v=OA.kurKaydet(),son=v[k.x],ar=OA.kurAr(k.x),A=O
  if(S1.length<2)ch=OA.bos('grafik','Veri bekleniyor','Geçmiş her gün birikir ('+S1.length+'/2 gün). '+(son==null?'Kaynak bağlanınca değer burada görünür.':''),110);
  else ch=S1.length>60&&k.cizUzun?k.cizUzun(S1):k.ciz(S1);
  var not=dg.yok?'<span class="oa-sub">'+A[1]+'lık değişim için geçmiş birikiyor'+(dg.ilk?' (ilk kayıt '+esc(OA.gunKisa?OA.gunKisa(dg.ilk):dg.ilk)+')':'')+'.</span>':'<span class="oa-sub">'+esc(OA.gunKisa?OA.gunKisa(dg.bas):dg.bas)+' · '+OA.sayi(dg.v0,2)+' ₺ → bugün '+OA.sayi(son!=null?son:dg.v0,2)+' ₺</span>';
- var tah='<div class="oa-fc"><span>Tahmin · 7 gün</span><span class="oa-pbar" title="Otto tahmin üretince görünür"></span><span class="oa-pr" style="white-space:nowrap;color:var(--yazi3)">Otto bekleniyor</span></div>';
+ var tah='';
  return OA.kart(OA.hd(ic,k.ad,kpl),'<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">'+fiyat+'<span class="oa-sub">'+A[1]+' · '+k.tip+'</span></div>'+seg+ch+not+tah+
-  '<div class="oa-src"><span>Kaynak: '+k.kaynak+' (ücretsiz)</span><span class="oa-srcai">'+OA.imgAv('sage','oa-av','width:20px;height:20px')+OA.imgAv('otto','oa-av','width:20px;height:20px')+'Sage araştırır · Otto tahmin eder</span></div>'+
-  '<span class="oa-isb"><span class="oa-isbd"></span>İsabet oranı: veri yok · günde 1 kez, 00:00</span>',gec)};
-OA.kurNot='Kaynak: TCMB / Truncgil (ücretsiz) · Sage araştırır · Otto tahmin eder';
+  '<div class="oa-src"><span>Kaynak: '+k.kaynak+' (ücretsiz)</span></div>',gec)};
+OA.kurNot='Kaynak: TCMB / Truncgil (ücretsiz)';
 OA.anasayfa=function(){
  var F=OA.fin(),C=OA.cep(F),a=OA.st(),d=new Date(),gec=0,bos0=!F.var0,mAd=AYU[d.getMonth()]+' '+d.getFullYear(),kv=OA.kurDeger();
  var h='<div class="oa-pg" id="oaAna">';
- h+=OA.baslik('Anasayfa',mAd+' · aylık özet <span class="oa-pill '+(bos0?'o':'g')+'"><span class="oa-sw" style="background:'+(bos0?'#f5a524':'#3ecf5a')+'"></span>'+(bos0?'Veri bekleniyor · Otto’ya kayıt girilince dolar':'Gerçek veri · Otto kayıtları')+'</span>',
+ h+=OA.baslik('Anasayfa',mAd+' · aylık özet <span class="oa-pill '+(bos0?'o':'g')+'"><span class="oa-sw" style="background:'+(bos0?'#f5a524':'#3ecf5a')+'"></span>'+(bos0?'Veri bekleniyor · kayıt girilince dolar':'Gerçek veri')+'</span>',
   '<span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--yazi2)"><span class="oa-live"></span>Piyasa: '+(kv.tarih?'TCMB '+esc(kv.tarih):'veri bekleniyor')+'</span>');
  // --- Satır 1 ---
  h+='<div class="oa-grid5 oa-grid6">';
@@ -190,8 +144,8 @@ OA.anasayfa=function(){
   else{var ty=Math.round(4+(1-c.kalanP/100)*84);ic='<div style="display:flex;align-items:center;gap:14px"><div class="oa-tank"><svg viewBox="0 0 64 96" aria-hidden="true" style="width:64px;height:96px"><defs><clipPath id="oaClT"><rect x="2" y="2" width="60" height="92" rx="16"/></clipPath><linearGradient id="oaGT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ad4"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect x="2" y="2" width="60" height="92" rx="16" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)" stroke-width="1.5"/><g clip-path="url(#oaClT)"><g style="transform:translateY('+ty+'px);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)"><path class="oa-wave" d="M0 6 Q 16 0 32 6 T 64 6 T 96 6 T 128 6 V 120 H 0 Z" fill="url(#oaGT)" opacity=".95"/></g></g></svg></div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><b class="oa-num" style="font-size:22px;line-height:26px">'+OA.say(c.har,'tl')+'</b><span class="oa-sub">Kalan: '+OA.tl(c.kal)+' (%'+Math.round(c.kalanP)+')</span></div></div>'}
   var glim=c.har==null||c.aile?'':'<div class="oa-glim"><span>Günlük limit <b>'+OA.tl(c.limit)+'</b></span><span>Bugün kalan <b style="color:#6be585">'+OA.tl(c.bugunKal)+'</b></span></div>';
   return OA.kart(OA.hd(OA.ico(grad,ikon),'Cep Harçlığı · '+ad,'<span style="display:flex;gap:6px">'+(a.cep.mod=='bakiye'?'<button type="button" class="oa-btn ghost sm" onclick="OA.cepIsteDlg(\''+k+'\')" title="Cep harçlığı iste">İste</button>':'')+'<button type="button" class="oa-ib" aria-label="'+ad+' harçlık harcaması ekle" style="width:36px;height:36px" onclick="OA.harcamaEkle(\''+k+'\')" title="Harcama ekle">'+ORV.svg('ekle',16,2.4)+'</button></span>'),ic+glim+
-   (a.cep.mod=='bakiye'?'':'<div class="oa-stepr"><span>Kalanın</span><button type="button" class="oa-stb" aria-label="Yüzdeyi azalt" onclick="OA.cepAdim(\''+k+'\',-1)">−</button><b>%'+oranK+'</b><button type="button" class="oa-stb" aria-label="Yüzdeyi artır" onclick="OA.cepAdim(\''+k+'\',1)">+</button>'+(kayit?'<span class="oa-okyt">Otto’ya kaydedildi · '+OA.saat(kayit)+'</span>':'')+'</div>')+
-   (uy&&a.cep.mod!='bakiye'?'<div class="oa-uy">'+OA.imgAv('otto','oa-av','width:22px;height:22px')+'<span>'+esc(uy)+'</span></div>':''),gec+=.06)}
+   (a.cep.mod=='bakiye'?'':'<div class="oa-stepr"><span>Kalanın</span><button type="button" class="oa-stb" aria-label="Yüzdeyi azalt" onclick="OA.cepAdim(\''+k+'\',-1)">−</button><b>%'+oranK+'</b><button type="button" class="oa-stb" aria-label="Yüzdeyi artır" onclick="OA.cepAdim(\''+k+'\',1)">+</button>'+(kayit?'<span class="oa-okyt">Kaydedildi · '+OA.saat(kayit)+'</span>':'')+'</div>')+
+   (uy&&a.cep.mod!='bakiye'?'<div class="oa-uy">'+ORV.svg('uyari',18,2.2)+'<span>'+esc(uy)+'</span></div>':''),gec+=.06)}
  h+=cepKart('c',C.c,'Çağlar','linear-gradient(160deg,#ffd27a,#ff7a2f)','para',true);
  h+=cepKart('e',C.e,'Eşim','linear-gradient(160deg,#ff9ad4,#e14fa0)','kalp',true);
  // Ay özeti (0.9.3): Beklenen Gider'in altında, cep harçlıklarının yanında
@@ -202,8 +156,7 @@ OA.anasayfa=function(){
   ozet.push('Beklenen ödemelerden sonra kalan: <b>'+OA.tl(C.kalan)+'</b>.');
   var kdA=typeof OT9!='undefined'&&OT9.butceAy?OT9.butceAy(OA.bugunKey().slice(0,7)):null;if(kdA&&kdA.kd)ozet.push('Bu ay kayıt dışı harcama <b style="color:#fca5a5">'+OA.tl(kdA.kd)+'</b> (bakiye bildirimlerinden).');
   ozet.push('Cep harçlıkları kalanın <b>%'+C.toplam+'</b>’i; birikime <b>%'+Math.max(0,100-C.toplam)+'</b> kalıyor.')}
- ozet.push('Kur tahminlerim günde 1 kez (00:00) yenilenir, 6 ay saklanır; gerçekleşenle karşılaştırıp kendimi düzeltirim.');
- h+=OA.kart(OA.hd(OA.imgAv('otto','oa-av'),'Otto’nun özeti',OA.kp('Finans U.','n')),'<ul class="oa-lis">'+ozet.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><span style="font-size:11px;color:var(--yazi3);margin-top:auto">Kur tahminleri bilgi amaçlıdır, yatırım tavsiyesi değildir.</span>',gec+=.06);
+ h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','liste'),'Ay özeti'),'<ul class="oa-lis">'+ozet.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>',gec+=.06);
  h+='</div>';
  // --- Satır 2: kurlar ---
  h+='<div class="oa-grid3">';

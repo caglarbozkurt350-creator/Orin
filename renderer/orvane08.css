@@ -51,9 +51,9 @@
 :root[data-tema="gul"]{--acc:#e1488f;--acc2:#ff9ad4}
 :root[data-tema="altin"]{--acc:#d4921c;--acc2:#fde68a}
 /* 0.9.21 sıvı cam paletleri (zemin: orv-sivi.css) */
-:root[data-tema="lime"]{--acc:#12a77a;--acc2:#c6ff3d}
+:root[data-tema="lime"]{--acc:#0a845f;--acc2:#c6ff3d}
 :root[data-tema="ultraviolet"]{--acc:#8a2bff;--acc2:#ff3ec8}
-:root[data-tema="solar"]{--acc:#ff5a1f;--acc2:#ffb020}
+:root[data-tema="solar"]{--acc:#d4460f;--acc2:#ffb020}
 :root[data-tema="glacier"]{--acc:#2f6bff;--acc2:#6fd3ff}
 
 /* ---------- Genel ---------- */

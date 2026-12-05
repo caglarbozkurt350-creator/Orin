@@ -40,3 +40,24 @@ html.orv.orv-sivi .mb,html.orv.orv-sivi #orvNav{text-shadow:0 1px 2px rgba(0,0,0
 .ob-tm .ob-sv{display:block;font-size:11px;font-weight:600;color:var(--yazi3);letter-spacing:.3px}
 
 /* zayıf bilgisayar: hareket azaltıldığında da zemin sabit kalır (zaten animasyonsuz) */
+
+/* ---------- 0.9.22 · Açık sıvı cam (deneysel; yalnız Anasayfa) ----------
+   Üretilmiş renk çevirileri orv-acik.css'te (önce yüklenir); burada zemin, cam ve yazı değişkenleri. */
+html.orv.orv-acik{color-scheme:light;--zemin:#eef1f6;--yazi:#14161c;--yazi2:#3b3f4c;--yazi3:#4a4e5a;
+  --cam:rgba(255,255,255,.72);--cam-kenar:rgba(255,255,255,.95);--cam-koyu:rgba(255,255,255,.9);
+  --cam-golge:0 10px 28px rgba(20,22,40,.08),inset 0 1px 0 #fff}
+html.orv.orv-acik .w{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,0) 118px,rgba(255,255,255,.55) 119px,rgba(255,255,255,.15) 122px,rgba(255,255,255,0) 124px),
+  radial-gradient(760px 620px at 8% 30%,color-mix(in srgb,var(--s1,var(--acc)) 55%,transparent) 0%,transparent 62%),
+  radial-gradient(680px 560px at 88% 6%,color-mix(in srgb,var(--s4,var(--acc2)) 50%,transparent) 0%,transparent 60%),
+  radial-gradient(820px 640px at 55% 108%,color-mix(in srgb,var(--s2,var(--acc)) 50%,transparent) 0%,transparent 62%),
+  radial-gradient(520px 460px at 78% 78%,color-mix(in srgb,var(--s3,var(--acc2)) 45%,transparent) 0%,transparent 60%),
+  #eef1f6!important;color:var(--yazi)}
+/* panel: saydam; kartlar sahte cam (bulanıklık yok), yalnız ilk kart, üst çubuk ve dock tam cam */
+html.orv.orv-acik .pn{background:rgba(255,255,255,.28)!important;border-color:rgba(255,255,255,.8)!important;box-shadow:0 18px 50px rgba(20,22,40,.10)!important}
+html.orv.orv-acik .oa-card{background:rgba(255,255,255,.74);border-color:rgba(255,255,255,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.orv.orv-acik .oa-card:first-child{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
+html.orv.orv-acik .mb,html.orv.orv-acik #orvNav{text-shadow:none}
+/* renkli dolgu üstündeki yazılar beyaz kalır */
+html.orv.orv-acik .oa-btn:not(.ghost),html.orv.orv-acik .oa-tab.on,html.orv.orv-acik .oa-chip.on,html.orv.orv-acik .orv-btn:not(.hayalet),html.orv.orv-acik .orv-chip.on,html.orv.orv-acik .bt.p,html.orv.orv-acik .bt.on{color:#fff}
+html.orv.orv-acik .oa-in{color-scheme:light}

@@ -1,0 +1,36 @@
+// Orvane 0.9.22 · Açık sıvı cam (deneysel)
+// Ayar: S.orvAcik (true/false, varsayılan kapalı; masaüstüne özgü). Açıkken yalnız Anasayfa'da html'e .orv-acik gelir;
+// diğer sayfalar henüz koyu zemine göre yazıldığı için koyu kalır. Stiller: orv-acik.css (üretilmiş) + orv-sivi.css (el yazımı).
+// Satır içi yazılmış açık renkler (style="color:#d2d2d7" gibi) ve grafik yazıları burada koyulaştırılır; sayfa yeniden çizilince eski haline döner.
+(function(){
+ var ORV=window.ORV;
+ function hex(c){c=c.replace('#','');if(c.length==3)c=c.split('').map(function(x){return x+x}).join('');return [0,2,4].map(function(i){return parseInt(c.substr(i,2),16)})}
+ function rgbOku(c){if(!c)return null;c=String(c).trim();if(c[0]=='#')return hex(c).concat(1);var m=c.match(/rgba?\(([^)]+)\)/);if(!m)return null;var n=m[1].split(',').map(Number);return [n[0],n[1],n[2],n[3]==null?1:n[3]]}
+ function lum(r,g,b){return (0.2126*r+0.7152*g+0.0722*b)/255}
+ function hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2;if(mx!=mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx==r?(g-b)/d+(g<b?6:0):mx==g?(b-r)/d+2:(r-g)/d+4;h/=6}return [h,s,l]}
+ // tools/acik-uret.js'teki yazı kuralının aynısı
+ ORV.acikYazi=function(c){var p=rgbOku(c);if(!p||p[3]<0.5)return null;var x=hsl(p[0],p[1],p[2]);
+  if(x[1]>0.28&&x[2]>0.45)return 'hsl('+Math.round(x[0]*360)+','+Math.round(Math.min(1,x[1])*100)+'%,26%)';
+  var L=lum(p[0],p[1],p[2]);if(L>0.85)return '#14161c';if(L>0.62)return '#2b2e37';if(L>0.42)return '#454955';return null};
+ ORV.acikMi=function(){return !!(typeof S!='undefined'&&S&&S.orvAcik)&&ORV.aktif&&ORV.aktif()=='anasayfa'};
+ // satır içi renkler: yalnız yazı rengi ve SVG yazıları (renkli zemin üstündeki beyaz yazıya dokunulmaz).
+ // Eski değer data-acik-c'de saklanır; açık mod kalkınca geri yazılır (menü gibi yeniden çizilmeyen yerler için).
+ var KORU='.oa-ico,.orv-sq:not(.duz),.oa-btn,.oa-tab.on,.oa-chip.on,.orv-mono,.oa-mono';
+ function satirIci(kok){if(!kok)return;
+  [].forEach.call(kok.querySelectorAll('[style*="color"]'),function(e){if(e.hasAttribute('data-acik-c'))return;var c=e.style.color;if(!c||e.closest(KORU))return;var y=ORV.acikYazi(c);if(y){e.setAttribute('data-acik-c',c);e.style.color=y}});
+  // SVG çizgileri: beyaz yarı saydam iz/ızgara → koyu yarı saydam; açık düz çizgi (ibre) → koyu
+  [].forEach.call(kok.querySelectorAll('svg [stroke]'),function(e){if(e.hasAttribute('data-acik-s')||e.closest(KORU))return;var c=e.getAttribute('stroke'),p=c&&c.indexOf('url(')<0&&c!='none'?c:null;if(!p)return;var m=p.match(/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\)/),y=null;
+   if(m)y='rgba(20,22,28,'+Math.min(1,parseFloat(m[1])*1.1).toFixed(3)+')';else{var z=ORV.acikYazi(p);if(z&&/^#(f|e)/i.test(p))y=z}
+   if(y){e.setAttribute('data-acik-s',p);e.setAttribute('stroke',y)}});
+  [].forEach.call(kok.querySelectorAll('svg text,svg tspan'),function(e){if(e.hasAttribute('data-acik-f'))return;var f=e.getAttribute('fill');if(f&&f!='none'&&f.indexOf('url(')<0){var y=ORV.acikYazi(f);if(y){e.setAttribute('data-acik-f',f);e.setAttribute('fill',y)}}})}
+ function geriAl(){[].forEach.call(document.querySelectorAll('[data-acik-c]'),function(e){e.style.color=e.getAttribute('data-acik-c');e.removeAttribute('data-acik-c')});
+  [].forEach.call(document.querySelectorAll('[data-acik-f]'),function(e){e.setAttribute('fill',e.getAttribute('data-acik-f'));e.removeAttribute('data-acik-f')});
+  [].forEach.call(document.querySelectorAll('[data-acik-s]'),function(e){e.setAttribute('stroke',e.getAttribute('data-acik-s'));e.removeAttribute('data-acik-s')})}
+ ORV.acikUygula=function(){var h=document.documentElement,on=ORV.acikMi();h.classList.toggle('orv-acik',on);
+  if(on){satirIci(document.getElementById('ct'));satirIci(document.getElementById('orvNav'));satirIci(document.querySelector('.mb'))}else geriAl();return on};
+ // her çizimden ve menü güncellemesinden sonra
+ var r0=window.render;if(typeof r0=='function')window.render=function(){var x=r0.apply(this,arguments);try{ORV.acikUygula()}catch(e){}return x};
+ var n0=ORV.navGuncelle;if(typeof n0=='function')ORV.navGuncelle=function(){var x=n0.apply(this,arguments);try{ORV.acikUygula()}catch(e){}return x};
+ if(window.OB)OB.acikTog=function(){ORV.ayar('orvAcik',!S.orvAcik);ORV.acikUygula();if(typeof ORV.yenile=='function')ORV.yenile()};
+ try{ORV.acikUygula()}catch(e){}
+})();

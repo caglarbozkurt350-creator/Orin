@@ -29,9 +29,9 @@ ORV.TEMA={
  gul:{ad:'Gül',acc:'#e1488f',acc2:'#ff9ad4'},
  altin:{ad:'Altın',acc:'#d4921c',acc2:'#fde68a'},
  // 0.9.21 · Sıvı cam paletleri: seçilince zemin 4 renkli sıvı görünüme geçer (orv-sivi.css). acc, beyaz yazı okunsun diye paletin koyu tonudur.
- lime:{ad:'Lime Soda',acc:'#12a77a',acc2:'#c6ff3d',sivi:['#00b8ff','#2be0a0','#c6ff3d','#ffe53b']},
+ lime:{ad:'Lime Soda',acc:'#0a845f',acc2:'#c6ff3d',sivi:['#00b8ff','#2be0a0','#c6ff3d','#ffe53b']},
  ultraviolet:{ad:'Ultraviolet',acc:'#8a2bff',acc2:'#ff3ec8',sivi:['#3a1cff','#ff3ec8','#8a2bff','#5ce1ff']},
- solar:{ad:'Solar Flare',acc:'#ff5a1f',acc2:'#ffb020',sivi:['#ff5a1f','#ff2e63','#ffb020','#ff8a00']},
+ solar:{ad:'Solar Flare',acc:'#d4460f',acc2:'#ffb020',sivi:['#ff5a1f','#ff2e63','#ffb020','#ff8a00']},
  glacier:{ad:'Glacier',acc:'#2f6bff',acc2:'#6fd3ff',sivi:['#2f6bff','#6fd3ff','#b9f3ff','#8c7bff']}
 };
 ORV.SIVI=['lime','ultraviolet','solar','glacier'];

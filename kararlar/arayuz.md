@@ -7,3 +7,4 @@
 - Animasyonlar "Hareketi azalt" ayarına uyar.
 - Değişim gösterimi: ▲ / ▼; yeşil lehine, kırmızı aleyhine (kesintide artış kırmızı).
 - 0.9.21: 4 sıvı cam paleti (Lime Soda, Ultraviolet, Solar Flare, Glacier) eklendi. Sıvı palet zemini değiştirir, paneller koyu cam kalır. Varsayılan Lime Soda (bir kez). Yazı tipi Plus Jakarta Sans; soluk yazılar açık ve kalın, rakamlar sabit genişlikte. Açık zeminli tam liquid glass sonraki aşama: ekran ekran, her biri testli.
+- 0.9.22: Açık sıvı cam (deneysel, varsayılan kapalı): şimdilik yalnız Anasayfa; html.orv-acik yalnız ayar açık ve Anasayfa'dayken gelir. Renkler tools/acik-uret.js ile kuraldan üretilir; yeni sayfa açığa çevrilince araca o sayfanın CSS'i eklenir ve kontrast testi (≥4,5) o sayfayı da kapsar. Lime acc #0a845f, Solar acc #d4460f (beyaz yazı okunurluğu).

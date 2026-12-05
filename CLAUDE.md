@@ -10,7 +10,7 @@ Bu kurallar her oturumda kendiliğinden yüklenir. Alt sekmeler `kararlar/` klas
 4. `durum.json`'a yazmadan önce Orvane kapalı olmalı ve `Veriler\Yedekler`'e yedek alınmalı.
 5. PR birleştirme, yayın, kurulum ve telefon OTA yalnız ana sekmede. Alt sekme PR açar; birleştirmez, yayınlamaz.
 6. Bütçe: aylık gelir ≤ Bordro Net Ödenen + SGK ödeneği. Gelir eklenmeden gelir artmaz. Bakiye bildirimi gelire eklenmez; aradaki fark kayıt dışı harcamadır.
-7. Testler kişisel veri olmadan, uydurma değerlerle. Masaüstü `npm run smoke`, telefon `cd mobil && npx tsc --noEmit`.
+7. Hiçbir denemede gerçek dışı veri kullanılmaz: uydurma/örnek kayıt programa, `durum.json`'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez. Otomatik testler yalnız geçici, ayrı veri klasöründe çalışır ve iz bırakmaz. Masaüstü `npm run smoke`, telefon `cd mobil && npx tsc --noEmit`.
 8. Her değişikliğe kısa Türkçe sürüm notu: `surum-notlari/<sürüm>.md`.
 9. Yeni ekran önce Claude Design'da tasarlanır; ana sekme onaylamadan kodlanmaz.
 10. Bordro ve şirket verisi buluta gitmez; eşe yalnız aile verisi gider; yapay zekâ varsayılan kapalı.

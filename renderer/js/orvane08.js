@@ -2,7 +2,7 @@
 // cam.js'ten ÖNCE yüklenir (eski cam arayüz ve eski açılış efekti 0.8.0'da varsayılan kapalıdır; Ayarlar'dan açılabilir).
 // Sonraki sayfa ajanlarının kullanacağı API: ORV.ikon / ORV.svg / ORV.logo / ORV.tema / ORV.gecisAl / ORV.ayar / ORV.sayfa (orvane08-kabuk.js) / gecis()
 // Ayar anahtarları (S üzerinde, durum.json içinde kalıcı; masaüstüne özgü, telefona eşitlenmez):
-//   S.orvTema   : 'turuncu'|'nane'|'okyanus'|'lavanta'|'gul'|'altin'   (varsayılan turuncu)
+//   S.orvTema   : 'turuncu'|'nane'|'okyanus'|'lavanta'|'gul'|'altin' | sıvı: 'lime'|'ultraviolet'|'solar'|'glacier'   (0.9.21'den beri varsayılan lime)
 //   S.orvGecis  : 'akiskan'|'kaydir'|'yakinlas'|'sol'|'yok'            (varsayılan akiskan)
 //   S.orvAcilis : false ise açılış ekranı gösterilmez                   (varsayılan açık)
 //   S.orvAuto   : 0.9.18'den beri okunmaz (menü fare çıkınca hep daralır; eski değer durum.json'da kalabilir)
@@ -27,12 +27,22 @@ ORV.TEMA={
  okyanus:{ad:'Okyanus',acc:'#3b82f6',acc2:'#5fe0f5'},
  lavanta:{ad:'Lavanta',acc:'#8b5cf6',acc2:'#c4b0ff'},
  gul:{ad:'Gül',acc:'#e1488f',acc2:'#ff9ad4'},
- altin:{ad:'Altın',acc:'#d4921c',acc2:'#fde68a'}
+ altin:{ad:'Altın',acc:'#d4921c',acc2:'#fde68a'},
+ // 0.9.21 · Sıvı cam paletleri: seçilince zemin 4 renkli sıvı görünüme geçer (orv-sivi.css). acc, beyaz yazı okunsun diye paletin koyu tonudur.
+ lime:{ad:'Lime Soda',acc:'#12a77a',acc2:'#c6ff3d',sivi:['#00b8ff','#2be0a0','#c6ff3d','#ffe53b']},
+ ultraviolet:{ad:'Ultraviolet',acc:'#8a2bff',acc2:'#ff3ec8',sivi:['#3a1cff','#ff3ec8','#8a2bff','#5ce1ff']},
+ solar:{ad:'Solar Flare',acc:'#ff5a1f',acc2:'#ffb020',sivi:['#ff5a1f','#ff2e63','#ffb020','#ff8a00']},
+ glacier:{ad:'Glacier',acc:'#2f6bff',acc2:'#6fd3ff',sivi:['#2f6bff','#6fd3ff','#b9f3ff','#8c7bff']}
 };
+ORV.SIVI=['lime','ultraviolet','solar','glacier'];
+// 0.9.21: sıvı cam varsayılanı Lime Soda (bir kez; sonra kullanıcının seçimi geçerli)
+(function(){if(typeof S!='undefined'&&S&&!S.orvSivi20){S.orvSivi20=1;S.orvTema='lime';if(typeof save=='function')save()}})();
 ORV.temaAl=function(){var k=ORV.ayarAl('orvTema','turuncu');return ORV.TEMA[k]?k:'turuncu'};
 // k: tema anahtarı. data-tema hem <html> hem <body> üzerinde durur; renkler CSS değişkeni olarak (--acc, --acc2) gelir.
 ORV.tema=function(k,kaydetme){if(!ORV.TEMA[k])k='turuncu';
- document.documentElement.setAttribute('data-tema',k);if(document.body)document.body.setAttribute('data-tema',k);
+ var h=document.documentElement,sv=ORV.TEMA[k].sivi;
+ h.setAttribute('data-tema',k);if(document.body)document.body.setAttribute('data-tema',k);
+ h.classList.toggle('orv-sivi',!!sv);if(sv)sv.forEach(function(c,i){h.style.setProperty('--s'+(i+1),c)});
  if(!kaydetme&&S.orvTema!==k)ORV.ayar('orvTema',k);
  try{window.dispatchEvent(new CustomEvent('orv-tema',{detail:k}))}catch(e){}
  return k};

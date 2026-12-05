@@ -15,3 +15,4 @@
 - Hatalı görünen bir kullanıcı kaydı silinmez; işaretlenir (ör. "sınır dışı") ya da raporda sorulur. Silmek gerekiyorsa önce kullanıcıya sorulur.
 - Her yazmadan önce `Yedekler`'e yedek alınır. Kurulumda ve içe aktarmada mevcut kayıtlar aynen kalır. Kurulumdan önce ve sonra kayıt sayıları karşılaştırılıp raporda yazılır.
 - Kod: düzenleme ekranları kaydederken düzenlenmeyen alanları korur. Bu ekranlar gelir/gider, altın, FuzulEv taksiti ve sözleşmesi, bakiye bildir. Gelmeyen alan eski değerinde kalır; yalnız bilerek boşaltılan alan silinir. Reddedilen kayıtta formdaki değerler kalır. Sınırı aşan telefon geliri bütçeye yazılmaz ama olduğu gibi saklanır (`S.orvA.gelirRed`). Testler `orv-butce-koruma-test.js`'te.
+- Hiçbir denemede gerçek dışı veri kullanılmaz (2026-12-05): uydurma/örnek kayıt programa, durum.json'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez; otomatik testler yalnız geçici, ayrı veri klasöründe çalışır.

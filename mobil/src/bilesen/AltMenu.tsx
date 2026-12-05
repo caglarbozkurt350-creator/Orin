@@ -6,7 +6,7 @@ import { Animated, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Ikon } from '@/bilesen/ortak';
-import { CubukAnahtari, R, saydam } from '@/lib/tema';
+import { acikMi, CubukAnahtari, R, saydam, rk } from '@/lib/tema';
 
 const SEKMELER: [string, string][] = [['ev', 'Anasayfa'], ['kalp', 'Ailem'], ['artiDaire', 'İş Hayatı: iş günü kaydı ve izin'], ['kisi', 'Bana Özel'], ['zil', 'Bildirim']];
 const H = 68, RR = 26, ARALIK = 62;
@@ -30,7 +30,7 @@ export function AltMenu({ sekme, git, bildirim, stil }: { sekme: number; git: (i
   useEffect(() => { if (menude) Animated.spring(x, { toValue: W / 2 + (sekme - 2) * ARALIK, friction: 6, tension: 80, useNativeDriver: false }).start(); }, [sekme, menude, W, x]);
   const centik = stil === 'centik';
   const d = centik && menude ? centikYol(W, cx) : duzYol(W);
-  const secRenk = stil === 'hap' ? R.ana2 : '#fff';
+  const secRenk = stil === 'hap' ? R.ana2 : acikMi() ? R.yazi : '#fff';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(alt, 8) + 12, alignItems: 'center', zIndex: 4 }}>
       <View accessibilityRole="tablist" style={{ width: W, height: H }}>
@@ -38,7 +38,7 @@ export function AltMenu({ sekme, git, bildirim, stil }: { sekme: number; git: (i
           <Defs>
             <LinearGradient id="spot" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={R.ana2} stopOpacity={0.55} /><Stop offset="1" stopColor={R.ana} stopOpacity={0} /></LinearGradient>
           </Defs>
-          <Path d={d} fill="rgba(40,40,44,0.96)" stroke="rgba(255,255,255,0.16)" strokeWidth={1.2} />
+          <Path d={d} fill={rk('rgba(40,40,44,0.96)')} stroke={rk('rgba(255,255,255,0.16)')} strokeWidth={1.2} />
           {stil === 'kemer' && menude && <>
             <Path d={kemerCizgi(W, cx)} fill="none" stroke={R.ana2} strokeOpacity={0.35} strokeWidth={6} strokeLinecap="round" />
             <Path d={kemerCizgi(W, cx)} fill="none" stroke={R.ana2} strokeWidth={2} strokeLinecap="round" />
@@ -54,12 +54,12 @@ export function AltMenu({ sekme, git, bildirim, stil }: { sekme: number; git: (i
           return (
             <Pressable key={ik} onPress={() => git(i)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={ad}
               style={{ position: 'absolute', left: cxs[i] - 26, top: 8, width: 52, height: 52, alignItems: 'center', justifyContent: 'center', opacity: gizle ? 0 : 1, transform: [{ translateY: on && stil === 'kemer' ? -3 : 0 }] }}>
-              <Ikon ad={ik} boy={i === 2 ? 26 : 22} renk={on ? secRenk : i === 2 ? R.ana2 : '#d2d2d7'} kalin={on ? 2.3 : 2} />
+              <Ikon ad={ik} boy={i === 2 ? 26 : 22} renk={on ? secRenk : i === 2 ? R.ana2 : rk('#d2d2d7')} kalin={on ? 2.3 : 2} />
             </Pressable>
           );
         })}
-        <View pointerEvents="none" style={{ position: 'absolute', left: W / 2 - 36, bottom: 7, width: 72, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' }} />
-        {bildirim && sekme !== 4 && <View pointerEvents="none" style={{ position: 'absolute', left: cxs[4] + 4, top: 16, width: 10, height: 10, borderRadius: 5, backgroundColor: R.ana, borderWidth: 2, borderColor: '#2c2c30' }} />}
+        <View pointerEvents="none" style={{ position: 'absolute', left: W / 2 - 36, bottom: 7, width: 72, height: 4, borderRadius: 2, backgroundColor: rk('rgba(255,255,255,0.35)') }} />
+        {bildirim && sekme !== 4 && <View pointerEvents="none" style={{ position: 'absolute', left: cxs[4] + 4, top: 16, width: 10, height: 10, borderRadius: 5, backgroundColor: R.ana, borderWidth: 2, borderColor: rk('#2c2c30') }} />}
         {centik && menude && <Pressable onPress={() => git(sekme)} accessibilityLabel={SEKMELER[sekme][1]} style={{ position: 'absolute', left: cx - 27, top: -25, width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', shadowColor: R.ana, shadowOpacity: 0.55, shadowRadius: 13, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}>
           <Svg width={54} height={54} style={{ position: 'absolute' }}>
             <Defs><LinearGradient id="bub" x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor={R.ana2} /><Stop offset="1" stopColor={R.ana} /></LinearGradient></Defs>

@@ -8,7 +8,7 @@ import { Dugme, s } from '@/bilesen/ortak';
 import { olayEkle, uid, useDurum } from '@/lib/depo';
 import type { AltinKalem } from '@/lib/depo';
 import { esitleSonra } from '@/lib/senk';
-import { R } from '@/lib/tema';
+import { R, rk } from '@/lib/tema';
 import { tamAnahtar } from '@/lib/zaman';
 
 export const VARLIK_OLAY = ['altin_kaydet', 'fe_taksit', 'fe_odendi'];
@@ -34,7 +34,7 @@ export function trTarih(x: string): string | null {
 }
 export const tarihGos = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(k) ? +k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4) : '');
 
-const kutu = { color: '#fff', fontSize: 15, backgroundColor: '#252528', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 } as const;
+const kutu = { color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 } as const;
 function Alan({ et, ...p }: { et: string; value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: 'decimal-pad' | 'number-pad' | 'default' }) {
   return <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>{et}</Text><TextInput {...p} accessibilityLabel={et} placeholderTextColor={R.soluk} style={kutu} /></View>;
 }
@@ -55,7 +55,7 @@ export function AltinFormu({ k, kapat }: { k?: AltinKalem; kapat: () => void }) 
   };
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ color: '#fff', fontSize: 17, fontWeight: '600' }}>{k ? 'Alımı düzelt' : 'Altın alımı ekle'}</Text>
+      <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '600' }}>{k ? 'Alımı düzelt' : 'Altın alımı ekle'}</Text>
       <Secim secenek={ALTIN_TUR.map((x) => [x[0], x[1]] as [string, string])} deger={tur} sec={setTur} />
       <Alan et={birim === 'adet' ? 'Adet' : 'Gram'} value={mik} onChangeText={setMik} keyboardType="decimal-pad" placeholder={birim === 'adet' ? 'ör. 2' : 'ör. 12,5'} />
       <Alan et="Alış tutarı (toplam ₺, isteğe bağlı)" value={alis} onChangeText={setAlis} keyboardType="decimal-pad" placeholder="ör. 9.000" />
@@ -80,7 +80,7 @@ export function TaksitFormu({ r, sonNo, kapat }: { r?: TaksitS; sonNo: number; k
   };
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ color: '#fff', fontSize: 17, fontWeight: '600' }}>{r ? r.no + '. taksiti düzelt' : 'Taksit ekle'}</Text>
+      <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '600' }}>{r ? r.no + '. taksiti düzelt' : 'Taksit ekle'}</Text>
       <Alan et="Taksit no" value={no} onChangeText={setNo} keyboardType="number-pad" />
       <Secim secenek={FE_TUR.map((x) => [x, x] as [string, string])} deger={tur} sec={setTur} />
       <Alan et="Vade (GG.AA.YYYY)" value={vade} onChangeText={setVade} placeholder="ör. 15.01.2027" />
@@ -104,7 +104,7 @@ export function OdendiFormu({ r, kapat }: { r: TaksitS; kapat: () => void }) {
   };
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ color: '#fff', fontSize: 17, fontWeight: '600' }}>{r.no}. taksit · {once ? 'ödemeyi düzelt' : 'ödendi'}</Text>
+      <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '600' }}>{r.no}. taksit · {once ? 'ödemeyi düzelt' : 'ödendi'}</Text>
       <Alan et="Ödenen tutar (₺)" value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" />
       <Alan et="Ödeme tarihi (GG.AA.YYYY)" value={tarih} onChangeText={setTarih} />
       <Text style={[s.sub, { fontSize: 12 }]}>{once ? 'Aile Bütçesine yazılmış gider varsa tutarı ve tarihi güncellenir; ikinci kayıt açılmaz. ' : 'Ödeme bu aydaysa Aile Bütçesine “FuzulEv taksiti” gideri bir kez yazılır (bankadan gelen aynı ödeme varsa ona bağlanır). '}{NOT}</Text>
@@ -117,5 +117,5 @@ export function OdendiFormu({ r, kapat }: { r: TaksitS; kapat: () => void }) {
 export function BekleyenNot({ olaySira }: { olaySira: number }) {
   const n = useDurum((d) => d.olaylar.filter((o) => VARLIK_OLAY.includes(o.tur) && !(o.sira && o.sira <= olaySira)).length);
   if (!n) return null;
-  return <Text style={[s.sub, { fontSize: 11.5, color: '#f7bd55' }]}>{n} değişiklik bilgisayarın işlemesini bekliyor.</Text>;
+  return <Text style={[s.sub, { fontSize: 11.5, color: rk('#f7bd55') }]}>{n} değişiklik bilgisayarın işlemesini bekliyor.</Text>;
 }

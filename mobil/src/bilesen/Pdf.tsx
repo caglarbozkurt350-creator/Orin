@@ -6,7 +6,7 @@ import { AltPencere } from '@/bilesen/formlar';
 import { Dugme, Ikon, s } from '@/bilesen/ortak';
 import { useGorunum } from '@/lib/ozet';
 import { PDF_AD, PdfTur, pdfPaylas, pdfYazdir } from '@/lib/pdf';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 import { AY } from '@/lib/zaman';
 
 const ICERIK: Record<PdfTur, string> = {
@@ -52,14 +52,14 @@ function PdfPencere({ tur, kapat }: { tur: PdfTur; kapat: () => void }) {
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {[[false, bu + ' (bu ay)'], [true, once + ' (geçen ay)']].map(([g, y]) => { const on = gecen === g; return (
           <Pressable key={String(g)} onPress={() => setGecen(g as boolean)} accessibilityRole="radio" accessibilityState={{ selected: on }}
-            style={{ flex: 1, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? saydam(R.ana, 0.2) : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? R.ana : 'rgba(255,255,255,0.1)' }}>
-            <Text style={{ color: on ? '#fff' : '#c9c9cf', fontSize: 13.5, fontWeight: '600' }}>{y as string}</Text>
+            style={{ flex: 1, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: on ? R.ana : rk('rgba(255,255,255,0.1)') }}>
+            <Text style={{ color: on ? '#fff' : rk('#c9c9cf'), fontSize: 13.5, fontWeight: '600' }}>{y as string}</Text>
           </Pressable>); })}
       </View>
       <Text style={[s.soluk, { fontSize: 12.5 }]}>{ICERIK[tur]}</Text>
-      {!o.ts && <Text style={{ color: '#f7bd55', fontSize: 12.5 }}>Masaüstüyle henüz eşitlenmedi; rapor boş çıkabilir.</Text>}
+      {!o.ts && <Text style={{ color: rk('#f7bd55'), fontSize: 12.5 }}>Masaüstüyle henüz eşitlenmedi; rapor boş çıkabilir.</Text>}
       {tur === 'is' && gecen && <Text style={[s.sub, { fontSize: 11.5 }]}>Telefon son 45 günü tutar; geçen ayın başı eksik olabilir.</Text>}
-      {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+      {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Dugme yazi={is === 'yaz' ? 'Hazırlanıyor…' : 'Yazdır / Kaydet'} tur="ikinci" onPress={() => calis('yaz')} kapali={!!is} stil={{ flex: 1 }} />
         <Dugme yazi={is === 'pay' ? 'Hazırlanıyor…' : 'Paylaş'} ikon={is === 'pay' ? undefined : 'gonder'} onPress={() => calis('pay')} kapali={!!is} stil={{ flex: 1 }} />

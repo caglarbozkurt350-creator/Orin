@@ -16,18 +16,18 @@ import { olayEkle, uid } from '@/lib/depo';
 import { bosOrtak, useGorunum } from '@/lib/ozet';
 import { AD, benKimim, duzenler, Rol, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 import { AY, GK, gunAnahtari, kisaTarih, tamAnahtar, tarihOf, tl } from '@/lib/zaman';
 
-const KISI_RENK: Record<Kisi, string> = { cagla: '#4ade80', kubra: '#f472b6' };
-const ORTAK_RENK = '#60a5fa', GELIR = '#6be585', GIDER = '#ff8a6b', RANDEVU = '#c084fc';
+const KISI_RENK: Record<Kisi, string> = { cagla: rk('#4ade80'), kubra: '#f472b6' };
+const ORTAK_RENK = rk('#60a5fa'), GELIR = rk('#6be585'), GIDER = rk('#ff8a6b'), RANDEVU = rk('#c084fc');
 const ORTAK_KAT = ['Market', 'Ev', 'Fatura', 'Çocuk', 'Sağlık', 'Ulaşım', 'Diğer'];
 const kisaTl = (n: number) => (Math.abs(n) >= 1000 ? (n / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'b' : String(Math.round(n)));
 
 function Secici<T extends string>({ l, v, d }: { l: [T, string][]; v: T; d: (x: T) => void }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {l.map(([k, y]) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ minHeight: 36, paddingHorizontal: 13, borderRadius: 18, justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: v === k ? R.ana : 'rgba(255,255,255,0.1)' }}><Text style={{ color: v === k ? '#fff' : '#c9c9cf', fontSize: 13, fontWeight: '600' }}>{y}</Text></Pressable>)}
+      {l.map(([k, y]) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ minHeight: 36, paddingHorizontal: 13, borderRadius: 18, justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: v === k ? R.ana : rk('rgba(255,255,255,0.1)') }}><Text style={{ color: v === k ? '#fff' : rk('#c9c9cf'), fontSize: 13, fontWeight: '600' }}>{y}</Text></Pressable>)}
     </View>
   );
 }
@@ -63,7 +63,7 @@ function CepIsteFormu({ rol, kapat }: { rol: Rol; kapat: () => void }) {
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>Cep harçlığı iste</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Tutar (₺)" v={tutar} d={setTutar} ph="ör. 1.000" k="decimal-pad" /></View>
       <Text style={[s.sub, { fontSize: 11.5 }]}>Cep harçlığına eklenir. Aile Bütçesi değişmez, aylık gelir artmaz.</Text>
-      {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+      {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
       <View style={{ flexDirection: 'row', gap: 8 }}><Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} /><Dugme yazi="Ekle" onPress={kaydet} stil={{ flex: 1 }} /></View>
     </View>
   );
@@ -92,7 +92,7 @@ function ParaFormu({ rol, kapat, gelir0 }: { rol: Rol; kapat: () => void; gelir0
       </>}
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Tutar (₺)" v={tutar} d={setTutar} ph="0" k="decimal-pad" /></View>
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et={gelir ? 'Ne geliri?' : 'Açıklama'} v={ad} d={setAd} ph={gelir ? 'Maaş, ek iş…' : 'ör. Haftalık market'} /></View>
-      {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+      {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
       <View style={{ flexDirection: 'row', gap: 8 }}><Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} /><Dugme yazi="Kaydet" onPress={kaydet} stil={{ flex: 1 }} /></View>
     </View>
   );
@@ -118,7 +118,7 @@ export function EtkinlikFormu({ rol, e, randevu0, kapat }: { rol: Rol; e?: Etkin
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et={tur === 'randevu' ? 'Hastane' : 'Yer'} v={yer} d={setYer} ph={tur === 'randevu' ? 'ör. Devlet Hastanesi' : 'isteğe bağlı'} /></View>
       <Text style={s.sub}>Kimin için?</Text>
       <Secici l={[['cagla', AD.cagla], ['kubra', AD.kubra], ['aile', 'Aile']]} v={kisi} d={setKisi} />
-      {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+      {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {e && <Dugme yazi={sil ? 'Emin misin? Sil' : 'Sil'} tur="tehlike" onPress={() => { if (!sil) return setSil(true); olayEkle('etkinlik_sil', { id: e.id }); esitleSonra(); kapat(); }} />}
         <Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} /><Dugme yazi="Kaydet" onPress={kaydet} stil={{ flex: 1 }} />
@@ -147,7 +147,7 @@ function OzelGunFormu({ g, rol, kapat }: { g?: OzelGun; rol: Rol; kapat: () => v
       {!kisiVar && <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Ne?" v={ad} d={setAd} ph={tur === 'dogum' ? 'ör. Annemin doğum günü' : 'ör. Evlilik yıldönümü'} /></View>}
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Tarih (ilk yıl)" v={tarih} d={setTarih} ph="14.06.2020" k="numbers-and-punctuation" /></View>
       <Text style={[s.sub, { fontSize: 11.5 }]}>{kisiVar ? 'Sende ve eşinde kendi açısından görünür: “Doğum günüm” / “Eşimin doğum günü”. ' : ''}Her yıl aynı gün hatırlatılır; yıldönümünde kaçıncı yıl olduğu yazar.</Text>
-      {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+      {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {g && <Dugme yazi={sil ? 'Emin misin? Sil' : 'Sil'} tur="tehlike" onPress={() => { if (!sil) return setSil(true); olayEkle('ozel_gun_sil', { id: g.id }); esitleSonra(); kapat(); }} />}
         <Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} /><Dugme yazi="Kaydet" onPress={kaydet} stil={{ flex: 1 }} />
@@ -189,7 +189,7 @@ function KasaCubuk({ kasa, ad }: { kasa: Ortak['kasa']; ad: Ortak['ad'] }) {
   const top = kasa.ortak + kasa.c + kasa.e || 1, P = [['Ortak bütçe', kasa.ortak, ORTAK_RENK], [ad.cagla + ' cebi', kasa.c, KISI_RENK.cagla], [ad.kubra + ' cebi', kasa.e, KISI_RENK.kubra]] as [string, number, string][];
   return (
     <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.07)' }}>{P.map(([y, v, r]) => v > 0 && <View key={y} style={{ width: (v / top) * 100 + '%', backgroundColor: r }} />)}</View>
+      <View style={{ flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', backgroundColor: rk('rgba(255,255,255,0.07)') }}>{P.map(([y, v, r]) => v > 0 && <View key={y} style={{ width: (v / top) * 100 + '%', backgroundColor: r }} />)}</View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{P.map(([y, v, r]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: r }} /><Text style={[s.sub, { fontSize: 11.5 }]}>{y} <Text style={{ color: R.yazi, fontWeight: '700' }}>{tl(v)}</Text></Text></View>)}</View>
     </View>
   );
@@ -197,14 +197,14 @@ function KasaCubuk({ kasa, ad }: { kasa: Ortak['kasa']; ad: Ortak['ad'] }) {
 function CepSatir({ ad, c, renk, ben, bakiye, iste }: { ad: string; c?: Ortak['cep']['c']; renk: string; ben: boolean; bakiye?: boolean; iste?: () => void }) {
   if (!c) return null; const p = c.har ? Math.max(0, Math.min(100, (c.harcanan / c.har) * 100)) : 0, asti = c.kal != null && c.kal < 0;
   return (
-    <View style={{ gap: 5, padding: 10, borderRadius: 14, backgroundColor: ben ? saydam(renk, 0.08) : 'rgba(255,255,255,0.04)' }}>
+    <View style={{ gap: 5, padding: 10, borderRadius: 14, backgroundColor: ben ? saydam(renk, 0.08) : rk('rgba(255,255,255,0.04)') }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk }} />
         <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{ad} · cep harçlığı{bakiye ? '' : ' %' + c.oran}{ben ? ' (sen)' : ''}</Text>
         {ben && iste && <Pressable onPress={iste} accessibilityRole="button" accessibilityLabel="Cep harçlığı iste" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 11.5, fontWeight: '700' }}>İste</Text></Pressable>}
-        <Text style={{ color: asti ? '#f4a3a3' : R.yazi, fontSize: 13, fontWeight: '700' }}>{c.kal == null ? '—' : tl(c.kal)}</Text>
+        <Text style={{ color: asti ? rk('#f4a3a3') : R.yazi, fontSize: 13, fontWeight: '700' }}>{c.kal == null ? '—' : tl(c.kal)}</Text>
       </View>
-      <View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}><View style={{ width: p + '%', height: '100%', backgroundColor: asti ? '#f47a7a' : renk, borderRadius: 4 }} /></View>
+      <View style={{ height: 7, borderRadius: 4, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}><View style={{ width: p + '%', height: '100%', backgroundColor: asti ? rk('#f47a7a') : renk, borderRadius: 4 }} /></View>
       <Text style={[s.sub, { fontSize: 11 }]}>{c.har == null ? (bakiye ? 'Bakiye bildirilince görünür' : 'Gelir girilince hesaplanır') : tl(c.harcanan) + ' / ' + tl(c.har) + ' harcandı' + (c.gunluk != null && c.kal != null && c.kal > 0 ? ' · günde ' + tl(c.gunluk) : asti ? ' · harçlık aşıldı' : '')}</Text>
     </View>
   );
@@ -224,8 +224,8 @@ export function OrtakBolum() {
   const yak = useMemo(() => {
     const b = new Date(); b.setHours(0, 0, 0, 0); const son = new Date(b.getTime() + 30 * 86400000), r: { k: string; tip: 'etk' | 'izin' | 'ozel'; e?: Etkinlik; g?: OzelGun; baslik: string; alt: string; renk: string; ikon: string }[] = [];
     O.takvim.forEach((e) => { const d = tarihOf(e.tarih); if (d < b) return; r.push({ k: e.tarih + (e.saat || '') + e.id, tip: 'etk', e, baslik: (e.tur === 'randevu' ? 'Randevu · ' : '') + e.ad, alt: [e.saat, e.yer, e.kisi === 'aile' ? 'Aile' : AD[(e.kisi || e.kim) as Kisi]].filter(Boolean).join(' · '), renk: e.tur === 'randevu' ? RANDEVU : KISI_RENK[e.kim], ikon: e.tur === 'randevu' ? 'ilac' : 'gun' }); });
-    izinAraliklari(O.izin).forEach((z) => { if (tarihOf(z.b) > son) return; r.push({ k: tamAnahtar(tarihOf(z.b)) + 'z', tip: 'izin', baslik: ad.cagla + ' · ' + (IZIN_AD[z.t] || 'İzin'), alt: kisaTarih(z.b) + (z.s !== z.b ? ' – ' + kisaTarih(z.s) : ''), renk: '#5fe0f5', ikon: 'izin' }); });
-    O.ozel.forEach((g) => { const x = ozelSonraki(g); if (x.kalan > 30) return; r.push({ k: tamAnahtar(x.d) + 'o' + g.id, tip: 'ozel', g, baslik: ozelAd(g, rol) + (g.tur === 'yildonumu' && x.yil > 0 ? ' · ' + x.yil + '. yıl' : ''), alt: x.kalan === 0 ? 'bugün' : x.kalan + ' gün sonra', renk: '#fbbf24', ikon: 'yildiz' }); });
+    izinAraliklari(O.izin).forEach((z) => { if (tarihOf(z.b) > son) return; r.push({ k: tamAnahtar(tarihOf(z.b)) + 'z', tip: 'izin', baslik: ad.cagla + ' · ' + (IZIN_AD[z.t] || 'İzin'), alt: kisaTarih(z.b) + (z.s !== z.b ? ' – ' + kisaTarih(z.s) : ''), renk: rk('#5fe0f5'), ikon: 'izin' }); });
+    O.ozel.forEach((g) => { const x = ozelSonraki(g); if (x.kalan > 30) return; r.push({ k: tamAnahtar(x.d) + 'o' + g.id, tip: 'ozel', g, baslik: ozelAd(g, rol) + (g.tur === 'yildonumu' && x.yil > 0 ? ' · ' + x.yil + '. yıl' : ''), alt: x.kalan === 0 ? 'bugün' : x.kalan + ' gün sonra', renk: rk('#fbbf24'), ikon: 'yildiz' }); });
     return r.sort((a, z) => a.k.localeCompare(z.k));
   }, [O.takvim, O.izin, O.ozel, rol]);
   const randevular = O.takvim.filter((e) => e.tur === 'randevu' && tarihOf(e.tarih) >= new Date(new Date().setHours(0, 0, 0, 0)));
@@ -235,13 +235,13 @@ export function OrtakBolum() {
     <>
       <KartK ad="ortakButce" baslik="ORTAK BÜTÇE" ozet={'Kalan ' + tl(kalan)} sag={<Pressable onPress={() => ac({ t: 'para' })} accessibilityRole="button" accessibilityLabel="Harcama ekle" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: R.ana, justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>+ Harcama</Text></Pressable>}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[['Gelir', tr[1], GELIR, once?.[1]], ['Gider', tr[2], GIDER, once?.[2]], ['Kalan', kalan, kalan >= 0 ? R.yazi : '#f4a3a3', undefined]].map(([y, v, r, p]) => {
+          {[['Gelir', tr[1], GELIR, once?.[1]], ['Gider', tr[2], GIDER, once?.[2]], ['Kalan', kalan, kalan >= 0 ? R.yazi : rk('#f4a3a3'), undefined]].map(([y, v, r, p]) => {
             const fark = p != null && p ? Math.round((((v as number) - (p as number)) / Math.abs(p as number)) * 100) : null, kotu = y === 'Gider' ? (fark || 0) > 0 : (fark || 0) < 0;
             return (
-              <View key={y as string} style={{ flex: 1, padding: 10, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', gap: 2 }}>
+              <View key={y as string} style={{ flex: 1, padding: 10, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 2 }}>
                 <Text style={[s.sub, { fontSize: 11.5 }]}>{y as string}</Text>
                 <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: r as string, fontSize: 17, fontWeight: '700' }}>{tl(v as number)}</Text>
-                {fark != null && fark !== 0 && <Text style={{ color: kotu ? '#f47a7a' : GELIR, fontSize: 11, fontWeight: '700' }}>{fark > 0 ? '▲' : '▼'} %{Math.abs(fark)}</Text>}
+                {fark != null && fark !== 0 && <Text style={{ color: kotu ? rk('#f47a7a') : GELIR, fontSize: 11, fontWeight: '700' }}>{fark > 0 ? '▲' : '▼'} %{Math.abs(fark)}</Text>}
               </View>); })}
         </View>
         {O.trend.length > 1 && <>
@@ -261,7 +261,7 @@ export function OrtakBolum() {
           {kat.slice(0, 6).map(([k, v]) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ width: 70, color: R.yazi, fontSize: 12.5 }} numberOfLines={1}>{k}</Text>
-              <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.07)' }}><View style={{ width: (v / kmax) * 100 + '%', height: '100%', borderRadius: 4, backgroundColor: ORTAK_RENK }} /></View>
+              <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: rk('rgba(255,255,255,0.07)') }}><View style={{ width: (v / kmax) * 100 + '%', height: '100%', borderRadius: 4, backgroundColor: ORTAK_RENK }} /></View>
               <Text style={{ width: 62, textAlign: 'right', color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>{kisaTl(v)} ₺</Text>
             </View>
           ))}
@@ -273,7 +273,7 @@ export function OrtakBolum() {
         <View style={{ gap: 2 }}>
           <Text style={s.sub}>Son hareketler</Text>
           {O.hareket.slice(0, 6).map((h, i) => (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, borderBottomWidth: i < 5 ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, borderBottomWidth: i < 5 ? 1 : 0, borderBottomColor: rk('rgba(255,255,255,0.05)') }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: KISI_RENK[h[6]] }} />
               <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13 }}>{h[3] || h[2]}</Text><Text style={[s.sub, { fontSize: 11 }]}>{kisaTarih(h[0])} · {h[1] ? 'gelir' : h[5] === 'o' ? 'ortak · ' + h[2] : (h[5] === 'c' ? ad.cagla : ad.kubra) + ' cebi'} · {ad[h[6]]}</Text></View>
               <Text style={{ color: h[1] ? GELIR : R.yazi, fontSize: 13, fontWeight: '700' }}>{h[1] ? '+' : '−'}{tl(h[4])}</Text>
@@ -290,7 +290,7 @@ export function OrtakBolum() {
       <KartK ad="aileTakvim" baslik="AİLE TAKVİMİ" ozet={yak.length + ' yaklaşan · ' + randevular.length + ' randevu'} sag={<Pressable onPress={() => ac({ t: 'etk', randevu: true })} accessibilityRole="button" accessibilityLabel="Randevu ekle" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(RANDEVU, 0.2), justifyContent: 'center' }}><Text style={{ color: RANDEVU, fontSize: 12.5, fontWeight: '700' }}>+ Randevu</Text></Pressable>}>
         {yak.length ? yak.map((x) => { const sahip = x.tip === 'etk' ? duzenler(rol, x.e!.kim) : x.tip === 'ozel' ? duzenler(rol, x.g!.kim) : false; return (
           <Pressable key={x.k} disabled={!sahip} onPress={() => (x.tip === 'etk' ? ac({ t: 'etk', e: x.e }) : x.tip === 'ozel' ? ac({ t: 'ozel', g: x.g }) : null)} accessibilityRole={sahip ? 'button' : undefined} accessibilityLabel={x.baslik + ', ' + x.alt + (sahip ? ', düzelt' : '')}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: x.tip === 'etk' && x.e?.tur === 'randevu' ? saydam(RANDEVU, 0.1) : 'rgba(255,255,255,0.04)' }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: x.tip === 'etk' && x.e?.tur === 'randevu' ? saydam(RANDEVU, 0.1) : rk('rgba(255,255,255,0.04)') }}>
             <View style={{ width: 44, alignItems: 'center' }}><Text style={{ color: R.yazi, fontSize: 15, fontWeight: '700' }}>{tarihOf(x.k.slice(0, 10)).getDate()}</Text><Text style={[s.sub, { fontSize: 10 }]}>{tarihEt(x.k).split(' ').slice(1).join(' ')}</Text></View>
             <View style={{ width: 3, alignSelf: 'stretch', marginVertical: 8, borderRadius: 2, backgroundColor: x.renk }} />
             <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{x.baslik}</Text><Text numberOfLines={1} style={[s.sub, { fontSize: 11.5 }]}>{x.alt}</Text></View>
@@ -303,10 +303,10 @@ export function OrtakBolum() {
         <Text style={[s.sub, { fontSize: 11 }]}>{rol === 'es' ? ad.cagla + '’ın izinleri yalnız görüntülenir. Kendi eklediklerine dokunup düzeltebilirsin.' : 'Eşinin eklediği randevular burada görünür; yalnız o düzeltebilir.'}</Text>
       </KartK>
 
-      <KartK ad="ozelGun" baslik="ÖZEL GÜNLER" ozet={ozeller.length ? ozelAd(ozeller[0].g, rol) + ' · ' + (ozeller[0].kalan ? ozeller[0].kalan + ' gün' : 'bugün') : 'kayıt yok'} sag={<Pressable onPress={() => ac({ t: 'ozel' })} accessibilityRole="button" accessibilityLabel="Özel gün ekle" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(251,191,36,0.18)', justifyContent: 'center' }}><Text style={{ color: '#fbbf24', fontSize: 12.5, fontWeight: '700' }}>+ Ekle</Text></Pressable>}>
+      <KartK ad="ozelGun" baslik="ÖZEL GÜNLER" ozet={ozeller.length ? ozelAd(ozeller[0].g, rol) + ' · ' + (ozeller[0].kalan ? ozeller[0].kalan + ' gün' : 'bugün') : 'kayıt yok'} sag={<Pressable onPress={() => ac({ t: 'ozel' })} accessibilityRole="button" accessibilityLabel="Özel gün ekle" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(251,191,36,0.18)', justifyContent: 'center' }}><Text style={{ color: rk('#fbbf24'), fontSize: 12.5, fontWeight: '700' }}>+ Ekle</Text></Pressable>}>
         {ozeller.length ? ozeller.map(({ g, kalan, yil, d }) => { const sahip = duzenler(rol, g.kim); return (
-          <Pressable key={g.id} disabled={!sahip} onPress={() => ac({ t: 'ozel', g })} accessibilityRole={sahip ? 'button' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 10, borderRadius: 14, backgroundColor: kalan <= 7 ? 'rgba(251,191,36,0.1)' : 'rgba(255,255,255,0.04)' }}>
-            <Ikon ad={g.tur === 'dogum' ? 'yildiz' : g.tur === 'yildonumu' ? 'kalp' : 'gun'} boy={17} renk="#fbbf24" kalin={2} />
+          <Pressable key={g.id} disabled={!sahip} onPress={() => ac({ t: 'ozel', g })} accessibilityRole={sahip ? 'button' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 10, borderRadius: 14, backgroundColor: kalan <= 7 ? 'rgba(251,191,36,0.1)' : rk('rgba(255,255,255,0.04)') }}>
+            <Ikon ad={g.tur === 'dogum' ? 'yildiz' : g.tur === 'yildonumu' ? 'kalp' : 'gun'} boy={17} renk={rk('#fbbf24')} kalin={2} />
             <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{ozelAd(g, rol)}{g.tur === 'yildonumu' && yil > 0 ? ' · ' + yil + '. yıl' : ''}</Text><Text style={[s.sub, { fontSize: 11 }]}>{d.getDate()} {AY[d.getMonth()]} · ekleyen {AD[g.kim]}</Text></View>
             <Hap yazi={kalan === 0 ? 'Bugün' : kalan + ' gün'} t={kalan <= 7 ? 'o' : 'n'} />
           </Pressable>); }) : <Text style={s.soluk}>Doğum günü, yıldönümü gibi günleri ekle; yaklaşınca Aile takviminde görünür.</Text>}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Logo } from '@/bilesen/ortak';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 
 const HARF = ['O', 'R', 'V', 'A', 'N', 'E'];
 
@@ -38,7 +38,7 @@ export function Acilis({ bitti }: { bitti: () => void }) {
           ))}
         </View>
       </View>
-      <Animated.View style={{ opacity: alt, transform: [{ translateY: alt.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}><Text style={{ color: '#c9c9cf', fontSize: 11, fontWeight: '600', letterSpacing: 5 }}>KİŞİSEL ASİSTAN EKİBİN</Text></Animated.View>
+      <Animated.View style={{ opacity: alt, transform: [{ translateY: alt.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}><Text style={{ color: rk('#c9c9cf'), fontSize: 11, fontWeight: '600', letterSpacing: 5 }}>KİŞİSEL ASİSTAN EKİBİN</Text></Animated.View>
     </Animated.View>
   );
 }

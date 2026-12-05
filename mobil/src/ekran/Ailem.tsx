@@ -12,7 +12,7 @@ import { aileSec, useGezinti } from '@/lib/gezinti';
 import type { Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { useYeni } from '@/lib/yeni';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 
 const KAT: [string, string, string, string, string][] = [
   ['butce', 'Bütçe', 'Gelir-gider kaydı; iki kişinin bakiyesi ayrı tutulur, aradaki transfer gelir/gider sayılmaz.', 'kart', '#ffb3d9'],
@@ -45,7 +45,7 @@ export function Ailem() {
           const on = sec[0] === id, gec = id === 'fuzulev' && fuzulevGecikti(g.aile?.fuzulev);
           return (
             <Pressable key={id} onPress={() => katAc(id, () => aileSec(id))} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={ad}
-              style={({ pressed }) => ({ width: '48%', flexGrow: 1, minHeight: 112, borderRadius: 20, padding: 14, gap: 8, borderWidth: 1, borderColor: on ? saydam(R.ana, 0.7) : gec ? 'rgba(255,107,90,0.55)' : 'rgba(255,255,255,0.10)', backgroundColor: on ? saydam(R.ana, 0.12) : 'rgba(255,255,255,0.04)', transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+              style={({ pressed }) => ({ width: '48%', flexGrow: 1, minHeight: 112, borderRadius: 20, padding: 14, gap: 8, borderWidth: 1, borderColor: on ? saydam(R.ana, 0.7) : gec ? 'rgba(255,107,90,0.55)' : rk('rgba(255,255,255,0.10)'), backgroundColor: on ? saydam(R.ana, 0.12) : rk('rgba(255,255,255,0.04)'), transform: [{ scale: pressed ? 0.97 : 1 }] })}>
               <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: renk, alignItems: 'center', justifyContent: 'center' }}><Ikon ad={simge} boy={19} renk="#1c1c1e" kalin={2.2} /></View>
               {!!VARLIK[id] && <YeniEtiket id={id} />}
               <Text style={{ color: R.yazi, fontSize: 14, lineHeight: 18, fontWeight: '600' }}>{ad}</Text>

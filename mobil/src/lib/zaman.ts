@@ -1,7 +1,7 @@
 // Tarih yardımcıları. İki anahtar biçimi var:
-// • gunAnahtari (lib/ekip): "2026-11-5" — iş günü kayıtları (masaüstü key() ile aynı, sıfırsız)
+// • gunAnahtari (lib/ozet): "2026-11-5" — iş günü kayıtları (masaüstü key() ile aynı, sıfırsız)
 // • tamAnahtar: "2026-11-05" — ilaç işaretleri ve şeker (masaüstü OA.bugunKey ile aynı)
-import { gunAnahtari } from '@/lib/ekip';
+import { gunAnahtari } from '@/lib/ozet';
 
 export const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const GN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];

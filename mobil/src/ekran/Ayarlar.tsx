@@ -8,7 +8,7 @@ import { Dugme, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { guncelle, useDurum } from '@/lib/depo';
 import { gecisOnizle } from '@/lib/gezinti';
 import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
-import { useEkip } from '@/lib/kullan';
+import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
 import { cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
 import { acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, TEMALAR, temaSec, useGorunumAyari } from '@/lib/tema';
@@ -43,10 +43,10 @@ function CubukSecimi() {
 }
 
 export function AyarlarSayfasi() {
-  const g = useGorunumAyari(), { o } = useEkip(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es';
+  const g = useGorunumAyari(), { o } = useVeri(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es';
   const YETKI: [string, boolean][] = es
-    ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, randevuların, etkinliklerin, özel günlerin', true], [AD.cagla + '’ın izin günleri ve şekeri (yalnız görüntüleme)', false], ['İş kayıtları, görevler, ekip', false]]
-    : [['Tüm iş kayıtları, izinler, görevler', true], ['Ortak bütçe, kendi cep harçlığın, ilaç ve şekerin', true], [AD.kubra + '’nın ilaç, randevu ve harcamaları (yalnız görüntüleme)', false]];
+    ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, şekerin, sporun, randevuların, özel günlerin', true], ['Menü, market, satın alma ve ev işleri', true], ['Altın ve FuzulEv (yalnız görüntüleme)', false], [AD.cagla + '’ın izin günleri (yalnız görüntüleme)', false], ['İş kayıtları ve iş raporu', false]]
+    : [['Tüm iş kayıtları ve izinler', true], ['Ortak bütçe, kendi cep harçlığın, ilaç ve şekerin', true], [AD.kubra + '’nın ilaç, randevu ve harcamaları (yalnız görüntüleme)', false]];
   return (
     <View style={{ gap: 14 }}>
       <SayfaBasligi ust="Profil · görünüm · eşitleme" baslik="Ayarlar" />
@@ -124,7 +124,7 @@ function MiniGecis({ k }: { k: keyof typeof GECISLER }) {
 }
 
 function Esitleme() {
-  const d = useDurum((x) => x), { o } = useEkip();
+  const d = useDurum((x) => x), { o } = useVeri();
   const [url, setUrl] = useState(d.ayar.url), [anahtar, setAnahtar] = useState(d.ayar.anahtar);
   const [eposta, setEposta] = useState(''), [sifre, setSifre] = useState(''), [kim, setKim] = useState<string | null>(null), [mesaj, setMesaj] = useState(''), [bekle, setBekle] = useState(false), [guncel, setGuncel] = useState(false);
   const yenile = () => oturum().then((x) => setKim(x?.user?.email || null)).catch(() => setKim(null));
@@ -173,10 +173,6 @@ function Esitleme() {
           <Dugme yazi="Güncellemeleri denetle" tur="ikinci" stil={{ flex: 1 }} onPress={() => calis(async () => { const r = await guncellemeDenetle(true); if (r === 'indirildi') { setGuncel(true); return; } throw new Error(r === 'gelistirme' ? 'Geliştirme sürümünde güncelleme denetlenmez' : r === 'hata' ? 'Güncelleme sunucusuna ulaşılamadı' : 'Uygulama güncel'); }, 'Güncelleme indirildi')} />
           {guncel && <Dugme yazi="Yeniden başlat" onPress={() => yenidenBaslat()} />}
         </View>
-      </View>
-      <View style={{ gap: 6 }}>
-        <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Yapay zekâ</Text>
-        <Text style={s.soluk}>{o.zeka?.bagli ? 'Claude bağlı · bu ay $' + o.zeka.usd.toFixed(3).replace('.', ',') + ' / $' + o.zeka.butce + '. Telefondan yazdıkların, bilgisayardaki Orvane açıkken cevaplanır.' : 'Claude API henüz bağlı değil. Echo kayıtlardan cevap verir; diğer çalışanlara yazılanlar bağlantı kurulunca cevaplanır.'}</Text>
       </View>
     </View>
   );

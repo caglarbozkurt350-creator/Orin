@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-/** Şu anın yerel gün anahtarı (lib/zaman tamAnahtar ile aynı biçim; ekip ↔ zaman döngüsüne girmemek için burada).
+/** Şu anın yerel gün anahtarı (lib/zaman tamAnahtar ile aynı biçim; ozet ↔ zaman döngüsüne girmemek için burada).
  *  İşaret yazılırken her seferinde yeniden hesaplanır (ekranın çizildiği an değil). */
 export const bugunAnahtari = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 /** Yerel gece yarısına kalan süre (ms) */
@@ -39,4 +39,4 @@ export const sekerSiniri = (d = new Date()) => bugunAnahtari(new Date(d.getFullY
 /** Bu telefonda girilmiş, son 62 günün şeker ölçümü mü. Eşitlemede silinmez ve masaüstü özetinin üstüne yeniden uygulanır:
  *  özet bir günü içermese bile (eski özet, masaüstünde işlenmemiş olay) aylık PDF çizelgesi ve şeker grafiği o ölçümü gösterir.
  *  Önceden olay özete girer girmez telefondan siliniyordu; özette olmayan günler kayboluyordu. */
-export const yerelSeker = (o: { tur: string; veri: any }, sinir = sekerSiniri()) => o.tur === 'seker' && typeof o.veri?.k === 'string' && o.veri.k >= sinir;
+export const yerelSeker = (o: { tur: string; veri: any }, sinir = sekerSiniri()) => (o.tur === 'seker' || o.tur === 'es_seker') && typeof o.veri?.k === 'string' && o.veri.k >= sinir;

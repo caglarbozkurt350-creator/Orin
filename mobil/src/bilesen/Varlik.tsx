@@ -2,14 +2,12 @@
 // yalnız Çağlar'ın telefonuna gelir, eşin özetinde yoktur. Telefon değiştirmez; kayıt ekleme/düzeltme masaüstündedir.
 // Tasarım: masaüstündeki Claude Design "Orvane · FuzulEv ve Altın Hesabım" dili (altın tonları, taksit türü renkleri, ▲ / ▼).
 // FuzulEv gecikmesi telefonda bugünün tarihine göre yeniden hesaplanır (masaüstü kapalıyken de uyarı güncel kalır).
-import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Bos } from '@/bilesen/formlar';
 import { Bolumler, Ekran, Hap, Ikon, s } from '@/bilesen/ortak';
 import type { Altin, AltinGrup, AltinKalem, FeDurum, FuzulEv, Ozet } from '@/lib/depo';
-import { useGorunum } from '@/lib/ekip';
-import { useRol } from '@/lib/rol';
+import { useGorunum } from '@/lib/ozet';
 import { yeniGoruldu } from '@/lib/yeni';
 import { R, saydam } from '@/lib/tema';
 import { AY, tamAnahtar, tarihOf } from '@/lib/zaman';
@@ -403,9 +401,8 @@ const SAYFA = {
   fuzulev: { ad: 'FuzulEv', harf: 'FE', renk: '#fdba74', Govde: FuzulEvPanel },
 };
 export function VarlikSayfa({ id }: { id: 'altin' | 'fuzulev' }) {
-  const o = useGorunum(), rol = useRol(), p = SAYFA[id], [simdi] = useState(Date.now);
-  useEffect(() => { if (rol !== 'es') yeniGoruldu(id); }, [id, rol]);
-  if (rol === 'es') return <Redirect href="/" />;
+  const o = useGorunum(), p = SAYFA[id], [simdi] = useState(Date.now);
+  useEffect(() => { yeniGoruldu(id); }, [id]);
   const { Govde } = p;
   return (
     <Ekran geri baslik={

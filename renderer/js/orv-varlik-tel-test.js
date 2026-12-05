@@ -44,7 +44,7 @@ window.__varlikTelTest=function(){var R=[];
   t('FuzulEv: özet taksitleri değiştirmez',JSON.stringify(OA.st().fuzulev)==feOnce);
 
   // Aile profili ve veri tasarrufu
-  t('Eşin özetine altın ve FuzulEv gitmez',function(){var e=OAI.esOzet(),s=JSON.stringify(e);return e.aile&&e.aile.altin===undefined&&e.aile.fuzulev===undefined&&s.indexOf('Örnek Plan')<0&&s.indexOf(k1.id)<0});
+  t('Eşin özetine altın ve FuzulEv de gider (0.9.24: aynı sekmeler), Çağlar’ınkiyle aynı',function(){var e=OAI.esOzet(),b=bulutOzet();return e.aile&&JSON.stringify(e.aile.altin)==JSON.stringify(b.aile.altin)&&JSON.stringify(e.aile.fuzulev)==JSON.stringify(b.aile.fuzulev)&&!!e.aile.altin});
   t('Veri tasarrufu: değişiklik yokken özet aynı kalır (zaman damgası yok)',JSON.stringify(bulutOzet().aile)==JSON.stringify(bulutOzet().aile));
   var a1=JSON.stringify(bulutOzet().aile.altin);AH.guncelle(k2.id,{tur:'ceyrek',miktar:'3',alis:'',tarih:''});
   t('Veri tasarrufu: kayıt değişince özet değişir',JSON.stringify(bulutOzet().aile.altin)!=a1&&bulutOzet().aile.altin.top.deger==10*1010+3*1650);

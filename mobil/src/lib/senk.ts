@@ -40,12 +40,14 @@ export async function cikis() { const c = istemci(); if (c) await c.auth.signOut
 
 let _calisiyor = false, _ozTs = '';
 /** Eşin telefonu yalnız bu olayları yazabilir (Supabase orvane_aile_olay ve masaüstü orv-aile.js aynı listeyi uygular) */
-export const ES_TUR = ['es_harcama', 'es_gelir', 'es_ilac_kaydet', 'es_ilac_sil', 'es_ilac_al', 'etkinlik', 'etkinlik_sil', 'ozel_gun', 'ozel_gun_sil'];
+// Masaüstü OAI.ES_TUR ile aynı tutulmalı (0.9.24: menü/market, satın alma, ev işleri, kendi sporu ve şekeri eklendi)
+export const ES_TUR = ['es_harcama', 'es_gelir', 'es_cep_iste', 'es_ilac_kaydet', 'es_ilac_sil', 'es_ilac_al', 'etkinlik', 'etkinlik_sil', 'ozel_gun', 'ozel_gun_sil',
+  'menu_yaz', 'market_ekle', 'market_tik', 'market_temizle', 'oneri_ekle', 'oneri_karar', 'ev_ekle', 'ev_tik', 'ev_temizle', 'spor', 'es_seker'];
 /** Eşin özetini (orvane_aile.veri) ekranların kullandığı Özet biçimine çevirir: iş kaydı yok, izin günleri takvimden */
 function esOzeti(v: any, ts: string): Ozet {
   const gun: Ozet['gun'] = {}; const iz = v?.aile?.ortak?.izin || {};
   Object.keys(iz).forEach((k) => { gun[k] = { L: null, T: 0, OT: 0, D: iz[k], e: [] }; });
-  return { v: 1, ts: Date.parse(ts) || Date.now(), olaySira: v?.olaySira || 0, ekip: { m: {}, gorev: [], gel: [], sohbet: {} }, gun, proj: [], ayar: { w1: 0, w2: 0 }, aile: v?.aile, rol: 'es' };
+  return { v: 1, ts: Date.parse(ts) || Date.now(), olaySira: v?.olaySira || 0, gun, proj: [], ayar: { w1: 0, w2: 0 }, aile: v?.aile, rol: 'es' };
 }
 /** Profil: kendi masaüstü özeti olan hesap 'ben'; yoksa ve bir aile paylaşımının üyesiyse 'es' */
 async function rolBul(c: SupabaseClient): Promise<{ rol: 'ben' | 'es'; sahip?: string } | null> {

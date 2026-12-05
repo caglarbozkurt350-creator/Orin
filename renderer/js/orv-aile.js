@@ -11,7 +11,10 @@
 // Telefondaki karşılığı: mobil/src/lib/ekip.ts → uygula(), mobil/src/lib/senk.ts (rol: 'es').
 // ========================================================================
 var OAI={ES:'kubra',BEN:'cagla',AD:{cagla:'Çağlar',kubra:'Kübra'},
- ES_TUR:{es_harcama:1,es_gelir:1,es_cep_iste:1,es_ilac_kaydet:1,es_ilac_sil:1,es_ilac_al:1,etkinlik:1,etkinlik_sil:1,ozel_gun:1,ozel_gun_sil:1},
+ ES_TUR:{es_harcama:1,es_gelir:1,es_cep_iste:1,es_ilac_kaydet:1,es_ilac_sil:1,es_ilac_al:1,etkinlik:1,etkinlik_sil:1,ozel_gun:1,ozel_gun_sil:1,
+  // 0.9.24: eş, Çağlar'ın telefonundaki aile sekmelerini aynen kullanır (iş raporu hariç): menü/market, satın alma, ev işleri, kendi sporu ve kendi açlık şekeri
+  menu_yaz:1,market_ekle:1,market_tik:1,market_temizle:1,oneri_ekle:1,oneri_karar:1,ev_ekle:1,ev_tik:1,ev_temizle:1,spor:1,es_seker:1},
+ KAT_TUR:{menu_yaz:1,market_ekle:1,market_tik:1,market_temizle:1,oneri_ekle:1,oneri_karar:1,ev_ekle:1,ev_tik:1,ev_temizle:1},
  ORTAK_KAT:['Market','Ev','Fatura','Çocuk','Sağlık','Ulaşım','Diğer']};
 OAI.st=function(){var a=OA.st();a.takvim=a.takvim||[];a.ozel=a.ozel||[];return a};
 OAI.ayar=function(){var b=BLS();b.aile=b.aile||{eposta:'',sira:0,yayin:'',hata:''};return b.aile};
@@ -42,14 +45,22 @@ OAI.ortak=function(){var a=OAI.st(),F=OA.fin(),f=F.f,bugun=OT9.pad(new Date()),a
 
 // Çağlar'ın kendi özetine ortak blok eklenir
 var _oaiOz=bulutOzet;bulutOzet=function(){var oz=_oaiOz();try{oz.aile=oz.aile||OT9.aile();oz.aile.ortak=OAI.ortak()}catch(e){if(window.console)console.warn('[aile] ortak blok',e)}return oz};
-// Eşin özeti: iş kayıtları, ekip, görev, sohbet YOK. Bütçe, sağlık (iki kişinin ilaçları) ve ortak blok var.
+// Eşin özeti: iş kayıtları YOK. Bütçe, sağlık, ortak blok, menü/market, satın alma, ev işleri, altın ve FuzulEv var (0.9.24).
+// Şeker ve spor yalnız eşin kendi kayıtlarıdır (Çağlar'ınkiler gitmez).
 // 0.9.9: Çağlar'ın ilaçları ve alındı işaretleri eşin telefonuna hiç gönderilmez; eş yalnız kendi ilaçlarını görür (kullanıcı isteği).
-OAI.esOzet=function(){var al=OT9.aile();delete al.spor;al.ortak=OAI.ortak();al.ilac=(al.ilac||[]).filter(function(i){return i.kim==OAI.ES});var idler={};al.ilac.forEach(function(i){idler[i.id]=1});var al2={};Object.keys(al.al||{}).forEach(function(k){if(idler[k.slice(11)])al2[k]=1});al.al=al2;return{v:1,rol:'es',olaySira:OAI.ayar().sira||0,bugun:TODAY,aile:al}};
+OAI.esOzet=function(){var al=OT9.aile(),a0=OA.st(),sin=OT9.pad(new Date(Date.now()-62*864e5)),sk={},ss={},sp={};
+ Object.keys(a0.sekerK||{}).forEach(function(k){if(k>=sin){sk[k]=a0.sekerK[k];if(a0.sekerSaatK&&a0.sekerSaatK[k])ss[k]=a0.sekerSaatK[k]}});al.seker=sk;al.sekerSaat=ss;
+ Object.keys(al.spor||{}).forEach(function(k){if(/\|kubra$/.test(k))sp[k]=al.spor[k]});al.spor=sp;
+ al.ortak=OAI.ortak();al.ilac=(al.ilac||[]).filter(function(i){return i.kim==OAI.ES});var idler={};al.ilac.forEach(function(i){idler[i.id]=1});var al2={};Object.keys(al.al||{}).forEach(function(k){if(idler[k.slice(11)])al2[k]=1});al.al=al2;return{v:1,rol:'es',olaySira:OAI.ayar().sira||0,bugun:TODAY,aile:al}};
 
 // ---------- Olaylar ----------
 // kaynak 'es': eşin telefonu (yalnız ES_TUR; kayıtlar 'kubra'); kaynak 'ben': Çağlar'ın telefonu
 OAI.uygula=function(e,kaynak){var v=e.veri||{},a=OAI.st(),es=kaynak=='es',kim=es?OAI.ES:OAI.BEN;
  if(es&&!OAI.ES_TUR[e.tur])return false;
+ if(es&&OAI.KAT_TUR[e.tur])return OT9.aileOlay(e,v,a);
+ if(es&&e.tur=='spor'){OT9.spor(Object.assign({},v,{kim:OAI.ES}),a);return true} // eş yalnız kendi sporunu yazar
+ if(es&&e.tur=='es_seker'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v.k||''))return false;a.sekerK=a.sekerK||{};a.sekerSaatK=a.sekerSaatK||{};var sv=Math.round(+v.v);
+  if(sv>=20&&sv<=600){a.sekerK[v.k]=sv;if(/^\d{2}:\d{2}$/.test(v.s||''))a.sekerSaatK[v.k]=v.s}else{delete a.sekerK[v.k];delete a.sekerSaatK[v.k]}OA.kaydet();return true}
  if(e.tur=='etkinlik'){if(!v.id||!OAI.tarihOk(v.tarih)||!OAI.metin(v.ad,1))return false;var m=a.takvim.filter(function(x){return x.id==v.id})[0];
   if(m&&es&&m.kim!=OAI.ES)return false;
   var o={ad:OAI.metin(v.ad,60),tarih:v.tarih,saat:/^\d{1,2}:\d{2}$/.test(v.saat||'')?v.saat:'',tur:v.tur=='randevu'?'randevu':'etkinlik',yer:OAI.metin(v.yer,60),not:OAI.metin(v.not,80),kisi:v.kisi=='cagla'||v.kisi=='kubra'||v.kisi=='aile'?v.kisi:kim};

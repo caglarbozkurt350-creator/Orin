@@ -1,17 +1,10 @@
-// Ekranların ortak veri kancası: masaüstü özeti + yerel olaylar, çalışan listesi, bağlantı durumu
-import { useMemo } from 'react';
+// Ekranların ortak veri kancası: masaüstü özeti + yerel olaylar ve bağlantı durumu (0.9.24: çalışan listesi kaldırıldı)
 import { useDurum } from '@/lib/depo';
-import { Calisan, calisanlar, durumNoktasi, useGorunum } from '@/lib/ekip';
+import { useGorunum } from '@/lib/ozet';
 
-export function useEkip() {
+export function useVeri() {
   const o = useGorunum(), senk = useDurum((d) => d.senk);
-  const hepsi = useMemo(() => calisanlar(o), [o]);
-  const cevrim = !senk.hata;
-  const durum = (c: Calisan): 'ok' | 'bz' | 'id' => (cevrim ? durumNoktasi(c, o) : 'id');
-  const bul = (id: string) => hepsi.find((c) => c.id === id);
-  // Pasif ekip: yapay zekâ kapalıyken (manuel mod) persona isim/avatarları ana akışta görünmez
-  const pasif = o.zeka?.yz !== true;
-  return { o, hepsi, senk, cevrim, durum, bul, pasif };
+  return { o, senk, cevrim: !senk.hata };
 }
 
 /** "18 Kasım Çarşamba" gibi */

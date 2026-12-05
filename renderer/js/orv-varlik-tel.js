@@ -1,6 +1,6 @@
 // ========================================================================
 // Orvane 0.9.14 · Altın Hesabım ve FuzulEv → Çağlar'ın telefonu (salt okunur).
-// Özete (bulutOzet) aile.altin ve aile.fuzulev blokları eklenir. Eşin özetine (OAI.esOzet) GİTMEZ; aile profili kuralı.
+// Özete (bulutOzet) ve eşin özetine (OAI.esOzet, 0.9.24'ten beri) aile.altin ve aile.fuzulev blokları eklenir.
 // Veri yalnız okunur: S.orvA.altin ve S.orvA.fuzulev değiştirilmez (fiyat önbelleği AH'nin kendi alanıdır).
 // Veri tasarrufu: özet bulut.js'te yalnız değişince gönderilir; burada zaman damgası yok, tutarlar kuruşa yuvarlanır.
 //  • aile.altin  = {fiyat:{t:{tur:[satis,alis,deg%,kapali?1:0]},kaynak,tarih,eski}, kalem:[{id,tur,ad,birim,miktar,tarih,alis,not,deger,kar,gunluk}],
@@ -64,5 +64,6 @@ OVT.fuzulev=function(){if(typeof FE=='undefined')return null;var f=FE.st();if(!f
 var _ovtOz=bulutOzet;bulutOzet=function(){var oz=_ovtOz();try{OVT.tazele();oz.aile=oz.aile||OT9.aile();var al=OVT.altin(),fe=OVT.fuzulev();
  if(al)oz.aile.altin=al;else delete oz.aile.altin;if(fe)oz.aile.fuzulev=fe;else delete oz.aile.fuzulev}catch(e){if(window.console)console.warn('[telefon] altın/FuzulEv özeti',e)}return oz};
 // Eşin özeti: güvence olarak iki blok da silinir (OT9.aile zaten içermez)
-if(typeof OAI!='undefined'&&OAI.esOzet){var _ovtEs=OAI.esOzet;OAI.esOzet=function(){var o=_ovtEs.apply(this,arguments);if(o&&o.aile){delete o.aile.altin;delete o.aile.fuzulev}return o}}
+// 0.9.24: altın ve FuzulEv eşin özetine de gider (Çağlar'ın isteği: eş aynı sekmeleri kullanır); salt okunur
+if(typeof OAI!='undefined'&&OAI.esOzet){var _ovtEs=OAI.esOzet;OAI.esOzet=function(){var o=_ovtEs.apply(this,arguments);try{if(o&&o.aile){var al=OVT.altin(),fe=OVT.fuzulev();if(al)o.aile.altin=al;if(fe)o.aile.fuzulev=fe}}catch(e){}return o}}
 })();

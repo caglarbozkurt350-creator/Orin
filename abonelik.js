@@ -9,6 +9,10 @@ let SURUM = null; // claude --version önbelleği (arka planda bir kez okunur)
 
 let DIR = null, DOCS = null, CFG = null, EXE = null, WHERE_TS = 0;
 const VARS = { acik: false, gunluk: 5, gunlukSohbet: 60, gunlukToplanti: 300, model: 'sonnet', maxTur: 12, sureDk: 15, gun: '', sayi: 0, sohbet: 0, toplanti: 0, toplam: 0 };
+// 0.9.19: Anasayfa "Geliştirme fikri iste" düğmesi Claude Code masaüstünde Orvane ana sekmesini açar. Bağlantı Ayarlar › Yapay zekâ'da değiştirilebilir.
+const ANA_SEKME = 'claude://claude.ai/epitaxy/local_5d183847-546f-4fc2-8412-1688e86cbe56';
+function anaSekmeGecerli(u) { return /^claude:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()); }
+function anaSekme() { const u = String(cfg().anaSekme || '').trim(); return anaSekmeGecerli(u) ? u : ANA_SEKME; }
 const MODELLER = ['sonnet', 'haiku', 'opus'];
 const ARACLAR = 'Read,Glob,Grep,WebSearch,WebFetch';
 // İnceleme kipi (Ada'nın program incelemesi): kaynak klasörde yalnız okuma + tek izinli komut (smoke testi, geçici klasörde çalışır)
@@ -148,7 +152,7 @@ function status() {
   const c = sayac(), exe = bul();
   if (exe && SURUM === null) { SURUM = ''; execFile(exe, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 15000, env: temizEnv() }, (e, o) => { SURUM = e ? '' : String(o).trim(); }); }
   const surum = SURUM || null;
-  return { sira: siraDurum(), kayitHata: KAYIT_HATA || null, kurulu: !!exe, yol: exe, surum, acik: !!c.acik, gunluk: c.gunluk, model: c.model, maxTur: c.maxTur, sureDk: c.sureDk, kaynak: kaynak(), raporlar: path.join(DOCS || os.homedir(), 'Orin', 'Ada Raporları'), bugun: c.sayi, gunlukSohbet: c.gunlukSohbet, sohbetBugun: c.sohbet || 0, gunlukToplanti: c.gunlukToplanti || 300, toplantiBugun: c.toplanti || 0, toplam: c.toplam, son: c.son || null, test: c.test || null };
+  return { sira: siraDurum(), kayitHata: KAYIT_HATA || null, kurulu: !!exe, yol: exe, surum, acik: !!c.acik, gunluk: c.gunluk, model: c.model, maxTur: c.maxTur, sureDk: c.sureDk, kaynak: kaynak(), anaSekme: anaSekme(), raporlar: path.join(DOCS || os.homedir(), 'Orin', 'Ada Raporları'), bugun: c.sayi, gunlukSohbet: c.gunlukSohbet, sohbetBugun: c.sohbet || 0, gunlukToplanti: c.gunlukToplanti || 300, toplantiBugun: c.toplanti || 0, toplam: c.toplam, son: c.son || null, test: c.test || null };
 }
 function setAyar(a) {
   const c = cfg(); a = a || {};
@@ -157,6 +161,7 @@ function setAyar(a) {
   if (a.gunlukSohbet != null) c.gunlukSohbet = Math.max(0, Math.min(500, Math.round(Number(a.gunlukSohbet) || 0)));
   if (a.gunlukToplanti != null) c.gunlukToplanti = Math.max(0, Math.min(1000, Math.round(Number(a.gunlukToplanti) || 0)));
   if (a.kaynak != null) c.kaynak = String(a.kaynak);
+  if (a.anaSekme != null) { const u = String(a.anaSekme).trim(); if (u && !anaSekmeGecerli(u)) throw new Error('Ana sekme bağlantısı claude:// ile başlamalı'); c.anaSekme = u || ANA_SEKME; }
   if (a.model && MODELLER.includes(a.model)) c.model = a.model;
   if (a.maxTur != null) c.maxTur = Math.max(1, Math.min(40, Math.round(Number(a.maxTur) || 12)));
   if (a.sureDk != null) c.sureDk = Math.max(1, Math.min(60, Math.round(Number(a.sureDk) || 15)));
@@ -183,4 +188,4 @@ function calistirIzle(o) {
   return calistir(o).then(r => { bitir(r); return r; }, e => { bitir(null, e); throw e; });
 }
 function isler() { islerYukle(); return ISLER.slice().reverse(); }
-module.exports = { _sirayaAl: sirayaAl, siraDurum, isler, calistirIzle, kaynak, koruKurallari, kuralYolu, kaynakGecerli, raporYaz, init, status, setAyar, test, calistir, bul, temizEnv, argsOf, sonucOku, MODELLER };
+module.exports = { ANA_SEKME, anaSekme, anaSekmeGecerli,_sirayaAl: sirayaAl, siraDurum, isler, calistirIzle, kaynak, koruKurallari, kuralYolu, kaynakGecerli, raporYaz, init, status, setAyar, test, calistir, bul, temizEnv, argsOf, sonucOku, MODELLER };

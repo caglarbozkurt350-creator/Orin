@@ -18,6 +18,10 @@ FT.baslat=function(kaynak){if(FT.mesgul||!API||!API.fikirTasarim)return Promise.
   FT.kaydet({durum:v.durum,kaynak:kaynak,ad:v.ad,link:v.link||'',hata:v.hata||'',fikirler:(v.fikirler||[]).map(function(f){return{baslik:f.baslik,aciklama:f.aciklama}}),metin:String(v.metin||'').slice(0,1500)});
   if(!INFO.smoke)toast(v.durum=='hazir'?'Geliştirme fikirleri ve tasarımlar hazır':v.durum=='tasarimsiz'?'Fikirler hazır; tasarım yayınlanamadı':'Geliştirme fikirleri hazırlanamadı: '+(v.hata||''));return v})
  .then(function(v){FT.mesgul=false;return v},function(e){FT.mesgul=false;FT.kaydet({durum:'hata',kaynak:kaynak,hata:String(e&&e.message||e)});return null})};
+// 0.9.19: Anasayfa düğmesi Claude Code masaüstünde Orvane ana sekmesini açar; istem panoya kopyalanır (eski Claude CLI akışı FT.baslat telefonda sürer)
+FT.anaSekme=function(){if(!API||!API.fikirTasarim||!API.fikirTasarim.anaSekme){toast('Yalnız masaüstü uygulamasında');return Promise.resolve(null)}
+ return API.fikirTasarim.anaSekme().then(function(r){toast(r.ok?'Ana sekme açıldı, istem panoda: yapıştırıp gönder':'Ana sekme açılamadı: '+r.err);return r.ok?r.v:null})};
+FT.anaAyar=function(v){if(!API||!API.abonelik)return Promise.resolve(null);return API.abonelik.ayar({anaSekme:String(v||'').trim()}).then(function(r){if(r.ok){ABN.st=r.v;toast('Ana sekme bağlantısı kaydedildi')}else toast(r.err);if(typeof yenile=='function')yenile();return r.ok?r.v:null})};
 FT.hazirla=function(kaynak){return API.fikirTasarim.hazirla({kaynak:kaynak}).then(function(r){if(!r.ok){FT.kaydet({durum:'hata',kaynak:kaynak,hata:r.err});return null}
  FT.kaydet({durum:'istem',kaynak:kaynak,ad:r.v.ad,hata:'Yapay zekâ kapalı: prompt yazıldı (Belgeler\\Orin\\Giden). Kopyalayıp Claude’a yapıştır.'});if(kaynak=='masaustu')FT.kopyala();return r.v})};
 FT.kopyala=function(){var s=FT.st().son;if(!s||!s.ad)return Promise.resolve(false);return API.fikirTasarim.kopyala(s.ad).then(function(r){if(!INFO.smoke)toast(r.ok?'Prompt panoya kopyalandı; açılan Claude sohbetine yapıştır':'Kopyalanamadı: '+r.err);return r.ok})};
@@ -26,13 +30,13 @@ FT.ac=function(){var s=FT.st().son;if(s&&s.link&&/^https:\/\/claude\.ai\//.test(
 FT.serit=function(){var s=FT.st().son,d=s&&s.durum,calis=FT.mesgul||d=='calisiyor';
  var h='<section class="ft-serit" aria-label="Geliştirme fikirleri" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px;padding:14px 18px;border-radius:22px;background:var(--cam);border:1px solid var(--cam-kenar)">';
  h+='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
- h+='<div style="flex:1 1 260px;min-width:0"><b style="font-size:14px">Geliştirme fikirleri</b><div style="font-size:12.5px;color:var(--yazi2);margin-top:2px">'+(d?esc(FT.DUR[d]||d)+(s.ts?' · '+new Date(s.ts).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(s.kaynak=='telefon'?' · telefondan':''):'Son düzenlemelere bakıp yeni fikirler ve Claude Design tasarımları hazırlatır')+'</div>';
+ h+='<div style="flex:1 1 260px;min-width:0"><b style="font-size:14px">Geliştirme fikirleri</b><div style="font-size:12.5px;color:var(--yazi2);margin-top:2px">'+(d?esc(FT.DUR[d]||d)+(s.ts?' · '+new Date(s.ts).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(s.kaynak=='telefon'?' · telefondan':''):'Claude Code’da Orvane ana sekmesini açar; hazır istem panoya kopyalanır')+'</div>';
  if(s&&s.hata&&d!='calisiyor')h+='<div style="font-size:12px;color:#ffc46b;margin-top:4px">'+esc(String(s.hata).slice(0,200))+'</div>';
  if(s&&s.fikirler&&s.fikirler.length&&!calis)h+='<ol style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.6">'+s.fikirler.slice(0,5).map(function(f){return '<li>'+esc(f.baslik)+'</li>'}).join('')+'</ol>';
  h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px">';
  if(s&&s.link&&!calis)h+='<button type="button" class="oa-btn sm" onclick="FT.ac()">Tasarımları aç</button>';
  if(s&&s.ad&&!calis&&d!='hazir')h+='<button type="button" class="oa-btn ghost sm" onclick="FT.kopyala()">Promptu kopyala</button>';
- h+='<button type="button" class="oa-btn '+(s&&s.link?'ghost ':'')+'sm" onclick="FT.baslat()"'+(calis?' disabled aria-busy="true"':'')+'>'+(calis?'Hazırlanıyor…':'Geliştirme fikri iste')+'</button></div></section>';
+ h+='<button type="button" class="oa-btn '+(s&&s.link?'ghost ':'')+'sm" onclick="FT.anaSekme()"'+(calis?' disabled aria-busy="true"':'')+'>'+(calis?'Hazırlanıyor…':'Geliştirme fikri iste')+'</button></div></section>';
  return h};
 (function(){if(typeof OA=='undefined'||typeof OA.anasayfa!='function')return;var _a=OA.anasayfa;OA.anasayfa=function(){var h=_a.apply(this,arguments),i=h.indexOf('<div class="oa-grid5');if(i<0)return h;try{return h.slice(0,i)+FT.serit()+h.slice(i)}catch(e){return h}}})();
 // Telefon eşitlemesi

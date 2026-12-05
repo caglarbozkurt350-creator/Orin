@@ -127,4 +127,41 @@ function son() {
 }
 function istemOku(ad) { if (!AD.test(ad || '')) throw new Error('Geçersiz prompt adı'); return fs.readFileSync(path.join(GIDEN(), ad + '.md'), 'utf8'); }
 function durum() { return { mesgul: !!MESGUL, basla: MESGUL, son: son() }; }
-module.exports = { init, baglam, istem, hazirla, calistir, ayikla, son, istemOku, durum, SISTEM };
+// 0.9.19 · Anasayfa "Geliştirme fikri iste" düğmesi: Claude Code masaüstünde Orvane ana sekmesini açar (bağlantı istem taşımaz),
+// hazır Türkçe istem panoya kopyalanır. Bağlam yalnız uygulamanın kendi paketinden: sürüm, son sürüm notu başlıkları,
+// önerilmiş ve onaylanmış fikir başlıkları. Kişisel veya bütçe verisi eklenmez. Eski Claude CLI akışı (calistir/hazirla) yerinde durur.
+function anaBaglam(dir) {
+  dir = dir || __dirname;
+  const pk = json(path.join(dir, 'package.json')) || {}, nd = path.join(dir, 'surum-notlari');
+  let notlar = [];
+  try { notlar = fs.readdirSync(nd).filter(f => /^\d+\.\d+\.\d+\.md$/.test(f)).map(f => f.slice(0, -3)).sort(semver).slice(-8).reverse(); } catch (e) {}
+  const baslik = v => { const m = oku(path.join(nd, v + '.md')).match(/^#+\s*(.+)$/m); return kisalt(m ? m[1] : 'Orvane ' + v, 160); };
+  const fk = json(path.join(dir, 'fikirler.json')) || { fikirler: [] }, on = json(path.join(dir, 'tasarim', 'onaylanan-fikirler.json')) || { fikirler: [] };
+  return {
+    surum: pk.version || '?',
+    notlar: notlar.map(baslik),
+    onerilen: (fk.fikirler || []).map(f => kisalt(f.baslik, 120)).filter(Boolean),
+    onaylanan: (on.fikirler || []).map(f => kisalt(f.baslik, 120)).filter(Boolean)
+  };
+}
+function anaIstem(b) {
+  const liste = a => a.length ? a.map(x => '- ' + x).join('\n') : '- (yok)';
+  return 'Orvane için geliştirme yolları ara; kısa bir öneri listesi ver.\n\n' +
+    'Her öneri tek satır olsun: başlık — ne getirir · zorluk (kolay/orta/zor). Aşağıdaki önerilmiş ve onaylanmış fikirleri tekrar önerme.\n\n' +
+    'Sürüm: ' + b.surum + '\n\n' +
+    'Son sürüm notları (yeniden eskiye):\n' + liste(b.notlar) + '\n\n' +
+    'Onaylanmış fikirler:\n' + liste(b.onaylanan) + '\n\n' +
+    'Önerilmiş fikirler:\n' + liste(b.onerilen) + '\n';
+}
+// o: { link, pano(metin), ac(link), dir } · pano ve ac ana süreçte electron clipboard/shell, smoke testinde taklit
+async function anaSekmeAc(o) {
+  o = o || {};
+  const link = String(o.link || '').trim();
+  if (!/^claude:\/\/[^\s"'<>]+$/i.test(link)) throw new Error('Ana sekme bağlantısı geçersiz (Ayarlar › Yapay zekâ)');
+  const metin = anaIstem(anaBaglam(o.dir));
+  o.pano(metin);
+  await o.ac(link);
+  return { link, uzunluk: metin.length };
+}
+
+module.exports = { anaBaglam, anaIstem, anaSekmeAc, init,baglam, istem, hazirla, calistir, ayikla, son, istemOku, durum, SISTEM };

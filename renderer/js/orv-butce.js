@@ -21,7 +21,7 @@ var imz=function(n){return (n<0?'−':'+')+tl(Math.abs(n))};
 var SMOKE=function(){return typeof INFO!='undefined'&&INFO&&INFO.smoke};
 GG.KD='Kayıt dışı harcama';GG.KDG='Kayıt dışı gelir';
 GG.SEK=[['pano','Dashboard'],['detay','Detaylar'],['analiz','Analiz']];
-GG.ui={sek:'pano',ay:null,q:'',tur:'Tümü',kisi:'Tümü',kalem:'Tümü',sk:'tarih',yon:-1,edit:null,yeni:false,hov:null};
+GG.ui={gor:'sekmeli',sek:'pano',ay:null,q:'',tur:'Tümü',kisi:'Tümü',kalem:'Tümü',sk:'tarih',yon:-1,edit:null,yeni:false,hov:null};
 GG.KISI={cagla:['Çağlar','#3b82f6'],kubra:['Kübra','#db2777'],ortak:['Ortak','#8b5cf6']};
 GG.KASA={aile:'Aile Bütçesi',cagla:'Çağlar cep',kubra:'Kübra cep'};
 GG.KAYNAK={masaustu:['Masaüstü','#a9a9b0'],telefon:['Telefon','#3b82f6'],'es-telefon':['Kübra telefon','#db2777'],banka:['İçe aktar','#06b6d4'],bakiye:['Bakiye bildirimi','#f59e0b'],bordro:['Bordro','#16a34a'],duzeltme:['Elle düzeltme','#a78bfa']};
@@ -110,10 +110,10 @@ var K=function(i){return .12+i*.09};
 
 // ---------- Kabuk ----------
 GG.sayfa=function(){var u=GG.ui,ay=GG.ay(),i=GG.SEK.map(function(x){return x[0]}).indexOf(u.sek);
- var nav='<nav class="gg-sek" aria-label="Bütçe sekmeleri" style="--i:'+i+'"><span class="gg-hap" aria-hidden="true"></span>'+GG.SEK.map(function(x){var on=x[0]==u.sek;return '<button type="button" class="gg-sb'+(on?' on':'')+'" data-s="'+x[0]+'" aria-current="'+(on?'page':'false')+'" onclick="GG.sekme(\''+x[0]+'\')"><span class="gg-nk"></span>'+x[1]+'</button>'}).join('')+'</nav>';
+ var nav='<nav class="gg-sek'+(u.gor!='sekmeli'?' gg-gizli':'')+'" aria-label="Bütçe sekmeleri" style="--i:'+i+'"'+(u.gor!='sekmeli'?' hidden':'')+'><span class="gg-hap" aria-hidden="true"></span>'+GG.SEK.map(function(x){var on=x[0]==u.sek;return '<button type="button" class="gg-sb'+(on?' on':'')+'" data-s="'+x[0]+'" aria-current="'+(on?'page':'false')+'" onclick="GG.sekme(\''+x[0]+'\')"><span class="gg-nk"></span>'+x[1]+'</button>'}).join('')+'</nav>';
  var ayS='<div class="gg-ays"><button type="button" class="gg-ab" aria-label="Önceki ay" onclick="GG.ayDegis(-1)">‹</button><b>'+E(GG.ayAd(ay))+'</b><button type="button" class="gg-ab" aria-label="Sonraki ay" onclick="GG.ayDegis(1)"'+(ay>=GG.buAy()?' disabled':'')+'>›</button></div>';
- return '<div class="gg" id="ggKok"><header class="gg-ust"><div class="gg-mk"><span class="gg-lg" aria-hidden="true">O</span><div><b>Aylık Bütçe</b><small>Aile Bütçesi · gelir ve gider</small></div></div>'+nav+'<div class="gg-sag">'+ayS+'<span class="gg-av" aria-label="Çağlar">Ç</span></div></header><div id="ggGovde"'+(GG._sessiz?' class="gg-sessiz"':'')+'>'+GG.govde()+'</div></div>'};
-GG.govde=function(){var u=GG.ui,v=GG.veri(GG.ay());return u.sek=='detay'?GG.detay(v):u.sek=='analiz'?GG.analiz(v):GG.pano(v)};
+ return '<div class="gg gg-v-'+u.gor+'" id="ggKok"><header class="gg-ust"><div class="gg-mk"><span class="gg-lg" aria-hidden="true">O</span><div><b>Aylık Bütçe</b><small>Aile Bütçesi · gelir ve gider</small></div></div>'+nav+'<div class="gg-sag">'+(GG.gorSecici?GG.gorSecici():'')+ayS+'<span class="gg-av" aria-label="Çağlar">Ç</span></div></header><div id="ggGovde"'+(GG._sessiz?' class="gg-sessiz"':'')+'>'+GG.govde()+'</div></div>'};
+GG.govde=function(){var u=GG.ui,v=GG.veri(GG.ay());if(u.gor=='sade'&&GG.sade)return GG.sade(v);if(u.gor=='gun'&&GG.gunluk)return GG.gunluk(v);return u.sek=='detay'?GG.detay(v):u.sek=='analiz'?GG.analiz(v):GG.pano(v)};
 GG.sonra=function(){var k=document.getElementById('ggKok');if(k){GG.sayAnim(k);GG.czBagla()}GG._sessiz=false};
 // Sekme değişimi: kabuk yerinde kalır, hap gösterge kayar, yalnız gövde yeniden çizilir
 GG.sekme=function(s,koru){if(GG.ui.sek==s)return;GG.ui.sek=s;if(!koru){GG.ui.edit=null;GG.ui.yeni=false}GG.ui.hov=null;var n=document.querySelector('#ggKok .gg-sek');
@@ -188,13 +188,19 @@ GG.tablo=function(v,S,anim){var u=GG.ui;S=S||GG.satirlar(v);
  return '<div class="gg-ts"><table class="gg-tab"><caption class="gg-gz">'+E(GG.ayAd(v.ay))+' gelir ve gider kayıtları</caption>'+th+'<tbody>'+satir+'</tbody></table></div><div class="gg-top">'+S.f.length+' kayıt · gelir '+tl(fg)+' ₺ · gider '+tl(fd)+' ₺ · net <b style="color:'+(fg-fd<0?'#ff9a85':'#7ee2a0')+'">'+imz(fg-fd)+' ₺</b>'+(v.kd?' · <span class="gg-kdt">kayıt dışı '+tl(v.kd)+' ₺</span>':'')+'</div>'};
 // Yerinde düzenleme satırı (r null ise yeni kayıt)
 GG.duzenSatir=function(r){var yeni=!r,kil=r&&GG.kilit(r),kd=r&&GG.kdHer(r),ay=GG.ay(),bugun=OA.bugunKey(),tarih=r?r.tarih:(ay==GG.buAy()?bugun:ay+'-'+p2(new Date(+ay.slice(0,4),+ay.slice(5,7),0).getDate()));
- var o=r?{tur:r.tur,kalem:r.kalem||'Diğer',not:r.not||'',kisi:GG.kisi(r),kasa:GG.kasa(r),tutar:String(r.tutar).replace('.',',')}:{tur:GG.ui.yeniTur||'gider',kalem:GG.ui.yeniTur=='gelir'?'Ek gelir':'Market',not:'',kisi:'ortak',kasa:'aile',tutar:''};
+ var o=GG.edTaslak(r,GG.ui.yeniTur);
  var dis=kil?' disabled':'',sel=function(id,lbl,L,deg){return '<select id="'+id+'" aria-label="'+lbl+'"'+dis+'>'+L.map(function(x){return '<option value="'+E(x[0])+'"'+(x[0]==deg?' selected':'')+'>'+E(x[1])+'</option>'}).join('')+'</select>'};
- var not=kil?'Bordrodan gelen maaş: tutar, tarih ve kasa Bordro sayfasından değişir.':kd?'Bakiye bildirimi farkından otomatik oluştu. Bildirilen bakiyenin içinde olduğu için değiştirmek ya da silmek bakiyeyi değiştirmez; kalemi değiştirirsen artık kayıt dışı sayılmaz.':yeni?'Kayıt seçilen kasanın bakiyesine hemen işlenir.':GG.islenen(r)?'Kayıt kasaya işlenmiş; değişiklik bakiyeye fark olarak yansır.':'Kayıt bakiyeye işlenmemiş (sonraki bakiye bildiriminde hesaba katılır).';
+ var not=GG.edNot(r);
+ return GG.duzenSatir2(r,o,tarih,dis,sel,not,yeni,kil)};
+// Düzenleme taslağı ve açıklama notu (Detaylar, Sade ve Gün gün görünümleri ortak kullanır)
+GG.edTaslak=function(r,yeniTur){return r?{tur:r.tur,kalem:r.kalem||'Diğer',not:r.not||'',kisi:GG.kisi(r),kasa:GG.kasa(r),tutar:String(r.tutar).replace('.',',')}:{tur:yeniTur||'gider',kalem:yeniTur=='gelir'?'Ek gelir':'Market',not:'',kisi:'ortak',kasa:'aile',tutar:''}};
+GG.yeniTarih=function(){var ay=GG.ay();return ay==GG.buAy()?OA.bugunKey():ay+'-'+p2(new Date(+ay.slice(0,4),+ay.slice(5,7),0).getDate())};
+GG.edNot=function(r){var yeni=!r,kil=r&&GG.kilit(r),kd=r&&GG.kdHer(r);return kil?'Bordrodan gelen maaş: tutar, tarih ve kasa Bordro sayfasından değişir.':kd?'Bakiye bildirimi farkından otomatik oluştu. Bildirilen bakiyenin içinde olduğu için değiştirmek ya da silmek bakiyeyi değiştirmez; kalemi değiştirirsen artık kayıt dışı sayılmaz.':yeni?'Kayıt seçilen kasanın bakiyesine hemen işlenir.':GG.islenen(r)?'Kayıt kasaya işlenmiş; değişiklik bakiyeye fark olarak yansır.':'Kayıt bakiyeye işlenmemiş (sonraki bakiye bildiriminde hesaba katılır).'};
+GG.duzenSatir2=function(r,o,tarih,dis,sel,not,yeni,kil){
  return '<tr class="gg-ed" id="ggEd" data-id="'+E(r?r.id:'')+'"><td>'+sel('ggEKa','Kalem',GG.kalemler(o.kalem).map(function(x){return[x,x]}),o.kalem)+'</td><td><input type="date" id="ggETa" aria-label="Tarih" value="'+E(tarih)+'"'+dis+'></td><td><input type="text" id="ggENo" aria-label="Açıklama" value="'+E(o.not)+'" maxlength="200" placeholder="Açıklama"></td>'+
   '<td><select id="ggEKi" aria-label="Kişi">'+Object.keys(GG.KISI).map(function(x){return '<option value="'+x+'"'+(x==o.kisi?' selected':'')+'>'+GG.KISI[x][0]+'</option>'}).join('')+'</select></td><td>'+sel('ggEKs','Kasa',Object.keys(GG.KASA).map(function(x){return[x,GG.KASA[x]]}),o.kasa)+'</td><td>'+sel('ggETu','Tür',[['gider','Gider'],['gelir','Gelir']],o.tur)+'</td><td><input type="text" id="ggETt" inputmode="decimal" aria-label="Tutar" value="'+E(o.tutar)+'" placeholder="0"'+dis+' class="gg-tin"></td><td></td></tr>'+
   '<tr class="gg-ed2"><td colspan="8"><div class="gg-edd"><span class="gg-edn">'+E(not)+'</span>'+(yeni||kil?'':'<button type="button" class="gg-btn sil kucuk" onclick="GG.sil()">Sil</button>')+'<button type="button" class="gg-btn cerceve kucuk" onclick="GG.vazgec()">Vazgeç</button><button type="button" class="gg-btn kucuk" onclick="GG.kaydet()">Kaydet</button></div></td></tr>'};
-GG.tabloYenile=function(){var t=document.getElementById('ggTablo');if(!t)return GG.govdeYenile(false);t.innerHTML=GG.tablo(GG.veri(GG.ay()),null,false)};
+GG.tabloYenile=function(){var t=document.getElementById('ggTablo');if(!t)return GG.govdeYenile(false);if(GG.ui.gor=='sade'&&GG.sdTablo){t.innerHTML=GG.sdTablo(GG.veri(GG.ay()),false);return}t.innerHTML=GG.tablo(GG.veri(GG.ay()),null,false)};
 GG.suz=function(k,x){GG.ui[k]=x;GG.ui.edit=null;GG.ui.yeni=false;GG.govdeYenile(false)};
 GG.ara=function(q){GG.ui.q=q;GG.tabloYenile()};
 GG.sirala=function(k){var u=GG.ui;u.yon=u.sk==k?-u.yon:(k=='tarih'||k=='tutar'?-1:1);u.sk=k;GG.tabloYenile()};

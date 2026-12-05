@@ -151,12 +151,12 @@ window.__butce0911Test=function(){var R=[];
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__butce0911Test()}catch(e){y=[{n:'Aylık Bütçe: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})();
 // Ekran görüntüleri (smoke): uydurma veriyle üç sekme
-(function(){var sr=window.__smokeRoutes,sg=window.__smokeGo;window.__smokeRoutes=function(){return sr().concat([['orvgg','pano',''],['orvgg','detay',''],['orvgg','analiz',''],['orvgg','sade',''],['orvgg','gun','']])};
+(function(){var sr=window.__smokeRoutes,sg=window.__smokeGo;window.__smokeRoutes=function(){return sr().concat([['orvgg','pano',''],['orvgg','detay',''],['orvgg','analiz','']])};
  window.__smokeGo=function(r){if(r[0]!='orvgg')return sg(r);try{var g=OA.bugunKey(),ay=g.slice(0,7),onc=GG.ayKay(ay,-1),gun=+g.slice(8,10),now=Date.now();
   if(r[1]=='pano'){delete S.finans;S.orvA=Object.assign(OA.st(),{cep:{c:30,e:20},giderHedef:20000,bak:{aile:{t:15432,ts:now,bts:now,kim:'örnek'},cagla:{t:3100,ts:now,bts:now,kim:'örnek'},kubra:{t:1900,ts:now,bts:now,kim:'örnek'}}});
    var L=[['gelir','Ek gelir',23456,1,'Örnek gelir','cagla'],['gider','Kira',8000,2,'Örnek kira','ortak'],['gider','Market',940,3,'Örnek alışveriş','kubra'],['gider','Fatura',610,4,'Örnek fatura','ortak'],['gider','Ulaşım',700,5,'Örnek yakıt','cagla'],['gider','Market',380,6,'Örnek manav','cagla'],['gider','Sağlık',260,7,'Örnek eczane','kubra'],['gider','Ev',430,8,'Örnek temizlik','kubra'],['gider','Dışarıda yemek',520,9,'Örnek yemek','ortak'],['gider','Çocuk',300,10,'Örnek kırtasiye','kubra']];
    L.forEach(function(x,i){var d=Math.max(1,gun-L.length+i+1);var k=fnKaydet({tur:x[0],kim:'cagla',tutar:String(x[2]),kalem:x[1],tarih:ay+'-'+String(d).padStart(2,'0'),not:x[4]});if(k){k.kisi=x[5];if(x[5]=='kubra'&&i%2)k.kaynak='es-telefon'}});
    fnKaydet({tur:'gelir',kim:'cagla',tutar:'21000',kalem:'Ek gelir',tarih:onc+'-03',not:'Örnek'});fnKaydet({tur:'gider',kim:'cagla',tutar:'12500',kalem:'Kira',tarih:onc+'-04',not:'Örnek'});
    var kd=fnKaydet({tur:'gider',kim:'cagla',tutar:'450',kalem:'Kayıt dışı harcama',tarih:g,not:'Aile Bütçesi bakiye bildirimi · örnek',kaynak:'bakiye'});if(kd){kd.kd='aile';kd.bakEk='aile'}}
-  if(r[1]=='sade'||r[1]=='gun')GG.ui.gor=r[1];else{GG.ui.gor='sekmeli';GG.ui.sek=r[1]}GG.ui.ay=null;GG.ui.edit=null;GG.ui.yeni=false;try{ORV.zpTog(false)}catch(e){}ORV.git0('aylikbutce');var c=document.getElementById('ct');if(c)c.scrollTop=0;
+  GG.ui.gor='sekmeli';GG.ui.sek=r[1];GG.ui.ay=null;GG.ui.edit=null;GG.ui.yeni=false;try{ORV.zpTog(false)}catch(e){}ORV.git0('aylikbutce');var c=document.getElementById('ct');if(c)c.scrollTop=0;
   return new Promise(function(res){setTimeout(function(){res({})},2600)})}catch(e){return {error:e.message}}}})();

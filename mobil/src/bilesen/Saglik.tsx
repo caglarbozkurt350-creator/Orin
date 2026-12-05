@@ -223,7 +223,8 @@ export function SporKarti({ o }: { o: Ozet }) {
         <Text style={[s.sub, { fontSize: 11.5 }]}>7 gün · ort. {binlik(oz.ortAdim)} adım · toplam {oz.dk} dk · {oz.aktif} gün kayıt</Text>
       </View>
 
-      {!!dx && <Text style={[s.sub, { fontSize: 12 }]}>{AD[diger]} bugün: {sporAlt(dx) || '—'}</Text>}
+      {/* 0.9.25: eşler birbirinin yalnız günlük adım sayısını görür */}
+      {!!dx?.adim && <Text style={[s.sub, { fontSize: 12 }]}>{AD[diger]} bugün: {binlik(dx.adim)} adım</Text>}
     </View>
   );
 }

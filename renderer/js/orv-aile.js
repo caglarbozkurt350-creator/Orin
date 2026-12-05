@@ -47,10 +47,11 @@ OAI.ortak=function(){var a=OAI.st(),F=OA.fin(),f=F.f,bugun=OT9.pad(new Date()),a
 var _oaiOz=bulutOzet;bulutOzet=function(){var oz=_oaiOz();try{oz.aile=oz.aile||OT9.aile();oz.aile.ortak=OAI.ortak()}catch(e){if(window.console)console.warn('[aile] ortak blok',e)}return oz};
 // Eşin özeti: iş kayıtları YOK. Bütçe, sağlık, ortak blok, menü/market, satın alma, ev işleri, altın ve FuzulEv var (0.9.24).
 // Şeker ve spor yalnız eşin kendi kayıtlarıdır (Çağlar'ınkiler gitmez).
+// 0.9.25: istisna — Çağlar'ın günlük adım sayısı (son 7 gün) gider; yürüyüş/aktivite dakikası ve saat gitmez (kullanıcı onayı).
 // 0.9.9: Çağlar'ın ilaçları ve alındı işaretleri eşin telefonuna hiç gönderilmez; eş yalnız kendi ilaçlarını görür (kullanıcı isteği).
 OAI.esOzet=function(){var al=OT9.aile(),a0=OA.st(),sin=OT9.pad(new Date(Date.now()-62*864e5)),sk={},ss={},sp={};
  Object.keys(a0.sekerK||{}).forEach(function(k){if(k>=sin){sk[k]=a0.sekerK[k];if(a0.sekerSaatK&&a0.sekerSaatK[k])ss[k]=a0.sekerSaatK[k]}});al.seker=sk;al.sekerSaat=ss;
- Object.keys(al.spor||{}).forEach(function(k){if(/\|kubra$/.test(k))sp[k]=al.spor[k]});al.spor=sp;
+ var sin7=OT9.pad(new Date(Date.now()-7*864e5));Object.keys(al.spor||{}).forEach(function(k){var x=al.spor[k];if(/\|kubra$/.test(k))sp[k]=x;else if(/\|cagla$/.test(k)&&k.slice(0,10)>=sin7&&x&&+x.adim>0)sp[k]={adim:+x.adim,dk:0,tur:'',tdk:0}});al.spor=sp;
  al.ortak=OAI.ortak();al.ilac=(al.ilac||[]).filter(function(i){return i.kim==OAI.ES});var idler={};al.ilac.forEach(function(i){idler[i.id]=1});var al2={};Object.keys(al.al||{}).forEach(function(k){if(idler[k.slice(11)])al2[k]=1});al.al=al2;return{v:1,rol:'es',olaySira:OAI.ayar().sira||0,bugun:TODAY,aile:al}};
 
 // ---------- Olaylar ----------

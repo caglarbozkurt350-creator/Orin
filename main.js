@@ -171,6 +171,23 @@ function mainTests() {
     t('Abonelik: başarılı sonuç okunur', ab.sonucOku('{"type":"result","subtype":"success","is_error":false,"result":"tamam","num_turns":1,"usage":{"input_tokens":5,"output_tokens":3}}').metin === 'tamam');
     let lim = null; try { ab.sonucOku('{"subtype":"success","is_error":true,"result":"Claude AI usage limit reached|1794410000"}'); } catch (e) { lim = e; }
     t('Abonelik: limit hatası tanınır', lim && lim.kod === 'limit' && /limit/.test(lim.message), lim && lim.message);
+    // 0.9.19 ana sekme bağlantısı: varsayılan, geçersiz yol reddedilir, boş bırakılınca varsayılana döner; istem uydurma paketten
+    {
+      const ft = require('./fikir-tasarim'), eskiA = ab.anaSekme();
+      let red = null; try { ab.setAyar({ anaSekme: 'https://ornek.test/x' }); } catch (e) { red = e; }
+      t('Ana sekme: varsayılan bağlantı claude:// ve geçersiz bağlantı reddedilir', /^claude:\/\/claude\.ai\/epitaxy\/local_/.test(ab.ANA_SEKME) && red && ab.anaSekme() === eskiA, red && red.message);
+      ab.setAyar({ anaSekme: 'claude://claude.ai/epitaxy/local_test' }); const yeni = ab.anaSekme(); ab.setAyar({ anaSekme: '' });
+      t('Ana sekme: bağlantı ayarda tutulur, boşsa varsayılana döner', yeni === 'claude://claude.ai/epitaxy/local_test' && ab.anaSekme() === ab.ANA_SEKME, yeni);
+      const pd = path.join(DATA(), 'ana-paket'); fs.mkdirSync(path.join(pd, 'surum-notlari'), { recursive: true }); fs.mkdirSync(path.join(pd, 'tasarim'), { recursive: true });
+      fs.writeFileSync(path.join(pd, 'package.json'), '{"name":"orin","version":"9.9.2"}');
+      ['9.9.1', '9.9.2', '9.9.10'].forEach(v => fs.writeFileSync(path.join(pd, 'surum-notlari', v + '.md'), '## Orvane ' + v + ' · Örnek başlık ' + v + '\n\nAyrıntı satırı gizli kalır\n'));
+      fs.writeFileSync(path.join(pd, 'fikirler.json'), '{"fikirler":[{"baslik":"Örnek önerilen fikir"}]}');
+      fs.writeFileSync(path.join(pd, 'tasarim', 'onaylanan-fikirler.json'), '{"fikirler":[{"baslik":"Örnek onaylı fikir","aciklama":"açıklama gizli"}]}');
+      const im = ft.anaIstem(ft.anaBaglam(pd));
+      t('Ana sekme istemi: geliştirme yolları, sürüm, not başlıkları (yeniden eskiye), fikir başlıkları; ayrıntı yok', /geliştirme yolları ara/.test(im) && /Sürüm: 9\.9\.2/.test(im) && im.indexOf('Örnek başlık 9.9.10') < im.indexOf('Örnek başlık 9.9.2') && /Örnek önerilen fikir/.test(im) && /Örnek onaylı fikir/.test(im) && !/Ayrıntı satırı|açıklama gizli/.test(im), im);
+      const pi = ft.anaIstem(ft.anaBaglam());
+      t('Ana sekme istemi uygulamanın kendi paketinden (gerçek veri dosyası yok)', /Sürüm: \d+\.\d+\.\d+/.test(pi) && !/durum\.json/i.test(pi), pi.slice(0, 200));
+    }
     // 0.7.14 geliştirme kipi: düzenleme yalnız çalışma klasöründe, gerçek veri ve kişisel dosya yasak, git push/merge yok
     const ga = ab.argsOf({ mod: 'gelistir', koru: ['C:\\Users\\PC\\Documents\\Orin\\Veriler', 'C:\\k\\renderer\\js\\kisisel.js'] }, 'x.txt'), gj = ga.join(' ');
     t('Geliştirme kipi: düzenleme yalnız çalışma klasöründe (acceptEdits), Edit genel izinli değil', ga[ga.indexOf('--permission-mode') + 1] === 'acceptEdits' && !ga.slice(ga.indexOf('--allowedTools'), ga.indexOf('--disallowedTools')).some(x => /^(Edit|Write)/.test(x)), gj);
@@ -531,6 +548,11 @@ fikirTasarim.init(SMOKE ? DATA() : app.getPath('documents'), abonelik, kay => [d
 ipcMain.handle('fikirTasarim:baslat', wrap(yzGerek(o => { if (SMOKE) throw new Error('Testte abonelik çalıştırılmaz'); return fikirTasarim.calistir(o); })));
 ipcMain.handle('fikirTasarim:hazirla', wrap(o => fikirTasarim.hazirla(o).then(h => ({ ad: h.ad, md: h.md }))));
 ipcMain.handle('fikirTasarim:durum', wrap(() => fikirTasarim.durum()));
+// 0.9.19 · Anasayfa düğmesi: Claude Code masaüstünde Orvane ana sekmesi açılır, istem panoya kopyalanır (smoke: pano ve açma taklit, gerçek uygulama açılmaz)
+let ANA_TAKLIT = null;
+ipcMain.handle('fikirTasarim:anaSekme', wrap(() => fikirTasarim.anaSekmeAc({ link: abonelik.anaSekme(),
+  pano: m => { if (SMOKE) ANA_TAKLIT = Object.assign({}, ANA_TAKLIT, { pano: m }); else require('electron').clipboard.writeText(m); },
+  ac: u => { if (SMOKE) { ANA_TAKLIT = Object.assign({}, ANA_TAKLIT, { ac: u }); return null; } return shell.openExternal(u); } })));
 ipcMain.handle('fikirTasarim:kopyala', wrap(ad => { require('electron').clipboard.writeText(fikirTasarim.istemOku(ad)); if (!SMOKE) shell.openExternal('https://claude.ai/new'); return true; }));
 // Jarvis (0.7.14): Jarvis projesinin giden/ klasöründeki prompt taslakları (yalnız okuma; şirkete yalnız Çağlar'ın düğmesiyle gider)
 const JARVIS_DIR = () => path.join(app.getPath('documents'), 'Cloude Dosyaları', 'Jarvis');

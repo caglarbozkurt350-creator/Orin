@@ -20,7 +20,7 @@ import { useGorunum } from '@/lib/ozet';
 import { sekmeGit } from '@/lib/gezinti';
 import { AD, duzenler, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 import { AY, GK, kisaTarih, tarihOf, tl } from '@/lib/zaman';
 
 const GUN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
@@ -32,8 +32,8 @@ const bugunGun = () => (new Date().getDay() + 6) % 7; // 0 = Pazartesi
 function Isaret({ ad, alt, on, degis }: { ad: string; alt?: string; on: boolean; degis: () => void }) {
   return (
     <Pressable onPress={degis} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={ad + (alt ? ', ' + alt : '')}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 10, borderRadius: 14, backgroundColor: on ? 'rgba(62,207,90,0.08)' : 'rgba(255,255,255,0.04)', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-      <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: on ? R.yesil : 'rgba(255,255,255,0.3)', backgroundColor: on ? R.yesil : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on && <Ikon ad="tik" boy={13} renk="#fff" kalin={3.2} />}</View>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 10, borderRadius: 14, backgroundColor: on ? 'rgba(62,207,90,0.08)' : rk('rgba(255,255,255,0.04)'), transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+      <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: on ? R.yesil : rk('rgba(255,255,255,0.3)'), backgroundColor: on ? R.yesil : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on && <Ikon ad="tik" boy={13} renk="#fff" kalin={3.2} />}</View>
       <Text numberOfLines={2} style={{ flex: 1, color: on ? R.yazi2 : R.yazi, fontSize: 14, textDecorationLine: on ? 'line-through' : 'none' }}>{ad}</Text>
       {!!alt && <Text style={[s.sub, { fontSize: 11.5 }]}>{alt}</Text>}
     </Pressable>
@@ -51,7 +51,7 @@ function Ekle({ ph, ekle, et }: { ph: string; ekle: (t: string) => void; et: str
   );
 }
 function Secim<T extends string>({ l, v, d }: { l: T[]; v: T; d: (x: T) => void }) {
-  return <View style={{ flexDirection: 'row', gap: 6 }}>{l.map((k) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ minHeight: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: v === k ? R.ana : 'rgba(255,255,255,0.1)' }}><Text style={{ color: v === k ? '#fff' : '#c9c9cf', fontSize: 12.5, fontWeight: '600' }}>{k}</Text></Pressable>)}</View>;
+  return <View style={{ flexDirection: 'row', gap: 6 }}>{l.map((k) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ minHeight: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: v === k ? R.ana : rk('rgba(255,255,255,0.1)') }}><Text style={{ color: v === k ? '#fff' : rk('#c9c9cf'), fontSize: 12.5, fontWeight: '600' }}>{k}</Text></Pressable>)}</View>;
 }
 const Alan = ({ et, v, d, ph }: { et: string; v: string; d: (x: string) => void; ph?: string }) => (
   <View style={s.giris}><Text style={s.girisEt}>{et}</Text><TextInput value={v} onChangeText={d} placeholder={ph} placeholderTextColor={R.solukk} style={s.girisY} accessibilityLabel={et} maxLength={200} /></View>
@@ -65,17 +65,17 @@ function Butce({ o }: { o: Ozet }) {
   return (
     <>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {([['Gelir', bu?.gelir || 0, '#6be585'], ['Gider', bu?.gider || 0, '#ff8a6b'], ['Kalan', kalan, kalan >= 0 ? R.yazi : '#f4a3a3']] as [string, number, string][]).map(([y, v, r]) => (
-          <View key={y} style={{ flex: 1, padding: 10, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', gap: 2 }}><Text style={[s.sub, { fontSize: 11.5 }]}>{y}</Text><Text adjustsFontSizeToFit numberOfLines={1} style={{ color: r, fontSize: 16, fontWeight: '700' }}>{tl(v)}</Text></View>
+        {([['Gelir', bu?.gelir || 0, rk('#6be585')], ['Gider', bu?.gider || 0, rk('#ff8a6b')], ['Kalan', kalan, kalan >= 0 ? R.yazi : rk('#f4a3a3')]] as [string, number, string][]).map(([y, v, r]) => (
+          <View key={y} style={{ flex: 1, padding: 10, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 2 }}><Text style={[s.sub, { fontSize: 11.5 }]}>{y}</Text><Text adjustsFontSizeToFit numberOfLines={1} style={{ color: r, fontSize: 16, fontWeight: '700' }}>{tl(v)}</Text></View>
         ))}
       </View>
-      {fark != null && fark !== 0 && <Text style={[s.sub, { color: fark > 0 ? '#f47a7a' : '#6be585' }]}>Gider geçen aya göre {fark > 0 ? '▲' : '▼'} %{Math.abs(fark)}</Text>}
+      {fark != null && fark !== 0 && <Text style={[s.sub, { color: fark > 0 ? rk('#f47a7a') : rk('#6be585') }]}>Gider geçen aya göre {fark > 0 ? '▲' : '▼'} %{Math.abs(fark)}</Text>}
       {kat.length > 0 && <View style={{ gap: 7 }}>
         <Text style={s.sub}>Bu ay en çok harcanan</Text>
         {kat.map(([k, v]) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text numberOfLines={1} style={{ width: 82, color: R.yazi, fontSize: 12.5 }}>{k}</Text>
-            <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.07)' }}><View style={{ width: (v / kmax) * 100 + '%', height: '100%', borderRadius: 4, backgroundColor: '#ff8a6b' }} /></View>
+            <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: rk('rgba(255,255,255,0.07)') }}><View style={{ width: (v / kmax) * 100 + '%', height: '100%', borderRadius: 4, backgroundColor: rk('#ff8a6b') }} /></View>
             <Text style={{ width: 74, textAlign: 'right', color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>{tl(v)}</Text>
           </View>
         ))}
@@ -83,9 +83,9 @@ function Butce({ o }: { o: Ozet }) {
       <View style={{ gap: 2 }}>
         <Text style={s.sub}>Son işlemler</Text>
         {(f?.islem || []).slice(0, 6).map((x, i) => (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 38, borderBottomWidth: i < 5 ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 38, borderBottomWidth: i < 5 ? 1 : 0, borderBottomColor: rk('rgba(255,255,255,0.05)') }}>
             <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13 }}>{x[2] || x[1]}</Text><Text style={[s.sub, { fontSize: 11 }]}>{kisaTarih(x[0])} · {x[1]}</Text></View>
-            <Text style={{ color: x[3] ? '#6be585' : R.yazi, fontSize: 13, fontWeight: '700' }}>{x[3] ? '+' : '−'}{tl(x[4])}</Text>
+            <Text style={{ color: x[3] ? rk('#6be585') : R.yazi, fontSize: 13, fontWeight: '700' }}>{x[3] ? '+' : '−'}{tl(x[4])}</Text>
           </View>
         ))}
         {!(f?.islem || []).length && <Text style={s.soluk}>{o.ts ? 'Bu ay ve geçen ay kayıt yok.' : 'Bilgisayarla eşitlenince bütçe burada görünür.'}</Text>}
@@ -125,7 +125,7 @@ function Menu({ o }: { o: Ozet }) {
             <Text style={{ width: 38, color: i === bg ? R.ana2 : R.yazi2, fontSize: 12.5, fontWeight: i === bg ? '700' : '500' }}>{g}</Text>
             {(['ogle', 'aksam'] as const).map((og) => { const k = i + '-' + og, v = menu[k]; return (
               <Pressable key={og} onPress={() => setDuz({ k, v: v || '' })} accessibilityRole="button" accessibilityLabel={GUN_TAM[i] + ' ' + (og === 'ogle' ? 'öğle' : 'akşam') + ': ' + (v || 'boş')}
-                style={({ pressed }) => ({ flex: 1, minHeight: 40, justifyContent: 'center', paddingHorizontal: 9, borderRadius: 11, backgroundColor: v ? 'rgba(253,164,175,0.10)' : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: i === bg ? saydam(R.ana, 0.45) : 'transparent', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+                style={({ pressed }) => ({ flex: 1, minHeight: 40, justifyContent: 'center', paddingHorizontal: 9, borderRadius: 11, backgroundColor: v ? 'rgba(253,164,175,0.10)' : rk('rgba(255,255,255,0.04)'), borderWidth: 1, borderColor: i === bg ? saydam(R.ana, 0.45) : 'transparent', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
                 <Text numberOfLines={2} style={{ color: v ? R.yazi : R.solukk, fontSize: 12.5 }}>{v || '+'}</Text>
               </Pressable>); })}
           </View>
@@ -158,13 +158,13 @@ function SatinAlma({ o }: { o: Ozet }) {
   return (
     <>
       {L.length ? L.map((x) => (
-        <View key={x.id} style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.04)' }}>
+        <View key={x.id} style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: rk('rgba(255,255,255,0.04)') }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }}>{x.ad}</Text>{!!x.fiyat && <Text style={s.sub}>{x.fiyat}</Text>}</View>
             <Hap yazi={KARAR[x.karar][0]} t={KARAR[x.karar][1]} />
           </View>
-          {!!x.alt && <Text style={{ color: '#d2d2d7', fontSize: 12.5, lineHeight: 18 }}>Not: {x.alt}</Text>}
-          {!!x.otto && <Text style={{ color: '#d2d2d7', fontSize: 12.5, lineHeight: 18 }}>Görüş: {x.otto}</Text>}
+          {!!x.alt && <Text style={{ color: rk('#d2d2d7'), fontSize: 12.5, lineHeight: 18 }}>Not: {x.alt}</Text>}
+          {!!x.otto && <Text style={{ color: rk('#d2d2d7'), fontSize: 12.5, lineHeight: 18 }}>Görüş: {x.otto}</Text>}
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['onay', 'ertele', 'red'] as const).map((k) => <Dugme key={k} yazi={k === 'onay' ? 'Onayla' : k === 'ertele' ? 'Ertele' : 'Reddet'} tur={k === 'onay' && x.karar !== 'onay' ? 'ana' : 'ikinci'} kapali={x.karar === k} stil={{ flex: 1, minHeight: 38, paddingHorizontal: 6 }} onPress={() => gonder('oneri_karar', { id: x.id, karar: k })} />)}
           </View>
@@ -204,7 +204,7 @@ function Takvim({ o }: { o: Ozet }) {
     <>
       {L.length ? L.map((e) => { const d = tarihOf(e.tarih), sahip = duzenler(rol, e.kim), rd = e.tur === 'randevu'; return (
         <Pressable key={e.id} disabled={!sahip} onPress={() => setPen({ e, n: Date.now() })} accessibilityRole={sahip ? 'button' : undefined} accessibilityLabel={e.ad + ', ' + d.getDate() + ' ' + AY[d.getMonth()] + (sahip ? ', düzelt' : '')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 10, borderRadius: 14, backgroundColor: rd ? 'rgba(192,132,252,0.1)' : 'rgba(255,255,255,0.04)' }}>
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 10, borderRadius: 14, backgroundColor: rd ? 'rgba(192,132,252,0.1)' : rk('rgba(255,255,255,0.04)') }}>
           <View style={{ width: 44, alignItems: 'center' }}><Text style={{ color: R.yazi, fontSize: 15, fontWeight: '700' }}>{d.getDate()}</Text><Text style={[s.sub, { fontSize: 10 }]}>{AY[d.getMonth()].slice(0, 3)} {GK[d.getDay()]}</Text></View>
           <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{(rd ? 'Randevu · ' : '') + e.ad}</Text><Text numberOfLines={1} style={[s.sub, { fontSize: 11.5 }]}>{[e.saat, e.yer, e.kisi === 'aile' ? 'Aile' : AD[(e.kisi || e.kim) as Kisi]].filter(Boolean).join(' · ')}</Text></View>
           {sahip && <Ikon ad="kalem" boy={14} renk={R.yazi2} kalin={2} />}

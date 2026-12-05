@@ -17,7 +17,7 @@ import { useGorunum } from '@/lib/ozet';
 import { kalanStok } from '@/lib/pdf';
 import { AD, benKimim, ilacTur, Rol, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 import { gunEkle, tamAnahtar } from '@/lib/zaman';
 
 const TEKRAR: [Ilac['tekrar'], string][] = [['gun', 'Her gün'], ['haftaici', 'Hafta içi'], ['haftasonu', 'Hafta sonu']];
@@ -44,7 +44,7 @@ function SekerMini({ sk }: { sk: (number | null)[] }) {
     <Svg width={W} height={H}>
       <Rect x={0} y={py(130)} width={W} height={py(80) - py(130)} fill="rgba(62,207,90,0.10)" rx={4} />
       {v.length > 1 && <Polyline points={nk} fill="none" stroke={SEKER_RENK} strokeWidth={2} strokeLinejoin="round" />}
-      {sk.map((x, i) => (x == null ? null : <Circle key={i} cx={px(i)} cy={py(x)} r={i === 6 ? 3.5 : 2.5} fill={x > 130 || x < 80 ? '#f5a524' : SEKER_RENK} />))}
+      {sk.map((x, i) => (x == null ? null : <Circle key={i} cx={px(i)} cy={py(x)} r={i === 6 ? 3.5 : 2.5} fill={x > 130 || x < 80 ? rk('#f5a524') : SEKER_RENK} />))}
     </Svg>
   );
 }
@@ -67,7 +67,7 @@ function IlacFormu({ i, kapat, rol }: { i: Ilac | null; kapat: () => void; rol: 
   );
   const Cipler = ({ l, v, d }: { l: [string, string][]; v: string; d: (x: any) => void }) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-      {l.map(([k, y]) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: v === k ? R.ana : 'rgba(255,255,255,0.1)' }}><Text style={{ color: v === k ? '#fff' : '#c9c9cf', fontSize: 12.5, fontWeight: '600' }}>{y}</Text></Pressable>)}
+      {l.map(([k, y]) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: v === k ? R.ana : rk('rgba(255,255,255,0.1)') }}><Text style={{ color: v === k ? '#fff' : rk('#c9c9cf'), fontSize: 12.5, fontWeight: '600' }}>{y}</Text></Pressable>)}
     </View>
   );
   return (
@@ -79,7 +79,7 @@ function IlacFormu({ i, kapat, rol }: { i: Ilac | null; kapat: () => void; rol: 
       {Cipler({ l: ACTOK, v: actok, d: setActok })}
       <View style={{ flexDirection: 'row', gap: 8 }}>{Alan({ et: 'Stok (kaç günlük)', v: stok, d: (x) => setStok(x.replace(/\D/g, '')), ph: 'boş = takip yok', k: 'number-pad' })}{Alan({ et: 'Not', v: not, d: setNot, ph: 'isteğe bağlı' })}</View>
       <Text style={[s.sub, { fontSize: 11.5 }]}>Stok 7 gün ve altına inince Bana Özel’de uyarı çıkar; her gün 1 azalır.</Text>
-      {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+      {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {i && <Dugme yazi={silOnay ? 'Emin misin? Sil' : 'Sil'} tur="tehlike" onPress={sil} />}
         <Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} />
@@ -92,17 +92,17 @@ function IlacFormu({ i, kapat, rol }: { i: Ilac | null; kapat: () => void; rol: 
 function OyunKarti({ x }: { x: { id: string; ad: string; tur: string; tarih: string; ts: number | null; gorsel: string } }) {
   const t = useDis((d) => d.tercih.takip[x.id]), kg = kalanGun(x.ts);
   return (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)' }}>
-      {x.gorsel ? <Image source={{ uri: x.gorsel }} style={{ width: 92, height: 43, borderRadius: 8 }} contentFit="cover" accessibilityIgnoresInvertColors /> : <View style={{ width: 92, height: 43, borderRadius: 8, backgroundColor: '#2e2e33', alignItems: 'center', justifyContent: 'center' }}><Ikon ad="oyun" boy={20} /></View>}
+    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 8, borderRadius: 16, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
+      {x.gorsel ? <Image source={{ uri: x.gorsel }} style={{ width: 92, height: 43, borderRadius: 8 }} contentFit="cover" accessibilityIgnoresInvertColors /> : <View style={{ width: 92, height: 43, borderRadius: 8, backgroundColor: rk('#2e2e33'), alignItems: 'center', justifyContent: 'center' }}><Ikon ad="oyun" boy={20} /></View>}
       <View style={{ flex: 1, gap: 2 }}>
         <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{x.ad}</Text>
         <Text numberOfLines={1} style={[s.sub, { fontSize: 11 }]}>{x.tarih}{x.tur ? ' · ' + x.tur : ''}</Text>
         {t && <Text style={{ color: R.ana2, fontSize: 11.5, fontWeight: '700' }}>{kg == null ? 'Takipte' : kg === 0 ? 'Bugün çıkıyor' : kg + ' gün kaldı'}</Text>}
       </View>
-      {t && <Pressable onPress={() => zilDegis(x.id)} accessibilityRole="switch" accessibilityState={{ checked: t.zil }} accessibilityLabel="Çıkış günü hatırlatması" hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: t.zil ? saydam(R.ana, 0.2) : 'rgba(255,255,255,0.06)' }}>
+      {t && <Pressable onPress={() => zilDegis(x.id)} accessibilityRole="switch" accessibilityState={{ checked: t.zil }} accessibilityLabel="Çıkış günü hatırlatması" hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: t.zil ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.06)') }}>
         <Ikon ad={t.zil ? 'zil' : 'sessiz'} boy={16} renk={t.zil ? R.ana2 : R.yazi2} kalin={2.1} />
       </Pressable>}
-      <Pressable onPress={() => takipDegis(x)} accessibilityRole="button" accessibilityState={{ selected: !!t }} style={{ height: 32, paddingHorizontal: 11, borderRadius: 16, justifyContent: 'center', backgroundColor: t ? 'rgba(255,255,255,0.06)' : R.ana }}>
+      <Pressable onPress={() => takipDegis(x)} accessibilityRole="button" accessibilityState={{ selected: !!t }} style={{ height: 32, paddingHorizontal: 11, borderRadius: 16, justifyContent: 'center', backgroundColor: t ? rk('rgba(255,255,255,0.06)') : R.ana }}>
         <Text style={{ color: t ? R.yazi2 : '#fff', fontSize: 12, fontWeight: '700' }}>{t ? 'Bırak' : 'Takip et'}</Text>
       </Pressable>
     </View>
@@ -141,7 +141,7 @@ export function BanaOzel() {
         <View style={[s.cam, { flex: 1, gap: 6, padding: 14 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ikon ad="ilac" boy={15} renk={R.yesil} kalin={2.2} /><Text style={[s.sub, { fontSize: 12 }]}>İlaç uyumu · 6 gün</Text></View>
           <Text style={{ color: R.yazi, fontSize: 22, fontWeight: '700' }}>{so.uyum == null ? '—' : '%' + so.uyum}</Text>
-          <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}><View style={{ width: (so.uyum || 0) + '%', height: '100%', backgroundColor: R.yesil, borderRadius: 4 }} /></View>
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}><View style={{ width: (so.uyum || 0) + '%', height: '100%', backgroundColor: R.yesil, borderRadius: 4 }} /></View>
           <Text style={[s.sub, { fontSize: 11 }]}>{so.al} / {so.ger} doz alındı</Text>
           {azalan.length > 0 && <Hap yazi={azalan.length + ' stok azaldı'} t="o" />}
         </View>
@@ -150,7 +150,7 @@ export function BanaOzel() {
       <KartK ad="ilaclarim" baslik="İLAÇLARIM" ozet={ilac.length + ' ilaç' + (azalan.length ? ' · ' + azalan.length + ' stok uyarısı' : '')} sag={<PdfDugme tur="ilac" yazi="PDF" />}>
         {azalan.map(({ i, k }) => (
           <View key={'u' + i.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: 'rgba(245,165,36,0.12)' }}>
-            <Ikon ad="bilgi" boy={16} renk="#f7bd55" kalin={2.1} /><Text style={{ flex: 1, color: '#f7bd55', fontSize: 12.5 }}>{i.ad} {k === 0 ? 'bitti' : 'yaklaşık ' + k + ' gün sonra bitiyor'} · stok ekle</Text>
+            <Ikon ad="bilgi" boy={16} renk={rk('#f7bd55')} kalin={2.1} /><Text style={{ flex: 1, color: rk('#f7bd55'), fontSize: 12.5 }}>{i.ad} {k === 0 ? 'bitti' : 'yaklaşık ' + k + ' gün sonra bitiyor'} · stok ekle</Text>
           </View>
         ))}
         {ilac.length ? ilac.slice().sort((a, b) => a.saat.localeCompare(b.saat)).map((i, n) => { const k = kalanStok(i); return (
@@ -167,7 +167,7 @@ export function BanaOzel() {
 
       {<KartK ad="hobi" baslik="TAKİP ETTİĞİM OYUNLAR" ozet={takipL.length + ' oyun'}>
         {takipL.length ? takipL.map((t) => (
-          <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' }}>
+          <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
             <Ikon ad="oyun" boy={18} renk={R.ana2} kalin={2} />
             <Text numberOfLines={1} style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{t.ad}</Text>
             {t.zil && <Ikon ad="zil" boy={14} renk={R.ana2} kalin={2.2} />}
@@ -176,9 +176,9 @@ export function BanaOzel() {
         )) : <Text style={s.soluk}>Henüz takip ettiğin oyun yok. Aşağıdan Takip et’e dokun; çıkışa kalan gün burada sayılır.</Text>}
       </KartK>}
 
-      {<KartK ad="oyunlar" baslik="YENİ ÇIKACAK OYUNLAR" ozet={oyun.liste.length + ' oyun · Steam'} sag={<Pressable onPress={() => oyunYenile(true)} accessibilityRole="button" accessibilityLabel="Listeyi yenile" hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' }}><Ikon ad="yenile" boy={16} renk={R.yazi} kalin={2.1} /></Pressable>}>
+      {<KartK ad="oyunlar" baslik="YENİ ÇIKACAK OYUNLAR" ozet={oyun.liste.length + ' oyun · Steam'} sag={<Pressable onPress={() => oyunYenile(true)} accessibilityRole="button" accessibilityLabel="Listeyi yenile" hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.06)') }}><Ikon ad="yenile" boy={16} renk={R.yazi} kalin={2.1} /></Pressable>}>
         {oyun.liste.length ? oyun.liste.map((x) => <OyunKarti key={x.id} x={x} />)
-          : oyun.hata ? <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{oyun.hata}</Text> : <ActivityIndicator color={R.ana2} />}
+          : oyun.hata ? <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{oyun.hata}</Text> : <ActivityIndicator color={R.ana2} />}
         {!!oyun.ts && <Text style={[s.sub, { fontSize: 11 }]}>Steam “popüler, yakında” listesi · {new Date(oyun.ts).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} güncellendi</Text>}
       </KartK>}
       </>}
@@ -189,7 +189,7 @@ export function BanaOzel() {
         <Text style={[s.sub, { fontSize: 11.5 }]}>Yalnız görüntülenir; şekeri {AD.cagla} kendi telefonundan yazar.</Text>
       </> : <KartK ad="digerIlac" baslik={digerAd.toLocaleUpperCase('tr') + ' · İLAÇLAR'} ozet={diger.length + ' ilaç · ' + diger.filter((i) => alindiMi(o, i, bugun)).length + ' bugün alındı'}>
         {diger.slice().sort((a, b) => a.saat.localeCompare(b.saat)).map((i) => { const ok = alindiMi(o, i, bugun); return (
-          <View key={i.id} accessible accessibilityLabel={i.ad + ' ' + i.saat + (ok ? ', bugün alındı' : '')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 12, borderRadius: 16, backgroundColor: ok ? 'rgba(62,207,90,0.08)' : 'rgba(255,255,255,0.04)' }}>
+          <View key={i.id} accessible accessibilityLabel={i.ad + ' ' + i.saat + (ok ? ', bugün alındı' : '')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 12, borderRadius: 16, backgroundColor: ok ? 'rgba(62,207,90,0.08)' : rk('rgba(255,255,255,0.04)') }}>
             <Ikon ad="ilac" boy={17} renk={ok ? R.yesil : R.yazi2} kalin={2.1} />
             <View style={{ flex: 1, gap: 1 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{i.ad}</Text><Text style={s.sub}>{[i.miktar, i.saat, TEKRAR.find((t) => t[0] === i.tekrar)?.[1]].filter(Boolean).join(' · ')}</Text></View>
             <Text style={{ color: ok ? R.yesil : R.yazi2, fontSize: 12.5, fontWeight: '600' }}>{ok ? 'Alındı' : 'Bekliyor'}</Text>

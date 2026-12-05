@@ -2,15 +2,14 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View, ViewStyle } from 'react-native';
+import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { R, saydam } from '@/lib/tema';
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { acikMi, lekeOpak, R, renkDegisince, saydam, rk, siviRenkler } from '@/lib/tema';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
 export const P: Record<string, string> = {
-  ekip: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6',
   gorev: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
   onay: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z',
   gun: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 3v4M16 3v4M4 11h16',
@@ -147,6 +146,7 @@ export function Ekran({ children, baslik, sag, geri }: { children: ReactNode; ba
   const ust = useSafeAreaInsets().top;
   return (
     <View style={{ flex: 1, backgroundColor: R.zemin }}>
+      <SiviZemin />
       {baslik !== undefined && (
         <View style={[s.ust, { paddingTop: ust + 8 }]}>
           {geri ? <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={s.ikDug} accessibilityLabel="Geri"><Ikon ad="geri" /></Pressable> : <View style={{ width: 44 }} />}
@@ -160,11 +160,11 @@ export function Ekran({ children, baslik, sag, geri }: { children: ReactNode; ba
 }
 
 export function Dugme({ yazi, onPress, tur = 'ana', stil, ikon, kapali }: { yazi: string; onPress: () => void; tur?: 'ana' | 'ikinci' | 'tehlike'; stil?: ViewStyle; ikon?: string; kapali?: boolean }) {
-  const bg = tur === 'ana' ? R.ana : tur === 'tehlike' ? '#4a1f1f' : 'transparent';
+  const bg = tur === 'ana' ? R.ana : tur === 'tehlike' ? rk('#4a1f1f') : 'transparent', yr = tur === 'ana' ? '#fff' : tur === 'tehlike' ? rk('#f4a3a3') : acikMi() ? R.yazi : '#fff';
   return (
-    <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" style={({ pressed }) => [s.dug, { backgroundColor: bg, opacity: kapali ? 0.5 : 1, transform: [{ scale: pressed ? 0.95 : 1 }], borderWidth: tur === 'ana' ? 0 : 1, borderColor: tur === 'tehlike' ? 'rgba(244,163,163,0.3)' : 'rgba(255,255,255,0.22)' }, stil]}>
-      {ikon && <Ikon ad={ikon} boy={18} renk="#fff" />}
-      <Text style={[s.dugY, tur === 'tehlike' && { color: '#f4a3a3' }]}>{yazi}</Text>
+    <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" style={({ pressed }) => [s.dug, { backgroundColor: bg, opacity: kapali ? 0.5 : 1, transform: [{ scale: pressed ? 0.95 : 1 }], borderWidth: tur === 'ana' ? 0 : 1, borderColor: tur === 'tehlike' ? 'rgba(244,163,163,0.3)' : rk('rgba(255,255,255,0.22)') }, stil]}>
+      {ikon && <Ikon ad={ikon} boy={18} renk={yr} />}
+      <Text style={[s.dugY, { color: yr }]}>{yazi}</Text>
     </Pressable>
   );
 }
@@ -174,7 +174,7 @@ export function Rozet({ yazi, renk = R.soluk }: { yazi: string; renk?: string })
 }
 /** Dolgulu hap (tasarım .pill): g yeşil, o turuncu, n nötr, r tema rengi */
 export function Hap({ yazi, t = 'n' }: { yazi: string; t?: 'g' | 'o' | 'n' | 'r' }) {
-  const m = { g: ['rgba(62,207,90,0.16)', '#6be585'], o: ['rgba(245,165,36,0.16)', '#f7bd55'], n: ['rgba(255,255,255,0.08)', '#c4c4c9'], r: [saydam(R.ana, 0.16), R.ana2] }[t];
+  const m = { g: ['rgba(62,207,90,0.16)', rk('#6be585')], o: ['rgba(245,165,36,0.16)', rk('#f7bd55')], n: [rk('rgba(255,255,255,0.08)'), rk('#c4c4c9')], r: [saydam(R.ana, 0.16), R.ana2] }[t];
   return <View style={{ height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: m[0], alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Text style={{ color: m[1], fontSize: 11.5, fontWeight: '600' }}>{yazi}</Text></View>;
 }
 /** Sayfa başlığı: üstte küçük altyazı, altında büyük başlık */
@@ -192,14 +192,38 @@ export function Bolumler<T extends string>({ secenek, deger, sec }: { secenek: [
     <View style={s.seg} accessibilityRole="tablist">
       {secenek.map(([v, y]) => (
         <Pressable key={v} onPress={() => sec(v)} accessibilityRole="tab" accessibilityState={{ selected: v === deger }} style={[s.segb, v === deger && { backgroundColor: R.ana }]}>
-          <Text style={{ color: v === deger ? '#fff' : '#cfcfd4', fontSize: 14, fontWeight: '600' }}>{y}</Text>
+          <Text style={{ color: v === deger ? '#fff' : rk('#cfcfd4'), fontSize: 14, fontWeight: '600' }}>{y}</Text>
         </Pressable>
       ))}
     </View>
   );
 }
 
-export const s = StyleSheet.create({
+/** Sıvı cam zemini (0.9.27, masaüstü orv-sivi.css ile aynı düzen): paletin 4 renginden yumuşak lekeler + ince dikey ışık şeritleri.
+ * Bulanıklık yok (expo-blur gerekmez, OTA ile gider): kartlar yarı saydam "sahte cam". Koyu klasik temada çizilmez. */
+export function SiviZemin() {
+  const { width: W, height: H } = useWindowDimensions(), sv = siviRenkler();
+  if (!sv) return null;
+  const acik = acikMi(), k = W / 390, yo = acik ? [0.55, 0.5, 0.5, 0.45] : [0.7, 0.62, 0.66, 0.55];
+  const L: [number, number, number, number, number][] = [[0.08 * W, 0.28 * H, 340 * k, 300 * k, 0], [0.92 * W, 0.06 * H, 300 * k, 280 * k, 3], [0.55 * W, 1.04 * H, 380 * k, 320 * k, 1], [0.82 * W, 0.72 * H, 260 * k, 240 * k, 2]];
+  const serit = Array.from({ length: Math.ceil(W / 65) }, (_, i) => 64 + i * 65);
+  return (
+    <Svg pointerEvents="none" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
+      <Defs>
+        {L.map(([cx, cy, rx, ry, r], i) => (
+          <RadialGradient key={i} id={'sv' + i} cx={cx} cy={cy} rx={rx} ry={ry} fx={cx} fy={cy} gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={sv[r]} stopOpacity={lekeOpak(sv[r], yo[i])} /><Stop offset="1" stopColor={sv[r]} stopOpacity={0} />
+          </RadialGradient>
+        ))}
+      </Defs>
+      <Rect width={W} height={H} fill={R.zemin} />
+      {L.map((_, i) => <Rect key={i} width={W} height={H} fill={`url(#sv${i})`} />)}
+      {serit.map((x) => <Rect key={x} x={x} width={3} height={H} fill="#ffffff" opacity={acik ? 0.45 : 0.06} />)}
+    </Svg>
+  );
+}
+
+const stiller = () => StyleSheet.create({
   ust: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 8 },
   marka: { color: R.yazi, fontSize: 17, fontWeight: '700', letterSpacing: 17 * 0.32, paddingLeft: 17 * 0.32 },
   ikDug: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
@@ -207,17 +231,20 @@ export const s = StyleSheet.create({
   dugY: { color: '#fff', fontSize: 14, fontWeight: '600' },
   cam: { backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar, borderRadius: 22, padding: 16 },
   kart: { backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar, borderRadius: 18, padding: 14 },
-  satir: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)' },
+  satir: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: rk('rgba(255,255,255,0.05)') },
   kartBas: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 },
-  ct: { color: '#8e8e95', fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 1.8 },
+  ct: { color: rk('#8e8e95'), fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 1.8 },
   cmeta: { color: R.yazi2, fontSize: 12, lineHeight: 16, flexShrink: 1 },
   sub: { color: R.yazi2, fontSize: 12, lineHeight: 16 },
-  bolum: { color: '#8e8e95', fontSize: 11, fontWeight: '700', letterSpacing: 1.6, paddingHorizontal: 8, paddingTop: 14, paddingBottom: 6 },
+  bolum: { color: rk('#8e8e95'), fontSize: 11, fontWeight: '700', letterSpacing: 1.6, paddingHorizontal: 8, paddingTop: 14, paddingBottom: 6 },
   baslik: { color: R.yazi, fontSize: 24, fontWeight: '700' },
   soluk: { color: R.soluk, fontSize: 13, lineHeight: 19 },
   giris: { backgroundColor: R.kart2, borderWidth: 1, borderColor: R.cizgi, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 9 },
   girisEt: { color: R.soluk, fontSize: 11.5 },
-  girisY: { color: '#fff', fontSize: 15, paddingVertical: 2 },
+  girisY: { color: R.yazi, fontSize: 15, paddingVertical: 2 },
   seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar },
   segb: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });
+/** Sabit stiller; tema değişince (sıvı ↔ klasik palet) yeni renklerle yeniden kurulur */
+export const s = stiller();
+renkDegisince(() => Object.assign(s, stiller()));

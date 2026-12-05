@@ -12,15 +12,15 @@ import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { etiketOku } from '@/lib/etiket';
 import { AD, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 import { AY, GK, gunEkle, haftaBasi, kisaTarih, tarihOf, uzunTarih } from '@/lib/zaman';
 
 export const DURUM: [string, string, string, string][] = [
-  ['baslanacak', 'Başlanacak', 'rgba(255,255,255,0.10)', '#d4d4da'], ['devam', 'Devam', 'rgba(245,165,36,0.18)', '#f7bd55'],
-  ['bitti', 'Bitti', 'rgba(62,207,90,0.18)', '#6be585'], ['beklemede', 'Beklemede', 'rgba(95,224,245,0.16)', '#7fe7f7'],
+  ['baslanacak', 'Başlanacak', rk('rgba(255,255,255,0.10)'), rk('#d4d4da')], ['devam', 'Devam', 'rgba(245,165,36,0.18)', rk('#f7bd55')],
+  ['bitti', 'Bitti', 'rgba(62,207,90,0.18)', rk('#6be585')], ['beklemede', 'Beklemede', 'rgba(95,224,245,0.16)', rk('#7fe7f7')],
 ];
 const durumOf = (k?: string) => DURUM.find((d) => d[0] === k);
-const IZIN_RENK = '#5fe0f5';
+const IZIN_RENK = rk('#5fe0f5');
 
 function Etiket({ du }: { du?: string }) {
   const d = durumOf(du); if (!d) return null;
@@ -28,7 +28,7 @@ function Etiket({ du }: { du?: string }) {
 }
 const Yuvarlak = ({ ikon, ad, onPress, kapali }: { ikon: string; ad: string; onPress: () => void; kapali?: boolean }) => (
   <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" accessibilityLabel={ad} hitSlop={4}
-    style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', opacity: kapali ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+    style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.07)'), opacity: kapali ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
     <Ikon ad={ikon} boy={18} renk={R.yazi} kalin={2.2} />
   </Pressable>
 );
@@ -55,7 +55,7 @@ function IsHayatiEs() {
   const ayIzin = hucre.filter((d) => d && o.gun[gunAnahtari(d)]?.D).length;
   const bugun = new Date(new Date().setHours(0, 0, 0, 0)), yak = izinler.filter((z) => tarihOf(z.s) >= bugun), gec = izinler.filter((z) => tarihOf(z.s) < bugun).reverse().slice(0, 4);
   const Satir = ({ z, soluk }: { z: IzinAraligi; soluk?: boolean }) => { const n = Math.round((tarihOf(z.s).getTime() - tarihOf(z.b).getTime()) / 86400000) + 1; return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', opacity: soluk ? 0.6 : 1 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), opacity: soluk ? 0.6 : 1 }}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: IZIN_RENK }} />
       <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{IZIN_AD[z.t] || 'İzin'} · {kisaTarih(z.b)}{z.s !== z.b ? ' – ' + kisaTarih(z.s) : ''}</Text>
       <Text style={s.sub}>{n > 1 ? n + ' gün' : '1 gün'}</Text>
@@ -73,7 +73,7 @@ function IsHayatiEs() {
           {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((x) => <Text key={x} style={[s.sub, { width: '14.28%', textAlign: 'center', fontSize: 11 }]}>{x}</Text>)}
           {hucre.map((d, i) => { if (!d) return <View key={'b' + i} style={{ width: '14.28%', height: 46 }} />; const k = gunAnahtari(d), iz = o.gun[k]?.D; return (
             <View key={k} style={{ width: '14.28%', padding: 2 }} accessible accessibilityLabel={uzunTarih(k) + (iz ? ', ' + (IZIN_AD[iz] || 'izin') : '')}>
-              <View style={{ height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: iz ? saydam(IZIN_RENK, 0.18) : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: k === bugunK ? R.ana : 'transparent' }}>
+              <View style={{ height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: iz ? saydam(IZIN_RENK, 0.18) : rk('rgba(255,255,255,0.04)'), borderWidth: 1, borderColor: k === bugunK ? R.ana : 'transparent' }}>
                 <Text style={{ color: d.getDay() % 6 === 0 ? R.yazi2 : R.yazi, fontSize: 13, fontWeight: '600' }}>{d.getDate()}</Text>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: iz ? IZIN_RENK : 'transparent' }} />
               </View>
@@ -100,7 +100,7 @@ function IsHayatiBen() {
   const hafta = useMemo(() => { const b = gunEkle(haftaBasi(), hof * 7); return [0, 1, 2, 3, 4].map((i) => gunEkle(b, i)); }, [hof]);
   const g = o.gun[sec], L = g?.L ?? null, H = (L || 0) + (g?.OT || 0), T = g?.T || 0;
   const bekleyen = new Set(olaylar.filter((e) => e.tur === 'kayit' && !e.gitti && e.veri.k === sec).map((e) => e.veri.kod + '|' + e.veri.is + '|' + e.veri.dk));
-  const renk = (k: string) => { const x = o.gun[k]; if (!x) return '#4a4a50'; if (x.D) return IZIN_RENK; if (!x.L) return x.T ? R.ana : '#4a4a50'; return x.T >= x.L + (x.OT || 0) ? R.yesil : x.T ? R.turuncu : tarihOf(k) < tarihOf(bugunK) ? R.kirmizi : '#4a4a50'; };
+  const renk = (k: string) => { const x = o.gun[k]; if (!x) return rk('#4a4a50'); if (x.D) return IZIN_RENK; if (!x.L) return x.T ? R.ana : rk('#4a4a50'); return x.T >= x.L + (x.OT || 0) ? R.yesil : x.T ? R.turuncu : tarihOf(k) < tarihOf(bugunK) ? R.kirmizi : rk('#4a4a50'); };
   const temizle = () => { setDuz(null); setDk(''); setIs(''); setHata(''); };
   const gunSec = (k: string) => { setSec(k); temizle(); setOk(''); };
   const haftaGit = (n: number) => { const y = Math.max(-3, Math.min(0, hof + n)); setHof(y); const b = gunEkle(haftaBasi(), y * 7); gunSec(y === 0 ? bugunK : gunAnahtari(b)); };
@@ -161,8 +161,8 @@ function IsHayatiBen() {
         <Yuvarlak ikon="sol" ad="Önceki hafta" onPress={() => haftaGit(-1)} kapali={hof <= -3} />
         {hafta.map((d) => { const k = gunAnahtari(d), on = k === sec; return (
           <Pressable key={k} onPress={() => gunSec(k)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={uzunTarih(k)}
-            style={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 8, borderRadius: 14, backgroundColor: on ? saydam(R.ana, 0.2) : '#222225', borderWidth: 1, borderColor: on ? R.ana : k === bugunK ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.06)' }}>
-            <Text style={{ color: R.yazi2, fontSize: 11 }}>{GK[d.getDay()]}</Text><Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>{d.getDate()}</Text><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: renk(k) }} />
+            style={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 8, borderRadius: 14, backgroundColor: on ? saydam(R.ana, 0.2) : rk('#222225'), borderWidth: 1, borderColor: on ? R.ana : k === bugunK ? rk('rgba(255,255,255,0.3)') : rk('rgba(255,255,255,0.06)') }}>
+            <Text style={{ color: R.yazi2, fontSize: 11 }}>{GK[d.getDay()]}</Text><Text style={{ color: R.yazi, fontSize: 15, fontWeight: '600' }}>{d.getDate()}</Text><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: renk(k) }} />
           </Pressable>); })}
         <Yuvarlak ikon="sag" ad="Sonraki hafta" onPress={() => haftaGit(1)} kapali={hof >= 0} />
       </View>
@@ -175,11 +175,11 @@ function IsHayatiBen() {
         {!!L && !g?.D && <View style={{ height: 8, borderRadius: 99, backgroundColor: R.giris, overflow: 'hidden' }}><View style={{ width: Math.min(100, (T / (H || 1)) * 100) + '%', height: '100%', backgroundColor: T >= H ? R.yesil : R.ana, borderRadius: 99 }} /></View>}
         {!o.ts && <Bos yazi="Masaüstü Orvane ile eşitlenince geçmiş kayıtların burada görünür. Telefondan girdiğin kayıtlar sırada bekler." ikon="gun" />}
         {(g?.e || []).map((x, n) => { const bek = bekleyen.has(x[0] + '|' + x[1] + '|' + x[2]), sd = duz?.n === n; return (
-          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: sd ? R.ana : 'transparent' }}>
-            <View style={{ flex: 1, gap: 2 }}><Text style={{ color: '#fff', fontSize: 14, fontWeight: '600' }}>{x[0]}</Text><Text numberOfLines={2} style={{ color: R.soluk, fontSize: 12.5 }}>{x[1]}{bek ? ' · sırada' : ''}</Text></View>
+          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: sd ? R.ana : 'transparent' }}>
+            <View style={{ flex: 1, gap: 2 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{x[0]}</Text><Text numberOfLines={2} style={{ color: R.soluk, fontSize: 12.5 }}>{x[1]}{bek ? ' · sırada' : ''}</Text></View>
             <Etiket du={x[3]} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '600' }}>{x[2]} dk</Text>
-            <Pressable onPress={() => duzenle(x, n)} accessibilityRole="button" accessibilityLabel={x[0] + ' kaydını düzelt'} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)' }}>
+            <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{x[2]} dk</Text>
+            <Pressable onPress={() => duzenle(x, n)} accessibilityRole="button" accessibilityLabel={x[0] + ' kaydını düzelt'} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.07)') }}>
               <Ikon ad="kalem" boy={15} renk={R.yazi} kalin={2.1} />
             </Pressable>
           </View>); })}
@@ -197,7 +197,7 @@ function IsHayatiBen() {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={[s.giris, { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
             <View style={{ flex: 1 }}><Text style={s.girisEt}>Proje kodu</Text><TextInput value={kod} onChangeText={setKod} placeholder="78.26.03.19" placeholderTextColor={R.solukk} style={s.girisY} autoCapitalize="none" /></View>
-            <Pressable onPress={etiket} disabled={okuyor} accessibilityRole="button" accessibilityLabel="Etiketi fotoğrafla oku" hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: okuyor ? saydam(R.ana, 0.25) : '#2e2e33' }}>
+            <Pressable onPress={etiket} disabled={okuyor} accessibilityRole="button" accessibilityLabel="Etiketi fotoğrafla oku" hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: okuyor ? saydam(R.ana, 0.25) : rk('#2e2e33') }}>
               {okuyor ? <ActivityIndicator color="#fff" /> : <Ikon ad="kamera" boy={20} renk="#e4e4e8" />}
             </Pressable>
           </View>
@@ -205,17 +205,17 @@ function IsHayatiBen() {
         </View>
         <View style={s.giris}><Text style={s.girisEt}>Yapılan iş</Text><TextInput value={is} onChangeText={setIs} placeholder="Montaj" placeholderTextColor={R.solukk} style={s.girisY} /></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {projeler.map((p) => <Pressable key={p} onPress={() => setKod(p)} accessibilityRole="button" accessibilityState={{ selected: kod === p }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: kod === p ? R.secili : '#2e2e33' }}><Text style={{ color: '#d4d4da', fontSize: 12.5 }}>{p}</Text></Pressable>)}
+          {projeler.map((p) => <Pressable key={p} onPress={() => setKod(p)} accessibilityRole="button" accessibilityState={{ selected: kod === p }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: kod === p ? R.secili : rk('#2e2e33') }}><Text style={{ color: rk('#d4d4da'), fontSize: 12.5 }}>{p}</Text></Pressable>)}
         </View>
         <Text style={s.sub}>Durum</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {DURUM.map((d) => { const on = du === d[0]; return (
-            <Pressable key={d[0]} onPress={() => setDu(d[0])} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center', backgroundColor: on ? d[2] : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? d[3] : 'rgba(255,255,255,0.1)' }}>
-              <Text style={{ color: on ? d[3] : '#c9c9cf', fontSize: 12.5, fontWeight: '600' }}>{d[1]}</Text>
+            <Pressable key={d[0]} onPress={() => setDu(d[0])} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center', backgroundColor: on ? d[2] : rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: on ? d[3] : rk('rgba(255,255,255,0.1)') }}>
+              <Text style={{ color: on ? d[3] : rk('#c9c9cf'), fontSize: 12.5, fontWeight: '600' }}>{d[1]}</Text>
             </Pressable>); })}
         </View>
-        {!!ok && !hata && <Text style={{ color: '#9fd8b8', fontSize: 13 }}>{ok}</Text>}
-        {!!hata && <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{hata}</Text>}
+        {!!ok && !hata && <Text style={{ color: rk('#9fd8b8'), fontSize: 13 }}>{ok}</Text>}
+        {!!hata && <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{hata}</Text>}
         {duz ? <View style={{ flexDirection: 'row', gap: 8 }}>
           <Dugme yazi="Sil" tur="tehlike" onPress={sil} />
           <Dugme yazi="Vazgeç" tur="ikinci" onPress={temizle} stil={{ flex: 1 }} />
@@ -235,11 +235,11 @@ function IsHayatiBen() {
         {izinler.length > 0 && <View style={{ gap: 6 }}>
           <Text style={s.sub}>Kayıtlı</Text>
           {izinler.map((z) => (
-            <View key={z.b + z.t} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: izinDuz?.b === z.b ? saydam(R.ana, 0.12) : 'rgba(255,255,255,0.05)' }}>
+            <View key={z.b + z.t} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: izinDuz?.b === z.b ? saydam(R.ana, 0.12) : rk('rgba(255,255,255,0.05)') }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: IZIN_RENK }} />
               <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{IZIN_AD[z.t] || 'İzin'} · {kisaTarih(z.b)}{z.s !== z.b ? ' – ' + kisaTarih(z.s) : ''}</Text>
               <Pressable onPress={() => { setIzinDuz(z); setIzinKey((x) => x + 1); }} accessibilityRole="button" accessibilityLabel="İzni düzelt" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600' }}>Düzelt</Text></Pressable>
-              <Pressable onPress={() => { olayEkle('izin_sil', z); esitleSonra(); if (izinDuz?.b === z.b) { setIzinDuz(null); setIzinKey((x) => x + 1); } }} accessibilityRole="button" accessibilityLabel="İzni kaldır" hitSlop={6}><Text style={{ color: '#f4a3a3', fontSize: 13, fontWeight: '600' }}>Kaldır</Text></Pressable>
+              <Pressable onPress={() => { olayEkle('izin_sil', z); esitleSonra(); if (izinDuz?.b === z.b) { setIzinDuz(null); setIzinKey((x) => x + 1); } }} accessibilityRole="button" accessibilityLabel="İzni kaldır" hitSlop={6}><Text style={{ color: rk('#f4a3a3'), fontSize: 13, fontWeight: '600' }}>Kaldır</Text></Pressable>
             </View>
           ))}
         </View>}
@@ -253,7 +253,7 @@ function IsHayatiBen() {
             {ayGunleri.map((d, i) => { if (!d) return <View key={'b' + i} style={{ width: '14.28%', height: 46 }} />; const k = gunAnahtari(d), uzak = haftaBasi(d) < gunEkle(haftaBasi(), -21) || d > new Date();
               return (
                 <View key={k} style={{ width: '14.28%', padding: 2 }}>
-                  <Pressable onPress={() => ayaGit(d)} disabled={uzak} accessibilityRole="button" accessibilityLabel={uzunTarih(k)} style={{ height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: uzak ? 0.4 : 1, backgroundColor: k === sec ? saydam(R.ana, 0.2) : 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: k === bugunK ? R.ana : 'transparent' }}>
+                  <Pressable onPress={() => ayaGit(d)} disabled={uzak} accessibilityRole="button" accessibilityLabel={uzunTarih(k)} style={{ height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: uzak ? 0.4 : 1, backgroundColor: k === sec ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.04)'), borderWidth: 1, borderColor: k === bugunK ? R.ana : 'transparent' }}>
                     <Text style={{ color: R.yazi, fontSize: 13, fontWeight: '600' }}>{d.getDate()}</Text>
                     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: d.getDay() % 6 === 0 ? 'transparent' : renk(k) }} />
                   </Pressable>
@@ -270,9 +270,9 @@ function IsHayatiBen() {
         <View style={{ gap: 10 }}>
           <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>Proje koduna göre</Text>
           <View style={[s.giris, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}><Ikon ad="ara" boy={16} renk={R.soluk} /><TextInput value={ara} onChangeText={setAra} placeholder="Kod ya da iş" placeholderTextColor={R.solukk} style={[s.girisY, { flex: 1 }]} autoCapitalize="none" accessibilityLabel="Proje kodu ara" /></View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{o.proj.slice(0, 5).map((p) => <Pressable key={p} onPress={() => setAra(p)} style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: ara === p ? R.secili : '#2e2e33' }}><Text style={{ color: '#d4d4da', fontSize: 12.5 }}>{p}</Text></Pressable>)}</View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{o.proj.slice(0, 5).map((p) => <Pressable key={p} onPress={() => setAra(p)} style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: ara === p ? R.secili : rk('#2e2e33') }}><Text style={{ color: rk('#d4d4da'), fontSize: 12.5 }}>{p}</Text></Pressable>)}</View>
           {sonuc.map(([k, x], i) => (
-            <Pressable key={k + i} onPress={() => ayaGit(tarihOf(k))} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)' }}>
+            <Pressable key={k + i} onPress={() => ayaGit(tarihOf(k))} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: 12, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
               <Text style={{ width: 52, color: R.yazi2, fontSize: 12 }}>{kisaTarih(k)}</Text>
               <Text numberOfLines={1} style={{ flex: 1, color: R.yazi, fontSize: 13 }}>{x[0]} · {x[1]}</Text>
               <Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '700' }}>{x[2]} dk</Text>

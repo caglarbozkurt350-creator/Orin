@@ -5,7 +5,7 @@ import { Animated, BackHandler, Easing, Pressable, ScrollView, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Acilis } from '@/bilesen/Acilis';
 import { AltMenu } from '@/bilesen/AltMenu';
-import { Ikon, Logo } from '@/bilesen/ortak';
+import { Ikon, Logo, SiviZemin } from '@/bilesen/ortak';
 import { Ailem } from '@/ekran/Ailem';
 import { Anasayfa } from '@/ekran/Anasayfa';
 import { AyarlarSayfasi } from '@/ekran/Ayarlar';
@@ -16,7 +16,7 @@ import { useBildirimler } from '@/lib/bildirim';
 import { SEKME_AYAR, sekmeGit, useGezinti } from '@/lib/gezinti';
 import { useVeri } from '@/lib/kullan';
 import { useRol } from '@/lib/rol';
-import { R, useGorunumAyari } from '@/lib/tema';
+import { R, rk, siviRenkler, useGorunumAyari } from '@/lib/tema';
 import { useKlavyeKaydir } from '@/lib/klavye';
 
 /** Alt menüde olmayan sayfa (Ayarlar): üstte geri bağlantısı */
@@ -36,12 +36,12 @@ let ACILDI = false; // açılış ekranı uygulama başına bir kez
 function Ust({ cevrim }: { cevrim: boolean }) {
   const ust = useSafeAreaInsets().top, es = useRol() === 'es';
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, top: ust + 8, height: 60, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 8, backgroundColor: 'rgba(40,40,44,0.94)', borderWidth: 1, borderColor: R.camKenar, zIndex: 3 }}>
+    <View style={{ position: 'absolute', left: 12, right: 12, top: ust + 8, height: 60, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 8, backgroundColor: rk('rgba(40,40,44,0.94)'), borderWidth: 1, borderColor: R.camKenar, zIndex: 3 }}>
       <Logo boy={32} />
       <Text style={{ flex: 1, color: R.yazi, fontSize: 16, fontWeight: '700', letterSpacing: 5 }}>ORVANE</Text>
       <Pressable onPress={() => sekmeGit(SEKME_AYAR)} accessibilityRole="button" accessibilityLabel="Profil ve ayarlar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, padding: 2, backgroundColor: R.ana, transform: [{ scale: pressed ? 0.93 : 1 }] })}>
-        <View style={{ flex: 1, borderRadius: 22, backgroundColor: '#26262a', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 17, fontWeight: '800' }}>{es ? 'K' : 'Ç'}</Text></View>
-        <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: cevrim ? R.yesil : R.bosta, borderWidth: 2, borderColor: '#28282c' }} />
+        <View style={{ flex: 1, borderRadius: 22, backgroundColor: rk('#26262a'), alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 17, fontWeight: '800' }}>{es ? 'K' : 'Ç'}</Text></View>
+        <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: cevrim ? R.yesil : R.bosta, borderWidth: 2, borderColor: rk('#28282c') }} />
       </Pressable>
     </View>
   );
@@ -78,8 +78,10 @@ export default function Kabuk() {
     <View style={{ flex: 1, backgroundColor: R.zemin }}>
       {/* tema değişince bütün görünüm yeni vurgu rengiyle yeniden kurulur; sekme ve menü durumu gezinti deposunda korunur */}
       <View key={g.tema} ref={kb.kap} style={{ flex: 1 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', left: -140, top: -120, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(110,90,80,0.14)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: -160, bottom: -140, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(70,90,115,0.14)' }} />
+        {siviRenkler() ? <SiviZemin /> : <>
+          <View pointerEvents="none" style={{ position: 'absolute', left: -140, top: -120, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(110,90,80,0.14)' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', right: -160, bottom: -140, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(70,90,115,0.14)' }} />
+        </>}
         <Animated.View style={[{ flex: 1 }, stil]}>
           <ScrollView key={sekme} ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : 130 + ins.bottom }}>
             {SEKMELER[sekme]}

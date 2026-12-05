@@ -10,10 +10,10 @@ import { Bolumler, Dugme, Ekran, Hap, Ikon, s } from '@/bilesen/ortak';
 import type { Altin, AltinGrup, AltinKalem, FeDurum, FuzulEv, Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { yeniGoruldu } from '@/lib/yeni';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 import { AY, tamAnahtar, tarihOf } from '@/lib/zaman';
 
-const YESIL = '#7ee2a0', KIRMIZI = '#ff9a85', ALTIN = '#e0a32e';
+const YESIL = rk('#7ee2a0'), KIRMIZI = rk('#ff9a85'), ALTIN = rk('#e0a32e');
 const ok = (d: number | null | undefined) => (d == null || d === 0 ? '' : d > 0 ? '▲ ' : '▼ ');
 const renk = (d: number | null | undefined) => (d == null || d === 0 ? R.yazi2 : d > 0 ? YESIL : KIRMIZI);
 // Türkçe sayı biçimi elle (cihazın Intl verisine bağlı kalmasın): binlik nokta, ondalık virgül. k: en çok ondalık, sondaki sıfırlar atılır.
@@ -31,7 +31,7 @@ const gunFark = (a: string, b: string) => Math.round((tarihOf(b).getTime() - tar
 /** Küçük gösterge kutusu (tasarım: stat kartı) */
 function Gosterge({ et, deger, birim, alt, altRenk, vurgu }: { et: string; deger: string; birim?: string; alt?: string; altRenk?: string; vurgu?: string }) {
   return (
-    <View style={{ width: '48%', flexGrow: 1, padding: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', gap: 3 }}>
+    <View style={{ width: '48%', flexGrow: 1, padding: 12, borderRadius: 16, backgroundColor: rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: rk('rgba(255,255,255,0.07)'), gap: 3 }}>
       <Text style={[s.sub, { fontSize: 11.5 }]}>{et}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
         <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: vurgu || R.yazi, fontSize: 20, fontWeight: '700', flexShrink: 1 }}>{deger}</Text>
@@ -42,7 +42,7 @@ function Gosterge({ et, deger, birim, alt, altRenk, vurgu }: { et: string; deger
   );
 }
 /** Veri yoksa değer üretilmez: "veri yok" ve nedeni (masaüstü kuralı) */
-const VeriYok = ({ neden }: { neden: string }) => <View style={{ gap: 2 }}><Text style={{ color: R.soluk, fontSize: 15, fontWeight: '700' }}>veri yok</Text><Text style={[s.sub, { color: '#f7bd55' }]}>{neden}</Text></View>;
+const VeriYok = ({ neden }: { neden: string }) => <View style={{ gap: 2 }}><Text style={{ color: R.soluk, fontSize: 15, fontWeight: '700' }}>veri yok</Text><Text style={[s.sub, { color: rk('#f7bd55') }]}>{neden}</Text></View>;
 const SaltOkunur = ({ yazi }: { yazi: string }) => <Text style={[s.sub, { fontSize: 11, color: R.soluk }]}>{yazi}</Text>;
 
 // ======================= Altın Hesabım =======================
@@ -106,15 +106,15 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
         </View>
         {f ? (
           <>
-            <Text adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={'Toplam değer ' + tl(T.deger)} style={{ color: '#fff', fontSize: 34, fontWeight: '800', letterSpacing: -0.5 }}>{tl(T.deger)}</Text>
-            <Text style={[s.sub, { color: '#e6dcc4' }]}>
+            <Text adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={'Toplam değer ' + tl(T.deger)} style={{ color: R.yazi, fontSize: 34, fontWeight: '800', letterSpacing: -0.5 }}>{tl(T.deger)}</Text>
+            <Text style={[s.sub, { color: rk('#e6dcc4') }]}>
               Bugün <Text style={{ color: renk(T.gunluk), fontWeight: '700' }}>{ok(T.gunluk)}{tl(Math.abs(T.gunluk))} {yuzde(T.gunlukP, 2)}</Text> · bozdurursan ≈ <Text style={{ color: R.yazi, fontWeight: '700' }}>{tl(T.bozdur)}</Text>
               {T.eksik ? ' · ' + T.eksik + ' türün fiyatı yok' : ''}
             </Text>
           </>
         ) : <Text style={s.soluk}>Fiyat bekleniyor · masaüstünde Altın Hesabım açılınca gelir.</Text>}
         {T.gramTop != null && T.has != null && (
-          <Text accessibilityLabel={'Toplam ' + sayiTr(T.gramTop, 3) + ' gram, has altın karşılığı ' + sayiTr(T.has, 3) + ' gram'} style={[s.sub, { color: '#e6dcc4' }]}>
+          <Text accessibilityLabel={'Toplam ' + sayiTr(T.gramTop, 3) + ' gram, has altın karşılığı ' + sayiTr(T.has, 3) + ' gram'} style={[s.sub, { color: rk('#e6dcc4') }]}>
             Toplam <Text style={{ color: R.yazi, fontWeight: '700' }}>{yak}{miktar(T.gramTop, 'gr')}</Text> · has altın karşılığı <Text style={{ color: R.yazi, fontWeight: '700' }}>{yak}{miktar(T.has, 'gr')}</Text>
             {T.gramStd ? ' (' + T.gramStd + ' kayıt standart ağırlıkla)' : ''}
           </Text>
@@ -128,7 +128,7 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
               {dag.map((x) => (
                 <View key={x.tur} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: ton(x.tur) }} />
-                  <Text style={{ color: '#d8d8dc', fontSize: 11.5 }}>{x.ad} <Text style={{ fontWeight: '700', color: R.yazi }}>%{Math.round((x.v / T.deger) * 100)}</Text></Text>
+                  <Text style={{ color: rk('#d8d8dc'), fontSize: 11.5 }}>{x.ad} <Text style={{ fontWeight: '700', color: R.yazi }}>%{Math.round((x.v / T.deger) * 100)}</Text></Text>
                 </View>
               ))}
             </View>
@@ -137,7 +137,7 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
       </View>
 
       {/* Kâr / zarar */}
-      <View style={{ padding: 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)', gap: 4 }}>
+      <View style={{ padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 4 }}>
         <View style={{ flexDirection: 'row' }}><Text style={[s.sub, { flex: 1 }]}>Kâr / zarar</Text><Text style={[s.sub, { fontSize: 11 }]}>alış tutarına göre</Text></View>
         {T.kar != null ? (
           <>
@@ -153,7 +153,7 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
         <View style={{ gap: 2 }}>
           <View style={{ flexDirection: 'row', marginBottom: 2 }}><Text style={[s.sub, { flex: 1 }]}>Güncel fiyatlar · satış</Text><Text style={[s.sub, { fontSize: 11 }]}>günlük</Text></View>
           {FIYAT_AD.filter(([id]) => f.t[id]).map(([id, ad], i, l) => { const p = f.t[id]; return (
-            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36, borderBottomWidth: i < l.length - 1 ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36, borderBottomWidth: i < l.length - 1 ? 1 : 0, borderBottomColor: rk('rgba(255,255,255,0.05)') }}>
               <Text style={{ flex: 1, color: R.yazi, fontSize: 13 }}>{ad}{p[3] ? <Text style={{ color: R.soluk, fontSize: 11 }}>  Kapalıçarşı</Text> : null}</Text>
               <Text style={{ color: R.yazi, fontSize: 13, fontWeight: '700', width: 92, textAlign: 'right' }}>{tl(p[0])}</Text>
               <Text style={{ color: renk(p[2]), fontSize: 12, fontWeight: '600', width: 66, textAlign: 'right' }}>{ok(p[2])}{yuzde(p[2], 2)}</Text>
@@ -165,10 +165,10 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
       <View style={{ gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}><Text style={[s.sub, { flex: 1 }]}>Altınlarım</Text><Hap yazi={a.kalem.length + ' alım · ' + grs.length + ' tür'} /></View>
         {grs.map((g, gi) => (
-          <View key={g.tur} style={{ paddingVertical: 4, borderBottomWidth: gi < grs.length - 1 ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+          <View key={g.tur} style={{ paddingVertical: 4, borderBottomWidth: gi < grs.length - 1 ? 1 : 0, borderBottomColor: rk('rgba(255,255,255,0.07)') }}>
             <View accessible accessibilityLabel={g.ad + ', ' + g.n + ' alım, toplam ' + miktar(g.miktar, g.birim) + (g.deger != null ? ', değer ' + tl(g.deger) : '') + (g.alis != null ? ', alış ' + tl(g.alis) : '') + (g.kar != null ? (g.kar >= 0 ? ', kâr ' : ', zarar ') + tl(Math.abs(g.kar)) : '')}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingVertical: 4 }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: ton(g.tur), borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }} />
+              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: ton(g.tur), borderWidth: 1, borderColor: rk('rgba(255,255,255,0.25)') }} />
               <View style={{ flex: 1, gap: 1 }}>
                 <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '700' }}>{g.ad}</Text>
                 <Text style={[s.sub, { fontSize: 11.5 }]}>{g.n} alım · {miktar(g.miktar, g.birim)}{g.birim === 'adet' && g.gram != null ? ' · ' + (g.gramStd ? '≈ ' : '') + miktar(g.gram, 'gr') : ''}{g.has != null ? ' · has ' + (g.gramStd ? '≈ ' : '') + miktar(g.has, 'gr') : ''}</Text>
@@ -182,7 +182,7 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
             </View>
             {g.ids.map((id) => kmap[id]).filter(Boolean).map((k) => (
               <Pressable key={k.id} onPress={() => ac?.({ t: 'altin', k })} accessibilityRole="button" accessibilityHint="Alımı düzelt" accessibilityLabel={k.ad + ' alımı, ' + (k.tarih ? tarihY(k.tarih) : 'işlem tarihi yok') + ', ' + miktar(k.miktar, k.birim) + gramYaz(k).replace(/ · /g, ', ') + (k.deger != null ? ', değer ' + tl(k.deger) : '') + (k.alis != null ? ', alış ' + tl(k.alis) : '')}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginLeft: 38, paddingVertical: 6, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' }}>
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginLeft: 38, paddingVertical: 6, borderTopWidth: 1, borderTopColor: rk('rgba(255,255,255,0.04)') }}>
                 <View style={{ flex: 1, gap: 1 }}>
                   <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>{k.tarih ? tarihY(k.tarih) : 'İşlem tarihi yok'}{k.not ? <Text style={{ color: R.soluk, fontWeight: '400', fontSize: 11.5 }}>  {k.not}</Text> : null}</Text>
                   <Text style={[s.sub, { fontSize: 11 }]}>{miktar(k.miktar, k.birim)}{gramYaz(k)}{k.alis != null ? ' · alış ' + tl(k.alis) : ''}</Text>
@@ -199,24 +199,24 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
       </View>
 
       {/* Alım gücü */}
-      <View style={{ padding: 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)', gap: 8 }}>
+      <View style={{ padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 8 }}>
         <Text style={[s.sub, { color: R.yazi, fontWeight: '600', fontSize: 13 }]}>Alım gücü · işlem tarihinden bugüne</Text>
         {!a.ag ? <VeriYok neden="TÜFE ve kur verisi masaüstünde henüz alınmadı (bilgisayarda Orvane açılınca ya da Altın Hesabım açılınca alınır)." />
           : !a.ag.satir.length ? <Text style={s.soluk}>Masaüstünde satırlara işlem tarihi ve alış tutarı girilince her kaydın getirisi burada görünür.</Text>
           : (() => { const ag = a.ag, ilk = (alan: 'tufeNeden' | 'kurNeden') => ag.satir.map((x) => x[alan]).find(Boolean) || ''; return (
             <>
-              {!!ag.uyari && <Text style={[s.sub, { color: '#f7bd55' }]}>{ag.uyari}</Text>}
+              {!!ag.uyari && <Text style={[s.sub, { color: rk('#f7bd55') }]}>{ag.uyari}</Text>}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 <Gosterge et="Nominal getiri" deger={ag.top.nominal != null ? ok(ag.top.nominal) + yuzde(ag.top.nominal) : 'veri yok'} vurgu={ag.top.nominal != null ? renk(ag.top.nominal) : R.soluk} alt={tl(ag.top.alis) + ' → ' + tl(ag.top.deger)} />
                 <Gosterge et="Reel getiri (TÜFE)" deger={ag.top.reel != null ? ok(ag.top.reel) + yuzde(ag.top.reel) : 'veri yok'} vurgu={ag.top.reel != null ? renk(ag.top.reel) : R.soluk}
-                  alt={ag.top.reel != null ? 'TÜFE son ay: ' + ayY(ag.tufeSon) : ilk('tufeNeden') || (ag.guncel ? 'Bazı satırların TÜFE’si yok' : 'TÜFE güncel değil')} altRenk={ag.top.reel != null ? undefined : '#f7bd55'} />
+                  alt={ag.top.reel != null ? 'TÜFE son ay: ' + ayY(ag.tufeSon) : ilk('tufeNeden') || (ag.guncel ? 'Bazı satırların TÜFE’si yok' : 'TÜFE güncel değil')} altRenk={ag.top.reel != null ? undefined : rk('#f7bd55')} />
                 <Gosterge et="Dolar alınsaydı" deger={ag.top.usd != null ? tl(ag.top.usd) : 'veri yok'} vurgu={ag.top.usd != null ? renk(ag.top.deger - ag.top.usd) : R.soluk}
-                  alt={ag.top.usd != null ? (ag.top.deger >= ag.top.usd ? '▲ altın önde' : '▼ dolar önde') : ilk('kurNeden') || 'Bazı satırların kuru yok'} altRenk={ag.top.usd != null ? renk(ag.top.deger - ag.top.usd) : '#f7bd55'} />
+                  alt={ag.top.usd != null ? (ag.top.deger >= ag.top.usd ? '▲ altın önde' : '▼ dolar önde') : ilk('kurNeden') || 'Bazı satırların kuru yok'} altRenk={ag.top.usd != null ? renk(ag.top.deger - ag.top.usd) : rk('#f7bd55')} />
                 <Gosterge et="Euro alınsaydı" deger={ag.top.eur != null ? tl(ag.top.eur) : 'veri yok'} vurgu={ag.top.eur != null ? renk(ag.top.deger - ag.top.eur) : R.soluk}
-                  alt={ag.top.eur != null ? (ag.top.deger >= ag.top.eur ? '▲ altın önde' : '▼ euro önde') : ilk('kurNeden') || 'Bazı satırların kuru yok'} altRenk={ag.top.eur != null ? renk(ag.top.deger - ag.top.eur) : '#f7bd55'} />
+                  alt={ag.top.eur != null ? (ag.top.deger >= ag.top.eur ? '▲ altın önde' : '▼ euro önde') : ilk('kurNeden') || 'Bazı satırların kuru yok'} altRenk={ag.top.eur != null ? renk(ag.top.deger - ag.top.eur) : rk('#f7bd55')} />
               </View>
               {grs.flatMap((g) => { const ks = g.ids.map((id) => kmap[id]).filter((k) => k && agMap[k.id]), tt = (a.ag?.tur || []).find((x) => x.tur === g.tur); return [...ks.map((k) => { const x = agMap[k.id]; return (
-                <View key={k.id} style={{ gap: 2, paddingTop: 6, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
+                <View key={k.id} style={{ gap: 2, paddingTop: 6, borderTopWidth: 1, borderTopColor: rk('rgba(255,255,255,0.05)') }}>
                   <Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>{k.ad} <Text style={{ color: R.soluk, fontWeight: '400' }}>· {tarihY(k.tarih)}</Text></Text>
                   <Text style={[s.sub, { fontSize: 11.5 }]}>
                     Nominal <Text style={{ color: renk(x.nominal), fontWeight: '700' }}>{ok(x.nominal)}{yuzde(x.nominal)}</Text>
@@ -225,9 +225,9 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
                     {x.usd != null ? '  ·  dolar ' + tl(x.usd) : ''}
                   </Text>
                   <Text style={[s.sub, { fontSize: 11.5 }]}>Asgari ücret: {x.asAlis != null ? sayiTr(x.asAlis, 2) + ' → ' + sayiTr(x.asBugun || 0, 2) + ' ay' : 'veri yok'}</Text>
-                  {[x.reel == null && x.tufeNeden ? 'TÜFE: ' + x.tufeNeden : '', x.usd == null && x.kurNeden ? 'Kur: ' + x.kurNeden : '', x.asAlis == null && x.asNeden ? 'Asgari ücret: ' + x.asNeden : ''].filter(Boolean).map((n) => <Text key={n} style={[s.sub, { fontSize: 11, color: '#f7bd55' }]}>{n}</Text>)}
+                  {[x.reel == null && x.tufeNeden ? 'TÜFE: ' + x.tufeNeden : '', x.usd == null && x.kurNeden ? 'Kur: ' + x.kurNeden : '', x.asAlis == null && x.asNeden ? 'Asgari ücret: ' + x.asNeden : ''].filter(Boolean).map((n) => <Text key={n} style={[s.sub, { fontSize: 11, color: rk('#f7bd55') }]}>{n}</Text>)}
                 </View>); }), ...(tt ? [(
-                <View key={'t' + g.tur} accessible style={{ gap: 2, paddingTop: 6, paddingLeft: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' }}>
+                <View key={'t' + g.tur} accessible style={{ gap: 2, paddingTop: 6, paddingLeft: 10, borderTopWidth: 1, borderTopColor: rk('rgba(255,255,255,0.05)') }}>
                   <Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '700' }}>{g.ad} toplamı <Text style={{ color: R.soluk, fontWeight: '400' }}>· {tt.n} alım</Text></Text>
                   <Text style={[s.sub, { fontSize: 11.5 }]}>
                     {tl(tt.alis)} → {tl(tt.deger)}{tt.nominal != null ? <Text style={{ color: renk(tt.nominal), fontWeight: '700' }}>{'  ·  '}{ok(tt.nominal)}{yuzde(tt.nominal)}</Text> : null}
@@ -242,7 +242,7 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
 }
 
 // ======================= FuzulEv =======================
-const FE_RENK: Record<string, string> = { Tasarruf: '#5fe0f5', Tahsisat: '#fde68a', Finansman: '#c4b0ff' };
+const FE_RENK: Record<string, string> = { Tasarruf: rk('#5fe0f5'), Tahsisat: rk('#fde68a'), Finansman: rk('#c4b0ff') };
 type Satir = { id?: string; no: number; tur: string; vade: string; tutar: number | null; odenen: number | null; kalan: number | null; durum: FeDurum; gecikme: number; odemeTarih: string };
 /** Taksitler; gecikme telefonun bugününe göre yeniden hesaplanır */
 function satirlar(fe: FuzulEv, bugun: string): Satir[] {
@@ -272,8 +272,8 @@ export const fuzulevGecikti = (fe?: FuzulEv) => !!fe && feHesap(fe).geciken.leng
 
 function DurumHap({ r }: { r: Satir }) {
   const m: Record<FeDurum, [string, string, string]> = {
-    odendi: ['Ödendi', 'rgba(62,207,90,0.16)', '#6be585'], girilmedi: ['Tutar girilmedi', 'rgba(245,165,36,0.16)', '#f7bd55'],
-    gecikti: [r.gecikme + ' gün gecikti', 'rgba(255,107,90,0.16)', KIRMIZI], bekliyor: ['Bekliyor', 'rgba(255,255,255,0.08)', '#c4c4c9'],
+    odendi: ['Ödendi', 'rgba(62,207,90,0.16)', rk('#6be585')], girilmedi: ['Tutar girilmedi', 'rgba(245,165,36,0.16)', rk('#f7bd55')],
+    gecikti: [r.gecikme + ' gün gecikti', 'rgba(255,107,90,0.16)', KIRMIZI], bekliyor: ['Bekliyor', rk('rgba(255,255,255,0.08)'), rk('#c4c4c9')],
   };
   const [y, bg, c] = m[r.durum];
   return <View style={{ height: 22, paddingHorizontal: 8, borderRadius: 11, backgroundColor: bg, justifyContent: 'center' }}><Text style={{ color: c, fontSize: 11, fontWeight: '600' }}>{y}</Text></View>;
@@ -313,8 +313,8 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
 
       {/* Göstergeler */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Gosterge et="Kalan borç" deger={Z.kalanEksik && !Z.kalan ? '—' : tl(Z.kalan)} alt={Z.kalanSay + ' taksit' + (H.son ? ' · son vade ' + tarihY(H.son.vade) : '') + (Z.kalanEksik ? ' · ' + Z.kalanEksik + ' tutarı yok' : '')} altRenk={Z.kalanEksik ? '#f7bd55' : undefined} />
-        <Gosterge et="Toplam ödenen" deger={Z.odenenEksik && !Z.odenen ? '—' : tl(Z.odenen)} alt={Z.odenenEksik ? Z.odenenEksik + ' ödenmiş taksitin tutarı girilmedi' : Z.odenenSay + ' taksit ödendi'} altRenk={Z.odenenEksik ? '#f7bd55' : undefined} />
+        <Gosterge et="Kalan borç" deger={Z.kalanEksik && !Z.kalan ? '—' : tl(Z.kalan)} alt={Z.kalanSay + ' taksit' + (H.son ? ' · son vade ' + tarihY(H.son.vade) : '') + (Z.kalanEksik ? ' · ' + Z.kalanEksik + ' tutarı yok' : '')} altRenk={Z.kalanEksik ? rk('#f7bd55') : undefined} />
+        <Gosterge et="Toplam ödenen" deger={Z.odenenEksik && !Z.odenen ? '—' : tl(Z.odenen)} alt={Z.odenenEksik ? Z.odenenEksik + ' ödenmiş taksitin tutarı girilmedi' : Z.odenenSay + ' taksit ödendi'} altRenk={Z.odenenEksik ? rk('#f7bd55') : undefined} />
         <Gosterge et="Teslimata kalan" deger={H.teslim ? (H.teslim.taksit === 0 ? 'Tamam' : H.teslim.gun != null ? String(Math.max(0, H.teslim.gun)) : String(H.teslim.taksit)) : '—'} birim={H.teslim && H.teslim.taksit !== 0 ? (H.teslim.gun != null ? 'gün' : 'taksit') : undefined}
           vurgu={H.teslim && H.teslim.taksit === 0 ? YESIL : undefined} alt={H.teslim ? (H.teslim.taksit ? H.teslim.taksit + ' taksit · ' : '') + H.teslim.r.no + '. taksit (' + H.teslim.r.tur + ')' + (H.teslim.r.vade ? ' · ' + tarihY(H.teslim.r.vade) : '') : 'Teslimat taksiti girilmedi'} />
         <Gosterge et="Sonraki ödeme" deger={H.sonraki ? (H.sonraki.kalan != null ? tl(H.sonraki.kalan) : '—') : '—'} alt={H.sonraki ? H.sonraki.no + '. taksit · ' + tarihY(H.sonraki.vade) + ' · ' + (gunFark(H.bugun, H.sonraki.vade) === 0 ? 'bugün' : gunFark(H.bugun, H.sonraki.vade) + ' gün sonra') : H.geciken.length ? 'Önce geciken taksit' : 'Bekleyen taksit yok'} />
@@ -322,7 +322,7 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
 
       {/* Ödeme yolu */}
       {n > 0 && (
-        <View style={{ padding: 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)', gap: 8 }}>
+        <View style={{ padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={[s.sub, { flex: 1, color: R.yazi, fontWeight: '600', fontSize: 13 }]}>Ödeme yolu</Text>
             {Object.keys(FE_RENK).filter((t) => H.L.some((r) => r.tur === t)).map((t) => (
@@ -330,22 +330,22 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
             ))}
           </View>
           <View accessibilityLabel={Z.odenenSay + ' / ' + n + ' taksit ödendi'} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: n > 40 ? 1 : 3, height: 34 }}>
-            {H.L.map((r) => { const odendi = r.durum === 'odendi' || r.durum === 'girilmedi', tes = r.no === fe.soz.teslimat, c = FE_RENK[r.tur] || '#c4b0ff';
-              return <View key={r.no} style={{ flex: 1, height: tes ? 34 : odendi ? 18 : 24, borderRadius: n > 24 ? 2 : 5, backgroundColor: odendi ? c : saydam(c, r.durum === 'gecikti' ? 0.32 : 0.28), borderWidth: r.durum === 'gecikti' || tes ? 1.5 : 0, borderColor: r.durum === 'gecikti' ? KIRMIZI : '#fde68a' }} />; })}
+            {H.L.map((r) => { const odendi = r.durum === 'odendi' || r.durum === 'girilmedi', tes = r.no === fe.soz.teslimat, c = FE_RENK[r.tur] || rk('#c4b0ff');
+              return <View key={r.no} style={{ flex: 1, height: tes ? 34 : odendi ? 18 : 24, borderRadius: n > 24 ? 2 : 5, backgroundColor: odendi ? c : saydam(c, r.durum === 'gecikti' ? 0.32 : 0.28), borderWidth: r.durum === 'gecikti' || tes ? 1.5 : 0, borderColor: r.durum === 'gecikti' ? KIRMIZI : rk('#fde68a') }} />; })}
           </View>
           <View style={{ flexDirection: 'row' }}>
             <Text style={[s.sub, { fontSize: 11, flex: 1 }]}>{H.L[0]?.vade ? ayY(H.L[0].vade) : ''}</Text>
-            {H.teslim && <Text style={{ color: '#fde68a', fontSize: 11, fontWeight: '700' }}>▼ Teslimat · {ayY(H.teslim.r.vade)}</Text>}
+            {H.teslim && <Text style={{ color: rk('#fde68a'), fontSize: 11, fontWeight: '700' }}>▼ Teslimat · {ayY(H.teslim.r.vade)}</Text>}
             <Text style={[s.sub, { fontSize: 11, flex: 1, textAlign: 'right' }]}>{H.L[n - 1]?.vade ? ayY(H.L[n - 1].vade) : ''}</Text>
           </View>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}><View style={{ width: Z.ilerleme + '%', height: '100%', borderRadius: 3, backgroundColor: R.ana }} /></View>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}><View style={{ width: Z.ilerleme + '%', height: '100%', borderRadius: 3, backgroundColor: R.ana }} /></View>
           <Text style={[s.sub, { fontSize: 11 }]}>{Z.odenenSay} / {n} taksit ödendi{Z.odenenEksik ? ' · ' + Z.odenenEksik + ' taksitin tutarı girilince ödenen tutar tamamlanır' : ''}</Text>
         </View>
       )}
 
       {/* Sözleşme */}
       {sozAlan.some((x) => x[1]) && (
-        <View style={{ padding: 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)', gap: 10 }}>
+        <View style={{ padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 10 }}>
           <Text style={[s.sub, { color: R.yazi, fontWeight: '600', fontSize: 13 }]}>Sözleşme</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
             {sozAlan.filter((x) => x[1]).map(([et, v]) => (
@@ -361,10 +361,10 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
           <Bolumler secenek={[['acik', 'Ödenmemiş'], ['odendi', 'Ödenmiş'], ['tum', 'Tümü']]} deger={suz} sec={(v) => { setSuz(v); setHepsi(false); }} />
           {gorunen.length ? gorunen.map((r, i) => (
             <Pressable key={r.no} onPress={() => ac?.({ t: 'taksit', r })} accessibilityRole="button" accessibilityHint="Taksiti düzelt" accessibilityLabel={r.no + '. taksit, ' + r.tur + ', vade ' + tarihY(r.vade)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 4, borderBottomWidth: i < gorunen.length - 1 ? 1 : 0, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: r.durum === 'gecikti' ? 'rgba(255,107,90,0.06)' : 'transparent', borderRadius: r.durum === 'gecikti' ? 10 : 0 }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 4, borderBottomWidth: i < gorunen.length - 1 ? 1 : 0, borderBottomColor: rk('rgba(255,255,255,0.05)'), backgroundColor: r.durum === 'gecikti' ? 'rgba(255,107,90,0.06)' : 'transparent', borderRadius: r.durum === 'gecikti' ? 10 : 0 }}>
               <Text style={{ width: 24, color: R.yazi2, fontSize: 13, fontWeight: '700', textAlign: 'center' }}>{r.no}</Text>
               <View style={{ flex: 1, gap: 2 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: FE_RENK[r.tur] || '#c4b0ff' }} /><Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{r.tur}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: FE_RENK[r.tur] || rk('#c4b0ff') }} /><Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{r.tur}</Text></View>
                 <Text style={[s.sub, { fontSize: 11.5 }]}>vade {tarihY(r.vade)}{r.odemeTarih ? ' · ödendi ' + tarihY(r.odemeTarih) : ''}</Text>
               </View>
               <View style={{ alignItems: 'flex-end', gap: 3 }}>
@@ -395,7 +395,7 @@ const saatY = (t: number) => { const d = new Date(t); return d.getDate() + ' ' +
 export function EskiOzetNotu({ ts, simdi }: { ts?: number; simdi: number }) {
   if (!ts || simdi - ts < ESKI) return null;
   const sa = Math.floor((simdi - ts) / 36e5), sure = sa >= 48 ? Math.floor(sa / 24) + ' gün' : sa + ' saat';
-  return <Text style={[s.sub, { fontSize: 11, color: '#f7bd55' }]}>Masaüstü özeti {sure}tir güncellenmedi · son: {saatY(ts)}. Bilgisayar açılınca yenilenir.</Text>;
+  return <Text style={[s.sub, { fontSize: 11, color: rk('#f7bd55') }]}>Masaüstü özeti {sure}tir güncellenmedi · son: {saatY(ts)}. Bilgisayar açılınca yenilenir.</Text>;
 }
 
 type Form = { t: 'altin'; k?: AltinKalem } | { t: 'taksit'; r?: Satir } | { t: 'odendi'; r: Satir };

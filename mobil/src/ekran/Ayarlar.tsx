@@ -11,7 +11,7 @@ import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
 import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
 import { cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
-import { acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, TEMALAR, temaSec, useGorunumAyari } from '@/lib/tema';
+import { acikCamSec, acikMi, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
 
 /** Alt çubuk stilinin küçük çizimi (Ayarlar kartı) */
@@ -29,14 +29,38 @@ function CubukSecimi() {
         const on = k === g.cubuk, [ad, acik] = CUBUKLAR[k];
         return (
           <Pressable key={k} onPress={() => cubukSec(k)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={ad + ' alt çubuk, ' + acik}
-            style={({ pressed }) => ({ width: '48.5%', gap: 6, padding: 12, borderRadius: 16, borderWidth: 1.5, borderColor: on ? R.ana : 'rgba(255,255,255,0.1)', backgroundColor: on ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)', transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+            style={({ pressed }) => ({ width: '48.5%', gap: 6, padding: 12, borderRadius: 16, borderWidth: 1.5, borderColor: on ? R.ana : rk('rgba(255,255,255,0.1)'), backgroundColor: on ? rk('rgba(255,255,255,0.07)') : rk('rgba(255,255,255,0.03)'), transform: [{ scale: pressed ? 0.97 : 1 }] })}>
             <Svg width="100%" height={26} viewBox="0 0 120 26" preserveAspectRatio="none">
-              <Path d={ORNEK[k]} fill={k === 'kemer' ? 'none' : k === 'spot' ? saydam(R.ana, 0.2) : k === 'hap' ? saydam(R.ana, 0.33) : 'rgba(255,255,255,0.08)'} stroke={k === 'kemer' ? R.ana : k === 'centik' ? 'rgba(255,255,255,0.2)' : 'none'} strokeWidth={1.6} />
+              <Path d={ORNEK[k]} fill={k === 'kemer' ? 'none' : k === 'spot' ? saydam(R.ana, 0.2) : k === 'hap' ? saydam(R.ana, 0.33) : rk('rgba(255,255,255,0.08)')} stroke={k === 'kemer' ? R.ana : k === 'centik' ? rk('rgba(255,255,255,0.2)') : 'none'} strokeWidth={1.6} />
             </Svg>
             <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>{ad}</Text>
             <Text style={[s.sub, { fontSize: 11.5 }]}>{acik}</Text>
           </Pressable>
         );
+      })}
+    </View>
+  );
+}
+
+const SIVI_K = (Object.keys(TEMALAR) as TemaAnahtari[]).filter((k) => SIVI[k]);
+const KLASIK_K = (Object.keys(TEMALAR) as TemaAnahtari[]).filter((k) => !SIVI[k]);
+/** Tema rengi seçimi: bir sıra (sıvı paletler 4, klasik temalar 6); dar ekranda da taşmaz (flex: 1) */
+function TemaSirasi({ l }: { l: TemaAnahtari[] }) {
+  const g = useGorunumAyari();
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {l.map((k) => {
+            const t = TEMALAR[k], on = k === g.tema;
+            return (
+              <Pressable key={k} onPress={() => temaSec(k)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={t.ad + ' teması'}
+                style={{ flex: 1, minHeight: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: on ? t.acc : rk('rgba(255,255,255,0.1)'), backgroundColor: on ? saydam(t.acc, 0.12) : rk('rgba(255,255,255,0.04)') }}>
+                <View style={{ width: 30, height: 30, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                  <Svg width={30} height={30} style={{ position: 'absolute' }}><Defs><LinearGradient id={'t' + k} x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor={t.acc2} /><Stop offset="1" stopColor={t.acc} /></LinearGradient></Defs><Rect width={30} height={30} fill={`url(#t${k})`} /></Svg>
+                  {on && <Ikon ad="tik" boy={16} renk="#fff" kalin={3.2} />}
+                </View>
+                <Text style={{ color: R.yazi, fontSize: 10.5 }}>{t.ad}</Text>
+              </Pressable>
+            );
       })}
     </View>
   );
@@ -63,29 +87,24 @@ export function AyarlarSayfasi() {
         <Text style={[s.sub, { fontSize: 11.5 }]}>Seçim hemen uygulanır; yalnız bu telefonda saklanır.</Text>
       </KartK>
       <KartK ad="ayar" baslik="TEMA VE GEÇİŞ" ozet={TEMALAR[g.tema].ad + ' · ' + GECISLER[g.gecis]}>
-        <Text style={s.sub}>Tema rengi · görünüm aynı kalır</Text>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          {(Object.keys(TEMALAR) as (keyof typeof TEMALAR)[]).map((k) => {
-            const t = TEMALAR[k], on = k === g.tema;
-            return (
-              <Pressable key={k} onPress={() => temaSec(k)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={t.ad + ' teması'}
-                style={{ flex: 1, minHeight: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: on ? t.acc : 'rgba(255,255,255,0.1)', backgroundColor: on ? saydam(t.acc, 0.12) : 'rgba(255,255,255,0.04)' }}>
-                <View style={{ width: 30, height: 30, borderRadius: 15, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-                  <Svg width={30} height={30} style={{ position: 'absolute' }}><Defs><LinearGradient id={'t' + k} x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor={t.acc2} /><Stop offset="1" stopColor={t.acc} /></LinearGradient></Defs><Rect width={30} height={30} fill={`url(#t${k})`} /></Svg>
-                  {on && <Ikon ad="tik" boy={16} renk="#fff" kalin={3.2} />}
-                </View>
-                <Text style={{ color: R.yazi, fontSize: 10.5 }}>{t.ad}</Text>
-              </Pressable>
-            );
-          })}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Açık sıvı cam</Text><Hap yazi="Deneysel" /></View>
+            <Text style={s.sub}>Açık zemin, koyu yazı. Uygulama yeniden başlayınca geçer.</Text>
+          </View>
+          <Switch value={g.acikCam} onValueChange={(b) => { acikCamSec(b); if (b !== acikMi()) setTimeout(yenidenBaslat, 300); }} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.acikCam ? R.ana : rk('#c9c9cf')} accessibilityLabel="Açık sıvı cam" />
         </View>
+        <Text style={s.sub}>Sıvı cam paletleri</Text>
+        <TemaSirasi l={SIVI_K} />
+        <Text style={s.sub}>Klasik temalar</Text>
+        <TemaSirasi l={KLASIK_K} />
         <Text style={[s.sub, { paddingTop: 4 }]}>Sekmeler arası geçiş</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {(Object.keys(GECISLER) as (keyof typeof GECISLER)[]).map((k) => {
             const on = k === g.gecis;
             return (
               <Pressable key={k} onPress={() => { gecisSec(k); gecisOnizle(); }} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={GECISLER[k] + ' geçişi'}
-                style={{ flex: 1, minHeight: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: on ? R.ana : 'rgba(255,255,255,0.1)', backgroundColor: on ? saydam(R.ana, 0.12) : 'rgba(255,255,255,0.04)' }}>
+                style={{ flex: 1, minHeight: 64, paddingVertical: 8, borderRadius: 14, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: on ? R.ana : rk('rgba(255,255,255,0.1)'), backgroundColor: on ? saydam(R.ana, 0.12) : rk('rgba(255,255,255,0.04)') }}>
                 <MiniGecis k={k} />
                 <Text style={{ color: R.yazi, fontSize: 10.5 }}>{GECISLER[k]}</Text>
               </Pressable>
@@ -95,7 +114,7 @@ export function AyarlarSayfasi() {
         <Dugme yazi="Önizle" tur="ikinci" ikon="yenile" onPress={gecisOnizle} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
           <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5 }}>Açılış ekranı</Text><Text style={s.sub}>Uygulama açılırken ORVANE animasyonu</Text></View>
-          <Switch value={g.acilis} onValueChange={acilisSec} trackColor={{ false: '#4a4a50', true: saydam(R.ana, 0.6) }} thumbColor={g.acilis ? R.ana : '#c9c9cf'} accessibilityLabel="Açılış ekranı" />
+          <Switch value={g.acilis} onValueChange={acilisSec} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.acilis ? R.ana : rk('#c9c9cf')} accessibilityLabel="Açılış ekranı" />
         </View>
         <Text style={[s.sub, { fontSize: 11.5 }]}>Tema ve geçiş yalnız bu telefonda saklanır; masaüstüyle eşitlenmez.</Text>
       </KartK>

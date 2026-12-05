@@ -6,7 +6,7 @@ import { Dugme, Ikon, s } from '@/bilesen/ortak';
 import { olayEkle, useDurum } from '@/lib/depo';
 import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
-import { R, saydam } from '@/lib/tema';
+import { R, saydam, rk } from '@/lib/tema';
 
 export const IZIN_TURLERI: [string, string][] = [['yillik', 'Yıllık izin'], ['mazeret', 'Mazeret izni'], ['rapor13', 'Rapor'], ['refakat', 'Refakat izni'], ['ucretsiz', 'Ücretsiz izin'], ['sevk', 'İş yeri sevki']];
 export const IZIN_AD: Record<string, string> = { ...Object.fromEntries(IZIN_TURLERI), rapor4: 'Rapor' };
@@ -31,7 +31,7 @@ function GunSec({ etiket, deger, degis, en }: { etiket: string; deger: string; d
     const kapali = n < 0 && !!en && !once(en, deger);
     return (
       <Pressable onPress={() => !kapali && degis(kaydir(deger, n))} accessibilityRole="button" accessibilityLabel={etiket + (n < 0 ? ' bir gün önce' : ' bir gün sonra')} accessibilityState={{ disabled: kapali }} hitSlop={6}
-        style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)', opacity: kapali ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+        style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.07)'), opacity: kapali ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
         <Ikon ad={y} boy={18} renk={R.yazi} kalin={2.2} />
       </Pressable>
     );
@@ -39,7 +39,7 @@ function GunSec({ etiket, deger, degis, en }: { etiket: string; deger: string; d
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.sub}>{etiket}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#252528', borderRadius: 14, padding: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: rk('#252528'), borderRadius: 14, padding: 6 }}>
         {ok('sol', -1)}
         <Text style={{ flex: 1, textAlign: 'center', color: R.yazi, fontSize: 15, fontWeight: '600' }}>{yazi(deger)}</Text>
         {ok('sag', 1)}
@@ -81,8 +81,8 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
               const sec = v === tur;
               return (
                 <Pressable key={v} onPress={() => { setTur(v); setHata(''); setOk(''); }} accessibilityRole="button" accessibilityState={{ selected: sec }}
-                  style={({ pressed }) => ({ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: sec ? R.ana : 'rgba(255,255,255,0.12)', backgroundColor: sec ? saydam(R.ana, 0.18) : 'rgba(255,255,255,0.05)', transform: [{ scale: pressed ? 0.95 : 1 }] })}>
-                  <Text style={{ color: sec ? R.ana2 : '#cfcfd4', fontSize: 14, fontWeight: '600' }}>{y}</Text>
+                  style={({ pressed }) => ({ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: sec ? R.ana : rk('rgba(255,255,255,0.12)'), backgroundColor: sec ? saydam(R.ana, 0.18) : rk('rgba(255,255,255,0.05)'), transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+                  <Text style={{ color: sec ? R.ana2 : rk('#cfcfd4'), fontSize: 14, fontWeight: '600' }}>{y}</Text>
                 </Pressable>
               );
             })}
@@ -92,7 +92,7 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
         <GunSec etiket="Bitiş" deger={bit} degis={(k) => { setSon(k); setHata(''); setOk(''); }} en={b} />
         <Text style={{ color: R.yazi2, fontSize: 13 }}>{gunler.length} gün · {isGunu.length} iş günü işlenecek</Text>
         <TextInput value={not} onChangeText={setNot} placeholder="Açıklama (isteğe bağlı)" placeholderTextColor={R.soluk} accessibilityLabel="Açıklama"
-          style={{ color: '#fff', fontSize: 15, backgroundColor: '#252528', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }} />
+          style={{ color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }} />
         {!!hata && <Text style={{ color: R.kirmizi, fontSize: 13 }}>{hata}</Text>}
         {!!ok && <Text style={{ color: R.yesil, fontSize: 13 }}>{ok}</Text>}
         <View style={{ flexDirection: 'row', gap: 8 }}>

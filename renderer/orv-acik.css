@@ -1,0 +1,246 @@
+/* OTOMATİK ÜRETİLDİ: node tools/acik-uret.js · elle düzenleme; kaynak: style.css, orvane08.css, orvane08-kabuk.css, orv-sayfa-a.css */
+
+/* ---- style.css ---- */
+html.orv.orv-acik body{color:#14161c}
+html.orv.orv-acik .w{background:rgba(255,255,255,0.62);color:#14161c}
+html.orv.orv-acik .ttl{color:#14161c}
+html.orv.orv-acik .sy{color:#454955}
+html.orv.orv-acik .sy:hover{background:#ffffff}
+html.orv.orv-acik .nb{color:#2b2e37}
+html.orv.orv-acik .nb:hover{background:#ffffff}
+html.orv.orv-acik .nb:hover::after{background:#ffffff;color:#14161c}
+html.orv.orv-acik .mi{color:#2b2e37}
+html.orv.orv-acik .mi:hover,html.orv.orv-acik .mi.on{background:#ffffff;color:#14161c}
+html.orv.orv-acik .dd{background:#ffffff;border:1px solid rgba(20,22,28,0.068);box-shadow:0 12px 32px rgba(20,22,40,0.135)}
+html.orv.orv-acik .ddi{color:#14161c}
+html.orv.orv-acik .sc{color:#454955}
+html.orv.orv-acik .pn{background:#ffffff;border:1px solid rgba(20,22,28,0.064);box-shadow:0 1px 0 rgba(20,22,28,0.025) inset}
+html.orv.orv-acik .rb{color:#2b2e37}
+html.orv.orv-acik .rb:hover{background:rgba(20,22,28,0.06)}
+html.orv.orv-acik .rb.on{background:rgba(20,22,28,0.093);color:#14161c}
+html.orv.orv-acik .sb{background:#ffffff;border-right:1px solid rgba(20,22,28,0.051)}
+html.orv.orv-acik .si{color:#2b2e37}
+html.orv.orv-acik .si:hover{background:rgba(20,22,28,0.051)}
+html.orv.orv-acik .si.on{background:rgba(20,22,28,0.085);color:#14161c}
+html.orv.orv-acik .g{color:#454955}
+html.orv.orv-acik .gh:hover{color:#2b2e37}
+html.orv.orv-acik .mo{color:#454955}
+html.orv.orv-acik .mo:hover{color:#14161c}
+html.orv.orv-acik .cx{background:#ffffff;border:1px solid rgba(20,22,28,0.068);box-shadow:0 12px 32px rgba(20,22,40,0.135)}
+html.orv.orv-acik .cxi{color:#14161c}
+html.orv.orv-acik .ov{background:rgba(20,22,28,0.125)}
+html.orv.orv-acik .dl{background:#ffffff;border:1px solid rgba(20,22,28,0.068);box-shadow:0 20px 50px rgba(20,22,40,0.15)}
+html.orv.orv-acik .top{border-bottom:1px solid rgba(20,22,28,0.051);color:#454955}
+html.orv.orv-acik .h{color:#14161c}
+html.orv.orv-acik .s{color:#454955}
+html.orv.orv-acik .card{background:#ffffff;border:1px solid rgba(20,22,28,0.043)}
+html.orv.orv-acik .ch{color:#14161c}
+html.orv.orv-acik .n{border-top:0.5px solid #ffffff}
+html.orv.orv-acik .n b{color:#454955}
+html.orv.orv-acik .bar{background:#ffffff}
+html.orv.orv-acik .ft{color:#454955}
+html.orv.orv-acik .bx{background:#ffffff;border:1px solid rgba(20,22,28,0.051)}
+html.orv.orv-acik .bx label{color:#454955}
+html.orv.orv-acik .bx input{color:#14161c}
+html.orv.orv-acik .kr{border-top:0.5px solid #ffffff}
+html.orv.orv-acik .hn{color:#454955}
+html.orv.orv-acik .in{background:#ffffff;border:1px solid rgba(20,22,28,0.085);color:#14161c}
+html.orv.orv-acik .bt{background:#ffffff;border:1px solid rgba(20,22,28,0.085);color:#14161c}
+html.orv.orv-acik .bt.p{color:#14161c}
+html.orv.orv-acik .bt.on{color:#14161c}
+html.orv.orv-acik .bt.d{color:#760e0e}
+html.orv.orv-acik .pc{background:#ffffff}
+html.orv.orv-acik .kpi div{background:#ffffff;border:1px solid rgba(20,22,28,0.043)}
+html.orv.orv-acik .kpi small{color:#454955}
+html.orv.orv-acik .kpi b{color:#14161c}
+html.orv.orv-acik .c2{color:#454955}
+html.orv.orv-acik .tile{background:#ffffff;color:#454955}
+html.orv.orv-acik .chip{background:#ffffff;border:1px solid rgba(20,22,28,0.06);color:#2b2e37}
+html.orv.orv-acik .ts{border:1px solid rgba(20,22,28,0.068);color:#14161c;box-shadow:0 10px 28px rgba(20,22,40,0.135)}
+html.orv.orv-acik .ta{background:#ffffff;border:1px solid rgba(20,22,28,0.068);color:#14161c}
+html.orv.orv-acik .ti2{background:#ffffff;border:1px solid rgba(20,22,28,0.068);color:#14161c}
+html.orv.orv-acik select{background:#ffffff;color:#14161c;border:1px solid rgba(20,22,28,0.085)}
+html.orv.orv-acik option,html.orv.orv-acik optgroup{background:#ffffff;color:#14161c}
+html.orv.orv-acik .edb{color:#7b5509}
+html.orv.orv-acik .edb b{color:#14161c}
+html.orv.orv-acik .ib2{color:#454955}
+html.orv.orv-acik .ib2:hover{color:#14161c}
+html.orv.orv-acik #fi{background:#ffffff;color:#14161c;border:1px solid rgba(20,22,28,0.085)}
+html.orv.orv-acik table.it td,html.orv.orv-acik table.it th{border-top:0.5px solid #ffffff}
+html.orv.orv-acik table.it th{color:#454955}
+html.orv.orv-acik .pbg{background:#ffffff}
+html.orv.orv-acik .pbg-kart{background:#ffffff;border:1px solid rgba(20,22,28,0.068);box-shadow:0 24px 60px rgba(20,22,40,0.165)}
+html.orv.orv-acik .pbg-logo span{color:#14161c}
+html.orv.orv-acik .pbg-alt{color:#454955}
+html.orv.orv-acik .pbg-msj{color:#741010}
+html.orv.orv-acik .pbg-goz{color:#454955}
+html.orv.orv-acik .pbg-goz:hover{color:#14161c}
+html.orv.orv-acik .pbg-hat{color:#2b2e37}
+html.orv.orv-acik .pbg-sun{color:#454955}
+html.orv.orv-acik .pbg-sun:hover{color:#2b2e37}
+html.orv.orv-acik .pbg-sun b{color:#764d0e}
+
+/* ---- orvane08.css ---- */
+html.orv.orv-acik .bt.p,html.orv.orv-acik .bt.on{color:#14161c}
+html.orv.orv-acik .orv-sq{color:#14161c;box-shadow:inset 0 1px 0 rgba(20,22,28,0.2),inset 0 -2px 5px rgba(20,22,40,0.06),0 6px 14px rgba(20,22,40,0.105)}
+html.orv.orv-acik .orv-sq::before{background:linear-gradient(rgba(20,22,28,0.2),rgba(20,22,28,0))}
+html.orv.orv-acik .orv-sq::after{background:linear-gradient(110deg,transparent 30%,rgba(20,22,28,0.2) 50%,transparent 70%)}
+html.orv.orv-acik .orv-ib{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.043);color:#14161c}
+html.orv.orv-acik .orv-ib:hover{background:rgba(20,22,28,0.102)}
+html.orv.orv-acik .orv-ib.on{color:#14161c}
+html.orv.orv-acik .orv-btn{color:#14161c}
+html.orv.orv-acik .orv-btn.hayalet{border:1px solid rgba(20,22,28,0.187);color:#14161c}
+html.orv.orv-acik .orv-btn.hayalet:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-chip{border:1px solid rgba(20,22,28,0.153);color:#14161c}
+html.orv.orv-acik .orv-chip:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-chip.on{color:#14161c}
+html.orv.orv-acik .orv-hap.g{color:#147128}
+html.orv.orv-acik .orv-hap.o{color:#7f5306}
+html.orv.orv-acik .orv-hap.n{background:rgba(20,22,28,0.068);color:#2b2e37}
+html.orv.orv-acik .ptabs{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.085)}
+html.orv.orv-acik .orv-tg{background:rgba(20,22,28,0.136)}
+
+/* ---- orvane08-kabuk.css ---- */
+html.orv.orv-acik .w{background:radial-gradient(900px 600px at 12% 8%,#3b3633 0%,rgba(59,54,51,0) 65%),radial-gradient(800px 600px at 92% 95%,#ffffff 0%,rgba(255,255,255,0.55) 60%),var(--zemin)!important}
+html.orv.orv-acik .sb{background:rgba(20,22,28,0.025)!important;border-right:1px solid rgba(20,22,28,0.06)!important}
+html.orv.orv-acik .top{border-bottom:1px solid rgba(20,22,28,0.06)!important}
+html.orv.orv-acik .mb .nb:hover{background:rgba(20,22,28,0.102)}
+html.orv.orv-acik .orv-yol{color:#2b2e37}
+html.orv.orv-acik .orv-yol i{color:#454955}
+html.orv.orv-acik .orv-yol b{color:#14161c}
+html.orv.orv-acik .orv-ara{background:rgba(20,22,28,0.06);border:1px solid rgba(20,22,28,0.085);color:#2b2e37}
+html.orv.orv-acik .orv-ara:hover{background:rgba(20,22,28,0.102)}
+html.orv.orv-acik .orv-ara kbd{color:#454955;border:1px solid rgba(20,22,28,0.119)}
+html.orv.orv-acik .orv-zilb{color:#14161c;border:2px solid #ffffff}
+html.orv.orv-acik .orv-prof:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-mono{background:radial-gradient(circle at 32% 22%,#43302a 0%,#ffffff 62%,#ffffff 100%);box-shadow:inset 0 1px 0 rgba(20,22,28,0.102),inset 0 -6px 12px rgba(20,22,40,0.135)}
+html.orv.orv-acik .orv-mono::after{background:linear-gradient(rgba(20,22,28,0.136),rgba(20,22,28,0))}
+html.orv.orv-acik .orv-pop{background:rgba(255,255,255,0.96);box-shadow:0 20px 50px rgba(20,22,40,0.15)}
+html.orv.orv-acik .orv-pop .orv-pb{border-bottom:1px solid rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-pop .mi{color:#14161c}
+html.orv.orv-acik .orv-pop .mi:hover,html.orv.orv-acik .orv-pop .mi.on{background:rgba(20,22,28,0.076)}
+html.orv.orv-acik .orv-pop .orv-ps{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-pop .orv-pr{color:#14161c}
+html.orv.orv-acik .orv-pop .orv-pr:hover{background:rgba(20,22,28,0.076)}
+html.orv.orv-acik .dd{background:rgba(255,255,255,0.97)!important}
+html.orv.orv-acik .orv-srch{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.068);color:#2b2e37}
+html.orv.orv-acik .orv-srch input{color:#14161c}
+html.orv.orv-acik .orv-srch input::placeholder{color:#454955}
+html.orv.orv-acik .orv-srch kbd{color:#454955}
+html.orv.orv-acik .orv-it{color:#14161c}
+html.orv.orv-acik .orv-nav.open .orv-it:hover{background:rgba(20,22,28,0.06)}
+html.orv.orv-acik .orv-bdg{color:#14161c;border:2px solid #ffffff}
+html.orv.orv-acik .orv-rb{color:#14161c}
+html.orv.orv-acik .orv-sub{color:#2b2e37}
+html.orv.orv-acik .orv-sub:hover{background:rgba(20,22,28,0.06)}
+html.orv.orv-acik .orv-sub.on{color:#14161c}
+html.orv.orv-acik .orv-sub.eski{color:#2b2e37}
+html.orv.orv-acik .orv-fc{background:rgba(255,255,255,0.92)}
+html.orv.orv-acik .orv-fc .mq{box-shadow:inset 0 1px 0 rgba(20,22,28,0.2)}
+html.orv.orv-acik .orv-tipl{background:rgba(255,255,255,0.92)}
+html.orv.orv-acik .orv-mc{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-mc .stk{border:2px solid #ffffff;background:#ffffff}
+html.orv.orv-acik .orv-mc .orv-foto{background:#ffffff;box-shadow:inset 0 1px 0 rgba(20,22,28,0.2),0 6px 14px rgba(20,22,40,0.105)}
+html.orv.orv-acik .orv-api{border-top:1px solid rgba(20,22,28,0.068)}
+html.orv.orv-acik .orv-api .bar08{background:rgba(20,22,28,0.085)}
+html.orv.orv-acik .orv-api.uyari .s2{color:#7f5006}
+html.orv.orv-acik .orv-prow{border-top:1px solid rgba(20,22,28,0.06)}
+html.orv.orv-acik .orv-prow .orv-on{border:2px solid #ffffff}
+html.orv.orv-acik #orvEdge{background:rgba(255,255,255,0.92);color:#14161c}
+html.orv.orv-acik #orvZp{background:rgba(255,255,255,0.95)}
+html.orv.orv-acik .orv-bos-kutu{border:1px dashed rgba(20,22,28,0.119)}
+html.orv.orv-acik .orv-bos-kutu b{color:#2b2e37}
+html.orv.orv-acik .pn.orv-out{background:rgba(20,22,28,0)!important}
+html.orv.orv-acik .orv-spl{background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--acc,#ff5b37) 14%,transparent),transparent 70%),#ffffff}
+html.orv.orv-acik .orv-spl-in{color:#14161c}
+html.orv.orv-acik .orv-sp-sq{box-shadow:0 18px 50px color-mix(in srgb,var(--acc,#ff5b37) 45%,transparent),inset 0 2px 0 rgba(20,22,28,0.2)}
+html.orv.orv-acik .orv-sp-t{color:#2b2e37}
+
+/* ---- orv-sayfa-a.css ---- */
+html.orv.orv-acik .oa-pill{background:rgba(20,22,28,0.068);color:#2b2e37}
+html.orv.orv-acik .oa-pill.g{color:#147128}
+html.orv.orv-acik .oa-pill.o{color:#7f5306}
+html.orv.orv-acik .oa-pill.n{background:rgba(20,22,28,0.068);color:#2b2e37}
+html.orv.orv-acik .oa-card:hover{box-shadow:0 28px 60px rgba(20,22,40,0.135),inset 0 1px 0 rgba(20,22,28,0.068)}
+html.orv.orv-acik .oa-tl{color:#14161c}
+html.orv.orv-acik .oa-ico{color:#14161c;box-shadow:inset 0 1px 0 rgba(20,22,28,0.2),inset 0 -2px 5px rgba(20,22,40,0.06),0 6px 14px rgba(20,22,40,0.105)}
+html.orv.orv-acik .oa-ico::before{background:linear-gradient(rgba(20,22,28,0.2),rgba(20,22,28,0))}
+html.orv.orv-acik .oa-ico::after{background:linear-gradient(110deg,transparent 30%,rgba(20,22,28,0.2) 50%,transparent 70%)}
+html.orv.orv-acik .oa-sub.l{color:#2b2e37}
+html.orv.orv-acik .oa-kp.g{color:#147128}
+html.orv.orv-acik .oa-kp.r{color:#800404}
+html.orv.orv-acik .oa-kp.o{color:#7f5306}
+html.orv.orv-acik .oa-kp.n{background:rgba(20,22,28,0.068);color:#2b2e37}
+html.orv.orv-acik .oa-ksb{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.034);color:#2b2e37}
+html.orv.orv-acik .oa-ksb b.g{color:#147128}
+html.orv.orv-acik .oa-ksb b.r{color:#800404}
+html.orv.orv-acik .oa-ksb:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .oa-ksb.on{background:rgba(20,22,28,0.102);border-color:rgba(20,22,28,0.2);color:#14161c}
+html.orv.orv-acik .oa-stack{background:rgba(20,22,28,0.051)}
+html.orv.orv-acik .oa-dday{color:#220085}
+html.orv.orv-acik .oa-stb{border:1px solid rgba(20,22,28,0.119);background:rgba(20,22,28,0.051)}
+html.orv.orv-acik .oa-stb:hover{background:rgba(20,22,28,0.102)}
+html.orv.orv-acik .oa-okyt{color:#147128}
+html.orv.orv-acik .oa-glim{background:rgba(20,22,28,0.043)}
+html.orv.orv-acik .oa-uy{color:#7c5308}
+html.orv.orv-acik .oa-uy.k{color:#820202}
+html.orv.orv-acik .oa-pbar{background:rgba(20,22,28,0.051)}
+html.orv.orv-acik .oa-srcai img{border:1.5px solid #ffffff}
+html.orv.orv-acik .oa-av{border:2px solid rgba(20,22,28,0.128)}
+html.orv.orv-acik .oa-lis{color:#2b2e37}
+html.orv.orv-acik .oa-empty{border:1px dashed rgba(20,22,28,0.119)}
+html.orv.orv-acik .oa-empty b{color:#2b2e37}
+html.orv.orv-acik .oa-btn{color:#14161c}
+html.orv.orv-acik .oa-btn.ghost{border:1px solid rgba(20,22,28,0.187);color:#14161c}
+html.orv.orv-acik .oa-btn.ghost:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .oa-in{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.051)}
+html.orv.orv-acik .oa-ib{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.043);color:#14161c}
+html.orv.orv-acik .oa-ib:hover{background:rgba(20,22,28,0.102)}
+html.orv.orv-acik .oa-tabs{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.085)}
+html.orv.orv-acik .oa-tab{color:#2b2e37}
+html.orv.orv-acik .oa-tab:hover{background:rgba(20,22,28,0.06)}
+html.orv.orv-acik .oa-tab.on{color:#14161c}
+html.orv.orv-acik .oa-chip{border:1px solid rgba(20,22,28,0.153);color:#14161c}
+html.orv.orv-acik .oa-chip:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .oa-chip.on{color:#14161c}
+html.orv.orv-acik .oa-row{background:rgba(20,22,28,0.034);border:1px solid rgba(20,22,28,0.051)}
+html.orv.orv-acik .oa-row:hover{background:rgba(20,22,28,0.06)}
+html.orv.orv-acik .oa-tur{background:rgba(20,22,28,0.068);color:#2b2e37}
+html.orv.orv-acik .oa-tur.gider{color:#853b00}
+html.orv.orv-acik .oa-tur.gelir{color:#147128}
+html.orv.orv-acik .oa-tur.transfer{color:#076e7e}
+html.orv.orv-acik .oa-tur.bakiye{color:#220085}
+html.orv.orv-acik .oa-chk{background:rgba(20,22,28,0.034);color:#14161c}
+html.orv.orv-acik .oa-chk:hover{background:rgba(20,22,28,0.068)}
+html.orv.orv-acik .oa-ck{border:2px solid rgba(20,22,28,0.2)}
+html.orv.orv-acik .oa-chk.on .oa-ck{color:#14161c}
+html.orv.orv-acik .oa-mslot{border:1px dashed rgba(20,22,28,0.136);color:#454955}
+html.orv.orv-acik .oa-mslot.dolu{border-color:rgba(20,22,28,0.102);background:rgba(20,22,28,0.043);color:#14161c}
+html.orv.orv-acik .oa-mslot input{color:#14161c}
+html.orv.orv-acik .oa-ln{stroke:rgba(20,22,28,0.2)}
+html.orv.orv-acik .oa-node:hover .oa-nav{box-shadow:0 0 0 4px rgba(20,22,28,0.06),0 12px 28px rgba(20,22,40,0.15)}
+html.orv.orv-acik .oa-node.sel .oa-nav{box-shadow:0 0 0 3px #ffffff,0 0 0 5px var(--acc),0 0 26px color-mix(in srgb,var(--acc) 55%,transparent)}
+html.orv.orv-acik .oa-navi{border:3px solid #ffffff}
+html.orv.orv-acik .oa-ini{background:#ffffff}
+html.orv.orv-acik .oa-mono{background:radial-gradient(circle at 32% 22%,#43302a 0%,#ffffff 62%,#ffffff 100%)!important}
+html.orv.orv-acik .oa-dot{border:3px solid #ffffff}
+html.orv.orv-acik .oa-dot.hz{color:#1a6a2a}
+html.orv.orv-acik .oa-dot.cl{color:#7f5006}
+html.orv.orv-acik .oa-leg{color:#2b2e37}
+html.orv.orv-acik .oa-drawer{background:rgba(255,255,255,0.97)}
+html.orv.orv-acik .oa-dr{border-bottom:1px solid rgba(20,22,28,0.06)}
+html.orv.orv-acik .oa-rda{border:1px solid rgba(20,22,28,0.085);background:rgba(20,22,28,0.043);color:#14161c}
+html.orv.orv-acik .oa-rda.on{color:#14161c}
+html.orv.orv-acik .oa-comp{background:rgba(20,22,28,0.06);border:1px solid rgba(20,22,28,0.102)}
+html.orv.orv-acik .oa-gec{background:rgba(20,22,28,0.034);border:1px solid rgba(20,22,28,0.06)}
+html.orv.orv-acik .oa-rdh{border-top:1px solid rgba(20,22,28,0.051)}
+html.orv.orv-acik .oa-rdht{color:#851c00}
+html.orv.orv-acik .oa-toast{color:#107526}
+html.orv.orv-acik .oa-toast.k{color:#7c5308}
+html.orv.orv-acik .oa-id{border:1px solid rgba(20,22,28,0.076);background:rgba(20,22,28,0.043)}
+html.orv.orv-acik .oa-idav img,html.orv.orv-acik .oa-idav .oa-ini{border:3px solid #ffffff}
+html.orv.orv-acik .oa-pst{background:rgba(20,22,28,0.043)}
+html.orv.orv-acik .oa-msg{background:rgba(20,22,28,0.043);color:#2b2e37}
+html.orv.orv-acik .oa-oner-ph{border:1px dashed rgba(20,22,28,0.153);background:rgba(20,22,28,0.025)}
+html.orv.orv-acik .oa-pst2{color:#7f5306}
+html.orv.orv-acik .oa-pst2.ok{color:#147128}

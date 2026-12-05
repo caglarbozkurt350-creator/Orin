@@ -12,9 +12,7 @@ html.orv .sb{background:rgba(255,255,255,.03)!important;border-right:1px solid r
 html.orv .top{border-bottom:1px solid rgba(255,255,255,.07)!important;color:var(--yazi3)}
 html.orv .ct.orvc{padding:24px 28px}
 html.orv.orv-gizli .pn{--orv-ml:0px}
-html.orv.orv-acik-sabit .pn{--orv-ml:312px}
 html.orv.orv-gizli{--orv-ml:0px}
-html.orv.orv-acik-sabit{--orv-ml:312px}
 
 /* ---------- Üst çubuk ---------- */
 html.orv .mb{position:relative;margin:8px 150px 0 12px;height:56px;padding:0 10px;gap:10px;border-radius:22px;
@@ -71,10 +69,6 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
   transition:width .45s var(--ease-akis),transform .4s var(--ease-akis),opacity .3s;font-family:var(--font-ana);color:var(--yazi)}
 .orv-nav.open{width:300px}
 .orv-nav.gizli{transform:translateX(-130px);opacity:0;pointer-events:none}
-.orv-chev{position:absolute;right:-14px;top:22px;width:28px;height:28px;border-radius:50%;padding:0;color:#e9e9ec;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6;background:rgba(48,48,52,.92);border:1px solid var(--cam-kenar);transition:transform .3s var(--ease-yay)}
-.orv-chev:hover{transform:scale(1.12)}.orv-chev:active{transform:scale(.9)}
-.orv-chev svg{transition:transform .4s}
-.orv-nav.open .orv-chev svg{transform:rotate(180deg)}
 .orv-scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:2px;margin:0 -2px;padding:0 2px}
 .orv-scr::-webkit-scrollbar{display:none}
 .orv-srch{display:flex;align-items:center;gap:10px;height:44px;margin:4px 0 2px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#c9c9cf;box-sizing:border-box;transition:padding .4s,background .3s;cursor:text;flex:none}
@@ -138,7 +132,6 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
 .orv-api .bar08 i{display:block;height:100%;border-radius:3px;transition:width .6s var(--ease-akis)}
 .orv-api .s2{font-size:11px;color:var(--yazi3)}
 .orv-api.uyari .s2{color:#f5a524;font-weight:600}
-.orv-auto{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;font-size:13px;color:#c9c9cf}
 .orv-prow{cursor:default;height:58px;border-top:1px solid rgba(255,255,255,.07);border-radius:0;margin-top:4px;width:100%;display:flex;align-items:center;gap:12px;padding:0 10px;box-sizing:border-box}
 .orv-nav.dock .orv-prow{justify-content:center;gap:0;padding:0}
 .orv-prow .orv-sq{overflow:visible;border-radius:50%;padding:2px;box-sizing:border-box}
@@ -230,7 +223,6 @@ html.orv.orv-gizli #orvEdge{display:flex}
   .orv-nav.open .orv-mc{padding:8px 10px;margin:4px 0}
   .orv-nav.open .orv-api{margin-top:8px;padding-top:8px;gap:4px}
   .orv-nav.open .orv-api:not(.uyari) .s2{display:none}
-  .orv-nav.open .orv-auto{padding:2px 12px}
   .orv-prow{height:50px;margin-top:2px}
   .orv-nav.dock .orv-mc{margin:2px 0}
 }

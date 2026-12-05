@@ -5,7 +5,7 @@
 //   S.orvTema   : 'turuncu'|'nane'|'okyanus'|'lavanta'|'gul'|'altin'   (varsayılan turuncu)
 //   S.orvGecis  : 'akiskan'|'kaydir'|'yakinlas'|'sol'|'yok'            (varsayılan akiskan)
 //   S.orvAcilis : false ise açılış ekranı gösterilmez                   (varsayılan açık)
-//   S.orvAuto   : false ise panel işaretçi çıkınca daralmaz            (varsayılan açık)
+//   S.orvAuto   : 0.9.18'den beri okunmaz (menü fare çıkınca hep daralır; eski değer durum.json'da kalabilir)
 //   S.orvGizli  : true ise kategori sekmesi tamamen gizli
 var ORV=window.ORV||{};
 ORV.surum='0.8.0';

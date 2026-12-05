@@ -124,153 +124,18 @@ t('Takip başlangıcı ayarı',function(){var o=S.trackStart,c=CONNECTED;CONNECT
 return R};
 var __at5=window.__asyncTest;window.__asyncTest=function(){return __at5().then(function(a){return a.concat(window.__v041Test())})};
 
-// Orvane 0.5.0: çerçeve, Çalışanlarım, İnsan Kaynakları, sesli sohbet
-var __sr5=window.__smokeRoutes;window.__smokeRoutes=function(){return __sr5().concat([['team','calisan','echo'],['tmtab','echo','gorev'],['tmtab','echo','bec'],['tmtab','echo','haf'],['tmtab','echo','prof'],['team','calisan','nika'],['team','calisan','orin'],['team','calisan','otto'],['offline','otto',''],['team','ik',''],['hrcard','echo','mesaj'],['hrcard','echo','gorev'],['voice','echo','']])};
-var __sg5=window.__smokeGo;window.__smokeGo=function(r){try{hrClose();if(VC){voiceEnd();var v=document.getElementById('vc');if(v)v.remove()}window.__off=false;cfNo();
-if(r[0]=='tmtab'){nav('team','calisan',r[1]);TMTAB=r[2];render();return{}}
-if(r[0]=='hrcard'){nav('team','ik','');hrOpen(r[1],r[2]);return{}}
-if(r[0]=='offline'){window.__off=true;nav('team','calisan',r[1]);return{}}
-if(r[0]=='voice'){nav('team','calisan',r[1]);voiceOpen(r[1]);voiceKb();voiceSay('Bu haftanın raporu ne durumda?');return new Promise(function(res){setTimeout(function(){res({})},1200)})}
-}catch(e){return{error:e.message}}return __sg5(r)};
-window.__teamTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-var bk=JSON.stringify(S.team||null),ct=function(){return document.getElementById('ct').innerHTML};
-t('15 çalışan yüklendi',tmAll().length>=15,tmAll().length);
-t('Çalışanlarım 2. sırada',document.querySelectorAll('#rail .rb:not(#r_gen)')[1].id=='r_team');
-t('Notlar sekmesi gizli',!document.getElementById('r_plan'));
-t('Üst ortada ORVANE',document.querySelector('.ttl').textContent=='ORVANE');
-t('Logo Ayarlar’ın üstünde',document.getElementById('r_set').previousElementSibling.classList.contains('lg'));
-t('Pencere adı Orvane',document.title=='Orvane'&&APPNAME=='Orvane');
-nav('team','calisan','echo');t('Echo: 3 grafik, gerçek hedef çizgisi',document.querySelectorAll('#ct .gc').length==3&&ct().indexOf('hedef '+S.w1)>0);
-t('Echo: 5 görev kartı ve yazma kutusu',document.querySelectorAll('#ct .kp5>div').length==5&&!!document.getElementById('tmi'));
-t('Kenar çubuğunda İK ve iki grup',document.getElementById('sb').innerHTML.indexOf('İnsan Kaynakları')>0&&document.querySelectorAll('#sb .si.tm').length>=15);
-nav('team','calisan','otto');t('Grafiği seçilmemiş çalışanda Veri yok',(ct().match(/Veri yok/g)||[]).length==3);
-t('Echo yerel cevap (gerçek kayıt)',function(){var r=tmReply(tm('echo'),'Bu haftanın raporu');return r&&r.t.length>5});
-t('Echo dışındakiler API bekler',tmReply(tm('otto'),'merhaba')===null);
-t('Gelişim: İK → Orin → Çağlar → beceri eklenir',function(){var g=tmGelNew('otto','beceri','Fatura okuma','test');var a=g.asama=='ik';tmGelIk(g.id,1);var b=g.asama=='orin';g.orin={ts:Date.now(),ok:1,kim:'orin'};g.asama='ceo';tmGelCeo(g.id,1);return a&&b&&g.asama=='tamam'&&tmSkills('otto').some(function(s){return s.ad=='Fatura okuma'})});
-t('Gelişim: hafızaya ekleme iki onayla',function(){var g=tmGelNew('echo','hafiza','','Test bilgisi 123');tmGelIk(g.id,1);g.orin={ts:Date.now(),ok:1,kim:'orin'};g.asama='ceo';tmGelCeo(g.id,1);return tmMem('echo').some(function(m){return m.metin=='Test bilgisi 123'})});
-t('Gelişim: seviye yükselir',function(){var s0=tmSkills('echo').filter(function(s){return s.ad=='Haftalık özet'})[0].sv,g=tmGelNew('echo','seviye','Haftalık özet','');tmGelIk(g.id,1);g.orin={ts:Date.now(),ok:1,kim:'orin'};g.asama='ceo';tmGelCeo(g.id,1);return tmSkills('echo').filter(function(s){return s.ad=='Haftalık özet'})[0].sv==s0+1});
-t('Gelişim: Nika önerisi Orin’in onayına gider (Orin’in kendi önerisi de Orin’in incelemesine)',function(){var o=tmGelNew('orin','beceri','Deneme','','nika'),ok=tmGelNew('iris','beceri','Uyku takibi','','nika').asama=='orin'&&o.asama=='orin';TMS().gel=TMS().gel.filter(function(x){return x!==o});return ok});
-t('Gelişim: reddedilen uygulanmaz',function(){var g=tmGelNew('mia','beceri','Reddedilecek','');tmGelIk(g.id,0);return g.asama=='red'&&!tmSkills('mia').some(function(s){return s.ad=='Reddedilecek'})});
-t('Nika sayfasında İK onay listesi',function(){tmGelNew('kai','beceri','Test becerisi','');nav('team','calisan','nika');return ct().indexOf('İK incelemesi')>0&&ct().indexOf('Test becerisi')>0});
-t('Doğrudan görev + Orin’e bilgi notu',function(){var n=tmOpen('echo').length;tmTaskNew('echo','Test görevi','acil','',true);var o=tmChat('orin');return tmOpen('echo').length==n+1&&/Bilgi notu/.test(o[o.length-1].t)});
-t('Durum: acil görev tek başına meşgul yapmaz, çalışan görev yapar',function(){tmTaskNew('luca','Acil test','acil','',false);var g=tmOpen('luca')[0],a=tmStat(tm('luca'))!='bz',d=g.durum;g.durum='calisiyor';var b=tmStat(tm('luca'))==(tmOnline()?'bz':'id');g.durum=d;return a&&b});
-t('Görev bitince bu hafta biten sayılır',function(){var g=tmOpen('luca')[0];tmTaskTog(g.id);return tmDoneWeek('luca').length>=1&&tmStat(tm('luca'))=='id'});
-t('Çevrimdışı: Not moduna geçer, not bekler',function(){window.__off=true;nav('team','calisan','otto');var a=!!document.querySelector('.cmp.ofc')&&document.getElementById('sy').textContent.indexOf('Çevrimdışı')>=0;tmSend('otto','Not testi');var b=tmPending('otto').length==1&&ct().indexOf('Bekliyor')>0;window.__off=false;tmSendPending();return a&&b&&!tmPending().length&&tmChat('otto').some(function(m){return m.tur=='not'&&m.ilt})});
-t('Çevrimiçi mesaj Echo’dan cevap alır',function(){nav('team','calisan','echo');var n=tmChat('echo').length;tmSend('echo','Bu ayın özeti','mesaj');var a=tmChat('echo');return a.length==n+2&&a[a.length-1].r=='o'});
-t('İK sayfası 15 kart + yeni kart kutusu',function(){nav('team','ik','');return document.querySelectorAll('#ct .kc').length>=15&&!!document.querySelector('#ct .kn')});
-t('Kart açılır, Esc ile kapanır',function(){hrOpen('echo');var a=!!document.getElementById('hrm');document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return a&&!document.getElementById('hrm')});
-t('Kartta doğrudan görev formu',function(){hrOpen('echo','gorev');var h=document.getElementById('hrm').innerHTML,ok=h.indexOf('Orin ve Orla atlanır')>0&&h.indexOf('Görevi Echo’ya gönder')>0&&!!document.querySelector('#hrm .tg2.on');hrClose();return ok});
-t('Sesli sohbet açılır, kapanınca geçmişe yazılır',function(){nav('team','calisan','echo');voiceOpen('echo');var a=!!document.getElementById('vc');voiceSay('Bu haftanın raporu');var n=tmChat('echo').length;voiceEnd();return a&&!VC&&tmChat('echo').length>=n+3});
-t('Telefon eşitleme öneri listesinde',SUG.some(function(x){return x.id=='telefon'}));
-S.team=bk=='null'?undefined:JSON.parse(bk);var v=document.getElementById('vc');if(v)v.remove();nav('home','gun',TODAY);return R};
-var __at6=window.__asyncTest;window.__asyncTest=function(){return __at6().then(function(a){return a.concat(window.__teamTest())})};
+// (0.9.23: Çalışanlarım, İnsan Kaynakları ve sesli sohbet testleri ekiple birlikte kaldırıldı)
 
 // Orvane 0.6.0: telefon eşitlemesi (olay uygulama ve özet)
 var __sr6=window.__smokeRoutes;window.__smokeRoutes=function(){return __sr6().concat([['set','telefon','']])};
 window.__bulutTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
 var bk=JSON.stringify(S.team||null),bq=Q.slice(),k='2027-2-4',bE=E[k],bb=JSON.stringify(S.bulut||null),now=Date.now();
-t('Telefon mesajı sohbete düşer (tekrar gelirse eklenmez)',function(){bulutUygula({id:'tm1',tur:'mesaj',veri:{kim:'otto',t:'Telefondan merhaba',mod:'mesaj',bek:1},ts:now});bulutUygula({id:'tm1',tur:'mesaj',veri:{kim:'otto',t:'Telefondan merhaba',mod:'mesaj',bek:1},ts:now});return tmChat('otto').filter(function(m){return m.id=='tm1'}).length==1&&tmChat('otto').some(function(m){return m.kaynak=='telefon'})});
-t('Telefon görevi + Orin bilgi notu',function(){bulutUygula({id:'tg1',tur:'gorev',veri:{id:'g-tel',kim:'luca',ad:'Luca',metin:'Çizim bul',onc:'acil',bilgi:true},ts:now});var o=tmChat('orin');return tmOpen('luca').some(function(g){return g.id=='g-tel'})&&/Bilgi notu/.test(o[o.length-1].t)});
-t('Telefondan görev bitti',function(){bulutUygula({id:'tg2',tur:'gorev_durum',veri:{id:'g-tel',durum:'bitti'},ts:now});return !tmOpen('luca').some(function(g){return g.id=='g-tel'})});
-t('Telefondan gelişim İK → Orin → Çağlar → uygulanır',function(){bulutUygula({id:'tl1',tur:'gelisim',veri:{id:'gl-tel',kim:'sage',gtur:'beceri',ad:'Kaynak tarama',metin:'',kimden:'cagla'},ts:now});bulutUygula({id:'tl2',tur:'gelisim_karar',veri:{id:'gl-tel',asama:'ik',ok:1},ts:now});var gt=TMS().gel.filter(function(x){return x.id=='gl-tel'})[0];gt.orin={ts:now,ok:1,kim:'orin'};gt.asama='ceo';bulutUygula({id:'tl3',tur:'gelisim_karar',veri:{id:'gl-tel',asama:'ceo',ok:1},ts:now});return tmSkills('sage').some(function(s){return s.ad=='Kaynak tarama'})});
 t('Telefondan iş günü kaydı Sheets kuyruğuna girer',function(){delete E[k];Q=[];bulutUygula({id:'tk1',tur:'kayit',veri:{k:k,kod:'78.26.03.19',is:'Telefon kaydı',dk:120},ts:now});bulutUygula({id:'tk1',tur:'kayit',veri:{k:k,kod:'78.26.03.19',is:'Telefon kaydı',dk:120},ts:now});return (E[k]||[]).length==1&&E[k][0].src=='telefon'&&Q.some(function(o){return o.op=='add'})});
-t('Özet: ekip, gün ve proje bilgisi',function(){var o=bulutOzet();return o.v==1&&o.ekip&&o.ekip.sohbet.otto.every(function(m){return !!m.id})&&o.gun&&typeof o.olaySira=='number'&&o.ayar.w1==S.w1});
 t('Telefon eşitleme sayfası',function(){nav('set','telefon','');return document.getElementById('ct').innerHTML.indexOf('Telefon eşitleme')>=0&&document.getElementById('sb').innerHTML.indexOf('Telefon eşitleme')>=0});
 S.team=bk=='null'?undefined:JSON.parse(bk);Q=bq;if(bE)E[k]=bE;else delete E[k];S.bulut=bb=='null'?undefined:JSON.parse(bb);nav('home','gun',TODAY);return R};
 var __at7=window.__asyncTest;window.__asyncTest=function(){return __at7().then(function(a){return a.concat(window.__bulutTest())})};
-window.__notTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-t('Bilgi notu kısa, görev metni yok',bilgiNotu('Iris')=='Bilgi notu: Çağlar, Iris’e doğrudan görev verdi.',bilgiNotu('Iris'));
-t('Türkçe yönelme eki',yonelme('Echo')=='Echo’ya'&&yonelme('Kai')=='Kai’ye'&&yonelme('Remy')=='Remy’ye'&&yonelme('Orin')=='Orin’e'&&yonelme('Luca')=='Luca’ya');
-return R};
-var __at8=window.__asyncTest;window.__asyncTest=function(){return __at8().then(function(a){return a.concat(window.__notTest())})};
-window.__altEnterTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-var bk=JSON.stringify(S.team||null);nav('team','calisan','otto');var e=document.getElementById('tmi');
-t('Alt+Enter alt satıra geçer, göndermez',function(){var n=tmChat('otto').length;e.value='birinci';e.selectionStart=e.selectionEnd=8;tmKey({key:'Enter',altKey:true,shiftKey:false,target:e,preventDefault:function(){}},'otto');return e.value=='birinci\n'&&tmChat('otto').length==n});
-t('Enter gönderir',function(){var n=tmChat('otto').length;e=document.getElementById('tmi');e.value='satır 1\nsatır 2';tmKey({key:'Enter',altKey:false,shiftKey:false,target:e,preventDefault:function(){}},'otto');var a=tmChat('otto');return a.length==n+1&&a[a.length-1].t=='satır 1\nsatır 2'});
-S.team=bk=='null'?undefined:JSON.parse(bk);nav('home','gun',TODAY);return R};
-var __at9=window.__asyncTest;window.__asyncTest=function(){return __at9().then(function(a){return a.concat(window.__altEnterTest())})};
 
-// Orvane 0.7.0: yapay zekâ çalışanları (API sahte; gerçek istek gitmez)
-var __sr7=window.__smokeRoutes;window.__smokeRoutes=function(){return __sr7().concat([['set','zeka','']])};
-window.__zekaTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-var bk=JSON.stringify(S.team||null),bAPI=API,bST=ZK.st,giden=null;
-var H={ay:'2026-11',usd:0.01,giris:100,cikis:50,onbellek:0,istek:1,kisi:{otto:{usd:0.01,token:150,istek:1}},gun:{11:0.01}};
-API=Object.assign({},bAPI||{},{zeka:{status:function(){return Promise.resolve({ok:true,v:ZK.st})},sor:function(o){giden=o;var h=JSON.parse(JSON.stringify(H));h.usd+=0.002;h.gun[11]+=0.002;return Promise.resolve({ok:true,v:{metin:'Merhaba Çağlar, buradayım.',model:o.model,usd:0.002,harcama:h,aylar:{'2026-11':h.usd},butce:10}})}}});
-ZK.st={anahtar:true,ipucu:'…abcd',butce:10,harcama:H,aylar:{'2026-11':0.01}};
-t('Model varsayılanları: Orin/Orla Sonnet, diğerleri Haiku',tmModel(tm('orin'))=='claude-sonnet-5-5'&&tmModel(tm('orla'))=='claude-sonnet-5-5'&&tmModel(tm('nika'))=='claude-haiku-5-5'&&tmModel(tm('echo'))=='claude-haiku-5-5');
-t('Model sonradan değiştirilebilir',function(){zekaModel('kai','claude-sonnet-5-5');var a=tmModel(tm('kai'))=='claude-sonnet-5-5';tmSet('kai',{model:undefined});return a});
-t('Sistem istemi Türkçe kurallar ve beceriler içerir',function(){var s=zekaSistem(tm('echo'));return /Sen Echo/.test(s)&&/Türkçe/.test(s)&&/İş günü kaydı/.test(s)});
-t('Echo bağlamında gerçek kayıt özeti',/İş günü kayıtları/.test(zekaBaglam(tm('echo'))));
-t('Geçmiş user ile başlar ve sıralı',function(){var T0=TMS();T0.sohbet.vera=[{r:'o',t:'selam',ts:1},{r:'ben',t:'a',ts:2},{r:'ben',t:'b',ts:3},{r:'sys',t:'not',ts:4}];var m=zekaGecmis('vera');return m.length==1&&m[0].role=='user'&&/a\n\nb/.test(m[0].content)&&/\[Bilgi\]/.test(m[0].content)});
-t('Token kartı gerçek harcamayı gösterir',function(){nav('team','calisan','otto');return /\$0,010/.test(document.getElementById('ct').innerHTML)});
-t('Orin sayfasında canlı harcama grafikleri',function(){nav('team','calisan','orin');var h=document.getElementById('ct').innerHTML;return h.indexOf('API harcaması')>0&&h.indexOf('Çalışan başına')>0});
-t('Bütçe dolunca çalışanlar durur',function(){var o=ZK.st.harcama.usd;ZK.st.harcama.usd=10;var a=!zekaHazir();ZK.st.harcama.usd=o;return a&&zekaHazir()});
-t('Yapay zekâ ayar sayfası',function(){nav('set','zeka','');var h=document.getElementById('ct').innerHTML;return h.indexOf('Çalışan modelleri')>0&&h.indexOf('Sonnet 5.5')>0&&document.getElementById('sb').innerHTML.indexOf('Yapay zekâ')>0});
-nav('team','calisan','otto');var n0=tmChat('otto').length;tmSend('otto','Merhaba','mesaj');
-return new Promise(function(res){setTimeout(res,60)}).then(function(){var a=tmChat('otto');
-t('Mesaj Claude’a gider, cevap sohbete düşer',giden&&giden.model=='claude-haiku-5-5'&&giden.messages[giden.messages.length-1].role=='user'&&a.length==n0+2&&a[a.length-1].r=='o'&&!a[a.length-2].bek,JSON.stringify(a.slice(-2)));
-t('Harcama canlı güncellenir',Math.abs(ZK.st.harcama.usd-0.012)<1e-9);
-API=bAPI;ZK.st=bST;S.team=bk=='null'?undefined:JSON.parse(bk);nav('home','gun',TODAY);return R})};
-var __at10=window.__asyncTest;window.__asyncTest=function(){return __at10().then(function(a){return window.__zekaTest().then(function(b){return a.concat(b)})})};
 
-// Süre ve token sınırlı görevler (API sahte)
-window.__limitTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-var bk=JSON.stringify(S.team||null),bAPI=API,bST=ZK.st,giden=null;
-API=Object.assign({},bAPI||{},{zeka:{sor:function(o){giden=o;return Promise.resolve({ok:true,v:{metin:'Rapor hazır.',stop:'end_turn',token:1800,model:o.model,usd:0.0004,harcama:{usd:0.0004,giris:0,cikis:0,onbellek:0,istek:1,kisi:{},gun:{}},aylar:{},butce:10}})}}});
-ZK.st=null;var g0=tmTaskNew('vera','Kalite listesi çıkar','normal','',false,{sureDk:30,tokenLimit:5000});
-t('Sınırlı görev: bitiş zamanı ve token sınırı kaydedilir',g0.sureDk==30&&g0.bitis-g0.ts==1800000&&g0.tokenLimit==5000);
-t('Sınır rozetleri: kalan süre ve token',function(){var h=tmLimit(g0);return /30 dk/.test(h)&&/kalan/.test(h)&&/5K token/.test(h)});
-t('Süresi dolan görev kırmızı',function(){var g={sureDk:15,bitis:Date.now()-1000,durum:'acik'};return /süre doldu/.test(tmLimit(g))});
-t('Görev formunda süre ve token seçimi',function(){var h=tmTaskForm(tm('vera'));return h.indexOf('Süre sınırı')>0&&h.indexOf('Token sınırı')>0&&h.indexOf('50K')>0});
-ZK.st={anahtar:true,butce:10,harcama:{usd:0,kisi:{},gun:{}},aylar:{}};
-var g1=tmTaskNew('sage','Kısa araştırma özeti','normal','',false,{sureDk:15,tokenLimit:10000});
-return new Promise(function(res){setTimeout(res,60)}).then(function(){
-t('API bağlıyken çalışan görevi yapar, sonuç ve token kaydedilir',g1.durum=='bitti'&&g1.sonuc=='Rapor hazır.'&&g1.token==1800&&giden&&giden.maxTokens<10000&&giden.zamanAsimiMs>0&&giden.zamanAsimiMs<=900000,JSON.stringify({d:g1.durum,s:g1.sonuc,m:giden&&giden.maxTokens}));
-t('Sonuç çalışanın sohbetine düşer',/Görev tamamlandı/.test(tmChat('sage')[tmChat('sage').length-1].t));
-var g2=tmTaskNew('mia','Uzun plan','normal','',false,{tokenLimit:200});
-t('Çok düşük token sınırında görev başlamaz',/çok düşük/.test(g2.hata||''),g2.hata);
-API=bAPI;ZK.st=bST;S.team=bk=='null'?undefined:JSON.parse(bk);nav('home','gun',TODAY);return R})};
-var __at11=window.__asyncTest;window.__asyncTest=function(){return __at11().then(function(a){return window.__limitTest().then(function(b){return a.concat(b)})})};
-
-// Çalışan başına bütçe payı
-window.__payTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-var bk=JSON.stringify(S.team||null),bST=ZK.st,bAPI=API,cagri=0;
-ZK.st={anahtar:true,butce:10,harcama:{usd:1,kisi:{luca:{usd:2.5,token:1,istek:1}},gun:{}},aylar:{}};
-API=Object.assign({},bAPI||{},{zeka:{sor:function(){cagri++;return Promise.resolve({ok:false,err:'çağrılmamalı'})}}});
-t('Varsayılan pay sınırsız (%100)',zekaPay('luca')===null&&zekaPayUsd('luca')===null&&!zekaPayDoldu('luca'));
-t('Pay %20 = bütçenin %20’si',function(){zekaPayKaydet('luca',20);return zekaPay('luca')==20&&zekaPayUsd('luca')==2});
-t('Payı dolan çalışan bekler (istek gitmez)',function(){var a=zekaPayDoldu('luca');tmChat('luca').push({r:'ben',t:'deneme',ts:Date.now(),bek:1});zekaCevapla('luca');return a&&cagri==0});
-t('%100 seçilince sınırsız',function(){zekaPayKaydet('luca',100);return zekaPay('luca')===null&&!zekaPayDoldu('luca')});
-t('Ayar sayfasında yüzde çubukları',function(){nav('set','zeka','');var h=document.getElementById('ct').innerHTML;return (h.match(/type="range"/g)||[]).length>=15&&h.indexOf('sınırsız')>0});
-API=bAPI;ZK.st=bST;S.team=bk=='null'?undefined:JSON.parse(bk);nav('home','gun',TODAY);return R};
-var __at12=window.__asyncTest;window.__asyncTest=function(){return __at12().then(function(a){return a.concat(window.__payTest())})};
-var __sg13=window.__smokeGo;window.__smokeGo=function(r){if(r[0]=='set'&&r[1]=='zeka'){ZK.st=ZK.st||{anahtar:true,ipucu:'…test',butce:5,harcama:{usd:0.42,giris:0,cikis:0,onbellek:0,istek:12,kisi:{orin:{usd:0.3,token:9000,istek:5},echo:{usd:0.12,token:20000,istek:7}},gun:{9:0.1,10:0.12,11:0.2}},aylar:{'2026-11':0.42}};var a=__sg13(r);return new Promise(function(res){setTimeout(function(){res(a)},600)})}return __sg13(r)};
-
-// Orvane 0.7.20 (Ada'nın listesi): mesaj kanca sırası, komut kontrolü, bozuk telefon olayı, yalnız değişiklikte kayıt, gelen kutusu Hatalı
-window.__adaListeTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
-var bAPI=API,bSave=window.save,bBu=bulutUygula,bSt=BL.st,bb=JSON.stringify(S.bulut||null),bk=JSON.stringify(S.team||null),bYayin=BL.yayin;
-t('Mesaj kancaları açık sırayla çalışır',function(){var ad=TMPUSH_KANCA.map(function(k){return k.ad}).join(',');return ad=='finans-katki,toplanti-eylem,toplanti-oner,is-istegi,ada-program-incele,ada-fikir-cevap,ik-ihtiyac,bulut-yayin'},TMPUSH_KANCA.map(function(k){return k.sira+':'+k.ad}).join(','));
-t('Komut mesajı yapay zekâya gitmez (tek kontrol)',function(){tmPushTemel('otto',{id:'kmt1',r:'ben',t:'komut',komut:1,bek:1});var s=tmChat('otto').slice(-1)[0];return komutMu('otto')&&!s.bek&&!komutMu('echo-yok')});
-var once=[];tmPushKanca(5,'test-once',function(id,m,next){if(m&&m.testK)once.push('a');return next(id,m)});tmPushKanca(95,'test-sonra',function(id,m,next){if(m&&m.testK)once.push('b');return next(id,m)});
-tmPush('otto',{r:'sys',t:'kanca deneme',testK:1});TMPUSH_KANCA=TMPUSH_KANCA.filter(function(k){return !/^test-/.test(k.ad)});
-t('Kanca sırası numaraya göre (yükleme sırasından bağımsız)',once.join('')=='ab',once.join(''));
-var sayac=0,s0=BLS().olaySira||0,tamamArg=null;window.save=function(){sayac++};
-bulutUygula=function(e){if(e.tur=='bozuk')throw new Error('bozuk veri');return bBu(e)};
-var rows=[{kaynak:'telefon',tur:'bozuk',sira:s0+1,id:'tb1',ts:new Date().toISOString(),veri:{}},{kaynak:'telefon',tur:'mesaj',sira:s0+2,id:'tb2',ts:new Date().toISOString(),veri:{kim:'otto',t:'bozuktan sonraki',mod:'not'}}];
-API=Object.assign({},bAPI,{bulut:{pull:function(){var r=rows;rows=[];return Promise.resolve({ok:true,v:r})},push:function(){return Promise.resolve({ok:true,v:1})},status:function(){return Promise.resolve({ok:true,v:BL.st})}}});BL.st={eposta:'test@x'};
-var cevrimici=navigator.onLine;
-return (cevrimici?bulutTick(true):Promise.resolve()).then(function(){if(!cevrimici)return;
-t('Bozuk telefon olayı sırayı tıkamaz (atlanır, sonraki işlenir)',BLS().olaySira==s0+2&&tmChat('otto').some(function(m){return m.id=='tb2'})&&/atlandı/.test(BLS().hata||''),JSON.stringify({sira:BLS().olaySira,s0:s0,h:BLS().hata}));
-return bulutTick(true).then(function(){sayac=0;return bulutTick(true)}).then(function(){t('Değişiklik yokken eşitleme turu durumu yeniden yazmaz',sayac==0,'kayıt sayısı '+sayac)})})
-.then(function(){window.save=bSave;bulutUygula=bBu;
-API=Object.assign({},bAPI,{gelen:function(){return Promise.resolve({ok:true,v:[{tur:'xyz',kim:'ada',_dosya:'a.json'},{tur:'mesaj',kim:'yok-kimse',metin:'x',_dosya:'b.json'}]})},gelenTamam:function(a){tamamArg=a;return Promise.resolve({ok:true,v:0})}});
-return gelenIsle()}).then(function(n){t('İşlenemeyen gelen öğesi Hatalı klasörüne gider',n==0&&tamamArg&&tamamArg.hatali.indexOf('a.json')>=0&&tamamArg.hatali.indexOf('b.json')>=0,JSON.stringify(tamamArg))})
-.catch(function(e){t('Ada listesi testi',false,e.stack)}).then(function(){API=bAPI;window.save=bSave;bulutUygula=bBu;BL.st=bSt;BL.yayin=bYayin;S.bulut=bb=='null'?undefined:JSON.parse(bb);S.team=bk=='null'?undefined:JSON.parse(bk);save();return R})};
-var __atAdaListe=window.__asyncTest;window.__asyncTest=function(){return __atAdaListe().then(function(a){return window.__adaListeTest().then(function(b){return a.concat(b)})})};
-// Çalışan üst şeridi kaydırınca sabit kalır (ekran görüntüsü: tmscroll_echo.png)
-var __srEh=window.__smokeRoutes;window.__smokeRoutes=function(){return __srEh().concat([['tmscroll','echo','']])};
-var __sgEh=window.__smokeGo;window.__smokeGo=function(r){if(r[0]!='tmscroll')return __sgEh(r);var a=__sgEh(['team','calisan',r[1]]);TMTAB='genel';render();var ct=document.getElementById('ct');ct.scrollTop=ct.scrollHeight;return a};
-var __stEh=window.__selfTest;window.__selfTest=function(){var R=__stEh();try{nav('team','calisan','echo');TMTAB='genel';render();var ct=document.getElementById('ct'),eh=ct.querySelector('.eh');ct.scrollTop=ct.scrollHeight;var d=Math.abs(eh.getBoundingClientRect().top-ct.getBoundingClientRect().top),tasmaz=ct.scrollHeight<=ct.clientHeight+1,ok=tasmaz||(ct.scrollTop>0&&d<2);R.push({n:'Çalışan üst şeridi kaydırınca sabit kalır',ok:ok,m:ok?'':'scrollTop='+ct.scrollTop+' fark='+d})}catch(e){R.push({n:'Çalışan üst şeridi kaydırınca sabit kalır',ok:false,m:e.message})}return R};
 // Kayıt düzenleme kolaylığı: Veri hatası › Fazlayı düşür, düzenleme şeridi, Güncelle düğmesi; açılır liste seçenekleri koyu (ekran görüntüsü: edfix__.png)
 function __edKur(){var k='2026-11-13',yd=E[k]?JSON.stringify(E[k]):null;nav('home','gun',k);E[k]=[{k:'78.26.03.19',i:'Fazla yazılmış kayıt',d:465,st:1}];render();return function(){if(yd===null)delete E[k];else E[k]=JSON.parse(yd);EDIT=null}}
 var __srEd=window.__smokeRoutes;window.__smokeRoutes=function(){return __srEd().concat([['edfix','','']])};
@@ -298,5 +163,3 @@ t('PB: Sunucu oturumu sayfası (girişli, çevrimdışı)',function(){PB.st={gir
 t('PB: Sunucu oturumu sayfası (girişsiz)',function(){PB.st={girisli:false,url:'https://veri.orinorvane.com',varsayilanUrl:'https://veri.orinorvane.com',sifreleme:true};render();var c=document.getElementById('ct').innerHTML;return c.indexOf('Giriş yapılmadı')>=0&&c.indexOf('pbGirisGoster()')>=0});
 window.__pbTestModu=false;PB.st=bk;nav('home','gun',TODAY);return R};
 var __atPb=window.__asyncTest;window.__asyncTest=function(){return __atPb().then(function(a){return a.concat(window.__pbTest())})};
-// 0.7.25 · Kai ve Ada'nın görevleri yalnız abonelikle yapılır (API işi yapmaz, yalnız iş emri yazar)
-var __stAbz=window.__selfTest;window.__selfTest=function(){var R=__stAbz();try{var ok=abnZorunlu({kim:'kai'})&&abnZorunlu({kim:'ada'})&&!abnZorunlu({kim:'echo'})&&abnUygun({kim:'ada'});R.push({n:'Kai ve Ada görevi abonelik zorunlu',ok:ok,m:ok?'':'kural çalışmıyor'})}catch(e){R.push({n:'Kai ve Ada görevi abonelik zorunlu',ok:false,m:e.message})}return R};

@@ -3,11 +3,13 @@
 // Koyu zemine göre yazılmış kuralları tarar; renk içeren her bildirimi html.orv.orv-acik altında açık zemine uygun renkle yeniden yazar.
 //   - color: açık yazı → koyu yazı (parlaklığa göre 3 ton); renkli açık yazı → aynı renk tonunun koyusu
 //   - background / border / outline / box-shadow: beyaz yıkama → koyu yıkama; koyu düz zemin → beyaz cam; koyu gölge → hafif gölge
-// .orv-acik sınıfı yalnız ayar açıkken ve Anasayfa'dayken html'e gelir (orv-acik.js); diğer sayfalar koyu kalır.
+// .orv-acik sınıfı ayar açıkken tüm sayfalarda html'e gelir (orv-acik.js, 0.9.23).
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', 'renderer');
-const KAYNAK = ['style.css', 'orvane08.css', 'orvane08-kabuk.css', 'orv-sayfa-a.css'];
-const ONEK = 'html.orv.orv-acik';
+// 0.9.23: tüm sayfalar (cam.css eski arayüz, orv-acik.css çıktı, orv-sivi.css el yazımı hariç)
+const KAYNAK = ['style.css', 'team.css', 'orvane08.css', 'orvane08-kabuk.css', 'orv-sayfa-a.css', 'orv-sayfa-b.css', 'orv-butce.css', 'orv-butce-gorunum.css', 'orv-altin.css', 'orv-bordro.css', 'orv-fuzulev.css', 'orv-menuplan.css'];
+// Özgüllük kaynakla aynı kalır (:where), çıktı kaynaklardan sonra yüklendiği için aynı kuralı sırayla ezer; daha özgül tür/durum kuralları yine kazanır.
+const ONEK = ':where(html.orv.orv-acik)', ONEK_HTML = 'html.orv:where(.orv-acik)';
 
 function hex2rgb(h) { h = h.replace('#', ''); if (h.length == 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
 function rgb2hex(r, g, b) { return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''); }
@@ -30,16 +32,19 @@ function zeminRenk(r, g, b, a, ozellik) {
   const L = lum(r, g, b), [, s] = hsl(r, g, b);
   if (L > 0.9 && a < 1) return `rgba(20,22,28,${+(Math.min(a * 0.85, 0.2)).toFixed(3)})`; // beyaz yıkama → koyu yıkama
   if (r == 0 && g == 0 && b == 0 && a < 1) return ozellik == 'box-shadow' ? `rgba(20,22,40,${+(a * 0.3).toFixed(3)})` : `rgba(20,22,28,${+(a * 0.25).toFixed(3)})`;
-  if (L < 0.2 && s < 0.25) return a < 1 ? `rgba(255,255,255,${+(Math.max(a, 0.55)).toFixed(3)})` : '#ffffff'; // koyu düz zemin → beyaz cam
+  if (L < 0.25 && s < 0.25) return a < 1 ? `rgba(255,255,255,${+(Math.max(a, 0.55)).toFixed(3)})` : '#ffffff'; // koyu düz zemin → beyaz cam
   return null;
 }
 const RENK = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(?:,\s*[\d.]+\s*)?\)/g;
 function parca(c) { if (c[0] == '#') return [...hex2rgb(c), 1]; const n = c.match(/[\d.]+/g).map(Number); return [n[0], n[1], n[2], n[3] === undefined ? 1 : n[3]]; }
-function cevir(ozellik, deger) {
+// saf beyaz yazı çoğunlukla renkli dolgu (vurgu rengi düğme, sekme, rozet) üstündedir: korunur.
+// Aynı kuralda zemin beyaza/koyu yıkamaya çevriliyorsa (nötr yüzey) o zaman koyulaşır. Gerisini kontrast testi yakalar.
+function safBeyaz(c) { const p = parca(c); return p[0] == 255 && p[1] == 255 && p[2] == 255 && p[3] == 1; }
+function cevir(ozellik, deger, notrZemin) {
   let degisti = false;
   const yeni = deger.replace(RENK, c => {
     const [r, g, b, a] = parca(c); let y = null;
-    if (ozellik == 'color' || ozellik == 'fill' && a == 1) y = yaziRenk(r, g, b);
+    if (ozellik == 'color' || ozellik == 'fill' && a == 1) y = (safBeyaz(c) && !notrZemin) ? null : yaziRenk(r, g, b);
     else if (/^(background|background-color|border|border-color|border-top|border-bottom|border-left|border-right|border-top-color|border-bottom-color|outline|box-shadow|stroke)$/.test(ozellik)) y = zeminRenk(r, g, b, a, ozellik);
     if (y) { degisti = true; return y; } return c;
   });
@@ -51,7 +56,7 @@ function onekle(sec) {
     if (/^html\.(cam|light)|html\.cam-/.test(s)) return null; // eski cam arayüzün kuralları: dokunma
     if (/^@|^from$|^to$|^\d+%$/.test(s)) return null;
     if (/^:root/.test(s)) return null;
-    if (/^html\.orv/.test(s)) return s.replace(/^html\.orv/, ONEK);
+    if (/^html\.orv/.test(s)) return s.replace(/^html\.orv/, ONEK_HTML);
     if (/^html\b/.test(s)) return null;
     return ONEK + ' ' + s;
   }).filter(Boolean).join(',');
@@ -80,12 +85,14 @@ for (const f of KAYNAK) {
   cikti += '\n/* ---- ' + f + ' ---- */\n';
   for (const k of kurallar(css)) {
     const sec = onekle(k.sec); if (!sec) continue;
-    const bild = [];
-    k.govde.split(/;(?![^(]*\))/).forEach(d => {
-      const i = d.indexOf(':'); if (i < 0) return;
-      const oz = d.slice(0, i).trim().toLowerCase(), dg = d.slice(i + 1).trim();
-      const y = cevir(oz, dg); if (y) bild.push(oz + ':' + y);
-    });
+    const bild = [], parcalar = k.govde.split(/;(?![^(]*\))/).map(d => { const i = d.indexOf(':'); return i < 0 ? null : [d.slice(0, i).trim().toLowerCase(), d.slice(i + 1).trim()]; }).filter(Boolean);
+    // renkli dolgu: kuraldaki zemin vurgu rengi / degrade / doygun renk ise saf beyaz yazı korunur; yoksa (zemin yok ya da nötr) koyulaşır
+    const zem = parcalar.find(x => x[0] == 'background' || x[0] == 'background-color');
+    const renkli = !!zem && (/var\(--(acc|fill)|gradient/.test(zem[1]) || (zem[1].match(RENK) || []).some(c => { const [r, g, b, a] = parca(c); return a >= 0.6 && hsl(r, g, b)[1] > 0.3; }));
+    const notr = !renkli;
+    parcalar.forEach(([oz, dg]) => { const y = cevir(oz, dg, notr); if (y) bild.push(oz + ':' + y);
+      // renkli dolgulu kuralın beyaz yazısı da önekle yeniden yazılır: genel kuralın koyulaştırması (daha özgül) onu ezmesin
+      else if (renkli && oz == 'color' && (dg.match(RENK) || []).some(safBeyaz)) bild.push(oz + ':' + dg); });
     if (!bild.length) continue;
     const kural = sec + '{' + bild.join(';') + '}';
     cikti += (k.medya ? k.medya + '{' + kural + '}' : kural) + '\n'; sayi++;

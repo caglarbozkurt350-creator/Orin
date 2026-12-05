@@ -90,7 +90,7 @@
 .gg-ip .gg-sk{color:var(--yazi3);font-size:11px;display:block}
 @keyframes ggIp{from{opacity:0;transform:scale(.85)}}
 /* Ay sonu raporu */
-.gg-mavi{font-size:11px;font-weight:700;color:#fff;background:#3b82f6;border-radius:999px;padding:3px 10px}
+.gg-mavi{font-size:11px;font-weight:700;color:#fff;background:#2563eb;border-radius:999px;padding:3px 10px}
 .gg-kdt{color:#ffd27a!important;font-variant-numeric:tabular-nums}
 .gg-dip{margin-top:auto}.gg-adet{font-size:18px}
 /* Detaylar */

@@ -10,9 +10,9 @@ var FT={mesgul:false,DUR:{calisiyor:'Hazırlanıyor · Claude son düzenlemelere
 FT.st=function(){S.fikirTasarim=S.fikirTasarim||{olay:[]};S.fikirTasarim.olay=S.fikirTasarim.olay||[];return S.fikirTasarim};
 FT.yenile=function(){if(typeof area!='undefined'&&area=='orv'&&typeof pg!='undefined'&&pg=='anasayfa'&&typeof ORV!='undefined')ORV.yenile();if(typeof bulutTick=='function'&&!INFO.smoke)bulutTick()};
 FT.kaydet=function(v){var s=FT.st();s.son=Object.assign({ts:Date.now()},v||{});save();FT.yenile();return s.son};
-// Düğme: yapay zekâ açıksa Claude Code çalışır; kapalıysa yalnız prompt hazırlanır ve panoya kopyalanır
+// Telefondan gelen istek: prompt hazırlanır (masaüstünde panoya kopyalanır)
 FT.baslat=function(kaynak){if(FT.mesgul||!API||!API.fikirTasarim)return Promise.resolve(null);kaynak=kaynak||'masaustu';
- if(typeof yzKapali=='function'&&yzKapali())return FT.hazirla(kaynak);
+ return FT.hazirla(kaynak); // 0.9.23: yapay zekâ çalışanları kaldırıldı; istek yalnız istem hazırlar (Claude kendiliğinden çalışmaz)
  FT.mesgul=true;FT.kaydet({durum:'calisiyor',kaynak:kaynak});if(!INFO.smoke)toast('Geliştirme fikirleri hazırlanıyor (Claude Code, ~15–30 dk)');
  return API.fikirTasarim.baslat({kaynak:kaynak}).then(function(r){var v=r.ok?r.v:{durum:'hata',hata:r.err};
   FT.kaydet({durum:v.durum,kaynak:kaynak,ad:v.ad,link:v.link||'',hata:v.hata||'',fikirler:(v.fikirler||[]).map(function(f){return{baslik:f.baslik,aciklama:f.aciklama}}),metin:String(v.metin||'').slice(0,1500)});
@@ -21,9 +21,10 @@ FT.baslat=function(kaynak){if(FT.mesgul||!API||!API.fikirTasarim)return Promise.
 // 0.9.19: Anasayfa düğmesi Claude Code masaüstünde Orvane ana sekmesini açar; istem panoya kopyalanır (eski Claude CLI akışı FT.baslat telefonda sürer)
 FT.anaSekme=function(){if(!API||!API.fikirTasarim||!API.fikirTasarim.anaSekme){toast('Yalnız masaüstü uygulamasında');return Promise.resolve(null)}
  return API.fikirTasarim.anaSekme().then(function(r){toast(r.ok?'Ana sekme açıldı, istem panoda: yapıştırıp gönder':'Ana sekme açılamadı: '+r.err);return r.ok?r.v:null})};
-FT.anaAyar=function(v){if(!API||!API.abonelik)return Promise.resolve(null);return API.abonelik.ayar({anaSekme:String(v||'').trim()}).then(function(r){if(r.ok){ABN.st=r.v;toast('Ana sekme bağlantısı kaydedildi')}else toast(r.err);if(typeof yenile=='function')yenile();return r.ok?r.v:null})};
+FT.anaSt=null;FT.anaYukle=function(){if(!API||!API.abonelik||FT._ay)return;FT._ay=1;API.abonelik.status().then(function(r){if(r&&r.ok){FT.anaSt=r.v;if(typeof area!='undefined'&&area=='orv'&&pg=='ayarlar'&&typeof ORV!='undefined')ORV.yenile()}},function(){})};
+FT.anaAyar=function(v){if(!API||!API.abonelik)return Promise.resolve(null);return API.abonelik.ayar({anaSekme:String(v||'').trim()}).then(function(r){if(r.ok){FT.anaSt=r.v;toast('Ana sekme bağlantısı kaydedildi')}else toast(r.err);if(typeof yenile=='function')yenile();return r.ok?r.v:null})};
 FT.hazirla=function(kaynak){return API.fikirTasarim.hazirla({kaynak:kaynak}).then(function(r){if(!r.ok){FT.kaydet({durum:'hata',kaynak:kaynak,hata:r.err});return null}
- FT.kaydet({durum:'istem',kaynak:kaynak,ad:r.v.ad,hata:'Yapay zekâ kapalı: prompt yazıldı (Belgeler\\Orin\\Giden). Kopyalayıp Claude’a yapıştır.'});if(kaynak=='masaustu')FT.kopyala();return r.v})};
+ FT.kaydet({durum:'istem',kaynak:kaynak,ad:r.v.ad,hata:'Prompt yazıldı (Belgeler\\Orin\\Giden). Kopyalayıp Claude’a yapıştır.'});if(kaynak=='masaustu')FT.kopyala();return r.v})};
 FT.kopyala=function(){var s=FT.st().son;if(!s||!s.ad)return Promise.resolve(false);return API.fikirTasarim.kopyala(s.ad).then(function(r){if(!INFO.smoke)toast(r.ok?'Prompt panoya kopyalandı; açılan Claude sohbetine yapıştır':'Kopyalanamadı: '+r.err);return r.ok})};
 FT.ac=function(){var s=FT.st().son;if(s&&s.link&&/^https:\/\/claude\.ai\//.test(s.link))API.external(s.link)};
 // Anasayfa şeridi (kart sayısını değiştirmez: oa-card sınıfı kullanılmaz)

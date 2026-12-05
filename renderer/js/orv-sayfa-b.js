@@ -1,7 +1,7 @@
-// Orvane 0.8.0 · Aşama 4B: Görevler (Görevler, Onaylar, Görseller), İş Günleri (Özet, Günlük, Projeler), İzinler
+// Orvane 0.8.0 · Aşama 4B: Görseller, İş Günleri (Özet, Günlük, Projeler), İzinler (0.9.23: Görevler ve Onaylar kaldırıldı)
 // Tasarım: Program kurulum\Tasarim\Main.dc.html (pGr, pIs, pIz). Sayfalar ORV.sayfa(...) ile kaydolur. Ortak yardımcılar OA.* (orv-sayfa-a.js).
 // ESKİ işlevler korunur: iş günü kaydı (add/fillDay/fixOver/setT/Sheets yazma/şablonlar) Günlük sayfasına gömülü P.gun() ile çalışır;
-// onaylar.js, görseller (P.gorsel/gv), proje sayfası (P.proje), izin planları (applyPlan/cyc) mevcut işlevlerle kullanılır.
+// görseller (P.gorsel/gv), proje sayfası (P.proje), izin planları (applyPlan/cyc) mevcut işlevlerle kullanılır.
 // Kalıcı durum S.orvB (ok: okundu işaretleri, bil: uygulama bildirimleri). Ayar anahtarları S.orvTema vb. orvane08.js'te.
 var OB=window.OB||{};
 (function(){
@@ -16,7 +16,6 @@ OB.kutu=function(h){return '<div class="ob-eski">'+h+'</div>'};
 OB.ymd=function(k){var d=pk(k);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 OB.keyOf=function(v){var a=String(v||'').split('-');return a.length==3?mk(+a[0],+a[1],+a[2]):null};
 OB.tarihTR=function(k){var d=pk(k);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()};
-function kim(id){return (typeof tm=='function'&&tm(id))||{ad:id,gorev:''}}
 function yenile(){if(typeof ORV!='undefined')ORV.yenile()}
 OB.yenile=yenile;
 function sekmeIc(liste,aktif,fn){return OA.sekmeler(liste,aktif,fn)}
@@ -24,40 +23,9 @@ function ustAlt(h,alt,sag){return OA.baslik(h,alt,sag)}
 function toastKisa(m){if(typeof toast=='function')toast(m)}
 
 // ========================================================================
-// GÖREVLER
+// GÖRSELLER
 // ========================================================================
-var GSEK=[['ekip','Ekip'],['hiyerarsi','Hiyerarşi'],['gorevler','Görevler'],['onaylar','Onaylar']];
 var ISEK=[['gunluk','Günlük'],['ozet','Özet'],['projeler','Projeler'],['gorseller','Görseller'],['izinler','İzinler']];
-OB.gGit=function(id){ORV.git(id)};
-function gorevSon(g){var s=String(g.son||'');if(!s)return null;var t=typeof hfrSon=='function'?hfrSon(g):Date.parse(s);return t&&!isNaN(t)?t:null}
-OB.gorevSut=function(){var G=TMS().gorev.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}),r={bek:[],sur:[],plan:[],bit:[]},now=Date.now();
- G.forEach(function(g){if(g.durum=='bitti')r.bit.push(g);else if(g.durum=='calisiyor')r.sur.push(g);else{var s=gorevSon(g);if(s&&s>now)r.plan.push(g);else r.bek.push(g)}});
- return r};
-OB.gKart=function(g,bitti){var c=kim(g.kim),dg=g.yol=='dogrudan',et=dg?'<span class="ob-et d">Doğrudan</span>':'<span class="ob-et o">Orin üzerinden</span>',s=gorevSon(g);
- return '<div class="ob-kc" data-g="'+esc(g.id)+'"><div class="ob-r">'+OA.imgAv(g.kim,'oa-av','width:32px;height:32px')+'<span class="ob-ad"><b>'+esc(c.ad)+'</b><span class="oa-sub">'+esc(c.gorev||'')+'</span></span>'+et+'</div>'+
- '<p>'+esc(String(g.metin||g.baslik||'').slice(0,180))+'</p><div class="ob-satir"><span class="oa-sub">'+esc(typeof tmTime=='function'?tmTime(g.ts):'')+(s?' · son '+esc(typeof tmSon=='function'?tmSon(g.son):g.son):'')+(g.onc=='acil'?' · acil':'')+'</span>'+
- '<span class="sag">'+(bitti?'<button type="button" class="oa-ib" style="width:34px;height:34px" aria-label="Geri aç" onclick="tmTaskTog(\''+jq(g.id)+'\')">'+ORV.svg('yenile',16,2.2)+'</button>':'<button type="button" class="oa-btn sm" onclick="tmTaskTog(\''+jq(g.id)+'\')">Bitti</button>')+
- '<button type="button" class="oa-ib" style="width:34px;height:34px" aria-label="Görevi sil" onclick="tmTaskDel(\''+jq(g.id)+'\')">'+ORV.svg('cop',16,2.1)+'</button></span></div>'+(g.sonuc?'<details><summary class="oa-sub" style="cursor:pointer">Sonuç</summary><div style="font-size:12.5px;line-height:17px;margin-top:4px;overflow-wrap:anywhere">'+esc(String(g.sonuc).slice(0,600))+'</div></details>':'')+'</div>'};
-OB.zKart=function(j){var c=kim(j.kim);return '<div class="ob-kc"><div class="ob-r">'+OA.imgAv(j.kim,'oa-av','width:32px;height:32px')+'<span class="ob-ad"><b>'+esc(j.ad)+'</b><span class="oa-sub">'+esc(c.ad)+'</span></span><span class="ob-et g">Tekrarlı</span></div><div class="ob-satir"><span class="oa-sub">'+esc(OB.zTekrarMetin(j))+' · '+esc(j.saat)+(j.durum=='beklet'?' · bekletildi':'')+'</span></div></div>'};
-OB.gSutun=function(ad,renk,L,gec,bos,ek){var lim=10,h=L.slice(0,lim).map(function(g){return OB.gKart(g)}).join('')+(ek||'');
- return '<section class="oa-card ob-kcol" style="animation-delay:'+gec+'s"><div class="oa-hd"><span class="ob-sw" style="background:'+renk+';width:10px;height:10px"></span><span class="oa-tl">'+ad+'</span>'+OA.kp(String(L.length+(ek?(OB.zIsler().length):0)),'n')+'</div>'+(h||OA.bos('gorev',bos,'',120))+(L.length>lim?'<span class="oa-sub">+ '+(L.length-lim)+' görev daha</span>':'')+'</section>'};
-OB.gorevler=function(){var r=OB.gorevSut(),zj=OB.zIsler().filter(function(j){return j.durum=='aktif'}).map(OB.zKart).join(''),
- sag='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+sekmeIc(GSEK,'gorevler','OB.gGit')+'<button type="button" class="oa-btn" onclick="OB.gYeni()">+ Yeni görev</button></div>',
- top=ustAlt('Görevler','Görevler normalde Orin üzerinden dağıtılır; basit işler doğrudan ilgili çalışana gider',sag);
- var bit=r.bit.slice(0,8);
- return '<div class="ob-pg" id="obGorev">'+top+'<div class="ob-kan">'+OB.gSutun('Bekliyor','#f5a524',r.bek,0,'Bekleyen görev yok')+OB.gSutun('Sürüyor','#38d6f0',r.sur,.06,'Şu an çalışan görev yok')+OB.gSutun('Tekrarlı / Planlı','#3ecf5a',r.plan,.12,'Planlı görev yok',zj)+'</div>'+
- OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#7cf096,#16a34a)','tik'),'Tamamlananlar',OA.kp(String(r.bit.length),'g')),bit.length?'<div class="ob-kan">'+bit.map(function(g){return OB.gKart(g,true)}).join('')+'</div>':OA.bos('gorev','Henüz biten görev yok','',100),.18)+(OB.pbGorevKart?OB.pbGorevKart():'')+'</div>'};
-OB.gYeni=function(){var ls=(typeof tmAll=='function'?tmAll():[]).filter(function(c){return !c.sil});
- OA.dlg('<div class="oa-form"><b style="font-size:16px">Yeni görev</b><label class="oa-zl">Çalışan<select id="obGk" class="oa-in" aria-label="Çalışan">'+ls.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.ad)+(c.gorev?' · '+esc(c.gorev):'')+'</option>'}).join('')+'</select></label><label class="oa-zl">Görev<textarea id="obGm" class="oa-ta" style="border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px" placeholder="Görevi yaz…" aria-label="Görev metni"></textarea></label><label class="oa-zl">Öncelik<select id="obGo" class="oa-in" aria-label="Öncelik"><option value="normal">Normal</option><option value="acil">Acil</option></select></label><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="OB.gKaydet()">Gönder</button></div></div>')};
-OB.gKaydet=function(){var k=(document.getElementById('obGk')||{}).value,m=((document.getElementById('obGm')||{}).value||'').trim(),o=(document.getElementById('obGo')||{}).value||'normal';if(!k||!m){toastKisa('Görevi yaz');return false}
- tmTaskNew(k,m,o,'',k!='orin');OA.dlgKapat();toastKisa('Görev '+kim(k).ad+'’ya gönderildi');yenile();return true};
-
-// ---- Onaylar: mevcut onaylar.js işlevleri (onayPage, onaySb, onayla/reddet) korunur ----
-(function(){if(typeof onayAcik=='function'){var _oa=onayAcik;onayAcik=function(){return _oa()||(area=='orv'&&pg=='onaylar')}}})();
-OB.onaylar=function(){var sag='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+sekmeIc(GSEK,'onaylar','OB.gGit')+'</div>';
- var n=typeof onaySay=='function'?onaySay():0;
- return '<div class="ob-pg">'+ustAlt('Onaylar',n?n+' onay senin kararını bekliyor':'Bekleyen onay yok · Nika ve Orin’den gelenler burada toplanır',sag)+OA.kart('',OB.kutu(typeof onayPage=='function'?OB.eski(onayPage):''),0)+'</div>'};
-
 // ---- Görseller: yerel klasör (Ayarlar), proje koduna göre eşleme, kodla arama ----
 OB.gq='';
 // 0.9.3: klasör ayarlanmadıysa varsayılan Belgeler\Orin\Görseller\Biten Projeler
@@ -80,8 +48,6 @@ OB.gorseller=function(){var sag='<div style="display:flex;gap:10px;align-items:c
   (L.length?'<div class="ob-gor">'+L.map(function(p){var im=imgsFor(p[0]);return '<button type="button" class="ob-gt" onclick="ORV.git0(\'gorseller\',\''+jq(p[0])+'\')"><span class="ob-gi">'+(im.length?'<img src="'+esc(im[0].url)+'" loading="lazy" alt="">':ORV.svg('resim',26,1.6))+'</span><span style="font-size:13px;font-weight:600">'+esc(p[0])+(im.length?' <span class="oa-sub">· '+im.length+'</span>':'')+'</span><span class="oa-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p[1])+'</span></button>'}).join('')+'</div>':(q?OA.bos('ara','Eşleşen proje yok','Kodu kontrol et',120):'<span class="oa-sub">Adı proje koduyla başlayan görsel yok; klasördeki tüm görseller aşağıda.</span>')),0)+OB.gTumKart(q)+'</div>'};
 function trl(s){return String(s==null?'':s).toLocaleLowerCase('tr')}
 OB.trl=trl;
-ORV.sayfa('gorevler',{ciz:OB.gorevler,baslik:'Ekip › Görevler'});
-ORV.sayfa('onaylar',{ciz:OB.onaylar,baslik:'Ekip › Onaylar',sb:function(){return typeof onaySb=='function'?onaySb():''}});
 ORV.sayfa('gorseller',{ciz:OB.gorseller,baslik:'İş Günleri › Görseller',sonra:function(){OB.gYukle()}});
 
 // ========================================================================
@@ -141,7 +107,7 @@ OB.ozet=function(){var V=OB.ozetVeri(OB.hf),kf=OB.kf,tk=kf.t||OB.ymd(TODAY),son=
  var ayAd=AY[pk(V.g[3]).getMonth()];
  var stats='<div class="oa-grid2" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+stat(ayAd+' toplam',OA.sayi(V.ayT)+' <span class="oa-sub" style="font-weight:500">dk</span>','',.12)+stat('Kayıtlı gün',V.ayK+' <span class="oa-sub" style="font-weight:500">/ '+V.ayI+'</span>','',.16)+stat('Eksik gün',String(V.ayE),V.ayE?'#fca5a5':'',.2)+stat('Fazla mesai','Askıda','#f7bd55',.24,'10 Kas’tan beri')+'</div>';
  return '<div class="ob-pg" id="obOzet">'+ISsekme('ozet')+'<div class="oa-grid21">'+OA.kart('',haftaK,0)+OA.kart('',form,.08)+'</div>'+stats+'<div class="oa-grid2">'+OA.kart('',OB.takvimKart(),.14)+OA.kart('',OB.kuralKart(),.18)+'</div></div>'};
-function ISsekme(a){return ustAlt('İş Günleri','Kaynak: İş Günü Raporu · Echo Pzt–Cum 18:20’de kontrol eder',sekmeIc(ISEK,a,'OB.isGit'))}
+function ISsekme(a){return ustAlt('İş Günleri','Kaynak: İş Günü Raporu · Pzt–Cum 18:20’de kontrol edilir',sekmeIc(ISEK,a,'OB.isGit'))}
 OB.isGit=function(id){ORV.git(id)};
 OB.gunAc=function(k){sel=k;ORV.git('gunluk',k)};
 OB.takvimKart=function(){var m=pk(OB.haftaGunler(OB.hf)[3]),y=m.getFullYear(),ay=m.getMonth(),dim=new Date(y,ay+1,0).getDate(),off=(new Date(y,ay,1).getDay()+6)%7,h='<div class="oa-hd">'+OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','takvim')+'<span class="oa-tl">'+AY[ay]+' '+y+'</span><button type="button" class="oa-btn ghost sm" onclick="nav(\'cal\',\'takvim\',\'\')">Ay / hafta takvimi · ay sonu özeti ›</button></div><div class="ob-takv">';

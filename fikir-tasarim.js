@@ -24,13 +24,13 @@ function gitLog(kay) {
     (e, out) => res(e ? '' : String(out).trim())));
 }
 
-// Kaynak klasörden bağlam: sürüm, son sürüm notları, git geçmişi, fikirler, onaylananlar, tema, çalışan adları (tasarımda yasak)
+// Kaynak klasörden bağlam: sürüm, son sürüm notları, git geçmişi, fikirler, onaylananlar, tema
 async function baglam(kay) {
   const pk = json(path.join(kay, 'package.json')) || {}, dir = path.join(kay, 'surum-notlari');
   let notlar = [];
   try { notlar = fs.readdirSync(dir).filter(f => /^\d+\.\d+\.\d+\.md$/.test(f)).map(f => f.slice(0, -3)).sort(semver).slice(-8).reverse(); } catch (e) {}
   const fk = json(path.join(kay, 'fikirler.json')) || { fikirler: [] }, on = json(path.join(kay, 'tasarim', 'onaylanan-fikirler.json')) || { fikirler: [] };
-  const tema = json(path.join(kay, 'tasarim', 'tema.json')) || {}, cl = json(path.join(kay, 'calisanlar.json')) || { calisanlar: [] };
+  const tema = json(path.join(kay, 'tasarim', 'tema.json')) || {};
   return {
     surum: pk.version || '?',
     notlar: notlar.map(v => ({ v, metin: kisalt(oku(path.join(dir, v + '.md')), 1600) })),
@@ -38,8 +38,7 @@ async function baglam(kay) {
     onerilen: (fk.fikirler || []).map(f => f.baslik).filter(Boolean),
     onaylanan: (on.fikirler || []).map(f => f.baslik + (f.aciklama ? ' — ' + f.aciklama : '')).filter(Boolean),
     reddedilen: (on.reddedilen || []).map(f => f.baslik + (f.aciklama ? ' — ' + f.aciklama : '')).filter(Boolean),
-    temalar: Object.keys(tema.temalar || {}).map(k => tema.temalar[k].ad + ' ' + tema.temalar[k].acc).join(', '),
-    adlar: (cl.calisanlar || []).map(c => c.ad).filter(Boolean)
+    temalar: Object.keys(tema.temalar || {}).map(k => tema.temalar[k].ad + ' ' + tema.temalar[k].acc).join(', ')
   };
 }
 
@@ -60,7 +59,7 @@ function istem(b, o) {
     '   - Masaüstü ekranları 1440 genişlikte sayfa (expand fill), telefon ekranları 390×844. En az bir telefon ekranı olsun.\n' +
     '   - Tasarımı bitirdikten sonra kontrol, ekran görüntüsü ya da tarayıcı açma YOK.\n\n' +
     '## Tasarım kuralları\n' +
-    '- **Tasarımlarda ekip YOK:** çalışan adları (' + (b.adlar.length ? b.adlar.join(', ') : 'Orin, Orla, Echo, Otto…') + '), çalışan avatarları, “Ekip” menüsü ve onay kartları görünmez. Kartlar konuyla adlanır: “Sabah brifingi”, “Yaklaşanlar”, “Kalan ödemeler”.\n' +
+    '- **Tasarımlarda ekip YOK:** yapay zekâ çalışanı adları, çalışan avatarları, “Ekip” menüsü ve onay kartları görünmez. Kartlar konuyla adlanır: “Sabah brifingi”, “Yaklaşanlar”, “Kalan ödemeler”.\n' +
     '- Orvane’nin görünümü: koyu zemin #19191b, metin #f2f2f3 / #a9a9b0, cam kart rgba(255,255,255,.06) + kenar rgba(255,255,255,.10), kart yarıçapı 22px, düğme 22px (hap), ' +
     'vurgu turuncu #ff5b37 / #ffb020' + (b.temalar ? ' (öteki temalar: ' + b.temalar + ')' : '') + ', durum yeşil #3ecf5a, uyarı #f5a524. Yazı: Inter (gövde), Space Grotesk (başlık ve rakam).\n' +
     '- Türkçe metin; gerçek kişisel veri yok: tutarlar ve saatler örnek, ekranda “Tutarlar örnektir.” notu.\n' +

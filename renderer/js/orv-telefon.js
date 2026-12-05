@@ -69,8 +69,7 @@ OT9.aileOlay=function(e,v,a){var t=e.tur,bul=function(L){return L.filter(functio
  if(t=='market_tik'){var m=bul(a.market);if(!m)return true;m.al=!!v.al;return ok()}
  if(t=='market_temizle'){a.market=a.market.filter(function(x){return !x.al});return ok()}
  if(t=='oneri_ekle'){var oa=String(v.ad||'').trim().slice(0,80);if(!v.id||!oa||bul(a.oneri))return true;a.oneri.push({id:v.id,ad:oa,fiyat:String(v.fiyat||'').slice(0,30),alt:String(v.alt||'').slice(0,200),otto:'',karar:'bekliyor',ts:e.ts||Date.now()});return ok()}
- if(t=='oneri_karar'){var o=bul(a.oneri);if(!o||!OT9.KARAR[v.karar])return true;o.karar=v.karar;o.kts=e.ts||Date.now();
-  try{if(v.karar!='bekliyor')tmPush('nerya',{r:'sys',t:'Çağlar kararı (telefon): '+({onay:'Onayladı',ertele:'Erteledi',red:'Reddetti'})[v.karar]+' · '+o.ad})}catch(x){}return ok()}
+ if(t=='oneri_karar'){var o=bul(a.oneri);if(!o||!OT9.KARAR[v.karar])return true;o.karar=v.karar;o.kts=e.ts||Date.now();return ok()}
  if(t=='ev_ekle'){var ea=String(v.ad||'').trim().slice(0,80);if(!v.id||!ea||bul(a.ev))return true;a.ev.push({id:v.id,ad:ea,kim:['Ortak','Çağlar','Kübra'].indexOf(v.kim)>=0?v.kim:'Ortak',bitti:false});return ok()}
  if(t=='ev_tik'){var ev=bul(a.ev);if(!ev)return true;ev.bitti=!!v.bitti;return ok()}
  if(t=='ev_temizle'){a.ev=a.ev.filter(function(x){return !x.bitti});return ok()}

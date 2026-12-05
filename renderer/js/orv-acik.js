@@ -1,6 +1,5 @@
 // Orvane 0.9.22 · Açık sıvı cam (deneysel)
-// Ayar: S.orvAcik (true/false, varsayılan kapalı; masaüstüne özgü). Açıkken yalnız Anasayfa'da html'e .orv-acik gelir;
-// diğer sayfalar henüz koyu zemine göre yazıldığı için koyu kalır. Stiller: orv-acik.css (üretilmiş) + orv-sivi.css (el yazımı).
+// Ayar: S.orvAcik (true/false, varsayılan kapalı; masaüstüne özgü). 0.9.23'ten beri açıkken tüm sayfalarda html'e .orv-acik gelir. Stiller: orv-acik.css (üretilmiş) + orv-sivi.css (el yazımı).
 // Satır içi yazılmış açık renkler (style="color:#d2d2d7" gibi) ve grafik yazıları burada koyulaştırılır; sayfa yeniden çizilince eski haline döner.
 (function(){
  var ORV=window.ORV;
@@ -12,12 +11,21 @@
  ORV.acikYazi=function(c){var p=rgbOku(c);if(!p||p[3]<0.5)return null;var x=hsl(p[0],p[1],p[2]);
   if(x[1]>0.28&&x[2]>0.45)return 'hsl('+Math.round(x[0]*360)+','+Math.round(Math.min(1,x[1])*100)+'%,26%)';
   var L=lum(p[0],p[1],p[2]);if(L>0.85)return '#14161c';if(L>0.62)return '#2b2e37';if(L>0.42)return '#454955';return null};
- ORV.acikMi=function(){return !!(typeof S!='undefined'&&S&&S.orvAcik)&&ORV.aktif&&ORV.aktif()=='anasayfa'};
+ ORV.acikMi=function(){return !!(typeof S!='undefined'&&S&&S.orvAcik)}; // 0.9.23: tüm sayfalar
  // satır içi renkler: yalnız yazı rengi ve SVG yazıları (renkli zemin üstündeki beyaz yazıya dokunulmaz).
  // Eski değer data-acik-c'de saklanır; açık mod kalkınca geri yazılır (menü gibi yeniden çizilmeyen yerler için).
+ function renkliZemin(e){var b=e.style.background||'',bc=e.style.backgroundColor;if(/gradient/.test(b))return true;var p=rgbOku(bc);if(!p||p[3]<0.6)return false;return hsl(p[0],p[1],p[2])[1]>0.3}
  var KORU='.oa-ico,.orv-sq:not(.duz),.oa-btn,.oa-tab.on,.oa-chip.on,.orv-mono,.oa-mono';
  function satirIci(kok){if(!kok)return;
-  [].forEach.call(kok.querySelectorAll('[style*="color"]'),function(e){if(e.hasAttribute('data-acik-c'))return;var c=e.style.color;if(!c||e.closest(KORU))return;var y=ORV.acikYazi(c);if(y){e.setAttribute('data-acik-c',c);e.style.color=y}});
+  // satır içi renkli zemin (takvim hücresi, rozet): yazısı CSS'te koyulaştıysa beyaza döner
+  [].forEach.call(kok.querySelectorAll('[style*="background"]'),function(e){if(e.hasAttribute('data-acik-c')||e.closest(KORU)||!renkliZemin(e))return;var c=getComputedStyle(e).color,p=rgbOku(c);if(p&&lum(p[0],p[1],p[2])<0.5){e.setAttribute('data-acik-c',e.style.color||'');e.style.color='#fff'}});
+  // satır içi zemin: koyu nötr düz renk → beyaz cam, beyaz yıkama → koyu yıkama (önce zemin, sonra yazı: saf beyaz yazı renkli zeminde korunur)
+  [].forEach.call(kok.querySelectorAll('[style*="background"]'),function(e){if(e.hasAttribute('data-acik-b')||e.closest(KORU))return;var c=e.style.backgroundColor,p=rgbOku(c);if(!p)return;var x=hsl(p[0],p[1],p[2]),L=lum(p[0],p[1],p[2]),y=null;
+   if(L>0.9&&p[3]<1)y='rgba(20,22,28,'+Math.min(p[3]*0.85,0.2).toFixed(3)+')';else if(L<0.25&&x[1]<0.25)y=p[3]<1?'rgba(255,255,255,'+Math.max(p[3],0.55).toFixed(3)+')':'#ffffff';
+   if(y){e.setAttribute('data-acik-b',c);e.style.backgroundColor=y}});
+  [].forEach.call(kok.querySelectorAll('[style*="color"]'),function(e){if(e.hasAttribute('data-acik-c'))return;var c=e.style.color;if(!c||e.closest(KORU))return;var p=rgbOku(c);
+   if(p&&p[0]==255&&p[1]==255&&p[2]==255&&p[3]==1&&renkliZemin(e))return; // renkli zemindeki saf beyaz yazı kalır
+   var y=ORV.acikYazi(c);if(y){e.setAttribute('data-acik-c',c);e.style.color=y}});
   // SVG çizgileri: beyaz yarı saydam iz/ızgara → koyu yarı saydam; açık düz çizgi (ibre) → koyu
   [].forEach.call(kok.querySelectorAll('svg [stroke]'),function(e){if(e.hasAttribute('data-acik-s')||e.closest(KORU))return;var c=e.getAttribute('stroke'),p=c&&c.indexOf('url(')<0&&c!='none'?c:null;if(!p)return;var m=p.match(/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\)/),y=null;
    if(m)y='rgba(20,22,28,'+Math.min(1,parseFloat(m[1])*1.1).toFixed(3)+')';else{var z=ORV.acikYazi(p);if(z&&/^#(f|e)/i.test(p))y=z}
@@ -25,6 +33,7 @@
   [].forEach.call(kok.querySelectorAll('svg text,svg tspan'),function(e){if(e.hasAttribute('data-acik-f'))return;var f=e.getAttribute('fill');if(f&&f!='none'&&f.indexOf('url(')<0){var y=ORV.acikYazi(f);if(y){e.setAttribute('data-acik-f',f);e.setAttribute('fill',y)}}})}
  function geriAl(){[].forEach.call(document.querySelectorAll('[data-acik-c]'),function(e){e.style.color=e.getAttribute('data-acik-c');e.removeAttribute('data-acik-c')});
   [].forEach.call(document.querySelectorAll('[data-acik-f]'),function(e){e.setAttribute('fill',e.getAttribute('data-acik-f'));e.removeAttribute('data-acik-f')});
+  [].forEach.call(document.querySelectorAll('[data-acik-b]'),function(e){e.style.backgroundColor=e.getAttribute('data-acik-b');e.removeAttribute('data-acik-b')});
   [].forEach.call(document.querySelectorAll('[data-acik-s]'),function(e){e.setAttribute('stroke',e.getAttribute('data-acik-s'));e.removeAttribute('data-acik-s')})}
  ORV.acikUygula=function(){var h=document.documentElement,on=ORV.acikMi();h.classList.toggle('orv-acik',on);
   if(on){satirIci(document.getElementById('ct'));satirIci(document.getElementById('orvNav'));satirIci(document.querySelector('.mb'))}else geriAl();return on};

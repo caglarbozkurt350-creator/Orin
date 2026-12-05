@@ -16,7 +16,7 @@ window.__yanMenuTest=function(){var R=[],t=function(n,ok,m){R.push({n:n,ok:!!ok,
     if(a2.right>window.innerWidth)bad.push(ad+': açılan menü pencereden taşıyor');
     if(document.documentElement.classList.contains('orv-acik-sabit'))bad.push(ad+': sabit açık sınıfı');
     ORV.mod('dock')})})});
-   t('Yan menü yerleşimi ('+w+' px, 6 tema, koyu/açık, cam): dar menü içerikle çakışmaz, açılınca içerik kaymaz',bad.length==0,bad.slice(0,6).join(' ; '))})});
+   t('Yan menü yerleşimi ('+w+' px, 10 tema, koyu/açık, cam): dar menü içerikle çakışmaz, açılınca içerik kaymaz',bad.length==0,bad.slice(0,6).join(' ; '))})});
  return p.then(null,function(e){t('Yan menü yerleşim testi',false,e&&e.stack||e)}).then(function(){
   S.orvTema=y.tema;S.theme=y.th;applyTheme();camSet(y.cam);ORV.tema(ORV.temaAl(),true);ORV.mod('dock');return api.smoke.boyut(w0,h0)}).then(function(){return R},function(){return R})};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){return window.__yanMenuTest().then(function(y){return x.concat(y)},function(e){return x.concat([{n:'Yan menü yerleşim testi çöktü',ok:false,m:String(e)}])})})}})();

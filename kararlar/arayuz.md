@@ -6,3 +6,4 @@
 - Ailem sekmelerinde çalışan adı yok: Bütçe, Aylık Bütçe, Altın Hesabım, FuzulEv, Sağlık, İlaç Planı, Menü & Market, Satın Alma, Ev İşleri.
 - Animasyonlar "Hareketi azalt" ayarına uyar.
 - Değişim gösterimi: ▲ / ▼; yeşil lehine, kırmızı aleyhine (kesintide artış kırmızı).
+- 0.9.21: 4 sıvı cam paleti (Lime Soda, Ultraviolet, Solar Flare, Glacier) eklendi. Sıvı palet zemini değiştirir, paneller koyu cam kalır. Varsayılan Lime Soda (bir kez). Yazı tipi Plus Jakarta Sans; soluk yazılar açık ve kalın, rakamlar sabit genişlikte. Açık zeminli tam liquid glass sonraki aşama: ekran ekran, her biri testli.

@@ -1,7 +1,7 @@
 // Orvane 0.9.1 · Aile paylaşımı smoke testleri (yalnız `electron . --smoke`). Durum geri alınır.
 window.__aile091Test=function(){var R=[];
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
- var a=OAI.st(),y={ilac:JSON.stringify(a.ilac),al:JSON.stringify(a.ilacAl),tk:JSON.stringify(a.takvim),oz:JSON.stringify(a.ozel),fn:S.finans?JSON.stringify(S.finans):null,bl:JSON.stringify(BLS())};
+ var a=OAI.st(),y={mn:JSON.stringify(a.menu||{}),mk:JSON.stringify(a.market||[]),on:JSON.stringify(a.oneri||[]),ev:JSON.stringify(a.ev||[]),sp:JSON.stringify(a.spor||{}),sk:JSON.stringify(a.seker||{}),skk:JSON.stringify(a.sekerK||{}),sks:JSON.stringify(a.sekerSaatK||{}),ilac:JSON.stringify(a.ilac),al:JSON.stringify(a.ilacAl),tk:JSON.stringify(a.takvim),oz:JSON.stringify(a.ozel),fn:S.finans?JSON.stringify(S.finans):null,bl:JSON.stringify(BLS())};
  try{
   var bugun=OT9.pad(new Date()),yarin=OT9.pad(new Date(Date.now()+864e5));
   a.ilac.push({id:'t91c',ad:'Benim ilacım',miktar:'1',saat:'08:00',tekrar:'gun',eklendi:Date.now()});
@@ -42,11 +42,24 @@ window.__aile091Test=function(){var R=[];
   t('Eş: izin / iş kaydı olayı reddedilir',!OAI.uygula({id:'t91z',tur:'izin',veri:{t:'yillik',b:gk}},'es')&&!OAI.uygula({id:'t91k2',tur:'kayit',veri:{k:gk,kod:'1',is:'x',dk:10}},'es')&&D[gk]===d0);
   var bk=OA.bugunKey();a.ilacAl[bk+'|t91c']=1;a.ilacAl[bk+'|t91k']=1;
   var eo=OAI.esOzet();
-  t('Eşin özeti: iş kaydı, ekip, sohbet ve spor (sağlık) içermez',eo.rol=='es'&&!eo.gun&&!eo.ekip&&eo.aile&&eo.aile.ortak&&Array.isArray(eo.aile.ilac)&&!('spor' in eo.aile));
+  t('Eşin özeti: iş kaydı ve ekip içermez; ortak blok ve ilaçlar var',eo.rol=='es'&&!eo.gun&&!eo.ekip&&eo.aile&&eo.aile.ortak&&Array.isArray(eo.aile.ilac));
+  // 0.9.24: eş aynı aile sekmelerini kullanır (iş raporu hariç)
+  a.market=a.market||[];a.menu=a.menu||{};a.ev=a.ev||[];
+  t('Eş: market / menü / ev işi olayları kabul edilir',OAI.uygula({id:'t924m',tur:'market_ekle',veri:{id:'t924m',ad:'Süt'}},'es')&&a.market.some(function(x){return x.id=='t924m'})
+    &&OAI.uygula({id:'t924y',tur:'menu_yaz',veri:{k:'2-aksam',v:'Mercimek'}},'es')&&a.menu['2-aksam']=='Mercimek'
+    &&OAI.uygula({id:'t924e',tur:'ev_ekle',veri:{id:'t924e',ad:'Cam sil',kim:'Kübra'}},'es')&&a.ev.some(function(x){return x.id=='t924e'&&x.kim=='Kübra'}));
+  OAI.uygula({id:'t924s',tur:'spor',veri:{k:bugun,kim:'cagla',adim:4000,dk:20}},'es');
+  t('Eş: spor yalnız kendi adına yazılır (Çağlar adına gelse de kubra)',a.spor[bugun+'|kubra']&&a.spor[bugun+'|kubra'].adim==4000&&JSON.stringify(a.spor[bugun+'|cagla']||null)==JSON.stringify(JSON.parse(y.sp)[bugun+'|cagla']||null));
+  var skc=JSON.stringify(a.seker||{});OAI.uygula({id:'t924k',tur:'es_seker',veri:{k:bugun,v:104,s:'08:10'}},'es');
+  t('Eş: açlık şekeri ayrı tutulur, Çağlar’ın şekerine dokunmaz',a.sekerK[bugun]==104&&a.sekerSaatK[bugun]=='08:10'&&JSON.stringify(a.seker||{})==skc);
+  t('Eş: Çağlar’ın şeker olayı reddedilir',!OAI.uygula({id:'t924k2',tur:'seker',veri:{k:bugun,v:150}},'es')&&JSON.stringify(a.seker||{})==skc);
+  var eo2=OAI.esOzet();
+  t('Eşin özeti: şeker ve spor yalnız eşin kendi kayıtları',eo2.aile.seker[bugun]==104&&Object.keys(eo2.aile.spor).every(function(k){return /\|kubra$/.test(k)})&&eo2.aile.spor[bugun+'|kubra']);
+  t('Eşin özeti: menü, market ve ev işleri gider',eo2.aile.market.some(function(x){return x.id=='t924m'})&&eo2.aile.menu['2-aksam']=='Mercimek');
   t('Eşin özeti: yalnız eşin ilaçları ve işaretleri gider; Çağlar’ın ilaçları gönderilmez',eo.aile.ilac.some(function(x){return x.id=='t91k'&&x.kim=='kubra'})&&!eo.aile.ilac.some(function(x){return x.kim!='kubra'})&&eo.aile.al[bk+'|t91k']&&!eo.aile.al[bk+'|t91c']);
   t('Çağlar’ın kendi özeti: iki kişinin ilaçları da durur',bulutOzet().aile.ilac.some(function(x){return x.id=='t91c'})&&bulutOzet().aile.ilac.some(function(x){return x.id=='t91k'}));
   OAI.ayar().eposta='';t('Ayarlar › Telefon: aile paylaşımı kartı',/Aile paylaşımı/.test(P.telefon())&&/aiE/.test(P.telefon()));
  }catch(e){t('Aile testi',false,e.stack)}
- finally{a.ilac=JSON.parse(y.ilac);a.ilacAl=JSON.parse(y.al);a.takvim=JSON.parse(y.tk);a.ozel=JSON.parse(y.oz);if(y.fn)S.finans=JSON.parse(y.fn);else delete S.finans;S.bulut=JSON.parse(y.bl)}
+ finally{a.menu=JSON.parse(y.mn);a.market=JSON.parse(y.mk);a.oneri=JSON.parse(y.on);a.ev=JSON.parse(y.ev);a.spor=JSON.parse(y.sp);a.seker=JSON.parse(y.sk);a.sekerK=JSON.parse(y.skk);a.sekerSaatK=JSON.parse(y.sks);a.ilac=JSON.parse(y.ilac);a.ilacAl=JSON.parse(y.al);a.takvim=JSON.parse(y.tk);a.ozel=JSON.parse(y.oz);if(y.fn)S.finans=JSON.parse(y.fn);else delete S.finans;S.bulut=JSON.parse(y.bl)}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__aile091Test()}catch(e){y=[{n:'Aile 0.9.1: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})();

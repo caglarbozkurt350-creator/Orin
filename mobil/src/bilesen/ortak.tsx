@@ -1,14 +1,11 @@
-// Orvane Mobil · ortak bileşenler: simge, fotoğraf, halkalı avatar, durum noktası, açılır kart, başlık, düğme
+// Orvane Mobil · ortak bileşenler: simge, durum noktası, açılır kart, başlık, düğme
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { Calisan } from '@/lib/ekip';
-import { DEP, GRAD } from '@/lib/ekipMeta';
 import { R, saydam } from '@/lib/tema';
-import { GORSEL } from '@/veri/gorseller';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
@@ -74,7 +71,7 @@ export function Ikon({ ad, boy = 22, renk = R.yazi2, kalin = 1.8 }: { ad: string
 }
 
 export const NOKTA = { ok: R.yesil, bz: R.turuncu, id: R.bosta } as const;
-/** Durum noktası. Hazır (yeşil) ve görevde (turuncu) olanın etrafında halka şeklinde atım var. */
+/** Durum noktası. Hazır (yeşil) ve meşgul (turuncu) olanın etrafında halka şeklinde atım var. */
 export function Nokta({ d, boy = 8, atim = true, kenar }: { d: 'ok' | 'bz' | 'id'; boy?: number; atim?: boolean; kenar?: string }) {
   const a = useRef(new Animated.Value(0)).current, canli = atim && d !== 'id';
   useEffect(() => {
@@ -92,19 +89,7 @@ export function Nokta({ d, boy = 8, atim = true, kenar }: { d: 'ok' | 'bz' | 'id
   );
 }
 
-export function Foto({ c, boy, halka = true }: { c?: Calisan; boy: number; halka?: boolean }) {
-  if (!c) return null;
-  const src = c.foto ? GORSEL[c.foto.replace('assets/calisanlar/', '')] : undefined;
-  const st = { width: boy, height: boy, borderRadius: boy / 2, borderWidth: halka ? 2 : 0, borderColor: saydam(c.renk, 0.45) };
-  if (src) return <Image source={src} style={[st, { backgroundColor: R.kart2 }]} contentFit="cover" contentPosition={{ top: '18%', left: '50%' }} />;
-  return (
-    <View style={[st, { backgroundColor: c.renk, alignItems: 'center', justifyContent: 'center' }]}>
-      <Text style={{ color: '#fff', fontWeight: '700', fontSize: boy * 0.42 }}>{c.ad[0]}</Text>
-    </View>
-  );
-}
-
-/** Departman renginde degradeli halka (react-native-svg) */
+/** Degradeli halka (react-native-svg) */
 export function DegHalka({ boy, renkler, kalin = 3 }: { boy: number; renkler: [string, string]; kalin?: number }) {
   const id = 'g' + renkler[0].slice(1) + renkler[1].slice(1), r = (boy - kalin) / 2;
   return (
@@ -114,24 +99,6 @@ export function DegHalka({ boy, renkler, kalin = 3 }: { boy: number; renkler: [s
     </Svg>
   );
 }
-export function halkaRenkleri(id: string): [string, string] {
-  const g = GRAD[DEP[id] || ''] || 'tema';
-  return g === 'tema' ? [R.ana2, R.ana] : g;
-}
-/** Halkalı çalışan avatarı: fotoğraf + departman halkası + isteğe bağlı durum noktası */
-export function Avatar({ c, boy, durum, sec }: { c?: Calisan; boy: number; durum?: 'ok' | 'bz' | 'id'; sec?: boolean }) {
-  if (!c) return null;
-  const ic = boy - 8, nb = Math.max(11, Math.round(boy * 0.27));
-  return (
-    <View style={{ width: boy, height: boy, alignItems: 'center', justifyContent: 'center' }}>
-      <DegHalka boy={boy} renkler={halkaRenkleri(c.id)} />
-      {sec && <View pointerEvents="none" style={{ position: 'absolute', left: -5, top: -5, right: -5, bottom: -5, borderRadius: boy, borderWidth: 2, borderColor: R.ana }} />}
-      <Foto c={c} boy={ic} halka={false} />
-      {durum && <View style={{ position: 'absolute', right: -1, bottom: -1 }}><Nokta d={durum} boy={nb} kenar={R.panel} /></View>}
-    </View>
-  );
-}
-
 /** ORVANE simgesi: tema rengi degradeli kutucuk + beyaz "O" halkası + halkanın çevresinde dönen küçük nokta */
 export function Logo({ boy = 32 }: { boy?: number }) {
   const d = useRef(new Animated.Value(0)).current;
@@ -152,18 +119,6 @@ export function Logo({ boy = 32 }: { boy?: number }) {
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 52 * k - boy / 2, width: boy, height: boy, transform: [{ rotate: d.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
         <View style={{ position: 'absolute', left: boy / 2 + 32 * k - 5.5 * k, top: boy / 2 - 5.5 * k, width: 11 * k, height: 11 * k, borderRadius: 6 * k, backgroundColor: '#fff' }} />
       </Animated.View>
-    </View>
-  );
-}
-
-export function Kart({ c }: { c: Calisan }) {
-  const src = c.kart ? GORSEL[c.kart.replace('assets/calisanlar/', '')] : undefined;
-  if (src) return <Image source={src} style={{ width: '100%', aspectRatio: 800 / 1440, borderRadius: 14 }} contentFit="cover" />;
-  return (
-    <View style={{ width: '100%', aspectRatio: 800 / 1440, borderRadius: 14, backgroundColor: saydam(c.renk, 0.25), alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-      <Foto c={c} boy={64} />
-      <Text style={{ color: '#fff', fontWeight: '600', fontSize: 15 }}>{c.ad}</Text>
-      <Text style={{ color: R.soluk, fontSize: 12 }}>Kart görseli yok</Text>
     </View>
   );
 }
@@ -231,7 +186,7 @@ export function SayfaBasligi({ ust, baslik, sag }: { ust: string; baslik: string
     </View>
   );
 }
-/** Parçalı seçici (hap grubu): Görevler / Onaylar / Görseller gibi */
+/** Parçalı seçici (hap grubu) */
 export function Bolumler<T extends string>({ secenek, deger, sec }: { secenek: [T, string][]; deger: T; sec: (v: T) => void }) {
   return (
     <View style={s.seg} accessibilityRole="tablist">

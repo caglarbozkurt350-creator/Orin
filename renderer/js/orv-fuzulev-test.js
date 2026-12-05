@@ -95,7 +95,7 @@ window.__fuzulevTest=function(){var R=[];
   FE.st().taksit=FE.st().taksit.filter(function(q){return q.no<=2});var yeni=FE.planUret();
   t('Taksit planı: eksik numaralar sözleşme tarihinden aylık vadeyle açılır, var olanlara dokunmaz',yeni==4&&FE.st().taksit.length==6&&FE.st().taksit[3].tur=='Tahsisat'&&FE.st().taksit[3].tutar===null&&FE.st().taksit[0].tutar==4500&&function(){var s=FE.st().soz.tarih,d=new Date(+s.slice(0,4),+s.slice(5,7)-1+2,1);return FE.st().taksit[2].vade.slice(0,7)==d.getFullYear()+'-'+p2(d.getMonth()+1)}());
   t('Hareketi azalt: prefers-reduced-motion kuralı',function(){var ok=false;[].forEach.call(document.styleSheets,function(s){if(!/orv-fuzulev\.css/.test(s.href||''))return;[].forEach.call(s.cssRules,function(r){if(r.media&&/reduce/.test(r.media.mediaText)&&/fe-gec/.test(r.cssText))ok=true})});return ok});
-  t('Telefon özetine FuzulEv gitmez',function(){try{var o=typeof OAI!='undefined'&&OAI.esOzet?JSON.stringify(OAI.esOzet()):'';return !/fuzulev|FuzulEv/.test(o)}catch(e){return true}});
+  t('Eşin özetindeki FuzulEv Çağlar’ınkiyle aynı (0.9.24)',function(){var e=OAI.esOzet().aile,b=bulutOzet().aile;return JSON.stringify(e.fuzulev)==JSON.stringify(b.fuzulev)});
  }catch(e){t('test',false,e.stack)}
  finally{try{OA.dlgKapat()}catch(e){}if(y.fn)S.finans=JSON.parse(y.fn);else delete S.finans;if(y.a)S.orvA=JSON.parse(y.a);else delete S.orvA;FE.ui=JSON.parse(y.ui)}
  return R};

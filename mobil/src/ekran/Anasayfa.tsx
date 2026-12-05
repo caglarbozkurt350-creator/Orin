@@ -1,6 +1,6 @@
 // Anasayfa (0.9.0): İş günü göstergesi (hafta günü · ayın haftası · ay dakikası: ayın bütün iş günleri, izin düşülür, gün gün dilimli; 0.9.16: Bu hafta gün gün, Ayın haftası hafta hafta dilimli), bu ay gelir–gider (kalan bakiye çizgisi /
 // kategoriler, geçen aya göre uyarı), günlük ilaç takibi, sabah açlık şekeri ve şeker grafiği.
-// Bugünkü görevler kartı kaldırıldı (görevler Ekip › Görevler'de).
+// Bugünkü görevler kartı kaldırıldı (0.9.24: ekip ve görevler programdan çıktı).
 // Kaynak: masaüstü özeti (o.gun, o.aile) + telefondaki bekleyen olaylar.
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -13,7 +13,7 @@ import { olayEkle, useDurum } from '@/lib/depo';
 import type { ButceAy, Ozet } from '@/lib/depo';
 import { esitleSonra, hizliBekle } from '@/lib/senk';
 import { sekmeGit } from '@/lib/gezinti';
-import { bugunYazi, useEkip } from '@/lib/kullan';
+import { bugunYazi, useVeri } from '@/lib/kullan';
 import { IZIN_AD } from '@/ekran/IzinGirisi';
 import { AD, useRol } from '@/lib/rol';
 import { R, saydam } from '@/lib/tema';
@@ -238,7 +238,7 @@ function FikirTasarimKart({ o }: { o: Ozet }) {
 }
 
 export function Anasayfa() {
-  const { o, cevrim, senk } = useEkip(), es = useRol() === 'es';
+  const { o, cevrim, senk } = useVeri(), es = useRol() === 'es';
   const g = isGunuOlcu(o), bH = (g.bg?.L || 0) + (g.bg?.OT || 0);
   const bugun = useBugun(), ilac = bugunIlac(o, bugun, es ? 'kubra' : 'cagla'), alinan = ilac.filter((i) => alindiMi(o, i, bugun)).length; // 00:00'da yeni güne geçer
   const bugunYazisi = !o.ts ? 'Masaüstü Orvane ile eşitlenince iş günü kayıtların burada görünür.' : g.bg?.D ? 'Bugün izin günü, tam gün sayılır.' : bH ? 'Bugün ' + (g.bg?.T || 0) + ' / ' + bH + ' dk girildi' + (g.eksik ? ' · bu ay ' + g.eksik + ' eksik gün' : '') : 'Bugün için iş süresi yok.';

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Dugme, Ikon, s } from '@/bilesen/ortak';
 import { olayEkle, useDurum } from '@/lib/depo';
-import { gunAnahtari, useGorunum } from '@/lib/ekip';
+import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';
 

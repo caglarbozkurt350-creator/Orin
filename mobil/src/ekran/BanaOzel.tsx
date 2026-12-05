@@ -13,7 +13,7 @@ import { SekerGrafik } from '@/bilesen/SekerGrafik';
 import { Ilac, olayEkle, Ozet, uid } from '@/lib/depo';
 import { kalanGun, oyunYenile, takipDegis, useDis, useDisYenile, zilDegis } from '@/lib/dis';
 import { useBugun } from '@/lib/bugun';
-import { useGorunum } from '@/lib/ekip';
+import { useGorunum } from '@/lib/ozet';
 import { kalanStok } from '@/lib/pdf';
 import { AD, benKimim, ilacTur, Rol, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
@@ -132,12 +132,12 @@ export function BanaOzel() {
   );
   return (
     <View style={{ gap: 14 }}>
-      <SayfaBasligi ust={es ? 'Sağlık' : 'Sağlık · hobi'} baslik="Bana Özel" />
+      <SayfaBasligi ust="Sağlık · hobi" baslik="Bana Özel" />
       <Bolumler secenek={[['ben', 'Ben'], ['esim', 'Eşim']]} deger={sekme} sec={setSekme} />
 
       {sekme === 'ben' && <>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        {!es && sekerKutu('Şeker · 7 gün')}
+        {sekerKutu('Şeker · 7 gün')}
         <View style={[s.cam, { flex: 1, gap: 6, padding: 14 }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ikon ad="ilac" boy={15} renk={R.yesil} kalin={2.2} /><Text style={[s.sub, { fontSize: 12 }]}>İlaç uyumu · 6 gün</Text></View>
           <Text style={{ color: R.yazi, fontSize: 22, fontWeight: '700' }}>{so.uyum == null ? '—' : '%' + so.uyum}</Text>
@@ -147,7 +147,7 @@ export function BanaOzel() {
         </View>
       </View>
 
-      <KartK ad="ilaclarim" baslik="İLAÇLARIM" ozet={ilac.length + ' ilaç' + (azalan.length ? ' · ' + azalan.length + ' stok uyarısı' : '')} sag={es ? undefined : <PdfDugme tur="ilac" yazi="PDF" />}>
+      <KartK ad="ilaclarim" baslik="İLAÇLARIM" ozet={ilac.length + ' ilaç' + (azalan.length ? ' · ' + azalan.length + ' stok uyarısı' : '')} sag={<PdfDugme tur="ilac" yazi="PDF" />}>
         {azalan.map(({ i, k }) => (
           <View key={'u' + i.id} style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: 'rgba(245,165,36,0.12)' }}>
             <Ikon ad="bilgi" boy={16} renk="#f7bd55" kalin={2.1} /><Text style={{ flex: 1, color: '#f7bd55', fontSize: 12.5 }}>{i.ad} {k === 0 ? 'bitti' : 'yaklaşık ' + k + ' gün sonra bitiyor'} · stok ekle</Text>
@@ -156,16 +156,16 @@ export function BanaOzel() {
         {ilac.length ? ilac.slice().sort((a, b) => a.saat.localeCompare(b.saat)).map((i, n) => { const k = kalanStok(i); return (
           <IlacSatiri key={i.id} o={o} i={i} no={n + 1} ek={k != null ? 'stok ' + k + ' gün' : undefined} duzenle={() => { setForm({ i }); setN((x) => x + 1); }} />); }) : <Bos yazi={o.ts ? (es ? 'Henüz ilacın yok. Ekle ile başla; günlük işaretlerin Anasayfa’da görünür.' : 'Kayıtlı ilaç yok. Ekle ile başla; masaüstündeki İlaç Planı ile eşitlenir.') : 'Masaüstü ile eşitlenince ilaç planın burada görünür.'} ikon="ilac" />}
         <Dugme yazi="İlaç ekle" ikon="arti" tur="ikinci" onPress={() => { setForm({ i: null }); setN((x) => x + 1); }} />
-        {!es && <SekerSatiri key={'sk' + o.ts} o={o} />}
+        <SekerSatiri key={'sk' + o.ts} o={o} />
       </KartK>
 
-      {!es && <KartK ad="sekerGrafik" baslik="AÇLIK ŞEKERİ" ozet={sekerOzet}><SekerGrafik o={o} /></KartK>}
+      {<KartK ad="sekerGrafik" baslik="AÇLIK ŞEKERİ" ozet={sekerOzet}><SekerGrafik o={o} /></KartK>}
 
-      {!es && <KartK ad="spor" baslik="SPOR" ozet={(() => { const sp = sporOzet(o, ben); return 'ort. ' + sp.ortAdim.toLocaleString('tr-TR') + ' adım · ' + sp.dk + ' dk · 7 gün'; })()}>
+      {<KartK ad="spor" baslik="SPOR" ozet={(() => { const sp = sporOzet(o, ben); return 'ort. ' + sp.ortAdim.toLocaleString('tr-TR') + ' adım · ' + sp.dk + ' dk · 7 gün'; })()}>
         <SporKarti key={'sp' + o.ts} o={o} />
       </KartK>}
 
-      {!es && <KartK ad="hobi" baslik="TAKİP ETTİĞİM OYUNLAR" ozet={takipL.length + ' oyun'}>
+      {<KartK ad="hobi" baslik="TAKİP ETTİĞİM OYUNLAR" ozet={takipL.length + ' oyun'}>
         {takipL.length ? takipL.map((t) => (
           <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' }}>
             <Ikon ad="oyun" boy={18} renk={R.ana2} kalin={2} />
@@ -176,7 +176,7 @@ export function BanaOzel() {
         )) : <Text style={s.soluk}>Henüz takip ettiğin oyun yok. Aşağıdan Takip et’e dokun; çıkışa kalan gün burada sayılır.</Text>}
       </KartK>}
 
-      {!es && <KartK ad="oyunlar" baslik="YENİ ÇIKACAK OYUNLAR" ozet={oyun.liste.length + ' oyun · Steam'} sag={<Pressable onPress={() => oyunYenile(true)} accessibilityRole="button" accessibilityLabel="Listeyi yenile" hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' }}><Ikon ad="yenile" boy={16} renk={R.yazi} kalin={2.1} /></Pressable>}>
+      {<KartK ad="oyunlar" baslik="YENİ ÇIKACAK OYUNLAR" ozet={oyun.liste.length + ' oyun · Steam'} sag={<Pressable onPress={() => oyunYenile(true)} accessibilityRole="button" accessibilityLabel="Listeyi yenile" hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' }}><Ikon ad="yenile" boy={16} renk={R.yazi} kalin={2.1} /></Pressable>}>
         {oyun.liste.length ? oyun.liste.map((x) => <OyunKarti key={x.id} x={x} />)
           : oyun.hata ? <Text style={{ color: '#f4a3a3', fontSize: 13 }}>{oyun.hata}</Text> : <ActivityIndicator color={R.ana2} />}
         {!!oyun.ts && <Text style={[s.sub, { fontSize: 11 }]}>Steam “popüler, yakında” listesi · {new Date(oyun.ts).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} güncellendi</Text>}

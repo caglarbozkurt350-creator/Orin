@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { AltPencere } from '@/bilesen/formlar';
 import { Dugme, Ikon, s } from '@/bilesen/ortak';
-import { useGorunum } from '@/lib/ekip';
+import { useGorunum } from '@/lib/ozet';
 import { PDF_AD, PdfTur, pdfPaylas, pdfYazdir } from '@/lib/pdf';
 import { R, saydam } from '@/lib/tema';
 import { AY } from '@/lib/zaman';

@@ -8,7 +8,7 @@ import { Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { PdfDugme } from '@/bilesen/Pdf';
 import { IZIN_AD, IzinAraligi, IzinGirisi } from '@/ekran/IzinGirisi';
 import { Kalem, olayEkle, useDurum } from '@/lib/depo';
-import { gunAnahtari, useGorunum } from '@/lib/ekip';
+import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { etiketOku } from '@/lib/etiket';
 import { AD, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';

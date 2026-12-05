@@ -5,7 +5,7 @@ import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Ikon, s } from '@/bilesen/ortak';
 import type { Ilac, Kisi, Ozet, Spor } from '@/lib/depo';
 import { olayEkle } from '@/lib/depo';
-import { SPOR_TUR } from '@/lib/ekip';
+import { SPOR_TUR } from '@/lib/ozet';
 import { AD, benKimim, duzenler, ilacTur, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';
@@ -59,15 +59,8 @@ export function SekerSatiri({ o }: { o: Ozet }) {
   const son = Object.keys(o.aile?.seker || {}).sort().reverse().find((x) => x < k);
   const [v, setV] = useState(String(kayitli ?? (son ? o.aile!.seker[son] : 100))), [duz, setDuz] = useState(kayitli == null);
   const n = parseInt(v, 10), gecerli = n >= 20 && n <= 600, dis = gecerli && (n > 130 || n < 80);
-  const kaydet = () => { if (!gecerli) return; const d = new Date(); olayEkle('seker', { k: bugunAnahtari(d), v: n, s: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); esitleSonra(); setDuz(false); };
+  const kaydet = () => { if (!gecerli) return; const d = new Date(); olayEkle(es ? 'es_seker' : 'seker', { k: bugunAnahtari(d), v: n, s: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); esitleSonra(); setDuz(false); };
   const art = (d: number) => setV(String(Math.max(20, Math.min(600, (gecerli ? n : 100) + d))));
-  // Şeker Çağlar’ın ölçümü: eşte yalnız görüntülenir
-  if (es) return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(SEKER_RENK, 0.08) }}>
-      <Ikon ad="damla" boy={20} renk={SEKER_RENK} kalin={2.1} />
-      <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }}>{AD.cagla} · açlık şekeri {kayitli != null ? kayitli + ' mg/dL' + (saat ? ' · ' + saat : '') : ''}</Text><Text style={[s.sub, kayitli != null && (kayitli > 130 || kayitli < 80) && { color: '#f7bd55' }]}>{kayitli == null ? 'Bugün henüz girilmedi' + (son ? ' · son ' + o.aile!.seker[son] + ' mg/dL' : '') : kayitli > 130 ? 'Hedefin üstünde (80–130)' : kayitli < 80 ? 'Hedefin altında (80–130)' : 'Hedef aralıkta'}</Text></View>
-    </View>
-  );
   if (!duz && kayitli != null) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(SEKER_RENK, 0.1) }}>
       <Ikon ad="damla" boy={20} renk={SEKER_RENK} kalin={2.1} />

@@ -6,7 +6,7 @@
 // • Ev İşleri: yapılacaklar (ev_ekle / ev_tik / ev_temizle)
 // • Aile Takvimi: yaklaşan etkinlik ve randevular (etkinlik)
 // • 0.9.14 Altın Hesabım, FuzulEv: burada değil, tam sayfa açılır (app/altin.tsx, app/fuzulev.tsx → bilesen/Varlik.tsx)
-// Veri masaüstünden gelir (orv-telefon.js → OT9.aile); olayları masaüstü OT9.aileOlay uygular, telefonda lib/ekip.ts → katUygula.
+// Veri masaüstünden gelir (orv-telefon.js → OT9.aile); olayları masaüstü OT9.aileOlay uygular, telefonda lib/ozet.ts → katUygula.
 import { ReactElement, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { EtkinlikFormu } from '@/bilesen/AileOrtak';
@@ -16,7 +16,7 @@ import { bugunIlac, IlacSatiri, SekerSatiri, SporKarti } from '@/bilesen/Saglik'
 import { useBugun } from '@/lib/bugun';
 import type { Etkinlik, Kisi, Oneri, Ozet } from '@/lib/depo';
 import { olayEkle, uid } from '@/lib/depo';
-import { useGorunum } from '@/lib/ekip';
+import { useGorunum } from '@/lib/ozet';
 import { sekmeGit } from '@/lib/gezinti';
 import { AD, duzenler, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
@@ -90,7 +90,7 @@ function Butce({ o }: { o: Ozet }) {
         ))}
         {!(f?.islem || []).length && <Text style={s.soluk}>{o.ts ? 'Bu ay ve geçen ay kayıt yok.' : 'Bilgisayarla eşitlenince bütçe burada görünür.'}</Text>}
       </View>
-      <Dugme yazi="Gelir / gider ekle" ikon="kaydet" onPress={() => setForm(true)} />
+      {useRol() !== 'es' && <Dugme yazi="Gelir / gider ekle" ikon="kaydet" onPress={() => setForm(true)} />}{/* eş kendi gelir/giderini yukarıdaki ortak bölümden ekler */}
       <AltPencere acik={form} kapat={() => setForm(false)}>{form ? <FinansFormu kapat={() => setForm(false)} /> : null}</AltPencere>
     </>
   );
@@ -103,8 +103,8 @@ function Saglik({ o }: { o: Ozet }) {
     <>
       <Text style={s.sub}>Bugünkü ilaçlar · içtiğinde düğmeyi aç</Text>
       {L.length ? L.map((i, n) => <IlacSatiri key={i.id} o={o} i={i} no={n + 1} />) : <Bos yazi={(o.aile?.ilac || []).length ? 'Bugün için ilaç yok.' : 'İlaç planı boş. Bana Özel › Sağlık’tan ilaç ekleyebilirsin.'} ikon="ilac" />}
-      {!es && <SekerSatiri o={o} />}
-      {!es && <SporKarti key={'sp' + o.ts} o={o} />}
+      <SekerSatiri o={o} />
+      <SporKarti key={'sp' + o.ts} o={o} />
       <Dugme yazi="İlaç planını düzenle" ikon="ilac" tur="ikinci" onPress={() => sekmeGit(3)} />
     </>
   );
@@ -163,13 +163,13 @@ function SatinAlma({ o }: { o: Ozet }) {
             <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }}>{x.ad}</Text>{!!x.fiyat && <Text style={s.sub}>{x.fiyat}</Text>}</View>
             <Hap yazi={KARAR[x.karar][0]} t={KARAR[x.karar][1]} />
           </View>
-          {!!x.alt && <Text style={{ color: '#d2d2d7', fontSize: 12.5, lineHeight: 18 }}>Nerya: {x.alt}</Text>}
-          {!!x.otto && <Text style={{ color: '#d2d2d7', fontSize: 12.5, lineHeight: 18 }}>Otto: {x.otto}</Text>}
+          {!!x.alt && <Text style={{ color: '#d2d2d7', fontSize: 12.5, lineHeight: 18 }}>Not: {x.alt}</Text>}
+          {!!x.otto && <Text style={{ color: '#d2d2d7', fontSize: 12.5, lineHeight: 18 }}>Görüş: {x.otto}</Text>}
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {(['onay', 'ertele', 'red'] as const).map((k) => <Dugme key={k} yazi={k === 'onay' ? 'Onayla' : k === 'ertele' ? 'Ertele' : 'Reddet'} tur={k === 'onay' && x.karar !== 'onay' ? 'ana' : 'ikinci'} kapali={x.karar === k} stil={{ flex: 1, minHeight: 38, paddingHorizontal: 6 }} onPress={() => gonder('oneri_karar', { id: x.id, karar: k })} />)}
           </View>
         </View>
-      )) : <Bos yazi="Henüz öneri yok. Almak istediğin bir şeyi kaydet; karar verince Nerya’ya iletilir." ikon="ara" />}
+      )) : <Bos yazi="Henüz öneri yok. Almak istediğin bir şeyi kaydet; onayla, ertele ya da reddet." ikon="ara" />}
       {form ? <View style={{ gap: 8 }}>
         <Alan et="Ürün" v={ad} d={setAd} ph="ör. Robot süpürge" />
         <Alan et="Fiyat" v={fiyat} d={setFiyat} ph="ör. 15.000 ₺" />
@@ -220,7 +220,7 @@ function Takvim({ o }: { o: Ozet }) {
 }
 
 const PANEL: Record<string, [string, (p: { o: Ozet }) => ReactElement]> = {
-  otto: ['BÜTÇE', Butce], iris: ['SAĞLIK', Saglik], marco: ['MENÜ & MARKET', Menu], nerya: ['SATIN ALMA', SatinAlma], mia: ['EV İŞLERİ', EvIsleri], remy: ['AİLE TAKVİMİ', Takvim],
+  butce: ['BÜTÇE', Butce], saglik: ['SAĞLIK', Saglik], market: ['MENÜ & MARKET', Menu], satinalma: ['SATIN ALMA', SatinAlma], evisleri: ['EV İŞLERİ', EvIsleri], takvim: ['AİLE TAKVİMİ', Takvim],
 };
 /** Seçili kategorinin içerik kartı */
 export function KatPanel({ id }: { id: string }) {

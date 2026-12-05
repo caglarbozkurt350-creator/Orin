@@ -13,7 +13,7 @@ import { Dugme, Hap, Ikon, KartK, s } from '@/bilesen/ortak';
 import { IZIN_AD } from '@/ekran/IzinGirisi';
 import type { Etkinlik, Kisi, Ortak, OzelGun } from '@/lib/depo';
 import { olayEkle, uid } from '@/lib/depo';
-import { bosOrtak, useGorunum } from '@/lib/ekip';
+import { bosOrtak, useGorunum } from '@/lib/ozet';
 import { AD, benKimim, duzenler, Rol, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';

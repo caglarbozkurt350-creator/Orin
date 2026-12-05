@@ -1,23 +1,20 @@
 // Bildirim (0.9.0): Piyasa (gram altın, dolar, euro; ▲ yeşil ▼ kırmızı, dokun → fiyat alarmı), sessiz saat,
 // TAKİP EDİLEN HABERLER (Google Haberler, anahtar kelimeyle), oyun haberleri (takip ettiğin oyunların çıkışı yaklaşınca),
-// en altta daraltılmış: EKİP (→ Ekip sayfası) ve GÖZDEN KAÇANLAR (görev/onay/mesaj/eşitleme). Dış veriler lib/dis.ts.
+// en altta daraltılmış: GÖZDEN KAÇANLAR (ilaç stoku, eşitleme). Dış veriler lib/dis.ts.
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { okunduYap, useBildirimler } from '@/lib/bildirim';
 import { Alarm, alarmKur, haberOku, haberYenile, kalanGun, kelimeEkle, kelimeSil, piyasaYenile, sessizDegis, sessizMi, tetiklenen, useDis, useDisYenile } from '@/lib/dis';
-import { acikGorevler, cagladaBekleyen } from '@/lib/ekip';
-import { SEKME_EKIP, SEKME_GOREV, sekmeGit } from '@/lib/gezinti';
-import { useEkip } from '@/lib/kullan';
-import { useRol } from '@/lib/rol';
+import { sekmeGit } from '@/lib/gezinti';
 import { R, saydam } from '@/lib/tema';
 import { sayi } from '@/lib/zaman';
 
 type Kod = 'GRA' | 'USD' | 'EUR';
 const YESIL = '#6be585', KIRMIZI = '#f47a7a';
 const once = (ts: number) => { const d = Math.round((Date.now() - ts) / 60000); return d < 1 ? 'şimdi' : d < 60 ? d + ' dk önce' : d < 1440 ? Math.round(d / 60) + ' sa önce' : Math.round(d / 1440) + ' gün önce'; };
-const KANAL_IKON: Record<string, string> = { Görev: 'gorev', Onay: 'onay', Mesaj: 'mesaj', Sistem: 'wifi' };
+const KANAL_IKON: Record<string, string> = { Sağlık: 'kalp', Sistem: 'wifi' };
 
 function AlarmFormu({ kod, ad, fiyat, kapat }: { kod: Kod; ad: string; fiyat: number; kapat: () => void }) {
   const mevcut = useDis((d) => d.tercih.alarm[kod]);
@@ -44,14 +41,12 @@ function AlarmFormu({ kod, ad, fiyat, kapat }: { kod: Kod; ad: string; fiyat: nu
 
 export function BildirimSekmesi() {
   useDisYenile(['piyasa', 'haber']);
-  const { o, hepsi, durum, pasif } = useEkip(), es = useRol() === 'es';
   const piyasa = useDis((d) => d.piyasa), haber = useDis((d) => d.haber), tercih = useDis((d) => d.tercih);
   const { liste, okundu, okunmamis } = useBildirimler();
   const [alarm, setAlarm] = useState<{ kod: Kod; ad: string; fiyat: number } | null>(null), [kel, setKel] = useState(''), [tum, setTum] = useState(false);
   const sessiz = sessizMi(), uyar = sessiz ? [] : tetiklenen(piyasa.liste, tercih.alarm);
   const yaklasan = Object.entries(tercih.takip).map(([id, t]) => ({ id, ...t, kg: kalanGun(t.ts) })).filter((t) => t.kg != null && t.kg <= 14).sort((a, b) => (a.kg as number) - (b.kg as number));
   const yeniHaber = haber.liste.filter((h) => !tercih.okunan[h.id]).length;
-  const onay = cagladaBekleyen(o).length, acik = acikGorevler(o).length, aktif = hepsi.filter((c) => durum(c) !== 'id').length;
   const ac = (h: { id: string; link: string }) => { haberOku(h.id); if (h.link) Linking.openURL(h.link).catch(() => {}); };
   const gorunen = tum ? liste : liste.slice(0, 5);
   return (
@@ -122,19 +117,10 @@ export function BildirimSekmesi() {
         )) : <Text style={s.soluk}>Takip ettiğin oyunlardan 14 gün içinde çıkan yok. Bana Özel › Yeni çıkacak oyunlar’dan takip et.</Text>}
       </KartK>
 
-      {/* Ekip ve Gözden kaçanlar en altta, varsayılan daraltılmış (başlığa dokununca açılır) */}
-      {!es && <KartK ad="ekipSerit" kapali baslik={'EKİP' + (pasif ? ' · PASİF' : '')} ozet={(pasif ? 'yapay zekâ kapalı · ' : aktif + ' aktif · ') + acik + ' açık görev' + (onay ? ' · ' + onay + ' onay' : '')}>
-        <Pressable onPress={() => sekmeGit(SEKME_EKIP)} accessibilityRole="button" accessibilityLabel="Ekip sayfasını aç"
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-          <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: saydam(R.ana, 0.16) }}><Ikon ad="ekip" boy={20} renk={R.ana2} kalin={2} /></View>
-          <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Ekip{pasif ? ' · pasif' : ''}</Text><Text style={s.sub}>{pasif ? 'Yapay zekâ kapalı · ' : aktif + ' aktif · '}{acik} açık görev{onay ? ' · ' + onay + ' onay bekliyor' : ''}</Text></View>
-          <Ikon ad="sag" boy={18} renk={R.yazi2} kalin={2} />
-        </Pressable>
-      </KartK>}
-
+      {/* Gözden kaçanlar en altta, varsayılan daraltılmış (başlığa dokununca açılır) */}
       <KartK ad="kacan" kapali baslik="GÖZDEN KAÇANLAR" ozet={okunmamis ? okunmamis + ' okunmamış' : 'hepsi okundu'} sag={okunmamis ? <Pressable onPress={() => okunduYap(liste.map((b) => b.id))} accessibilityRole="button" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Okundu</Text></Pressable> : undefined}>
         {gorunen.length ? gorunen.map((b) => { const yeni = !okundu[b.id]; return (
-          <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Onay') sekmeGit(SEKME_GOREV, { gorev: 'onay' }); else if (b.kanal === 'Görev') sekmeGit(SEKME_GOREV, { gorev: 'gorev' }); else if (b.kanal === 'Mesaj') sekmeGit(SEKME_EKIP); }}
+          <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Sağlık') sekmeGit(3); }}
             accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: yeni ? 'rgba(255,255,255,0.06)' : 'transparent' }}>
             <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)' }}><Ikon ad={KANAL_IKON[b.kanal] || 'bilgi'} boy={17} renk={yeni ? R.ana2 : R.yazi2} kalin={2} /></View>
             <View style={{ flex: 1, gap: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: yeni ? '700' : '500' }}>{b.baslik}</Text><Text numberOfLines={1} style={s.sub}>{b.alt}</Text></View>

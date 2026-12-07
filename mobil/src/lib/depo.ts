@@ -68,6 +68,9 @@ export type Kisi = 'cagla' | 'kubra';
 /** Takvim etkinliği ya da hastane randevusu. kim: ekleyen; kisi: kimin için (aile = herkes) */
 export type Etkinlik = { id: string; ad: string; tarih: string; saat?: string; tur?: 'etkinlik' | 'randevu'; yer?: string; not?: string; kim: Kisi; kisi?: Kisi | 'aile'; ts?: number };
 export type OzelGun = { id: string; ad: string; tarih: string; tur: 'dogum' | 'yildonumu' | 'diger'; kim: Kisi; /** 0.9.9 kimin günü (yoksa genel) */ kisi?: Kisi };
+/** 0.9.29 cep düzenleme (masaüstü orv-cep.js → OC.ozet). h: [id, tarih, tur harcama|gelir|kd|aktarim|aylik, açıklama, tutar, düzenlenir 1|0] · sil: [silinenId, tarih, açıklama, tutar] · plan: [ay, tutar] */
+export type CepKisi = { bak: number | null; bek: number | null; aylik: number | null; plan: [string, number][]; h: [string, string, string, string, number, 0 | 1][]; sil: [string, string, string, number][] };
+export type CepX = { ay: string; eKapali?: 0 | 1; c?: CepKisi; e?: CepKisi };
 export type CepDurum = { oran: number; har: number | null; harcanan: number; kal: number | null; gunluk: number | null };
 /** Ortak aile verisi (masaüstü orv-aile.js → OAI.ortak). Gelir ortak bütçeye girer; market/ev ortak bütçeden, kişisel harcama cep harçlığından.
  *  hareket: [tarih, gelir?1:0, kategori, not, tutar, kasa o|c|e, ekleyen] · trend: [ay, gelir, gider] (6 ay) · izin: Çağlar'ın izin günleri */
@@ -82,6 +85,8 @@ export type Ortak = {
   takvim: Etkinlik[]; ozel: OzelGun[]; izin: Record<string, string>;
   /** 0.9.16 Aile Bütçesi güncel bakiyesi (masaüstü bak.aile; iki cep + kalan). Yoksa (eski masaüstü / bildirilmemiş) null */
   aile?: { t: number; ts: number } | null;
+  /** 0.9.29 cep harçlığı düzenleme bloğu (eski masaüstünde yok) */
+  cepX?: CepX;
 };
 export type Ozet = {
   v: 1; ts: number; olaySira: number;

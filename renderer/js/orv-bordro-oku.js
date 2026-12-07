@@ -15,7 +15,9 @@ BR.etiketler=function(){if(BR._et)return BR._et;var L=[],ek=function(id,ad,tur,g
  BR.BAS.forEach(function(b){ek('h:'+b[0],b[1],'h','bas')});ek('h:ay','Ay','h','bas');ek('h:yil','Yıl','h','bas');
  // Uzun etiket önce (Damga Vergisi Matrahı, Damga Vergisi'nden önce eşleşsin)
  L.sort(function(a,b){return b.t.length-a.t.length||b.t.join(' ').length-a.t.join(' ').length});return BR._et=L};
-BR.lev1=function(a,b){if(a==b)return true;if(Math.abs(a.length-b.length)>1||a.length<5||/\d/.test(a+b))return false;var i=0,j=0,f=0;while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++;continue}if(++f>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return f+(a.length-i)+(b.length-j)<=1};
+// Etiket sözcüğü eşleşmesi: OCR hatasına hoşgörü — 5+ harfte 1, 7+ harfte 2 düzeltme (rakam içerenler birebir)
+BR.lev1=function(a,b){if(a==b)return true;if(/\d/.test(a+b))return false;var m=Math.max(a.length,b.length),lim=m>=7?2:m>=5?1:0;if(!lim||Math.abs(a.length-b.length)>lim)return false;
+ var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var q=[i],mn=i;for(j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));if(q[j]<mn)mn=q[j]}if(mn>lim)return false;p=q}return p[b.length]<=lim};
 // Girdi: düz metin ya da main'den gelen satırlar [[{s,x}]]. Çıktı: {ay, h, v, ham, kesik, bulunan}
 BR.metinCoz=function(g){var S=typeof g=='string'?g.split(/\r?\n/).map(function(l){return l.split(/\s+/).filter(Boolean).map(function(s){return {s:s}})}):(g||[]);
  var T=[];S.forEach(function(r){(r||[]).forEach(function(w){BR.parcala(w.s).forEach(function(p){T.push({r:p,n:BR.nrm(p),x:w.x,al:false})})})});

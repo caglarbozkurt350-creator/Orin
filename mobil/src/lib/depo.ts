@@ -63,8 +63,8 @@ export type FuzulEv = {
   son: { no: number; vade: string } | null;
   /** 0.9.34; eski özette yok */
   kural?: FeKural | null;
-  /** [no, tür, vade, tutar, ödenen, kalan, durum, gecikme gün, ödeme tarihi, id (0.9.26; eski özette yok)] */
-  taksit: [number, string, string, number | null, number | null, number | null, FeDurum, number, string, string?][];
+  /** [no, tür, vade, tutar, ödenen, kalan, durum, gecikme gün, ödeme tarihi, id (0.9.26; eski özette yok), not (0.9.34: düzeltilen eski tutar)] */
+  taksit: [number, string, string, number | null, number | null, number | null, FeDurum, number, string, string?, string?][];
 };
 /** Günlük spor: adım, yürüyüş dk, başka aktivite (tur: kosu|bisiklet|fitness|yuzme|yoga|diger) ve dakikası, yazıldığı saat */
 export type Spor = { adim: number; dk: number; tur: string; tdk: number; s?: string };

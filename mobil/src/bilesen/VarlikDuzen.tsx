@@ -110,7 +110,7 @@ export function OdendiFormu({ r, kapat, kilit }: { r: TaksitS; kapat: () => void
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '600' }}>{r.no}. taksit · {once ? 'ödemeyi düzelt' : 'ödendi'}</Text>
       <Alan et="Ödenen tutar (₺)" value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" editable={!(once && kilit)} />
       <Alan et="Ödeme tarihi (GG.AA.YYYY)" value={tarih} onChangeText={setTarih} />
-      <Text style={[s.sub, { fontSize: 12 }]}>{once && kilit ? kilit + '; yalnız ödeme tarihi düzelir. ' : ''}{once ? 'Aile Bütçesine yazılmış gider varsa tutarı ve tarihi güncellenir; ikinci kayıt açılmaz. ' : 'Ödeme bu aydaysa Aile Bütçesine “FuzulEv taksiti” gideri bir kez yazılır (bankadan gelen aynı ödeme varsa ona bağlanır). '}{NOT}</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>{once && kilit ? kilit + '; yalnız ödeme tarihi düzelir. ' : once ? 'Eski tutar masaüstünde taksidin notuna yazılır. ' : ''}{once ? 'Aile Bütçesine yazılmış gider varsa tutarı ve tarihi güncellenir; ikinci kayıt açılmaz. ' : 'Ödeme bu aydaysa Aile Bütçesine “FuzulEv taksiti” gideri bir kez yazılır (bankadan gelen aynı ödeme varsa ona bağlanır). '}{NOT}</Text>
       <Dugme yazi={once ? 'Kaydet' : 'Ödendi'} ikon="kaydet" onPress={kaydet} />
     </View>
   );

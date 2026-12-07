@@ -79,7 +79,8 @@ FE.hesap=function(bugun){bugun=bugun||FE.bugun();var f=FE.st(),L=f.taksit.slice(
 // 1) Sözleşme bedelinin (alınacak tutar) en az %40'ı yatırılmış olmalı (tutar sabit değil: bedel × oran).
 // 2) Sözleşme tarihinden itibaren en az 6 ay geçmiş olmalı.
 // 3) Teslimat ayı = 1 ve 2'nin birlikte sağlandığı en erken ay + aksatılan (ödenmeyen) ay sayısı.
-// 4) Teslimat ayı gelmediyse ödenmemiş taksit tutarları değiştirilebilir; geldikten sonra değiştirilemez. Ödenmiş taksidin tutarı hiç değişmez.
+// 4) Teslimat ayı gelmediyse taksit tutarları (ödenmiş taksidinki de: girilen hata düzeltilir, eski değer taksidin notuna yazılır) değiştirilebilir;
+//    teslimat ayı geldikten sonra tüm tutarlar kilitlenir.
 // Yatırılan = peşinat (sözleşme ayında) + ödenmiş taksitlerin ödenen tutarı (ödeme ayında). %40'ın hangi ay dolacağı, ödenmemiş taksitlerin
 // vadesinde (vadesi geçmişse bu ay) ödeneceği varsayılarak ödeme planından hesaplanır. Aksatılan ay: vade ayı bitmiş, o ay içinde ödenmemiş
 // (hiç ödenmemiş ya da sonraki bir ayda ödenmiş) taksitlerin ayı; aynı aydaki iki taksit bir ay sayılır; teslimat ayından sonraki aylar sayılmaz.
@@ -118,10 +119,12 @@ FE.teslimNeden=function(K){K=K||FE.teslimHesap();var y=[],yz=Math.round(K.oran*1
  if(K.odenenEksik)y.push(K.odenenEksik+' ödenmiş taksitin tutarı girilmedi; girilince yatırılan tutar artar.');
  return y};
 // Kural 4: taksit tutarı değişebilir mi? v: {tutar, odenen, odendi}. Boş (bilinmeyen) tutarın girilmesi değişiklik sayılmaz. Hata metni ya da ''.
-FE.tutarKilidi=function(t,v,K){var fark=function(a,b){return a!=null&&(b==null||Math.abs(+a-+b)>=0.005)};
- if(t.odendi&&v.odendi!==false&&(fark(t.tutar,v.tutar)||fark(t.odenen,v.odenen)))return t.no+'. taksit ödenmiş: tutarı değiştirilmez';
- if(!t.odendi&&fark(t.tutar,v.tutar)){K=K||FE.teslimHesap();if(K.geldi)return 'Teslimat tarihi ('+FE.ayYaz(K.teslim)+') geldi: taksit tutarları artık değiştirilmez'}
- return ''};
+var fark=function(a,b){return a!=null&&(b==null||Math.abs(+a-+b)>=0.005)};
+FE.tutarKilidi=function(t,v,K){var deg=fark(t.tutar,v.tutar)||(t.odendi&&v.odendi!==false&&fark(t.odenen,v.odenen));if(!deg)return '';
+ K=K||FE.teslimHesap();return K.geldi?'Teslimat tarihi ('+FE.ayYaz(K.teslim)+') geldi: taksit tutarları artık değiştirilmez':''};
+// Ödenmiş taksidin tutarı düzeltilirken eski değer taksidin notuna yazılır (kullanıcı verisi kuralı). v: yeni {tutar, odenen}
+FE.eskiNot=function(t,v){if(!t.odendi)return;var y=[];if(fark(t.tutar,v.tutar))y.push('tutar '+tl(t.tutar)+' ₺');if(fark(t.odenen,v.odenen))y.push('ödenen '+tl(t.odenen)+' ₺');if(!y.length)return;
+ var n='Eski '+y.join(', ')+' ('+FE.tarihKisa(FE.bugun())+' düzeltildi)';t.not=t.not?(t.not+' · '+n).slice(-400):n};
 
 // ---------- Aile Bütçesi bağlantısı ----------
 FE.kayitBul=function(id){return id&&typeof fnS=='function'?fnS().kayit.filter(function(k){return k.id==id})[0]||null:null};
@@ -149,7 +152,7 @@ FE.butceGuncelle=function(t){var r=FE.kayitBul(t.butceId);if(!r||t.butceBag||!/^
 // ---------- İşlemler ----------
 // o: {tutar, odemeTarih, butce:bool, kasa}
 FE.odendi=function(id,o){var t=FE.bul(id);if(!t)return null;o=o||{};var tut=o.tutar==null||o.tutar===''?null:FE.tutarOku(o.tutar);if(tut!=null&&isNaN(tut)){toast('Tutarı 30.000 gibi yaz');return null}
- if(t.odendi&&tut!=null){var kl=FE.tutarKilidi(t,{odendi:true,tutar:t.tutar,odenen:tut});if(kl){toast(kl);return null}}
+ if(t.odendi&&tut!=null){var kl=FE.tutarKilidi(t,{odendi:true,tutar:t.tutar,odenen:tut});if(kl){toast(kl);return null}FE.eskiNot(t,{tutar:t.tutar,odenen:tut})}
  t.odendi=true;if(tut!=null){t.odenen=tut;if(t.tutar==null)t.tutar=tut}t.odemeTarih=FE.tarihOku(o.odemeTarih)||FE.bugun();
  var b=o.butce?FE.butceYaz(t,o.kasa):{durum:'yok'};FE.st().ts=Date.now();OA.kaydet();return{t:t,butce:b}};
 FE.odenmedi=function(id){var t=FE.bul(id);if(!t)return null;var sil=t.butceId?FE.butceGeriAl(t):false;t.odendi=false;delete t.odemeTarih;t.odenen=null;FE.st().ts=Date.now();OA.kaydet();return{t:t,silindi:sil}};
@@ -159,7 +162,7 @@ FE.dogrula=function(o){var no=Math.round(+o.no);if(!(no>=1&&no<=600))return{hata
 FE.ekle=function(o){var v=FE.dogrula(o);if(v.hata){toast(v.hata);return null}if(FE.st().taksit.some(function(t){return t.no==v.no})){toast(v.no+'. taksit zaten var');return null}
  var t=Object.assign({id:FE.yeniId()},v);FE.st().taksit.push(t);FE.sirala();FE.st().ts=Date.now();OA.kaydet();return t};
 FE.guncelle=function(id,o){var t=FE.bul(id);if(!t)return null;var v=FE.dogrula(o);if(v.hata){toast(v.hata);return null}if(FE.st().taksit.some(function(x){return x.no==v.no&&x.id!=id})){toast(v.no+'. taksit zaten var');return null}
- var kl=FE.tutarKilidi(t,v);if(kl){toast(kl);return null}
+ var kl=FE.tutarKilidi(t,v);if(kl){toast(kl);return null}if(v.odendi)FE.eskiNot(t,v);
  var sil=false;if(t.odendi&&!v.odendi&&t.butceId)sil=FE.butceGeriAl(t);
  t.no=v.no;t.tur=v.tur;t.vade=v.vade;t.tutar=v.tutar;t.odendi=v.odendi;t.odenen=v.odenen;if(v.odendi)t.odemeTarih=v.odemeTarih||t.odemeTarih||'';else delete t.odemeTarih;
  if(t.odendi&&t.butceId)FE.butceGuncelle(t);FE.sirala();FE.st().ts=Date.now();OA.kaydet();t._sil=sil;return t};
@@ -219,7 +222,7 @@ FE.tablo=function(H){H=H||FE.hesap();var u=FE.ui,tn=FE.teslimNo(H);
  var L=H.satir.filter(function(r){return u.suz=='tum'||(u.suz=='odendi'?r.t.odendi:!r.t.odendi)});
  var s=L.map(function(r){if(u.edit==r.t.id)return FE.duzenSatir(r.t);var t=r.t;
   return '<tr class="gg-tr'+(r.durum=='gecikti'?' fe-trg':'')+'"><td><b>'+t.no+'</b></td><td><span class="fe-tur"><i style="background:'+FE.RENK[t.tur]+'"></i>'+E(t.tur)+'</span></td><td class="nw">'+FE.tarihKisa(t.vade)+'</td>'+
-   '<td class="nw gg-tt" style="text-align:right">'+(r.tutar!=null?tl(r.tutar)+' ₺':'<span class="soluk">—</span>')+'</td><td class="nw soluk" style="text-align:right">'+(r.odenen!=null?tl(r.odenen)+' ₺':'—')+(t.butceId?' <span class="fe-bt" title="Aile Bütçesine işlendi">₺</span>':'')+'</td>'+
+   '<td class="nw gg-tt" style="text-align:right">'+(r.tutar!=null?tl(r.tutar)+' ₺':'<span class="soluk">—</span>')+'</td><td class="nw soluk" style="text-align:right">'+(r.odenen!=null?tl(r.odenen)+' ₺':'—')+(t.butceId?' <span class="fe-bt" title="Aile Bütçesine işlendi">₺</span>':'')+(t.not?' <span class="fe-nt" title="'+E(t.not)+'" aria-label="'+E(t.not)+'">✎</span>':'')+'</td>'+
    '<td class="nw" style="text-align:right">'+(r.kalan!=null?tl(r.kalan)+' ₺':'<span class="soluk">—</span>')+'</td><td>'+FE.durumHtml(r,tn)+'</td>'+
    '<td class="gg-is nw" style="text-align:right">'+(t.odendi?'<button type="button" class="gg-btn cerceve kucuk fe-ob" onclick="FE.geriAl(\''+E(t.id)+'\')">Geri al</button>':'<button type="button" class="gg-btn cerceve kucuk fe-ob" onclick="FE.odeDlg(\''+E(t.id)+'\')">✓ Ödendi</button>')+
    ' <button type="button" class="gg-kalem" aria-label="'+t.no+'. taksiti düzenle" onclick="FE.duzenle(\''+E(t.id)+'\')">'+KALEM_SVG+'</button></td></tr>'}).join('');
@@ -233,7 +236,7 @@ FE.duzenSatir=function(t){var son=FE.st().taksit.reduce(function(m,x){return Mat
   '<input type="date" id="feEVa" aria-label="Vade" title="Vade" value="'+E(o.vade||'')+'"><input type="text" id="feETt" inputmode="decimal" class="gg-tin" aria-label="Tutar (₺, bilinmiyorsa boş)" placeholder="Tutar ₺" value="'+E(tv(o.tutar))+'"'+dis(kT)+'>'+
   '<input type="text" id="feEOd" inputmode="decimal" class="gg-tin" aria-label="Ödenen (₺)" placeholder="Ödenen ₺" value="'+E(tv(o.odenen))+'"'+dis(kO)+'><input type="date" id="feEOt" aria-label="Ödeme tarihi" title="Ödeme tarihi" value="'+E(o.odemeTarih||'')+'">'+
   '<label class="fe-chk"><input type="checkbox" id="feEOk"'+(o.odendi?' checked':'')+'> Ödendi</label></div></td></tr>'+
-  '<tr class="gg-ed2"><td colspan="8"><div class="gg-edd"><span class="gg-edn">'+(kT||kO?'<b class="fe-kl">'+E(kT||kO)+'.</b> ':'')+'Bilinmeyen tutarı boş bırak. Ödenen boşsa ödenmiş taksitte tutar sayılır. Bütçeye yazmak için satırdaki “✓ Ödendi” düğmesini kullan; burada değişen tutar bütçedeki kayda da yansır.</span>'+
+  '<tr class="gg-ed2"><td colspan="8"><div class="gg-edd"><span class="gg-edn">'+(kT||kO?'<b class="fe-kl">'+E(kT||kO)+'.</b> ':'')+'Bilinmeyen tutarı boş bırak. Ödenen boşsa ödenmiş taksitte tutar sayılır. Bütçeye yazmak için satırdaki “✓ Ödendi” düğmesini kullan; burada değişen tutar bütçedeki kayda da yansır. Ödenmiş taksitte düzeltilen tutarın eski değeri nota yazılır.'+(t&&t.not?' <b>Not:</b> '+E(t.not):'')+'</span>'+
   (t?'<button type="button" class="gg-btn sil kucuk" onclick="FE.sil()">Sil</button>':'')+'<button type="button" class="gg-btn cerceve kucuk" onclick="FE.vazgec()">Vazgeç</button><button type="button" class="gg-btn kucuk" onclick="FE.kaydet()">Kaydet</button></div></td></tr>'};
 FE.cizYenile=function(){if(typeof pg!='undefined'&&pg=='fuzulev'){FE._sessiz=true;ORV.yenile();FE._sessiz=false}};
 FE.suzgec=function(s){FE.ui.suz=s;FE.ui.edit=null;FE.ui.yeni=false;FE.cizYenile()};

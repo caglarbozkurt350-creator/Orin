@@ -271,12 +271,11 @@ export function fuzulevOzet(fe?: FuzulEv): [string, string] {
 export const fuzulevGecikti = (fe?: FuzulEv) => !!fe && feHesap(fe).geciken.length > 0;
 
 const ayFark = (a: string, b: string) => (+b.slice(0, 4) * 12 + +b.slice(5, 7)) - (+a.slice(0, 4) * 12 + +a.slice(5, 7));
-/** Kural 4: tutar değiştirilebilir mi (ödenmiş taksit hiç; teslimat ayı geldiyse hiçbiri). Masaüstü de aynı kuralla reddeder. */
-export function feTutarKilidi(fe: FuzulEv | undefined, r?: { no: number; durum: string; tutar: number | null }): string {
-  if (!r) return '';
-  if (r.durum === 'odendi' || r.durum === 'girilmedi') return r.no + '. taksit ödenmiş: tutarı değiştirilmez';
-  if (r.tutar != null && fe?.kural?.geldi) return 'Teslimat tarihi (' + ayY(fe.kural.teslim) + ') geldi: taksit tutarları artık değiştirilmez';
-  return '';
+/** Kural 4: teslimat ayı geldiyse tüm tutarlar kilitli (ödenmiş dahil). Öncesinde ödenmiş tutar da düzelir; masaüstü eski değeri nota yazar. */
+export function feTutarKilidi(fe: FuzulEv | undefined, r?: { no: number; durum: string; tutar: number | null; odenen?: number | null }): string {
+  if (!r || !fe?.kural?.geldi) return '';
+  const odenmis = r.durum === 'odendi' || r.durum === 'girilmedi';
+  return r.tutar != null || (odenmis && r.odenen != null) ? 'Teslimat tarihi (' + ayY(fe.kural.teslim) + ') geldi: taksit tutarları artık değiştirilmez' : '';
 }
 function Cubuk({ oran }: { oran: number }) {
   return <View style={{ height: 6, borderRadius: 3, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}><View style={{ width: Math.max(0, Math.min(100, Math.round(oran))) + '%', height: '100%', borderRadius: 3, backgroundColor: R.ana }} /></View>;

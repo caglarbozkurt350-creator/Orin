@@ -54,11 +54,10 @@ window.__fuzulevTest=function(){var R=[];
   t('Ödendi + bütçe: “FuzulEv taksiti” gideri yazılır, Aile Bütçesinden düşer (50.000 − 11.000)',t3.odendi&&r3&&r3.kalem=='FuzulEv taksiti'&&r3.tur=='gider'&&r3.tutar==11000&&r3.bakDus=='aile'&&bak('aile')==39000&&t3.butceId==r3.id,JSON.stringify(r3)+' '+bak('aile'));
   var say0=fnS().kayit.length,b2=FE.butceYaz(t3,'aile');FE.odendi(t3.id,{tutar:'11.000',odemeTarih:bugun,butce:true});
   t('Çift sayma yok: aynı taksit ikinci kez yazılmaz, bakiye değişmez',b2.durum=='zaten'&&fnS().kayit.length==say0&&bak('aile')==39000);
-  // 0.9.34 kural 4: ödenmiş taksidin tutarı değiştirilmez (düzenleme, telefon olayı, ödendi penceresi); bütçe kaydı ve bakiye aynı kalır
-  var gr=FE.guncelle(t3.id,{no:3,tur:'Tasarruf',vade:t3.vade,tutar:'11.000',odendi:true,odenen:'12.000',odemeTarih:bugun});
-  t('Ödenmiş taksidin ödeneni değiştirilmez: bütçe kaydı ve bakiye aynı',!gr&&t3.odenen==11000&&kay('fe'+t3.id).tutar==11000&&bak('aile')==39000,kay('fe'+t3.id).tutar+' '+bak('aile'));
-  t('Ödenmiş taksit: ödendi penceresinden de tutar değişmez; aynı tutar kabul',!FE.odendi(t3.id,{tutar:'12.000',odemeTarih:bugun})&&t3.odenen==11000&&!!FE.odendi(t3.id,{tutar:'11.000',odemeTarih:bugun}));
-  t('Ödenmiş taksit: düzenleme satırında tutar ve ödenen kilitli',function(){FE.duzenle(t3.id);var a=document.getElementById('feETt'),b=document.getElementById('feEOd'),ok=a&&a.disabled&&b&&b.disabled&&/ödenmiş: tutarı değiştirilmez/.test(document.getElementById('feEd').nextSibling.textContent);FE.vazgec();return ok});
+  // 0.9.34 kural 4: teslimat gelmeden ödenmiş taksidin tutarı da düzeltilir; eski değer nota yazılır, bütçe kaydı fark kadar güncellenir
+  FE.guncelle(t3.id,{no:3,tur:'Tasarruf',vade:t3.vade,tutar:'11.000',odendi:true,odenen:'12.000',odemeTarih:bugun});
+  t('Ödenen düzeltilince bütçe kaydı ve bakiye fark kadar güncellenir; eski değer nota yazılır',kay('fe'+t3.id).tutar==12000&&bak('aile')==38000&&/Eski ödenen 11\.000 ₺/.test(t3.not||''),kay('fe'+t3.id).tutar+' '+bak('aile')+' '+t3.not);
+  t('Ödenmiş taksit: tablo notu gösterir, düzenleme satırı teslimattan önce açık',function(){ORV.git0('fuzulev');var ok=!!ct().querySelector('#feTablo .fe-nt');FE.duzenle(t3.id);var a=document.getElementById('feETt'),b=document.getElementById('feEOd');ok=ok&&a&&!a.disabled&&b&&!b.disabled;FE.vazgec();return ok});
   var g=FE.odenmedi(t3.id);
   t('Geri al: FuzulEv’in yazdığı gider silinir, bakiye geri gelir',g.silindi&&!kay('fe'+t3.id)&&bak('aile')==50000&&!t3.odendi&&!t3.butceId);
 
@@ -114,10 +113,10 @@ window.__fuzulevTest=function(){var R=[];
   t('Kural: tutar sözleşmeden (50.000 → 20.000); %40 Mart’ta doldu, belirleyen 6 ay (Haziran) + 1 aksatılan → Temmuz',K.gereken==20000&&K.m1=='2027-03'&&!K.plan&&K.belirleyen=='sure'&&K.teslim=='2027-07'&&/Belirleyen 6 ay koşulu/.test(FE.teslimNeden(K).join(' ')),JSON.stringify(K));
   var od={1:'2027-01-09',2:'2027-03-02',4:ay(4),5:ay(5),6:ay(6),7:ay(7)};kur(100000,od);K=FE.teslimHesap('2027-08-20');
   t('Kural: hiç ödenmeyen Mart ve geç ödenen Şubat → %40 Temmuz + 2 ay = Eylül 2027',K.yatirilan==40000&&K.m1=='2027-07'&&K.belirleyen=='oran'&&K.aksatilan==2&&K.teslim=='2027-09'&&!K.geldi,JSON.stringify(K));
-  t('Kural 4: teslimat gelmeden ödenmemiş taksit tutarı değişebilir',FE.tutarKilidi(FE.bul('ftK9'),{odendi:false,tutar:6000},K)==='');
+  t('Kural 4: teslimat gelmeden ödenmemiş ve ödenmiş taksit tutarı değişebilir',FE.tutarKilidi(FE.bul('ftK9'),{odendi:false,tutar:6000},K)===''&&FE.tutarKilidi(FE.bul('ftK1'),{odendi:true,tutar:5000,odenen:4000},K)==='');
   od[8]=ay(8);od[9]=ay(9);kur(100000,od);K=FE.teslimHesap('2027-10-05');
-  t('Kural 4: teslimat ayı (Eylül 2027) geldi → ödenmemiş tutar değişmez; bilinmeyen tutar girilebilir; ödenmiş hiç değişmez',K.teslim=='2027-09'&&K.geldi&&!!FE.tutarKilidi(FE.bul('ftK10'),{odendi:false,tutar:6000},K)&&
-   (FE.bul('ftK11').tutar=null,FE.tutarKilidi(FE.bul('ftK11'),{odendi:false,tutar:6000},K)==='')&&!!FE.tutarKilidi(FE.bul('ftK1'),{odendi:true,tutar:5000,odenen:4000},kur(100000,{1:'2027-01-09'})&&FE.teslimHesap('2027-01-15')),JSON.stringify(K));
+  t('Kural 4: teslimat ayı (Eylül 2027) geldi → tüm tutarlar kilitli (ödenmiş dahil); bilinmeyen tutar girilebilir',K.teslim=='2027-09'&&K.geldi&&!!FE.tutarKilidi(FE.bul('ftK10'),{odendi:false,tutar:6000},K)&&
+   !!FE.tutarKilidi(FE.bul('ftK1'),{odendi:true,tutar:5000,odenen:4000},K)&&(FE.bul('ftK11').tutar=null,FE.tutarKilidi(FE.bul('ftK11'),{odendi:false,tutar:6000},K)===''),JSON.stringify(K));
   kur(100000,{});OA.st().fuzulev.soz={};K=FE.teslimHesap('2027-03-15');
   t('Kural: bedel ve tarih yoksa hesaplanmaz, eksik söylenir',!K.teslim&&K.eksik.length==2&&/sözleşme bedeli ve sözleşme tarihi girilmedi/.test(FE.teslimNeden(K)[0]));
   kur(100000,{1:'2027-01-09'});

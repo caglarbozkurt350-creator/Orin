@@ -51,7 +51,8 @@ create table if not exists public.orvane_aile_olay (
   uye uuid not null default auth.uid() references auth.users on delete cascade,
   -- Güncel tür listesi: supabase/0926-altin-fuzulev-ortak.sql (kısıtı yeniler)
   tur text not null check (tur in ('es_harcama', 'es_gelir', 'es_cep_iste', 'es_ilac_kaydet', 'es_ilac_sil', 'es_ilac_al', 'etkinlik', 'etkinlik_sil', 'ozel_gun', 'ozel_gun_sil',
-    'menu_yaz', 'market_ekle', 'market_tik', 'market_temizle', 'oneri_ekle', 'oneri_karar', 'ev_ekle', 'ev_tik', 'ev_temizle', 'spor', 'es_seker', 'altin_kaydet', 'fe_taksit', 'fe_odendi')),
+    'menu_yaz', 'market_ekle', 'market_tik', 'market_temizle', 'oneri_ekle', 'oneri_karar', 'ev_ekle', 'ev_tik', 'ev_temizle', 'spor', 'es_seker', 'altin_kaydet', 'fe_taksit', 'fe_odendi',
+    'es_cep_tutar', 'es_cep_duzelt', 'es_cep_sil', 'es_cep_geri', 'es_cep_bakiye', 'es_cep_aktar')),
   veri jsonb not null default '{}'::jsonb,
   ts timestamptz not null default now()
 );

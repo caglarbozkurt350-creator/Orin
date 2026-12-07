@@ -44,7 +44,9 @@ let _calisiyor = false, _ozTs = '';
 export const ES_TUR = ['es_harcama', 'es_gelir', 'es_cep_iste', 'es_ilac_kaydet', 'es_ilac_sil', 'es_ilac_al', 'etkinlik', 'etkinlik_sil', 'ozel_gun', 'ozel_gun_sil',
   'menu_yaz', 'market_ekle', 'market_tik', 'market_temizle', 'oneri_ekle', 'oneri_karar', 'ev_ekle', 'ev_tik', 'ev_temizle', 'spor', 'es_seker',
   // 0.9.26: Altın Hesabım ve FuzulEv iki eşin ortak kaydı (Supabase: supabase/0926-altin-fuzulev-ortak.sql)
-  'altin_kaydet', 'fe_taksit', 'fe_odendi'];
+  'altin_kaydet', 'fe_taksit', 'fe_odendi',
+  // 0.9.29: eşin kendi cep harçlığını düzenlemesi (Supabase: supabase/0929-cep.sql)
+  'es_cep_tutar', 'es_cep_duzelt', 'es_cep_sil', 'es_cep_geri', 'es_cep_bakiye', 'es_cep_aktar'];
 /** Eşin özetini (orvane_aile.veri) ekranların kullandığı Özet biçimine çevirir: iş kaydı yok, izin günleri takvimden */
 function esOzeti(v: any, ts: string): Ozet {
   const gun: Ozet['gun'] = {}; const iz = v?.aile?.ortak?.izin || {};

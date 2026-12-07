@@ -154,7 +154,10 @@ function navH(){var n=zilN();
 function hapKat(){return d.hov||katAktif()}
 function hapH(){var k=ORV.katBul(hapKat()),L=ORV.altGor(k);if(L.length<2)return '';var aid=ORV.grupBas(ORV.aktif());
  return L.map(function(a,j){var on=aid==a.id;return '<button type="button" class="orv-hb'+(on?' on':'')+'" data-id="'+a.id+'"'+(on?' aria-current="page"':'')+' style="animation-delay:'+(j*.04)+'s"><span class="orv-hi" style="color:'+a.renk+'">'+ORV.svg(a.ikon||'liste',18,2.2)+'</span>'+E2(a.kisa||a.ad)+'</button>'}).join('')}
-function hapCiz(zorla){if(!hap)return;var im=[hapKat(),ORV.aktif()].join('|');if(!zorla&&im==hapImza)return;hapImza=im;var h=hapH();hap.innerHTML=h;hap.classList.toggle('bos',!h);hap.setAttribute('aria-label',(ORV.katBul(hapKat())||{ad:''}).ad+' alt sekmeleri')}
+function hapCiz(zorla){if(!hap)return;var im=[hapKat(),ORV.aktif()].join('|');if(!zorla&&im==hapImza)return;hapImza=im;var h=hapH();hap.innerHTML=h;hap.classList.toggle('bos',!h);hap.setAttribute('aria-label',(ORV.katBul(hapKat())||{ad:''}).ad+' alt sekmeleri');if(h&&im!=hapSon){hapSon=im;ORV.hapAc(d.hov?0:2200)}}
+// Hap aç/kapat: sure verilirse o kadar sonra kapanır (üst çubuğun altına kayar, çizgiye döner); verilmezse açık kalır.
+var hapSon='',tHap=null;ORV.hapAc=function(sure){var mb=document.getElementById('mb');if(!mb||!hap||hap.parentElement.id!='orvHapK')return;clearTimeout(tHap);if(sure){tHap=setTimeout(ORV.hapKapat,sure);if(!mb.classList.contains('hap-acik'))return}mb.classList.add('hap-acik')};
+ORV.hapKapat=function(){clearTimeout(tHap);var mb=document.getElementById('mb');if(mb&&!mb.matches(':hover')&&!(hap&&hap.contains(document.activeElement)))mb.classList.remove('hap-acik')};
 function sinifUygula(){if(!nav8)return;nav8.className='orv-nav orv-dock8 orv-cam '+(d.mod=='gizli'?'gizli':'dock');html().classList.toggle('orv-gizli',d.mod=='gizli');html().classList.remove('orv-acik-sabit');html().classList.add('orv-dockl')}
 function navCiz(){if(!nav8)return;sinifUygula();nav8.innerHTML=navH();imza=imzaYap();imzaAk=ORV.aktif();navHov(d.hov,true);hapCiz(true)}
 function imzaYap(){return [d.mod,zilN(),new Date().getDate()].join('|')}
@@ -245,7 +248,11 @@ var _palItems=palItems;palItems=function(){var r=_palItems(),n=[];
 ORV.baslat=function(){
  var bd=document.getElementById('bd'),app=document.getElementById('app');if(!bd||nav8)return;
  d.mod=ORV.ayarAl('orvGizli',false)?'gizli':'dock';
- hap=document.createElement('nav');hap.id='orvHap';hap.className='orv-hap orv-cam bos';document.body.appendChild(hap);
+ hap=document.createElement('nav');hap.id='orvHap';hap.className='orv-hap orv-cam bos';var mb=document.getElementById('mb');
+ // Hap üst çubuğun altında durur: açılınca aşağı iner; sonra üst çubuğun altına kayıp incelir, ortada ince bir çizgi kalır. Üzerine gelince yeniden açılır.
+ if(mb){var hk=document.createElement('div');hk.id='orvHapK';hk.appendChild(hap);mb.appendChild(hk);var cz=document.createElement('button');cz.type='button';cz.id='orvHapCizgi';cz.setAttribute('aria-label','Alt sekmeleri göster');cz.onclick=function(){ORV.hapAc()};mb.appendChild(cz);
+  mb.addEventListener('mouseenter',function(){ORV.hapAc()});mb.addEventListener('mouseleave',function(){ORV.hapAc(700)});hap.addEventListener('focusin',function(){ORV.hapAc()});hap.addEventListener('focusout',function(){ORV.hapAc(700)})}
+ else document.body.appendChild(hap);
  nav8=document.createElement('nav');nav8.id='orvNav';nav8.setAttribute('aria-label','Ana sekmeler');document.body.appendChild(nav8);
  edge=document.createElement('button');edge.id='orvEdge';edge.type='button';edge.setAttribute('aria-label','Alt menüyü göster');edge.innerHTML=ORV.svg('yukari',16,2.4);edge.onclick=function(){setMod('dock')};document.body.appendChild(edge);
  nav8.addEventListener('click',navClick);

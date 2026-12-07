@@ -200,8 +200,8 @@ FE.sozDlg=function(){var s=FE.st().soz;OA.dlg('<h3>FuzulEv sözleşmesi</h3><div
   '<span class="oa-sub">Bilmediğin alanı boş bırak. Gerçek sözleşme bilgileri yalnız bu bilgisayarda (durum.json) tutulur.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="FE.sozDlgKaydet()">Kaydet</button></div>')};
 FE.sozDlgKaydet=function(){var o={};FE.SOZ.forEach(function(d){var e=document.getElementById('feS_'+d[0]);if(e)o[d[0]]=e.value});FE.sozKaydet(o);OA.dlgKapat();toast('Sözleşme kaydedildi');FE.cizYenile();if(typeof pg!='undefined'&&pg=='fuzulev')ORV.yenile()};
 
-// ---------- Menü: Ailem altında, Altın Hesabım (yoksa Aylık Bütçe) sonrasına ----------
-(function(){var k=ORV.katBul&&ORV.katBul('aile');if(!k||k.alt.some(function(a){return a.id=='fuzulev'}))return;var yer=function(id){return k.alt.map(function(a){return a.id}).indexOf(id)};
- var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',hedef:['team','calisan','otto']})})();
-ORV.sayfa('fuzulev',{ciz:FE.sayfa,sonra:function(){},baslik:'Ailem › FuzulEv'});
+// ---------- Menü (0.9.28): Finans › Yatırım içinde, Altın Hesabım sonrasına (sayfa içi bölüm şeridi) ----------
+(function(){var k=ORV.katBul&&(ORV.katBul('finans')||ORV.katBul('aile'));if(!k||k.alt.some(function(a){return a.id=='fuzulev'}))return;var yer=function(id){return k.alt.map(function(a){return a.id}).indexOf(id)};
+ var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['team','calisan','otto']})})();
+ORV.sayfa('fuzulev',{ciz:FE.sayfa,sonra:function(){},baslik:'Finans › FuzulEv'});
 })();

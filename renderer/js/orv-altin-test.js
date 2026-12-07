@@ -8,7 +8,7 @@ window.__altinTest=function(){var R=[];
  try{
   window.toast=function(m){tl.push(String(m))};
   var a=OA.st();delete a.altin;delete S.finans;
-  t('Menü: Ailem altında “Altın Hesabım”',function(){var k=ORV.altKat('altin');return k&&k.id=='aile'&&!!ORV.sayfalar.altin&&k.alt.some(function(x){return x.id=='altin'&&x.ad=='Altın Hesabım'})});
+  t('Menü: Finans › Yatırım içinde “Altın Hesabım” (0.9.28)',function(){var k=ORV.altKat('altin');return k&&k.id=='finans'&&ORV.altBul('altin').ust=='yatirim'&&!!ORV.sayfalar.altin&&k.alt.some(function(x){return x.id=='altin'&&x.ad=='Altın Hesabım'})});
   ORV.git0('altin');
   t('Boş sayfa: başlık, “+ Altın ekle”, fiyat bekleniyor, uydurma tutar yok',function(){var h=ct().innerHTML;return /Altın Hesabım/.test(h)&&/\+ Altın ekle/.test(h)&&/Fiyat bekleniyor/.test(h)&&/Henüz altın yok/.test(h)});
   var f=AH.fiyatOku(HAM);

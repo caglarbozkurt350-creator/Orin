@@ -1,5 +1,5 @@
 // Orvane · ana süreç
-const { app, BrowserWindow, ipcMain, shell, dialog, Menu, powerMonitor } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Menu, powerMonitor, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -500,6 +500,57 @@ ipcMain.handle('piyasa:alimgucu', wrap(async o => { if (SMOKE) throw new Error('
   try { if (!c.bugun || Date.now() - (c.bugunAlindi || 0) > 6 * 3600e3) { c.bugun = await ecbGun('latest'); c.bugunAlindi = Date.now(); } v.bugun = c.bugun;
     for (const t of tarihler) { if (!c.kur[t]) c.kur[t] = await ecbGun(t); v.kur[t] = c.kur[t]; } } catch (e) { v.kurHata = e.message; if (!v.bugun && c.bugun) v.bugun = c.bugun; tarihler.forEach(t => { if (c.kur[t]) v.kur[t] = c.kur[t]; }); }
   try { writeJSON(f, c); } catch (e) {} return v; }));
+// 0.9.28: Finans › Yatırım · "Yılbaşında yatırsaydım". Yılbaşı fiyatı (yılın ilk işlem günü) gerçek kaynaktan bir kez çekilir ve kalıcı saklanır (yilbasi-<yıl>.json);
+// bugünkü fiyatlar 30 dk önbellek. Anahtarsız kaynaklar: ECB/Frankfurter (USD, EUR), fawazahmed0 currency-api (ons altın→TRY; gram = ons ÷ 31,1035),
+// Yahoo Finance grafik (BIST 100 · XU100.IS), TÜİK TÜFE (BIS veri servisi). Alınamayan kalem null döner; tahmin ya da örnek değer yok.
+const ONS_GRAM = 31.1034768;
+async function jsonAl(u, ms, h) { const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(ms || 10000), headers: h }); if (!r.ok) throw new Error(new URL(u).host + ' ' + r.status); return r.json(); }
+function aralik(v, min, max) { return v > min && v < max ? v : null; }
+async function ybEcb(yil) { const j = await jsonAl('https://api.frankfurter.dev/v1/' + yil + '-01-01..' + yil + '-01-12?base=USD&symbols=TRY,EUR'); const d = Object.keys(j.rates || {}).filter(x => x >= yil + '-01-01').sort()[0];
+  if (!d) throw new Error('Yılbaşı kuru yok'); const t = +j.rates[d].TRY, e = +j.rates[d].EUR; return { usd: aralik(t, 0.5, 10000), eur: e > 0 ? aralik(t / e, 0.5, 10000) : null, d }; }
+async function xauTry(tarih) { const yol = 'v1/currencies/xau.json'; let j = null;
+  try { j = await jsonAl('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@' + tarih + '/' + yol); } catch (e) { j = await jsonAl('https://' + tarih + '.currency-api.pages.dev/' + yol); }
+  const v = j && j.xau && +j.xau.try; return { gram: aralik(v / ONS_GRAM, 50, 1e6), d: String(j && j.date || tarih) }; }
+async function bist(p1, p2) { const u = 'https://query1.finance.yahoo.com/v8/finance/chart/XU100.IS?interval=1d&' + (p1 ? 'period1=' + p1 + '&period2=' + p2 : 'range=5d');
+  const j = await jsonAl(u, 12000, { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }), r = j && j.chart && j.chart.result && j.chart.result[0]; if (!r) throw new Error('BIST verisi yok');
+  if (!p1) { const v = r.meta && +r.meta.regularMarketPrice; return { v: aralik(v, 10, 1e8), d: r.meta && r.meta.regularMarketTime ? new Date(r.meta.regularMarketTime * 1000).toISOString().slice(0, 10) : null }; }
+  const ts = r.timestamp || [], c = (r.indicators && r.indicators.quote && r.indicators.quote[0] && r.indicators.quote[0].close) || []; for (let i = 0; i < ts.length; i++) if (c[i] > 0) return { v: aralik(+c[i], 10, 1e8), d: new Date(ts[i] * 1000).toISOString().slice(0, 10) };
+  throw new Error('BIST yılbaşı kapanışı yok'); }
+async function tufeAl(yil) { const r = await fetch('https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M.TR.628?startPeriod=' + (yil - 1) + '-12&format=csv', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('BIS ' + r.status);
+  const L = (await r.text()).split(/\r?\n/), b = (L[0] || '').split(','), it = b.indexOf('TIME_PERIOD'), iv = b.indexOf('OBS_VALUE'), t = {}; if (it < 0 || iv < 0) throw new Error('TÜFE biçimi tanınmadı');
+  L.slice(1).forEach(l => { const p = l.split(','); if (/^\d{4}-\d{2}$/.test(p[it]) && +p[iv] > 0) t[p[it]] = +p[iv]; }); return t; }
+ipcMain.handle('piyasa:yilbasi', wrap(async zorla => { if (SMOKE) throw new Error('Testte ağ yok');
+  const yil = new Date().getFullYear(), f = path.join(DATA(), 'yilbasi-' + yil + '.json'), c = readJSON(f, null) || { yil, bas: {}, bugun: {}, hata: {} }; c.bas = c.bas || {}; c.bugun = c.bugun || {}; c.hata = {};
+  const dene = async (ad, fn) => { try { await fn(); } catch (e) { c.hata[ad] = e.message; } };
+  // yılbaşı: yalnız eksik kalemler çekilir; alınan değer bir daha değişmez
+  if (!c.bas.usd || !c.bas.eur) await dene('kurBas', async () => { const k = await ybEcb(yil); if (k.usd) c.bas.usd = { v: k.usd, d: k.d, k: 'ECB (Frankfurter)' }; if (k.eur) c.bas.eur = { v: k.eur, d: k.d, k: 'ECB (Frankfurter)' }; });
+  const ilk = (c.bas.usd && c.bas.usd.d) || yil + '-01-02';
+  if (!c.bas.altin) await dene('altinBas', async () => { const a = await xauTry(ilk); if (a.gram) c.bas.altin = { v: a.gram, d: a.d, k: 'currency-api (ons ÷ 31,1035)' }; });
+  if (!c.bas.bist) await dene('bistBas', async () => { const p1 = Math.floor(Date.UTC(yil, 0, 1) / 1000), b = await bist(p1, p1 + 16 * 86400); if (b.v) c.bas.bist = { v: b.v, d: b.d, k: 'Yahoo Finance (XU100)' }; });
+  // bugün: 30 dk önbellek; alınamazsa son bilinen değer "eski" işaretiyle kalır
+  if (zorla || !c.bugun.alindi || Date.now() - c.bugun.alindi > 30 * 60e3) {
+    const y = { alindi: Date.now() }; let ok = false;
+    await dene('kurBugun', async () => { const k = await ecbGun('latest'); y.usd = { v: aralik(k.usd, 0.5, 10000), d: k.d, k: 'ECB (Frankfurter)' }; y.eur = { v: aralik(k.eur, 0.5, 10000), d: k.d, k: 'ECB (Frankfurter)' }; ok = true; });
+    await dene('altinBugun', async () => { const a = await xauTry('latest'); y.altin = { v: a.gram, d: a.d, k: 'currency-api (ons ÷ 31,1035)' }; ok = true; });
+    await dene('bistBugun', async () => { const b = await bist(); y.bist = { v: b.v, d: b.d, k: 'Yahoo Finance (XU100)' }; ok = true; });
+    ['usd', 'eur', 'altin', 'bist'].forEach(k => { if ((!y[k] || !y[k].v) && c.bugun[k] && c.bugun[k].v) y[k] = Object.assign({}, c.bugun[k], { eski: true }); });
+    if (ok) c.bugun = y; }
+  if (zorla || !c.tufe || Date.now() - (c.tufe.alindi || 0) > 24 * 3600e3) await dene('tufe', async () => { const t = await tufeAl(yil), bk = (yil - 1) + '-12', son = Object.keys(t).filter(x => x > bk).sort().pop();
+    if (t[bk] && son) c.tufe = { bas: t[bk], basAy: bk, son: t[son], sonAy: son, k: 'TÜİK TÜFE (BIS)', alindi: Date.now() }; });
+  try { writeJSON(f, c); } catch (e) {} return c; }));
+// 0.9.28: Alt + sol tık basılı sürükle → pencere boyutu (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır. Renderer (orv-pencere.js) başlatır ve bitirir.
+let SURUKLE = null;
+function surukleBitir() { if (SURUKLE) { clearInterval(SURUKLE.t); SURUKLE = null; } }
+ipcMain.on('pencere:bas', (e, o) => { const w = BrowserWindow.fromWebContents(e.sender); surukleBitir(); if (!w || !o || w.isFullScreen()) return;
+  if (w.isMaximized()) w.unmaximize();
+  const b = w.getBounds(), c = screen.getCursorScreenPoint(), mn = w.getMinimumSize(), mw = Math.max(mn[0] || 0, 480), mh = Math.max(mn[1] || 0, 360), sol = c.x < b.x + b.width / 2, ust = c.y < b.y + b.height / 2, bas = Date.now(), tasi = o.mod === 'tasi';
+  SURUKLE = { t: setInterval(() => { if (w.isDestroyed() || Date.now() - bas > 120000) return surukleBitir(); const p = screen.getCursorScreenPoint(), dx = p.x - c.x, dy = p.y - c.y;
+    if (tasi) { w.setPosition(Math.round(b.x + dx), Math.round(b.y + dy)); return; }
+    let x = b.x, y = b.y, W = b.width, H = b.height;
+    if (sol) { W = Math.max(mw, b.width - dx); x = b.x + b.width - W; } else W = Math.max(mw, b.width + dx);
+    if (ust) { H = Math.max(mh, b.height - dy); y = b.y + b.height - H; } else H = Math.max(mh, b.height + dy);
+    w.setBounds({ x: Math.round(x), y: Math.round(y), width: Math.round(W), height: Math.round(H) }); }, 16) }; });
+ipcMain.on('pencere:bit', surukleBitir);
 function ecbAyikla(j) { const t = j && j.rates && +j.rates.TRY; if (!t) throw new Error('ECB kur listesi okunamadı'); const kur = { usd: { alis: null, satis: Math.round(t * 10000) / 10000 } };
   if (j.rates.EUR) kur.eur = { alis: null, satis: Math.round(t / j.rates.EUR * 10000) / 10000 }; if (j.rates.GBP) kur.gbp = { alis: null, satis: Math.round(t / j.rates.GBP * 10000) / 10000 };
   const d = String(j.date || ''); return { tarih: d.split('-').reverse().join('.'), kur, kaynak: 'ECB (Frankfurter)', alindi: Date.now() }; }

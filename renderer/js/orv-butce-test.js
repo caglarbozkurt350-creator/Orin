@@ -18,7 +18,7 @@ window.__butce0911Test=function(){var R=[];
   fnKaydet({tur:'gider',kim:'sirket',tutar:'888',kalem:'Bakım',tarih:bugun,not:'Şirket gideri'});
   var islenmemis=fnKaydet({tur:'gider',kim:'cagla',tutar:'321',kalem:'Ev',tarih:bugun,not:'İşlenmemiş örnek'});
 
-  t('Menü: Ailem altında “Aylık Bütçe”',ORV.altKat('aylikbutce')&&ORV.altKat('aylikbutce').id=='aile'&&!!ORV.sayfalar.aylikbutce);
+  t('Menü: Finans altında “Aylık Bütçe” (0.9.28)',ORV.altKat('aylikbutce')&&ORV.altKat('aylikbutce').id=='finans'&&!!ORV.sayfalar.aylikbutce);
   ORV.git0('aylikbutce');var h=ct().innerHTML;
   t('Sayfa açılır: üç sekme (Dashboard, Detaylar, Analiz) ve hap gösterge',document.querySelectorAll('#ggKok .gg-sb').length==3&&!!document.querySelector('#ggKok .gg-hap')&&/Dashboard/.test(h)&&/Analiz/.test(h));
   t('Dashboard: Aile Bütçesi bakiyesi, Gider ekle ve Bakiye bildir düğmeleri',/11\.111/.test(h)&&/Gider ekle/.test(h)&&/Bakiye bildir/.test(h));

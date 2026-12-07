@@ -574,6 +574,30 @@ ipcMain.handle('piyasa:hisseler', wrap(async o => { if (SMOKE) throw new Error('
     const g = c.bugun[kod]; if (o.zorla || !g || !g.alindi || Date.now() - g.alindi > 30 * 60e3) {
       try { const b = await hisseBugun(kod); c.bugun[kod] = Object.assign(b, { alindi: Date.now() }); } catch (e) { hata[kod] = e.message; if (g && g.v) g.eski = true; } } }));
   try { writeJSON(f, c); } catch (e) {} const v = { yil, bas: {}, bugun: {}, hata }; kodlar.forEach(k => { v.bas[k] = c.bas[k] || null; v.bugun[k] = c.bugun[k] || null; }); return v; }));
+// 0.9.32: otomatik "en çok kazandıran 5" — sabit BIST 100 listesi (borsa.doviz.com, 07.12.2026 · 2026 4. çeyrek dönemi). Her hisse için tek Yahoo isteği (range=ytd):
+// yılbaşı = yılın ilk işlem günü kapanışı, bugün = regularMarketPrice, günlük = önceki kapanışa göre. İstekler sırayla, 8 sn zaman aşımı; toplam 4 dk sınırı.
+// Günde en fazla bir kez hesaplanır (hisse-oto.json). Kullanıcı verisi değildir; kalıcı listeye yazılmaz. Alınamayan hisse sıralamaya girmez.
+const BIST100 = 'ASELS THYAO TUPRS YKBNK AKBNK ISCTR ASTOR KCHOL BIMAS GARAN EREGL SAHOL TRALT TCELL SASA MGROS PGSUS TTKOM SISE TOASO EKGYO GUBRF VAKBN BRSAN ENKAI TAVHL TKFEN PETKM FROTO CWENE HALKB KRDMD TRMET BINHO ENERY ALARK TURSG TCKRC AEFES BTCIM AKSEN GLRMK ENJSA CCOLA CVKMD AHGAZ SOKM OYAKC DOHOL MPARK AKSA ULKER RGYAS RYSAS KATMR TSKB ECILC MAVI HEKTS ODAS DOAS FENER ALTNY EGGUB TRGYO ALBRK CIMSA AYGAZ ISMEN ENTRA EGEEN AGHOL TABGD CANTE VESTL GLYHO ARCLK TRENJ OTKAR LMKDC TUKAS PAHOL ANHYT ANSGR KCAER ECZYT KORDS AKFYE OBAMS ISDMR GRSEL SNGYO BERA BRYAT KARSN EUREN ZOREN TTRAK GWIND AKCNS'.split(' ');
+const BIST100_TARIH = '2026-12-07';
+async function hisseYtd(kod, yil) { const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(kod) + '?interval=1d&range=ytd', { cache: 'no-store', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } });
+  if (!r.ok) throw new Error('Yahoo ' + r.status); const j = await r.json(), x = j && j.chart && j.chart.result && j.chart.result[0]; if (!x || !x.meta) throw new Error('veri yok');
+  const ts = x.timestamp || [], c = (x.indicators && x.indicators.quote && x.indicators.quote[0] && x.indicators.quote[0].close) || [], gecerli = [];
+  for (let i = 0; i < ts.length; i++) if (c[i] > 0) gecerli.push({ v: +c[i], d: new Date(ts[i] * 1000).toISOString().slice(0, 10) });
+  const ilk = gecerli[0], m = x.meta, v = aralik(+m.regularMarketPrice, 0.0001, 1e9), d = m.regularMarketTime ? new Date(m.regularMarketTime * 1000).toISOString().slice(0, 10) : null;
+  if (!ilk || ilk.d.slice(0, 4) !== String(yil) || !v) throw new Error('veri yok');
+  const onc = gecerli.filter(g => !d || g.d < d).pop(), o = onc ? onc.v : null, k = 'Yahoo Finance (' + kod.replace(/\.IS$/, '') + ')';
+  return { kod, ad: String(m.shortName || m.longName || '').trim().slice(0, 60), bas: { v: aralik(ilk.v, 0.0001, 1e9), d: ilk.d, k }, bugun: { v, onceki: o, gunluk: o ? (v / o - 1) * 100 : null, d, k }, yuzde: (v / ilk.v - 1) * 100 }; }
+let OTO_IS = null;
+ipcMain.handle('piyasa:otomatik', wrap(async () => { if (SMOKE) throw new Error('Testte ağ yok');
+  const f = path.join(DATA(), 'hisse-oto.json'), c = readJSON(f, null), bugun = new Date().toISOString().slice(0, 10), yil = new Date().getFullYear();
+  if (c && c.gun === bugun && c.tamam) return c;
+  if (c && c.gun === bugun && Date.now() - (c.alindi || 0) < 3600e3) return c; // eksik sonuç: en erken 1 saat sonra yeniden
+  if (!OTO_IS) OTO_IS = (async () => { const bas = Date.now(), son = []; let hata = 0;
+    for (const k of BIST100) { if (Date.now() - bas > 240e3) break; try { son.push(await hisseYtd(k + '.IS', yil)); } catch (e) { hata++; } }
+    son.sort((a, b) => b.yuzde - a.yuzde);
+    const v = { gun: bugun, yil, alindi: Date.now(), liste: son.slice(0, 5), sayi: son.length, toplam: BIST100.length, listeTarih: BIST100_TARIH, tamam: son.length >= BIST100.length * 0.9 };
+    try { writeJSON(f, v); } catch (e) {} return v; })().finally(() => { OTO_IS = null; });
+  return OTO_IS; }));
 // 0.9.30: Alt + sol tık basılı sürükle → pencere boyutu (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır. Renderer (orv-pencere.js) başlatır ve bitirir.
 let SURUKLE = null;
 function surukleBitir() { if (SURUKLE) { clearInterval(SURUKLE.t); SURUKLE = null; } }

@@ -11,7 +11,7 @@ window.__fuzulevTest=function(){var R=[];
   var bugun=OA.bugunKey(),now=Date.now();
   delete S.finans;S.orvA={cep:{c:30,e:20},bak:{aile:{t:50000,ts:now-1000,bts:now-1000,kim:'test'},cagla:{t:6000,ts:now-1000,bts:now-1000,kim:'test'}}};FE.ui={suz:'tum',edit:null,yeni:false};
 
-  t('Menü: Ailem altında “FuzulEv”, sayfa kayıtlı',ORV.altKat('fuzulev')&&ORV.altKat('fuzulev').id=='aile'&&!!ORV.sayfalar.fuzulev&&ORV.katBul('aile').alt.map(function(a){return a.id}).indexOf('fuzulev')==ORV.katBul('aile').alt.map(function(a){return a.id}).indexOf(ORV.altBul('altin')?'altin':'aylikbutce')+1);
+  t('Menü: Finans › Yatırım içinde “FuzulEv” (Altın Hesabım sonrası), sayfa kayıtlı',ORV.altKat('fuzulev')&&ORV.altKat('fuzulev').id=='finans'&&ORV.altBul('fuzulev').ust=='yatirim'&&!!ORV.sayfalar.fuzulev&&ORV.katBul('finans').alt.map(function(a){return a.id}).indexOf('fuzulev')==ORV.katBul('finans').alt.map(function(a){return a.id}).indexOf(ORV.altBul('altin')?'altin':'aylikbutce')+1);
   ORV.git0('fuzulev');
   t('Boş durum: sözleşme girme çağrısı ve İçe Aktar yolu',/Henüz FuzulEv sözleşmesi yok/.test(ct().textContent)&&/İçe Aktar/.test(ct().textContent));
 

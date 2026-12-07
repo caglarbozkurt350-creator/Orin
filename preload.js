@@ -35,7 +35,8 @@ contextBridge.exposeInMainWorld('api', {
   },
   fikirTasarim: { hazirla: o => ipcRenderer.invoke('fikirTasarim:hazirla', o), durum: () => ipcRenderer.invoke('fikirTasarim:durum'), kopyala: ad => ipcRenderer.invoke('fikirTasarim:kopyala', ad), anaSekme: () => ipcRenderer.invoke('fikirTasarim:anaSekme') },
   smoke: { boyut: (w, h) => ipcRenderer.invoke('smoke:boyut', { w, h }) },
-  piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o) },
+  piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o), yilbasi: zorla => ipcRenderer.invoke('piyasa:yilbasi', zorla) },
+  pencere: { bas: mod => ipcRenderer.send('pencere:bas', { mod }), bit: () => ipcRenderer.send('pencere:bit') },
   // PocketBase oturumu: renderer token görmez, yalnız durum (giriş var mı, e-posta, adres, çevrimdışı mı)
   pb: {
     durum: () => ipcRenderer.invoke('pb:durum'),

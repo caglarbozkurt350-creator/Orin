@@ -1,0 +1,44 @@
+/* Orvane 0.9.30 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
+.yt-pg{display:flex;flex-direction:column;gap:16px;max-width:1240px}
+.yt-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.yt-kart{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);animation:ytGir .45s var(--ease-akis,ease) backwards}
+.yt-kart:nth-child(2){animation-delay:.05s}.yt-kart:nth-child(3){animation-delay:.1s}
+.yt-kart.altin{background:linear-gradient(160deg,rgba(253,230,138,.14),rgba(255,255,255,.05));border-color:rgba(253,230,138,.25)}
+.yt-kb{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--yazi2)}
+.yt-kb small{font-size:12px;color:var(--yazi3)}
+.yt-kd{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.yt-kd i{font-style:normal;font-size:16px;color:var(--yazi2)}
+.yt-ka{font-size:12px;color:var(--yazi3)}
+.yt-kutu{display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);animation:ytGir .5s .12s var(--ease-akis,ease) backwards}
+.yt-ust{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.yt-ust h2{margin:0;font-size:17px;font-weight:800}
+.yt-ust small{display:block;margin-top:4px;font-size:13px;color:var(--yazi2)}
+.yt-gir{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.yt-gir label{flex-basis:100%;font-size:12px;color:var(--yazi2)}
+.yt-gir input{width:200px;height:46px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;padding:0 16px;font:800 18px var(--font-ana);text-align:right;font-variant-numeric:tabular-nums}
+.yt-gir input:focus{outline:2px solid var(--acc);outline-offset:2px}
+.yt-tw{overflow-x:auto;border-radius:16px;border:1px solid rgba(255,255,255,.08)}
+.yt-t{width:100%;min-width:820px;border-collapse:collapse}
+.yt-t th{font-size:12px;font-weight:600;color:var(--yazi3);text-align:right;padding:10px 12px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.08)}
+.yt-t td{font-size:14px;text-align:right;padding:12px;border-bottom:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
+.yt-t th:first-child,.yt-t td:first-child{text-align:left}
+.yt-t tr:last-child td{border-bottom:0}
+.yt-t td small{display:block;font-size:11.5px;color:var(--yazi3);margin-top:2px;white-space:normal}
+.yt-t td.yt-dg{font-weight:700}
+.yt-t td.art{color:#7cf096}.yt-t td.eks{color:#ff8a7a}
+.yt-bar{display:flex;flex-direction:column;gap:8px}
+.yt-bar>small{font-size:12px;color:var(--yazi2)}
+.yt-bg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:12.5px;color:var(--yazi2)}
+.yt-bz{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.05);overflow:hidden}
+.yt-bz i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--acc2),var(--acc));transform-origin:left;animation:ytBar .7s var(--ease-akis,ease) backwards}
+.yt-bz em{position:relative;font-style:normal;font-size:11.5px;font-weight:700;padding-left:8px;line-height:18px;color:#fff;font-variant-numeric:tabular-nums}
+.yt-bz em.bos{color:var(--yazi3);font-weight:500}
+.yt-not{font-size:12px;color:var(--yazi3);line-height:1.5}
+.yt-not b{color:var(--yazi)}
+@keyframes ytGir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ytBar{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion: reduce){.yt-kart,.yt-kutu,.yt-bz i{animation:none!important}}
+html.orv.orv-acik .yt-kart,html.orv.orv-acik .yt-kutu{background:rgba(255,255,255,.7);border-color:rgba(20,22,28,.1)}
+html.orv.orv-acik .yt-gir input{background:#fff;color:#14161c;border-color:rgba(20,22,28,.18)}
+html.orv.orv-acik .yt-t td.art{color:#0f7a3a}html.orv.orv-acik .yt-t td.eks{color:#b42318}
+html.orv.orv-acik .yt-bz em{color:#14161c}

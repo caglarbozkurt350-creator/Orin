@@ -109,6 +109,7 @@ function smoke(win) {
       const t = await win.webContents.executeJavaScript('window.__selfTest ? window.__selfTest() : []');
       mainTests().forEach(x => t.push(x));
       (await pbTests()).forEach(x => t.push(x));
+      (await bordroOkuTests()).forEach(x => t.push(x));
       t.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); });
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
     } catch (e) { errors.push('smoke ' + e.message); fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors }, null, 1)); }
@@ -199,6 +200,25 @@ function mainTests() {
 }
 
 // PocketBase oturum testleri (yalnız smoke): gerçek sunucuya dokunmaz; 127.0.0.1'de sahte bir PocketBase taklidi kurulur
+// 0.9.35 · Bordro görseli/PDF yerel okuma (yalnız smoke): bellekte çizilen isimsiz, küçük sayılı tablo; görüntü ve PDF diske yazılmaz.
+// Paketli kurulumda da çalışır: asarUnpack ile açılan OCR işçisi, dil verisi ve pdfjs burada denenmiş olur.
+async function bordroOkuTests() {
+  const R = [], dene = async (n, f) => { try { const v = await f(); R.push({ n, ok: v === true, m: v === true ? '' : String(v) }); } catch (e) { R.push({ n, ok: false, m: e.message }); } };
+  const sat = (a, b) => '<tr><td style="width:210px">' + a + '</td>' + b.map(x => '<td align=right style="width:90px">' + x + '</td>').join('') + '</tr>';
+  const html = '<body style="font:16px Arial;background:#fff;color:#000;margin:20px"><table><tr><td valign=top><table>' + sat('T. Çalışma Günü', ['30', '30,00']) + sat('Normal Saat Ücreti', ['1,00', '10,00']) + sat('Kazanç Toplamı', ['', '10,00']) +
+    '</table></td><td valign=top><table>' + sat('Gelir Vergisi', ['2,00']) + sat('Yasal Kesinti Toplamı', ['2,00']) + '</table></td><td valign=top><table>' + sat('Kesinti Top.', ['2,00']) + sat('Net Ödenen', ['8,00']) + '</table></td></tr></table></body>';
+  const w = new BrowserWindow({ show: false, width: 1100, height: 300, webPreferences: { offscreen: false } });
+  try {
+    await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)); await new Promise(s => setTimeout(s, 300));
+    const ok = require('./bordro-oku'), metin = r => r.satirlar.map(l => l.map(x => x.s).join(' ')).join('\n');
+    const png = (await w.webContents.capturePage()).toPNG(), pdf = await w.webContents.printToPDF({ landscape: true });
+    const bek = t => ['Normal Saat Ücreti 1,00 10,00', 'Gelir Vergisi 2,00', 'Net Ödenen 8,00'].every(x => t.indexOf(x) >= 0) || t.slice(0, 300);
+    await dene('Bordro görseli: JPG/PNG yerel OCR satırları okur (paketli kurulumda da)', async () => { const r = await ok.okuVeri('b.png', png); return r.tur === 'ocr' && bek(metin(r)); });
+    await dene('Bordro görseli: PDF metin katmanı okunur', async () => { const r = await ok.okuVeri('b.pdf', pdf); return r.tur === 'pdf' && bek(metin(r)); });
+    await dene('Bordro görseli: desteklenmeyen tür reddedilir', async () => { try { await ok.okuVeri('b.txt', Buffer.from('x')); return 'reddedilmedi'; } catch (e) { return /Desteklenmeyen/.test(e.message) || e.message; } });
+  } finally { try { w.destroy(); } catch (e) {} }
+  return R;
+}
 async function pbTests() {
   const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
   const http = require('http'), pbm = require('./pb'), sifreli = (() => { try { return require('electron').safeStorage.isEncryptionAvailable(); } catch (e) { return false; } })();

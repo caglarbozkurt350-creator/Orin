@@ -1,4 +1,4 @@
-/* Orvane 0.9.30 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
+/* Orvane 0.9.30–0.9.31 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
 .yt-pg{display:flex;flex-direction:column;gap:16px;max-width:1240px}
 .yt-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .yt-kart{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);animation:ytGir .45s var(--ease-akis,ease) backwards}
@@ -26,19 +26,55 @@
 .yt-t td small{display:block;font-size:11.5px;color:var(--yazi3);margin-top:2px;white-space:normal}
 .yt-t td.yt-dg{font-weight:700}
 .yt-t td.art{color:#7cf096}.yt-t td.eks{color:#ff8a7a}
-.yt-bar{display:flex;flex-direction:column;gap:8px}
-.yt-bar>small{font-size:12px;color:var(--yazi2)}
-.yt-bg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:12.5px;color:var(--yazi2)}
-.yt-bz{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.05);overflow:hidden}
-.yt-bz i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--acc2),var(--acc));transform-origin:left;animation:ytBar .7s var(--ease-akis,ease) backwards}
-.yt-bz em{position:relative;font-style:normal;font-size:11.5px;font-weight:700;padding-left:8px;line-height:18px;color:#fff;font-variant-numeric:tabular-nums}
-.yt-bz em.bos{color:var(--yazi3);font-weight:500}
+/* 0.9.31: kazanç sıralaması — yatay çubuklar, TÜFE kesikli karşılaştırma çizgisi, reel kayıp işareti */
+.yt-gr{display:flex;flex-direction:column;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.12);padding:4px 14px}
+.yt-gs{display:grid;grid-template-columns:minmax(130px,190px) minmax(120px,1fr) 78px 112px 124px;grid-template-areas:"ad cb y k d";align-items:center;gap:0 14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+.yt-gs:last-child{border-bottom:0}
+.yt-gb{padding:8px 0 6px;font-size:11.5px;font-weight:600;color:var(--yazi3)}
+.yt-gb span:nth-child(n+3){text-align:right}
+.yt-ga{grid-area:ad;min-width:0}.yt-gz{grid-area:cb}.yt-gy{grid-area:y}.yt-gk{grid-area:k}.yt-gd{grid-area:d}
+.yt-ga b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-ga small{display:block;margin-top:2px;font-size:11.5px;color:var(--yazi3)}
+.yt-rk{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#ffb4a8;background:rgba(255,138,122,.14);border:1px solid rgba(255,138,122,.28)}
+.yt-rk.ok{color:#9af0ae;background:rgba(124,240,150,.10);border-color:rgba(124,240,150,.22)}
+.yt-gz{position:relative;height:20px;border-radius:10px;background:rgba(255,255,255,.05)}
+.yt-gz i{position:absolute;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,var(--acc2),var(--acc));transform-origin:left;animation:ytBar .7s var(--ease-akis,ease) backwards}
+.yt-gz i.ng{background:linear-gradient(90deg,#ff8a7a,rgba(255,138,122,.55));transform-origin:right}
+.yt-gs.kayip .yt-gz i{background:linear-gradient(90deg,rgba(255,138,122,.55),#ff8a7a)}
+.yt-gs.kayip .yt-gz i.ng{background:linear-gradient(90deg,#ff8a7a,rgba(255,138,122,.55))}
+.yt-gs.kayip .yt-ga b,.yt-gs.kayip .yt-gy,.yt-gs.kayip .yt-gk{color:#ff8a7a}
+.yt-gz s{position:absolute;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.28);text-decoration:none}
+.yt-gz u{position:absolute;top:-10px;bottom:-10px;width:0;border-left:2px dashed #ff5470;margin-left:-1px;text-decoration:none;pointer-events:none}
+.yt-gs.tufe .yt-gz i{background:repeating-linear-gradient(135deg,rgba(255,84,112,.38) 0 6px,rgba(255,84,112,.16) 6px 12px);border:1px dashed #ff5470;box-sizing:border-box}
+.yt-gs.tufe .yt-ga b{color:#ff5470}
+.yt-gy,.yt-gk,.yt-gd{text-align:right;font-size:13.5px;white-space:nowrap}
+.yt-gy{font-weight:800}.yt-gd{font-weight:700}
+.yt-gs.tufe .yt-gy,.yt-gs.tufe .yt-gk{color:#ff5470}
+.yt-gy.art,.yt-gk.art{color:#7cf096}.yt-gy.eks,.yt-gk.eks{color:#ff8a7a}
+.yt-gs.bos .yt-gy,.yt-gs.bos .yt-gk,.yt-gs.bos .yt-gd,.yt-gs.bos .yt-ga b{color:var(--yazi3)}
+.yt-gl{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--yazi2);line-height:1.5}
+.yt-gl i{flex:0 0 18px;height:0;margin-top:8px;border-top:2px dashed #ff5470}
+@media (max-width:760px){
+ .yt-gs{grid-template-columns:1fr auto auto;grid-template-areas:"ad ad y" "cb cb cb" "k d d";gap:6px 12px}
+ .yt-gb{display:none}
+ .yt-gk{text-align:left}
+}
 .yt-not{font-size:12px;color:var(--yazi3);line-height:1.5}
 .yt-not b{color:var(--yazi)}
 @keyframes ytGir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes ytBar{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion: reduce){.yt-kart,.yt-kutu,.yt-bz i{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.yt-kart,.yt-kutu,.yt-gz i{animation:none!important}}
 html.orv.orv-acik .yt-kart,html.orv.orv-acik .yt-kutu{background:rgba(255,255,255,.7);border-color:rgba(20,22,28,.1)}
 html.orv.orv-acik .yt-gir input{background:#fff;color:#14161c;border-color:rgba(20,22,28,.18)}
 html.orv.orv-acik .yt-t td.art{color:#0f7a3a}html.orv.orv-acik .yt-t td.eks{color:#b42318}
-html.orv.orv-acik .yt-bz em{color:#14161c}
+html.orv.orv-acik .yt-gr{background:rgba(255,255,255,.55);border-color:rgba(20,22,28,.1)}
+html.orv.orv-acik .yt-gs{border-color:rgba(20,22,28,.08)}
+html.orv.orv-acik .yt-gz{background:rgba(20,22,28,.06)}
+html.orv.orv-acik .yt-gz s{background:rgba(20,22,28,.3)}
+html.orv.orv-acik .yt-gz u,html.orv.orv-acik .yt-gl i{border-color:#c8102e}
+html.orv.orv-acik .yt-gs.tufe .yt-ga b,html.orv.orv-acik .yt-gs.tufe .yt-gy,html.orv.orv-acik .yt-gs.tufe .yt-gk{color:#c8102e}
+html.orv.orv-acik .yt-gs.tufe .yt-gz i{border-color:#c8102e;background:repeating-linear-gradient(135deg,rgba(200,16,46,.25) 0 6px,rgba(200,16,46,.08) 6px 12px)}
+html.orv.orv-acik .yt-gy.art,html.orv.orv-acik .yt-gk.art{color:#0f7a3a}html.orv.orv-acik .yt-gy.eks,html.orv.orv-acik .yt-gk.eks{color:#b42318}
+html.orv.orv-acik .yt-gs.kayip .yt-ga b,html.orv.orv-acik .yt-gs.kayip .yt-gy,html.orv.orv-acik .yt-gs.kayip .yt-gk{color:#b42318}
+html.orv.orv-acik .yt-rk{color:#b42318;background:rgba(180,35,24,.08);border-color:rgba(180,35,24,.25)}
+html.orv.orv-acik .yt-rk.ok{color:#0f7a3a;background:rgba(15,122,58,.08);border-color:rgba(15,122,58,.22)}

@@ -35,8 +35,8 @@ export function trTarih(x: string): string | null {
 export const tarihGos = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(k) ? +k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4) : '');
 
 const kutu = { color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 } as const;
-function Alan({ et, ...p }: { et: string; value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: 'decimal-pad' | 'number-pad' | 'default' }) {
-  return <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>{et}</Text><TextInput {...p} accessibilityLabel={et} placeholderTextColor={R.soluk} style={kutu} /></View>;
+function Alan({ et, ...p }: { et: string; value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: 'decimal-pad' | 'number-pad' | 'default'; editable?: boolean }) {
+  return <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>{et}</Text><TextInput {...p} accessibilityLabel={et} placeholderTextColor={R.soluk} style={[kutu, p.editable === false && { opacity: 0.5 }]} /></View>;
 }
 const gonder = (tur: string, veri: any, kapat: () => void) => { olayEkle(tur, veri); esitleSonra(); kapat(); };
 const NOT = 'Bilgisayardaki Orvane işleyince iki telefonda da güncellenir.';
@@ -69,14 +69,17 @@ export function AltinFormu({ k, kapat }: { k?: AltinKalem; kapat: () => void }) 
 
 export type TaksitS = { id?: string; no: number; tur: string; vade: string; tutar: number | null; odenen: number | null; durum: string; odemeTarih: string };
 /** FuzulEv taksidi ekle / düzelt (no, tür, vade, tutar). Ödendi bilgisi masaüstünde korunur. */
-export function TaksitFormu({ r, sonNo, kapat }: { r?: TaksitS; sonNo: number; kapat: () => void }) {
+/** kilit: 0.9.34 teslim kuralı 4 (ödenmiş taksit ya da teslimat ayı geldi) → tutar değiştirilmez, form tutarı göndermez */
+export function TaksitFormu({ r, sonNo, kapat, kilit }: { r?: TaksitS; sonNo: number; kapat: () => void; kilit?: string }) {
   const [no, setNo] = useState(String(r?.no ?? sonNo + 1)), [tur, setTur] = useState(r?.tur || 'Finansman'), [vade, setVade] = useState(r ? tarihGos(r.vade) : ''), [tutar, setTutar] = useState(r?.tutar != null ? virgul(r.tutar) : '');
   const kaydet = () => {
     const n = Number(no), v = trTarih(vade), t = trSayi(tutar);
     if (!Number.isInteger(n) || n < 1 || n > 600) return Alert.alert('Taksit numarasını yaz');
     if (v == null) return Alert.alert('Vadeyi GG.AA.YYYY olarak yaz');
     if (t != null && (isNaN(t) || t < 0)) return Alert.alert('Tutarı 25.000 gibi yaz ya da boş bırak');
-    gonder('fe_taksit', { id: r?.id || 'ft' + uid(), no: n, tur, vade: v, tutar: t == null ? '' : virgul(t) }, kapat);
+    const veri: Record<string, unknown> = { id: r?.id || 'ft' + uid(), no: n, tur, vade: v };
+    if (!kilit) veri.tutar = t == null ? '' : virgul(t);
+    gonder('fe_taksit', veri, kapat);
   };
   return (
     <View style={{ gap: 12 }}>
@@ -84,15 +87,15 @@ export function TaksitFormu({ r, sonNo, kapat }: { r?: TaksitS; sonNo: number; k
       <Alan et="Taksit no" value={no} onChangeText={setNo} keyboardType="number-pad" />
       <Secim secenek={FE_TUR.map((x) => [x, x] as [string, string])} deger={tur} sec={setTur} />
       <Alan et="Vade (GG.AA.YYYY)" value={vade} onChangeText={setVade} placeholder="ör. 15.01.2027" />
-      <Alan et="Tutar (₺, bilinmiyorsa boş)" value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" placeholder="ör. 25.000" />
-      <Text style={[s.sub, { fontSize: 12 }]}>{NOT}</Text>
+      <Alan et="Tutar (₺, bilinmiyorsa boş)" value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" placeholder="ör. 25.000" editable={!kilit} />
+      <Text style={[s.sub, { fontSize: 12 }]}>{kilit ? kilit + '. ' : ''}{NOT}</Text>
       <Dugme yazi="Kaydet" ikon="kaydet" onPress={kaydet} />
     </View>
   );
 }
 
 /** Taksit ödendi (ödenen tutar, ödeme tarihi). Bu ayın ödemesi Aile Bütçesine "FuzulEv taksiti" olarak bir kez yazılır. */
-export function OdendiFormu({ r, kapat }: { r: TaksitS; kapat: () => void }) {
+export function OdendiFormu({ r, kapat, kilit }: { r: TaksitS; kapat: () => void; kilit?: string }) {
   const once = r.durum === 'odendi' || r.durum === 'girilmedi';
   const [tutar, setTutar] = useState(r.odenen != null ? virgul(r.odenen) : r.tutar != null ? virgul(r.tutar) : ''), [tarih, setTarih] = useState(tarihGos(r.odemeTarih) || tarihGos(tamAnahtar(new Date())));
   const kaydet = () => {
@@ -100,14 +103,14 @@ export function OdendiFormu({ r, kapat }: { r: TaksitS; kapat: () => void }) {
     if (t != null && (isNaN(t) || t <= 0)) return Alert.alert('Ödenen tutarı 25.000 gibi yaz');
     if (!d || d > tamAnahtar(new Date())) return Alert.alert('Ödeme tarihini GG.AA.YYYY olarak yaz (bugünden ileri olamaz)');
     if (!r.id) return Alert.alert('Masaüstü özeti eski; bilgisayarda Orvane açılınca yeniden dene');
-    gonder('fe_odendi', { id: r.id, odenen: t == null ? null : virgul(t), odemeTarih: d }, kapat);
+    gonder('fe_odendi', { id: r.id, odenen: t == null || (once && kilit) ? null : virgul(t), odemeTarih: d }, kapat);
   };
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '600' }}>{r.no}. taksit · {once ? 'ödemeyi düzelt' : 'ödendi'}</Text>
-      <Alan et="Ödenen tutar (₺)" value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" />
+      <Alan et="Ödenen tutar (₺)" value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" editable={!(once && kilit)} />
       <Alan et="Ödeme tarihi (GG.AA.YYYY)" value={tarih} onChangeText={setTarih} />
-      <Text style={[s.sub, { fontSize: 12 }]}>{once ? 'Aile Bütçesine yazılmış gider varsa tutarı ve tarihi güncellenir; ikinci kayıt açılmaz. ' : 'Ödeme bu aydaysa Aile Bütçesine “FuzulEv taksiti” gideri bir kez yazılır (bankadan gelen aynı ödeme varsa ona bağlanır). '}{NOT}</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>{once && kilit ? kilit + '; yalnız ödeme tarihi düzelir. ' : once ? 'Eski tutar masaüstünde taksidin notuna yazılır. ' : ''}{once ? 'Aile Bütçesine yazılmış gider varsa tutarı ve tarihi güncellenir; ikinci kayıt açılmaz. ' : 'Ödeme bu aydaysa Aile Bütçesine “FuzulEv taksiti” gideri bir kez yazılır (bankadan gelen aynı ödeme varsa ona bağlanır). '}{NOT}</Text>
       <Dugme yazi={once ? 'Kaydet' : 'Ödendi'} ikon="kaydet" onPress={kaydet} />
     </View>
   );

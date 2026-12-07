@@ -48,6 +48,11 @@ export type Altin = {
 };
 export type FeTaksitKisa = { no: number; tur: string; vade: string; tutar: number | null; kalan: number | null; gun: number };
 export type FeDurum = 'odendi' | 'girilmedi' | 'gecikti' | 'bekliyor';
+/** 0.9.34 · Teslim kuralı (masaüstü FE.teslimHesap): %40 birikim + 6 ay + aksatılan ay kadar erteleme. Aylar 'YYYY-AA'. */
+export type FeKural = {
+  oran: number; gerekAy: number; gereken: number | null; yatirilan: number; odenenEksik: number; gecenAy: number | null; aksatilan: number; aksatilanAy: string[];
+  m1: string; m2: string; taban: string; teslim: string; geldi: 0 | 1; plan: 0 | 1; belirleyen: string; neden: string[];
+};
 export type FuzulEv = {
   soz: { plan?: string; tarih?: string; kampanya?: string; finTur?: string; bedel?: number; orgUcret?: number; pesinat?: number; taksitSay?: number; teslimat?: number; durum?: string };
   /** masaüstünün özeti hazırladığı gün (gecikme telefonda bugüne göre yeniden hesaplanır) */
@@ -56,8 +61,10 @@ export type FuzulEv = {
   sonraki: FeTaksitKisa | null; geciken: FeTaksitKisa[];
   teslim: { no: number; vade: string; taksit: number; gun: number | null; tamam: 0 | 1 } | null;
   son: { no: number; vade: string } | null;
-  /** [no, tür, vade, tutar, ödenen, kalan, durum, gecikme gün, ödeme tarihi, id (0.9.26; eski özette yok)] */
-  taksit: [number, string, string, number | null, number | null, number | null, FeDurum, number, string, string?][];
+  /** 0.9.34; eski özette yok */
+  kural?: FeKural | null;
+  /** [no, tür, vade, tutar, ödenen, kalan, durum, gecikme gün, ödeme tarihi, id (0.9.26; eski özette yok), not (0.9.34: düzeltilen eski tutar)] */
+  taksit: [number, string, string, number | null, number | null, number | null, FeDurum, number, string, string?, string?][];
 };
 /** Günlük spor: adım, yürüyüş dk, başka aktivite (tur: kosu|bisiklet|fitness|yuzme|yoga|diger) ve dakikası, yazıldığı saat */
 export type Spor = { adim: number; dk: number; tur: string; tdk: number; s?: string };

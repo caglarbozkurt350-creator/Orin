@@ -40,6 +40,7 @@ window.__varlikTelTest=function(){var R=[];
   t('FuzulEv: taksitler (no, tür, vade, tutar, ödenen, kalan, durum)',fe.taksit.length==6&&fe.taksit[0][0]==1&&fe.taksit[0][6]=='odendi'&&fe.taksit[1][3]===null&&fe.taksit[1][6]=='girilmedi'&&fe.taksit[2][6]=='gecikti'&&fe.taksit[2][7]==3&&fe.taksit[3][5]==13000&&fe.taksit[5][5]===null,function(){return JSON.stringify(fe.taksit)});
   t('FuzulEv: ödenen, kalan ve eksik tutar sayıları masaüstüyle aynı',fe.ozet.odenen==H.odenen&&fe.ozet.odenen==5000&&fe.ozet.odenenEksik==1&&fe.ozet.kalan==H.kalan&&fe.ozet.kalan==31000&&fe.ozet.kalanEksik==1&&fe.ozet.ilerleme==33);
   t('FuzulEv: gecikme uyarısı verisi (3. taksit, 3 gün)',fe.geciken.length==1&&fe.geciken[0].no==3&&fe.geciken[0].gun==3&&fe.geciken[0].tutar==11000);
+  t('FuzulEv 0.9.34: teslim kuralı özeti ve “neden” metni gider (plan %40’a yetmiyor → hesaplanamaz)',fe.kural&&fe.kural.gereken==48000&&fe.kural.gerekAy==6&&!fe.kural.teslim&&Array.isArray(fe.kural.neden)&&fe.kural.neden.length>0,JSON.stringify(fe.kural));
   t('FuzulEv: sonraki ödeme ve teslimat',fe.sonraki&&fe.sonraki.no==4&&fe.sonraki.gun==27&&fe.teslim&&fe.teslim.no==4&&fe.teslim.taksit==2&&fe.teslim.gun==27&&fe.son.no==6);
   t('FuzulEv: özet taksitleri değiştirmez',JSON.stringify(OA.st().fuzulev)==feOnce);
 
@@ -59,7 +60,7 @@ window.__varlikTelTest=function(){var R=[];
   var t3=FE.st().taksit.filter(function(x){return x.no==3})[0],fk=function(){return fnS().kayit.filter(function(x){return x.id=='fe'+t3.id})};
   t('Ortak düzenleme: eş taksit vadesini düzeltir, ödendi bilgisi korunur',function(){var t1=FE.st().taksit.filter(function(x){return x.no==1})[0];esU('fe_taksit',{id:t1.id,vade:gunEk(bugun,-59)});return t1.vade==gunEk(bugun,-59)&&t1.odendi&&t1.tutar==5000});
   t('Ortak düzenleme: eşin ödemesi Aile Bütçesine bir kez yazılır',function(){esU('fe_odendi',{id:t3.id,odenen:11000,odemeTarih:bugun});var r=fk();return t3.odendi&&t3.odenen==11000&&r.length==1&&r[0].tutar==11000&&t3.butceId==r[0].id},function(){return JSON.stringify(t3)+' '+JSON.stringify(fk())});
-  t('Ortak düzenleme: aynı ödeme öteki telefondan da gelirse çift kayıt olmaz, tutar güncellenir',function(){bulutUygula({id:'tstb3',tur:'fe_odendi',veri:{id:t3.id,odenen:11500,odemeTarih:bugun},ts:Date.now()});var r=fk();return r.length==1&&+r[0].tutar==11500&&t3.odenen==11500},function(){return JSON.stringify(fk())});
+  t('Ortak düzenleme: aynı ödeme öteki telefondan da gelirse çift kayıt olmaz, tutar güncellenir; eski değer nota yazılır',function(){bulutUygula({id:'tstb3',tur:'fe_odendi',veri:{id:t3.id,odenen:11500,odemeTarih:bugun},ts:Date.now()});var r=fk();return r.length==1&&+r[0].tutar==11500&&t3.odenen==11500&&/Eski ödenen 11\.000 ₺/.test(t3.not||'')},function(){return JSON.stringify(fk())+' '+t3.not});
   var tYeni='fttst'+Date.now().toString(36);
   t('Ortak düzenleme: eş yeni taksit ekler; aynı numara ikinci kez eklenmez',function(){var n0=FE.st().taksit.length;esU('fe_taksit',{id:tYeni,no:7,tur:'Finansman',vade:gunEk(bugun,90),tutar:'12.000'});var ok1=FE.st().taksit.length==n0+1&&FE.bul(tYeni).tutar==12000;
    esU('fe_taksit',{id:tYeni+'b',no:7,tur:'Finansman',vade:'',tutar:''});return ok1&&FE.st().taksit.length==n0+1});

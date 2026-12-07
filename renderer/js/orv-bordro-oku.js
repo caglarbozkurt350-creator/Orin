@@ -41,7 +41,8 @@ BR.metinCoz=function(g){var S=typeof g=='string'?g.split(/\r?\n/).map(function(l
   var n=al.map(function(s){return BR.oku(s)});if(n.some(function(x){return x===null||isNaN(x)}))return;
   R.v[id]=iki?n:n[0];R.ham[id]=iki?al:al[0];R.bulunan++;
   // Kesik görünen sayı: para alanında kuruş hanesi 2 değilse (13.371,1 · 13.371,)
-  al.forEach(function(s,p){if(BR.ond(f,iki?p:0)==2&&/,\d?$/.test(s)&&!R.kesik[id])R.kesik[id]={p:iki?p:0}})});
+  // Orj./İstisna'da orijinal tutar bordroda tek ondalıkla (kesik) basılır: o da kesik sayılır, Gelir Vergisi + İstisna'dan tamamlanır
+  al.forEach(function(s,p){if((BR.ond(f,iki?p:0)==2||(f[2]=='oi'&&p==0))&&/,\d?$/.test(s)&&!R.kesik[id])R.kesik[id]={p:iki?p:0}})});
  if(/^\d{4}$/.test(yil)&&+ayN>=1&&+ayN<=12)R.ay=yil+'-'+(+ayN<10?'0':'')+(+ayN);
  return R};
 BR.grupBul=function(id){var g='';[['kaz',BR.KAZ],['yas',BR.YAS],['ozl',BR.OZL]].forEach(function(x){x[1].forEach(function(f){if(f[0]==id)g=x[0]})});return g};

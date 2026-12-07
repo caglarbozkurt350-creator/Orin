@@ -88,6 +88,8 @@ window.__bordroTest=function(){var R=[];
    return o.v.top==10.5&&o.tamam&&o.tamam.normal=='10,0'&&BR.denetle(o).ok&&!!o2.kesik.normal&&!BR.denetle(o2).ok&&o2.v.normal[1]==9.1});
   t('Bordro görseli: okunamayan toplam (Net) farktan doldurulmaz, kırmızı kalır',function(){var o=BR.tamamla(BR.metinCoz(BM.replace('Net Ödenen 7,00','Net Ödenen')));var d=BR.denetle(o);return o.v.net===undefined&&!d.ok&&/okunamadı/.test(d.hata.net)});
   t('Bordro görseli: hiç toplam okunmazsa onaylanamaz (boş = 0 denetimi geçmez)',function(){var d=BR.denetle(BR.tamamla(BR.metinCoz('Ay: 3 Yıl: 2030\nİkramiye 1,00')));return !d.ok&&!!d.hata.top&&!!d.hata.kesTop&&!!d.hata.net});
+  t('Bordro görseli: Orj./İstisna orijinali kesik basılmışsa (3,1) Gelir Vergisi + İstisna’dan tamamlanır',function(){var o=BR.tamamla(BR.metinCoz(BM.replace('Gelir Vergisi 2,00','Gelir Vergisi 2,12').replace('Orj./İstisna 3,0 1,00','Orj./İstisna 3,1 1,00').replace('Yasal Kesinti Toplamı 2,00','Yasal Kesinti Toplamı 2,12').replace('Kesinti Top. 3,50','Kesinti Top. 3,62').replace('Net Ödenen 7,00','Net Ödenen 6,88')));
+   return o.v.gvOI[0]==3.12&&o.tamam.gvOI=='3,1'&&BR.denetle(o).ok});
   t('Bordro görseli: dosya adından ay (Kasım 2030 · 2030-11 · 11.2030)',BR.adAy('Bordro Kasım 2030.jpg')=='2030-11'&&BR.adAy('bordro-2030-11.pdf')=='2030-11'&&BR.adAy('11.2030.jpg')=='2030-11'&&BR.adAy('x.jpg')=='');
   t('Bordro görseli: düğme → önizleme (kırmızı alan onaylanamaz) → düzelt → onay; klasör hatırlanır, var olan ayda elle düzeltme korunur',function(){var A0=API,ist=null,ok=false,yk=ORV.yenile,
     sat=BM.split('\n').map(function(l){return l.split(' ').map(function(s){return {s:s}})});

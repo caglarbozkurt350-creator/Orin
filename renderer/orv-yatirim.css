@@ -1,4 +1,4 @@
-/* Orvane 0.9.30–0.9.31 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
+/* Orvane 0.9.30–0.9.32 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
 .yt-pg{display:flex;flex-direction:column;gap:16px;max-width:1240px}
 .yt-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .yt-kart{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);animation:ytGir .45s var(--ease-akis,ease) backwards}
@@ -59,6 +59,28 @@
  .yt-gb{display:none}
  .yt-gk{text-align:left}
 }
+/* 0.9.32: kullanıcının eklediği hisseler — ekleme alanı, arama sonuçları, çıkarılabilir hisse çipleri */
+.yt-hs{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.12)}
+.yt-hgir{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.yt-hgir label{flex-basis:100%;font-size:12px;color:var(--yazi2)}
+.yt-hgir input{flex:1 1 220px;max-width:360px;min-width:0;height:42px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;padding:0 14px;font:600 15px var(--font-ana);text-transform:none}
+.yt-hgir input:focus{outline:2px solid var(--acc);outline-offset:2px}
+.yt-huy{font-size:13px;font-weight:600;color:#ffb4a8;padding:8px 12px;border-radius:12px;background:rgba(255,138,122,.12);border:1px solid rgba(255,138,122,.25)}
+.yt-hsec,.yt-cipler{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.yt-hsec>small,.yt-cipler>small{font-size:12px;color:var(--yazi3)}
+.yt-hsb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:260px;padding:7px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.yt-hsb:hover,.yt-hsb:focus-visible{border-color:var(--acc);background:rgba(255,255,255,.09)}
+.yt-hsb b{font-size:13px}.yt-hsb small{font-size:11.5px;color:var(--yazi3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:236px}
+.yt-cip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px}
+.yt-cip button{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--yazi3);cursor:pointer}
+.yt-cip button:hover,.yt-cip button:focus-visible{color:#ff8a7a;background:rgba(255,138,122,.14)}
+.yt-gn{font-weight:700}.yt-gn.art{color:#7cf096}.yt-gn.eks{color:#ff8a7a}
+@media (max-width:760px){.yt-hgir input{max-width:none}.yt-hsb{max-width:100%}}
+html.orv.orv-acik .yt-hs{background:rgba(255,255,255,.55);border-color:rgba(20,22,28,.1)}
+html.orv.orv-acik .yt-hgir input{background:#fff;color:#14161c;border-color:rgba(20,22,28,.18)}
+html.orv.orv-acik .yt-hsb,html.orv.orv-acik .yt-cip{background:#fff;border-color:rgba(20,22,28,.14)}
+html.orv.orv-acik .yt-huy{color:#b42318;background:rgba(180,35,24,.08);border-color:rgba(180,35,24,.25)}
+html.orv.orv-acik .yt-gn.art{color:#0f7a3a}html.orv.orv-acik .yt-gn.eks{color:#b42318}
 .yt-not{font-size:12px;color:var(--yazi3);line-height:1.5}
 .yt-not b{color:var(--yazi)}
 @keyframes ytGir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

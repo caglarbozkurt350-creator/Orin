@@ -99,6 +99,19 @@ window.__bordroTest=function(){var R=[];
     var m=S.bordro.aylar[BR.bul('2030-02')];ok=ok&&m.v.net==7&&m.v.normal[1]==1250.75&&m.v.kesTop==3.5&&/güncellendi/.test(BR.ui.ok);
     API=Object.assign({},A0,{bordro:{gorsel:function(){return{then:function(f){f({klasor:'C:\Bordro-jpg',ad:'c.pdf',hata:'metin yok'})}}}}});BR.gorselAl();ok=ok&&!BR.ui.on&&/metin yok/.test(BR.ui.er)}
    finally{API=A0;ORV.yenile=yk;BR.ui.on=null;BR.ui.er='';S.bordro.yol=y0}return ok});
+  t('Bordro görseli: sürükle-bırak katmanı yalnız Bordro sayfasında; bırakılan dosyalar sırayla önizlenir, desteklenmeyen uyarılır, klasör hatırlanmaz',function(){var A0=API,yk=ORV.yenile,pg0=pg,b0=BR.birak,ok=false,gelen=[],y0=S.bordro.yol;
+   var sat=BM.split('\n').map(function(l){return l.split(' ').map(function(s){return {s:s}})}),hemen=function(v){return{then:function(f){f(v)}}},dosya=function(n){return {name:n,arrayBuffer:function(){return hemen(new ArrayBuffer(4))}}};
+   ORV.yenile=function(){};S.bordro.yol='C:\Eski';
+   try{API=Object.assign({},A0,{bordro:{gorselVeri:function(o){gelen.push(o.ad);return hemen({ad:o.ad,tur:'ocr',satirlar:sat})}}});
+    var n=BR.birak([dosya('a.jpg'),dosya('notlar.txt'),dosya('b.PNG')]);
+    ok=n==2&&/Desteklenmeyen dosya: notlar\.txt/.test(BR.ui.er)&&BR.ui.on&&BR.ui.on.ad=='a.jpg'&&gelen.join()=='a.jpg'&&/sırada 1 dosya daha/.test(BR.sayfa())&&S.bordro.yol=='C:\Eski';
+    BR.onVazgec();ok=ok&&BR.ui.on&&BR.ui.on.ad=='b.PNG'&&gelen.join()=='a.jpg,b.PNG';BR.onVazgec();ok=ok&&!BR.ui.on&&!(BR.ui.kuyruk||[]).length;
+    ok=ok&&BR.birak([dosya('x.docx')])===0&&/x\.docx/.test(BR.ui.er);
+    // Katman: Bordro dışındaki sayfada açılmaz; Bordro'da açılır, bırakınca kapanır ve dosyalar BR.birak'a gider
+    var dt=new DataTransfer();dt.items.add(new File(['x'],'c.pdf',{type:'application/pdf'}));var ev=function(t){var e=new DragEvent(t,{bubbles:true,cancelable:true,dataTransfer:dt});document.dispatchEvent(e);return e};
+    pg='gun';ev('dragenter');var k0=!!document.getElementById('brBirak');pg='bordro';var e1=ev('dragenter'),k1=document.getElementById('brBirak');var al=null;BR.birak=function(L){al=L};ev('drop');
+    ok=ok&&!k0&&e1.defaultPrevented&&!!k1&&/Bordroyu buraya bırak/.test(k1.textContent)&&!document.getElementById('brBirak')&&al&&al.length==1&&al[0].name=='c.pdf'}
+   finally{API=A0;ORV.yenile=yk;pg=pg0;BR.birak=b0;BR.ui.on=null;BR.ui.kuyruk=[];BR.ui.er='';S.bordro.yol=y0;var k=document.getElementById('brBirak');if(k)k.remove()}return ok});
   t('Bordro: menüde sayfa kayıtlı',!!ORV.sayfalar.bordro&&!!ORV.altBul('bordro')&&!!ORV.IKON.bordro);
   // İlaç Planı
   a.ilac=[{id:'tA',eklendi:Date.now()-3*864e5,ad:'Örnek A',miktar:'1 tablet',saat:'08:00',tekrar:'gun'},{id:'tB',ad:'Örnek B',miktar:'5 ml',saat:'20:00',tekrar:'gun',actok:'tok'},{id:'tC',ad:'Örnek C',miktar:'1',saat:'13:00',tekrar:'haftasonu'}];

@@ -272,6 +272,8 @@ ipcMain.handle('bordro:gorsel', async (e, yol) => {
   try { const o = await require('./bordro-oku').oku(f); return Object.assign({ klasor: path.dirname(f), ad: path.basename(f) }, o); }
   catch (x) { return { klasor: path.dirname(f), ad: path.basename(f), hata: x.message }; }
 });
+// Sürükle-bırak: dosya içeriği renderer'dan gelir, aynı yerel okuma; klasör hatırlanmaz
+ipcMain.handle('bordro:gorselVeri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await require('./bordro-oku').okuVeri(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
 ipcMain.handle('bordro:oku', () => { if (SMOKE) return null; try { const p = path.join(app.getPath('documents'), 'Orin', 'Bordro-gecici', 'bordro.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; } catch (e) { return null; } });
 ipcMain.on('state:load', e => { const f = STATE_FILE(); e.returnValue = f ? readJSON(f, null) : null; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet

@@ -63,8 +63,11 @@ async function ocrSatirlar(buf) {
 }
 
 // dosya → { tur: 'pdf' | 'ocr', satirlar }
-async function oku(dosya) {
-  const uz = path.extname(dosya).toLowerCase(), buf = fs.readFileSync(dosya);
+const oku = dosya => okuVeri(path.basename(dosya), fs.readFileSync(dosya));
+// Sürükle-bırak: dosyanın içeriği (ad + bayt) gelir; yol kullanılmaz
+async function okuVeri(ad, veri) {
+  const uz = path.extname(String(ad || '')).toLowerCase(), buf = Buffer.from(veri);
+  if (buf.length > 40 * 1024 * 1024) throw new Error('Dosya çok büyük (40 MB üstü)');
   if (uz === '.pdf') {
     const s = await pdfSatirlar(buf);
     if (s.reduce((n, r) => n + r.length, 0) < 10) throw new Error('Bu PDF\'te okunabilir metin yok (taranmış görüntü). Bordroyu JPG olarak içe aktar.');
@@ -74,4 +77,4 @@ async function oku(dosya) {
   return { tur: 'ocr', satirlar: await ocrSatirlar(buf) };
 }
 
-module.exports = { oku, satirKur, _test: { pdfSatirlar, ocrSatirlar } };
+module.exports = { oku, okuVeri, satirKur, _test: { pdfSatirlar, ocrSatirlar } };

@@ -82,20 +82,39 @@ BR.denetle=function(o){var H={},R=[];BR.DENK().forEach(function(d){var ok=BR.den
 BR.oneriKur=function(r){var o=BR.metinCoz(r.satirlar||r.metin||'');o.ad=r.ad||'';o.tur=r.tur||'';if(!o.ay)o.ay=BR.adAy(r.ad);o.tum=false;return BR.tamamla(o)};
 BR.gorselAl=function(){if(typeof API=='undefined'||!API||!API.bordro||!API.bordro.gorsel){BR.ui.ok='';BR.ui.er='Bu özellik yalnız masaüstü uygulamasında çalışır';ORV.yenile();return}
  var st=BR.st();BR.ui.er='';BR.ui.ok='';BR.ui.okunuyor=true;ORV.yenile();
- return API.bordro.gorsel(st.yol||'').then(function(r){BR.ui.okunuyor=false;if(!r){ORV.yenile();return}if(r.klasor)st.yol=r.klasor;if(typeof save=='function')save();
-  if(r.hata){BR.ui.er='Okunamadı ('+r.ad+'): '+r.hata;ORV.yenile();return}var o=BR.oneriKur(r);
-  if(!o.bulunan){BR.ui.er='Dosyada bordro alanı bulunamadı ('+r.ad+'). Görüntü net değilse daha yüksek çözünürlükte tara ya da PDF dene.';ORV.yenile();return}
-  BR.ui.on=o;BR.ui.duz='';BR.ui.bas=false;ORV.yenile()},function(e){BR.ui.okunuyor=false;BR.ui.er='Dosya okunamadı: '+(e&&e.message||e);ORV.yenile()})};
+ return API.bordro.gorsel(st.yol||'').then(function(r){if(r&&r.klasor){st.yol=r.klasor;if(typeof save=='function')save()}BR.okunan(r)},BR.okunmadi)};
+BR.okunmadi=function(e){BR.ui.okunuyor=false;BR.ui.er='Dosya okunamadı: '+(e&&e.message||e);ORV.yenile();BR.siradaki()};
+// Okuma sonucu → önizleme (düğme ve sürükle-bırak ortak)
+BR.okunan=function(r){BR.ui.okunuyor=false;if(!r){ORV.yenile();BR.siradaki();return}
+ if(r.hata){BR.ui.er='Okunamadı ('+r.ad+'): '+r.hata;ORV.yenile();BR.siradaki();return}var o=BR.oneriKur(r);
+ if(!o.bulunan){BR.ui.er='Dosyada bordro alanı bulunamadı ('+r.ad+'). Görüntü net değilse daha yüksek çözünürlükte tara ya da PDF dene.';ORV.yenile();BR.siradaki();return}
+ BR.ui.on=o;BR.ui.duz='';BR.ui.bas=false;ORV.yenile()};
+// ---- Sürükle-bırak: Bordro sayfasının tamamı bırakma alanı; çok dosya sırayla önizlenir; bırakılan dosyanın klasörü hatırlanmaz ----
+BR.UZ=/\.(jpe?g|png|pdf)$/i;
+BR.birak=function(L){L=Array.prototype.slice.call(L||[]);var ok=L.filter(function(f){return BR.UZ.test(f.name||'')}),red=L.filter(function(f){return !BR.UZ.test(f.name||'')});
+ BR.ui.er=red.length?'Desteklenmeyen dosya: '+red.map(function(f){return f.name}).join(', ')+' · yalnız JPG, PNG ya da PDF':'';
+ if(!ok.length){ORV.yenile();return 0}if(typeof API=='undefined'||!API||!API.bordro||!API.bordro.gorselVeri){BR.ui.er='Bu özellik yalnız masaüstü uygulamasında çalışır';ORV.yenile();return 0}
+ BR.ui.kuyruk=(BR.ui.kuyruk||[]).concat(ok);if(!BR.ui.on&&!BR.ui.okunuyor){BR.ui.ok='';BR.siradaki()}else ORV.yenile();return ok.length};
+BR.siradaki=function(){var K=BR.ui.kuyruk||[];if(!K.length||BR.ui.on||BR.ui.okunuyor)return;var f=K.shift();BR.ui.okunuyor=true;ORV.yenile();
+ f.arrayBuffer().then(function(b){API.bordro.gorselVeri({ad:f.name,veri:b}).then(BR.okunan,BR.okunmadi)},BR.okunmadi)};
+BR.surukleKur=function(){if(BR._sk||typeof document=='undefined')return;BR._sk=1;var n=0,dosyali=function(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,'Files')>=0},
+  aktif=function(e){return typeof pg!='undefined'&&pg=='bordro'&&dosyali(e)},
+  kat=function(ac){var k=document.getElementById('brBirak');if(ac&&!k){k=document.createElement('div');k.id='brBirak';k.className='br-birak';k.setAttribute('role','status');k.innerHTML='<div class="br-birak-ic"><b>Bordroyu buraya bırak</b><span class="oa-sub">JPG, PNG ya da PDF · birden çok dosya sırayla önizlenir · bu bilgisayarda okunur</span></div>';document.body.appendChild(k)}if(!ac&&k)k.remove()};
+ document.addEventListener('dragenter',function(e){if(!aktif(e))return;e.preventDefault();n++;kat(true)});
+ document.addEventListener('dragover',function(e){if(!aktif(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+ document.addEventListener('dragleave',function(e){if(!aktif(e))return;n=Math.max(0,n-1);if(!n)kat(false)});
+ document.addEventListener('drop',function(e){if(!aktif(e))return;e.preventDefault();n=0;kat(false);BR.birak(e.dataTransfer.files)})};
+BR.surukleKur();
 BR.onGir=function(el){var o=BR.ui.on;if(!o)return;var id=el.getAttribute('data-id'),p=el.getAttribute('data-p'),f=BR.alan(id),n=BR.oku(el.value);
  if(n!==null&&isNaN(n)){BR.ui.er=f[1]+': geçerli bir sayı yaz (ör. 1.234,56)';ORV.yenile();return}BR.ui.er='';
  if(f[2]=='t'){if(n===null)delete o.v[id];else o.v[id]=n}else{var a=Array.isArray(o.v[id])?o.v[id].slice():[0,0];a[+p]=n||0;o.v[id]=a}
  delete o.kesik[id];if(o.tamam)delete o.tamam[id];o.elle=o.elle||{};o.elle[id]=1;ORV.yenile()};
 BR.onAy=function(v){if(BR.ui.on){BR.ui.on.ay=v;ORV.yenile()}};
 BR.onBas=function(el){var o=BR.ui.on;if(!o)return;var k=el.getAttribute('data-k'),v=el.value.trim();if(k=='birim'){var n=BR.oku(v);if(n===null||isNaN(n))delete o.h.birim;else o.h.birim=n}else o.h[k]=v};
-BR.onVazgec=function(){BR.ui.on=null;BR.ui.er='';BR.ui.ok='';ORV.yenile()};
+BR.onVazgec=function(){BR.ui.on=null;BR.ui.er='';BR.ui.ok='';ORV.yenile();BR.siradaki()};
 BR.onOnay=function(){var o=BR.ui.on;if(!o)return false;var d=BR.denetle(o);if(!d.ok){BR.ui.er='Kırmızı alanları düzeltmeden aktarılamaz';ORV.yenile();return false}
  var var_=BR.bul(o.ay)>=0;try{BR.yukle({aylar:[{ay:o.ay,h:JSON.parse(JSON.stringify(o.h)),v:JSON.parse(JSON.stringify(o.v))}]});BR.ui.ay=o.ay;BR.ui.on=null;BR.ui.er='';
-  BR.ui.ok=BR.ayAd(o.ay)+' bordrosu '+(var_?'güncellendi (elle düzeltilen satırlar korundu)':'eklendi')+' · '+o.ad}catch(e){BR.ui.er='Aktarılamadı: '+e.message}ORV.yenile();return !BR.ui.on};
+  BR.ui.ok=BR.ayAd(o.ay)+' bordrosu '+(var_?'güncellendi (elle düzeltilen satırlar korundu)':'eklendi')+' · '+o.ad}catch(e){BR.ui.er='Aktarılamadı: '+e.message}ORV.yenile();var ok=!BR.ui.on;BR.siradaki();return ok};
 BR.onSatir=function(f,o,d){var id=f[0],v=o.v[id],kr=d.hata[id],tm=o.tamam&&o.tamam[id]!==undefined,iki=f[2]!='t';
  if(!o.tum&&!kr&&!tm&&!f[5]&&(v===undefined||(iki?!(+v[0]||+v[1]):!+v)))return '';
  var inp=function(p){var x=iki?(Array.isArray(v)?v[p]:undefined):v;return '<input class="oa-in br-in'+(kr?' br-hata':'')+(tm?' br-tamam':'')+'" inputmode="decimal" data-id="'+id+'" data-p="'+p+'" aria-label="'+esc(f[1])+(iki?(p?' tutar':' birim'):'')+'" value="'+esc(x===undefined||x===null?'':BR.fmt(x,BR.ond(f,iki?p:0)))+'" onchange="BR.onGir(this)">'};
@@ -107,7 +126,7 @@ BR.onizleme=function(){var o=BR.ui.on,d=BR.denetle(o),H=o.h||{};
  var dk='<div class="br-denk">'+d.denk.map(function(x){return '<span class="br-dk '+(x.ok?'ok':'kr')+'">'+(x.ok?'✓ ':'✕ ')+esc(x.ad)+(x.ok?'':' · hesap '+BR.fmt(x.hesap)+' / bordroda '+BR.fmt(x.deger))+'</span>'}).join('')+'</div>';
  var ntm=Object.keys(o.tamam||{}).length,nk=Object.keys(d.hata).length;
  var ust='<span class="br-ust"><label class="oa-sub br-tumu"><input type="checkbox"'+(o.tum?' checked':'')+' onchange="BR.ui.on.tum=this.checked;ORV.yenile()"> Boş satırları da göster</label><button type="button" class="oa-btn sm ghost" onclick="BR.onVazgec()">Vazgeç</button><button type="button" class="oa-btn sm" onclick="BR.onOnay()"'+(d.ok?'':' disabled title="Kırmızı alanları düzelt"')+'>'+(BR.bul(o.ay)>=0?'Onayla · ayı güncelle':'Onayla · ayı ekle')+'</button></span>';
- var h='<div class="ob-pg br-pg" id="obBordro">'+OA.baslik('Bordro önizleme',esc(o.ad)+' · '+(o.tur=='pdf'?'PDF metninden':'görüntüden (yerel OCR)')+' okundu · '+o.bulunan+' alan',ust);
+ var h='<div class="ob-pg br-pg" id="obBordro">'+OA.baslik('Bordro önizleme',esc(o.ad)+' · '+(o.tur=='pdf'?'PDF metninden':'görüntüden (yerel OCR)')+' okundu · '+o.bulunan+' alan'+((BR.ui.kuyruk||[]).length?' · sırada '+BR.ui.kuyruk.length+' dosya daha':''),ust);
  if(BR.ui.er)h+='<div class="ob-uy" role="alert">'+esc(BR.ui.er)+'</div>';
  h+='<div class="'+(d.ok?'ob-ok':'ob-uy')+'" role="status">'+(d.ok?'Toplamlar tutuyor. Değerleri bordroyla karşılaştırıp onayla.':nk+' alan kırmızı: bordroya bakıp düzelt; düzeltmeden aktarılamaz.')+(ntm?' · '+ntm+' kesik sayı toplamlardan tamamlandı (≈), kontrol et.':'')+'</div>';
  h+=dk+bas+'<div class="br-grid">'+sut('KAZANÇLAR',BR.KAZ)+sut('YASAL KESİNTİLER',BR.YAS)+sut('ÖZEL KESİNTİLER',BR.OZL)+'</div>'+

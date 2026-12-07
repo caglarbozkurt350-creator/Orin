@@ -1,5 +1,5 @@
 // ========================================================================
-// Orvane 0.9.28 · Finans › Yatırım (Piyasa bölümü). Altın Hesabım ve FuzulEv aynı sayfanın bölüm şeridindedir (kabuk: ORV.grup).
+// Orvane 0.9.30 · Finans › Yatırım (Piyasa bölümü). Altın Hesabım ve FuzulEv aynı sayfanın bölüm şeridindedir (kabuk: ORV.grup).
 //  a) Güncel fiyatlar: Dolar, Euro (TCMB; ulaşılamazsa ECB) ve gram altın (Truncgil) — mevcut piyasa:tcmb önbelleği.
 //  b) "Yılbaşında X TL yatırsaydım": tutar kullanıcı girer (varsayılan 100.000 ₺; yalnız hesap girdisi, kayıt oluşturmaz, saklanmaz).
 //     Araçlar: gram altın, BIST 100, dolar, euro + karşılaştırma için TÜFE. Fiyatlar ana süreçte piyasa:yilbasi ile gerçek kaynaktan çekilir;

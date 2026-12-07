@@ -1,5 +1,5 @@
-/* Orvane 0.9.28 · Alt yüzen cam dock (sol menünün yerine) + alt sekme hapı + sayfa içi bölüm şeridi + hareketli simgeler.
-   Tasarım: Claude Design tuvali › "0.9.28 · Alt cam dock". orvane08-kabuk.css'teki eski .orv-nav kurallarını ezer. */
+/* Orvane 0.9.30 · Alt yüzen cam dock (sol menünün yerine) + alt sekme hapı + sayfa içi bölüm şeridi + hareketli simgeler.
+   Tasarım: Claude Design tuvali › "0.9.30 · Alt cam dock". orvane08-kabuk.css'teki eski .orv-nav kurallarını ezer. */
 
 /* ---------- Yerleşim: sol boşluk kalkar, içerik dock'un altında kalmasın ---------- */
 html.orv.orv-dockl{--orv-ml:0px}

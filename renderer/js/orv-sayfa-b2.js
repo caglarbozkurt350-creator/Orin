@@ -94,7 +94,7 @@ if(window.API&&API.update&&API.update.on)API.update.on(function(){if(area=='orv'
 // ========================================================================
 // AYARLAR
 // ========================================================================
-// 0.9.28: beş başlık. Eski sekme adları yeni yerine gider (huk/kural → hakkinda/veri, zeka → yz, telefon/sheets/oturum → esitleme)
+// 0.9.30: beş başlık. Eski sekme adları yeni yerine gider (huk/kural → hakkinda/veri, zeka → yz, telefon/sheets/oturum → esitleme)
 var AT=[['gorunum','Görünüm'],['yz','Yapay zekâ'],['esitleme','Telefon ve eşitleme'],['veri','Veri ve yedek'],['hakkinda','Hakkında']];
 var AT_ESKI={huk:'hakkinda',kural:'veri',zeka:'yz',telefon:'esitleme',sheets:'esitleme',oturum:'esitleme',baglanti:'esitleme'};
 var GA={akiskan:'Eski kartlar bulanıklaşıp kaybolur, yenileri netleşir',kaydir:'Sayfa yana kayarak değişir',yakinlas:'Sayfa küçülüp büyür',sol:'Yumuşak solma',yok:'Geçiş yok'};
@@ -121,7 +121,7 @@ OB.ayarlar=function(){var t=tabSec(AT_ESKI[arg]||arg,AT),sag=OA.sekmeler(AT,t,'O
  else h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#9fdcff,#6366f1)','indir'),'Yerel yedek',OA.kp(S.lastBackup?'Alındı':'Henüz yok',S.lastBackup?'g':'n')),'<span class="oa-sub">Veri klasöründeki Yedekler’e her hafta kendiliğinden alınır; son 8 yedek tutulur.'+(S.lastBackup?' Son yedek: '+esc(OA.tarihSaat(S.lastBackup))+'.':'')+'</span><div><button type="button" class="oa-btn ghost" onclick="if(typeof backupNow==\'function\')backupNow(true)">Şimdi yedekle</button></div>',0)+
   OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','not'),'Notlar'),'<span class="oa-sub">Planlar › Notlar (.txt not klasörü) eski sayfada çalışır.</span><div><button type="button" class="oa-btn ghost" onclick="nav(\'plan\',\'notlar\',\'\')">Notları aç ›</button></div>',.03)+OA.kart('',OB.kutu(OB.eski(P.ice,'')+OB.eski(P.aktar,'')),.05)+OA.kart('',OB.kutu(OB.eski(P.kur,'')),.08);
  return h+'</div>'};
-// 0.9.28: Ayarlar › Yapay zekâ — Claude aboneliği (Claude Code CLI) durumu ve aç/kapa. Varsayılan kapalı; bordro ve şirket verisi buluta gitmez.
+// 0.9.30: Ayarlar › Yapay zekâ — Claude aboneliği (Claude Code CLI) durumu ve aç/kapa. Varsayılan kapalı; bordro ve şirket verisi buluta gitmez.
 OB.yzTog=function(){if(typeof FT=='undefined'||!window.API||!API.abonelik)return;var ac=!!(FT.anaSt&&FT.anaSt.acik);API.abonelik.ayar({acik:!ac}).then(function(r){if(r&&r.ok)FT.anaSt=r.v;if(area=='orv'&&pg=='ayarlar')yenile()})};
 OB.yzKart=function(){if(typeof FT!='undefined')FT.anaYukle();var st=typeof FT!='undefined'&&FT.anaSt||null,ac=!!(st&&st.acik),sat=function(a,b){return '<div class="ob-es"><span class="tx"><b>'+a+'</b><span class="oa-sub">'+b+'</span></span></div>'};
  return OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#c4b0ff,#7c3aed)','simsek'),'Yapay zekâ',OA.kp(ac?'Açık':'Kapalı',ac?'g':'n')),'<div class="ob-ay"><div><b>Claude aboneliği ile ağır işler</b><span class="oa-sub">Varsayılan kapalı. Bordro ve şirket verisi buluta gönderilmez.</span></div>'+tog(ac,'OB.yzTog()','Yapay zekâyı aç veya kapat')+'</div><div class="ob-liste">'+sat('Claude Code',!st?'Okunuyor…':st.kurulu?'Kurulu'+(st.surum?' · '+esc(st.surum):''):'Bu bilgisayarda bulunamadı')+sat('Model',st&&st.model?esc(st.model):'—')+sat('Günlük sınır',st&&st.gunluk!=null?esc(st.gunluk)+' iş':'—')+'</div>',0)};

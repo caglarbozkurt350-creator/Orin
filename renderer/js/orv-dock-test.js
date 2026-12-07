@@ -1,4 +1,4 @@
-// Orvane 0.9.28 · Yeni menü düzeni testleri (yalnız smoke; geçici veri klasöründe, ağ yok): eski yolların yeni yere gitmesi, Zamanlanmış işler sekmesi,
+// Orvane 0.9.30 · Yeni menü düzeni testleri (yalnız smoke; geçici veri klasöründe, ağ yok): eski yolların yeni yere gitmesi, Zamanlanmış işler sekmesi,
 // Yatırım hesabı ve "—" kuralı, Alt + sürükle pencere kararı, hareketli simgeler ve "hareketi azalt".
 window.__dockTest=function(){var R=[],t=function(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}};
  var ct=function(){return document.getElementById('ct')},yol=function(){return document.getElementById('orvYol').textContent},nv=document.getElementById('orvNav');

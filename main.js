@@ -500,7 +500,7 @@ ipcMain.handle('piyasa:alimgucu', wrap(async o => { if (SMOKE) throw new Error('
   try { if (!c.bugun || Date.now() - (c.bugunAlindi || 0) > 6 * 3600e3) { c.bugun = await ecbGun('latest'); c.bugunAlindi = Date.now(); } v.bugun = c.bugun;
     for (const t of tarihler) { if (!c.kur[t]) c.kur[t] = await ecbGun(t); v.kur[t] = c.kur[t]; } } catch (e) { v.kurHata = e.message; if (!v.bugun && c.bugun) v.bugun = c.bugun; tarihler.forEach(t => { if (c.kur[t]) v.kur[t] = c.kur[t]; }); }
   try { writeJSON(f, c); } catch (e) {} return v; }));
-// 0.9.28: Finans › Yatırım · "Yılbaşında yatırsaydım". Yılbaşı fiyatı (yılın ilk işlem günü) gerçek kaynaktan bir kez çekilir ve kalıcı saklanır (yilbasi-<yıl>.json);
+// 0.9.30: Finans › Yatırım · "Yılbaşında yatırsaydım". Yılbaşı fiyatı (yılın ilk işlem günü) gerçek kaynaktan bir kez çekilir ve kalıcı saklanır (yilbasi-<yıl>.json);
 // bugünkü fiyatlar 30 dk önbellek. Anahtarsız kaynaklar: ECB/Frankfurter (USD, EUR), fawazahmed0 currency-api (ons altın→TRY; gram = ons ÷ 31,1035),
 // Yahoo Finance grafik (BIST 100 · XU100.IS), TÜİK TÜFE (BIS veri servisi). Alınamayan kalem null döner; tahmin ya da örnek değer yok.
 const ONS_GRAM = 31.1034768;
@@ -538,7 +538,7 @@ ipcMain.handle('piyasa:yilbasi', wrap(async zorla => { if (SMOKE) throw new Erro
   if (zorla || !c.tufe || Date.now() - (c.tufe.alindi || 0) > 24 * 3600e3) await dene('tufe', async () => { const t = await tufeAl(yil), bk = (yil - 1) + '-12', son = Object.keys(t).filter(x => x > bk).sort().pop();
     if (t[bk] && son) c.tufe = { bas: t[bk], basAy: bk, son: t[son], sonAy: son, k: 'TÜİK TÜFE (BIS)', alindi: Date.now() }; });
   try { writeJSON(f, c); } catch (e) {} return c; }));
-// 0.9.28: Alt + sol tık basılı sürükle → pencere boyutu (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır. Renderer (orv-pencere.js) başlatır ve bitirir.
+// 0.9.30: Alt + sol tık basılı sürükle → pencere boyutu (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır. Renderer (orv-pencere.js) başlatır ve bitirir.
 let SURUKLE = null;
 function surukleBitir() { if (SURUKLE) { clearInterval(SURUKLE.t); SURUKLE = null; } }
 ipcMain.on('pencere:bas', (e, o) => { const w = BrowserWindow.fromWebContents(e.sender); surukleBitir(); if (!w || !o || w.isFullScreen()) return;

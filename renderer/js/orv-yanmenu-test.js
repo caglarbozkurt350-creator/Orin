@@ -1,4 +1,4 @@
-// Orvane 0.9.28 · Alt dock yerleşim testi (yalnız smoke; eski "yan menü" testinin yerine). 1024 ve 1440 px pencerede, tüm temalarda, koyu/açık ve cam açık/kapalı:
+// Orvane 0.9.30 · Alt dock yerleşim testi (yalnız smoke; eski "yan menü" testinin yerine). 1024 ve 1440 px pencerede, tüm temalarda, koyu/açık ve cam açık/kapalı:
 // dock altta ortada ve pencereye sığar; alt sekme hapı dock'un üstünde, onunla çakışmaz; içerik sol kenardan başlar (sol menü boşluğu yok); yatay kayma yok. Durum ve pencere boyutu sonunda geri alınır.
 window.__yanMenuTest=function(){var R=[],t=function(n,ok,m){R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})};
  var api=window.api;if(!api||!api.smoke||!api.smoke.boyut||!INFO.smoke)return Promise.resolve(R);

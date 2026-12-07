@@ -1,4 +1,4 @@
-/* Orvane 0.9.28 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
+/* Orvane 0.9.30 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
 .yt-pg{display:flex;flex-direction:column;gap:16px;max-width:1240px}
 .yt-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .yt-kart{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);animation:ytGir .45s var(--ease-akis,ease) backwards}

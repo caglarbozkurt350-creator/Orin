@@ -1,5 +1,5 @@
 // Orvane 0.8.0 · Kabuk (Aşama 3): üst çubuk, menü, sayfa kayıt sistemi, açılış ekranı
-// 0.9.28: sol menü kalktı → altta ortada yüzen cam dock (5 ana sekme) + seçili ana sekmenin alt sekmeleri dock üstünde küçük hap.
+// 0.9.30: sol menü kalktı → altta ortada yüzen cam dock (5 ana sekme) + seçili ana sekmenin alt sekmeleri dock üstünde küçük hap.
 // En son yüklenir (render/nav/titleOf/sbH/palItems sarmalayıcıları zincirin sonuna eklenir).
 //
 // SAYFA AJANLARI İÇİN API
@@ -14,7 +14,7 @@
 var trl2=function(s){return String(s==null?'':s).toLocaleLowerCase('tr')};
 var E2=function(s){return typeof esc=='function'?esc(s):String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
 
-// ---------- Hareketli dock simgeleri (0.9.28; sınıflar orv-dock.css'te canlanır, "hareketi azalt" açıkken durur) ----------
+// ---------- Hareketli dock simgeleri (0.9.30; sınıflar orv-dock.css'te canlanır, "hareketi azalt" açıkken durur) ----------
 Object.assign(ORV.IKON,{
  cuzdan:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M16 14h2"/><circle class="ia-coin" cx="12" cy="4.5" r="2.2"/>',
  disliA:'<g class="ia-spin"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g>',
@@ -41,7 +41,7 @@ Object.assign(ORV.IKON,{
  araA:'<g class="ia-scan"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g>'
 });
 
-// ---------- Menü (0.9.28): Anasayfa · Ailem · Finans · İş Günleri · Merkez ----------
+// ---------- Menü (0.9.30): Anasayfa · Ailem · Finans · İş Günleri · Merkez ----------
 // hedef = yeni sayfa henüz yazılmadıysa açılacak ESKİ sayfa (area,pg,arg) ya da fonksiyon
 ORV.KAT=[
  {id:'home',ad:'Anasayfa',ikon:'evA',renk:['#ffc24a','#ff7a2f'],sinif:'ic-home',alt:[
@@ -79,7 +79,7 @@ ORV.altKat=function(id){var r=null;ORV.KAT.forEach(function(k){k.alt.forEach(fun
 ORV.altGor=function(k){return (k&&k.alt||[]).filter(function(a){return !a.ust})};
 ORV.grupBas=function(id){var a=ORV.altBul(id);return a&&a.ust?a.ust:id};
 ORV.grup=function(id){var b=ORV.grupBas(id),k=ORV.altKat(b);if(!k)return null;var L=k.alt.filter(function(a){return a.id==b||a.ust==b});return L.length>1?L:null};
-// 0.9.28: eski sayfa kimlikleri / yolları yeni yerlerine (hiçbiri silinmedi)
+// 0.9.30: eski sayfa kimlikleri / yolları yeni yerlerine (hiçbiri silinmedi)
 ORV.ESKI_ID={bordro:'bordro',altin:'altin',fuzulev:'fuzulev',ilac:'ilac',zp:'zamanlanmis',zamanlanmisisler:'zamanlanmis'};
 
 // Yeni menüde yeri olmayan ESKİ sayfalar: "Diğer sayfalar" (Ctrl K). Sayfa ajanları taşıdıkça buradan çıkarılır. Hiçbir özellik silinmez.
@@ -109,7 +109,7 @@ ORV.ESKI=[
 ORV.sayfalar={};
 ORV.sayfa=function(id,def){ORV.sayfalar[id]=def||{};return ORV.sayfalar[id]};
 window.orvPage=function(){var d=ORV.sayfalar[pg];if(!d||typeof d.ciz!='function')return '<p class="h">Sayfa bulunamadı</p><p class="s">'+E2(pg)+'</p>';return d.ciz(arg)};
-// 0.9.28: başlık menüden gelir (sayfaların eski "Ailem › …" başlıkları yeni yerini göstersin); menüde olmayan sayfa kendi başlığını kullanır
+// 0.9.30: başlık menüden gelir (sayfaların eski "Ailem › …" başlıkları yeni yerini göstersin); menüde olmayan sayfa kendi başlığını kullanır
 window.orvBaslik=function(){var d=ORV.sayfalar[pg],a=ORV.altBul(pg),k=ORV.altKat(pg);if(a&&k)return k.alt.length>1?k.ad+' › '+(a.kisa||a.ad):a.ad;if(d&&d.baslik)return typeof d.baslik=='function'?d.baslik(arg):d.baslik;return 'Orvane'};
 ORV.yenile=function(){render()};
 ORV.git0=function(id,ar){id=ORV.ESKI_ID[id]||id;var a=ORV.altBul(id);if(!a)return;ORV._g0=true;ORV.son=id;ORV.sonKonum=null;
@@ -190,7 +190,7 @@ function navClick(e){var t=e.target,b;
   if(a=='zil'){ORV.git('bildirimler');return}
   if(k)kat(k)}}
 
-// ---------- Zamanlanmış işler: 0.9.28'den beri Merkez'in en alttaki alt sekmesi (eski yüzen panel yok) ----------
+// ---------- Zamanlanmış işler: 0.9.30'den beri Merkez'in en alttaki alt sekmesi (eski yüzen panel yok) ----------
 ORV.zpIcerik=function(){return '<div class="orv-bos-kutu">'+ORV.svg('kronometre',34,1.8)+'<b>Zamanlanmış işler</b></div>'};
 ORV.sayfa('zamanlanmis',{ciz:function(){return '<section class="orv-zsayfa" id="orvZp" aria-label="Zamanlanmış işler"><div class="zh">'+ORV.ikon('kronometre',{renk:['#9fdcff','#38bdf8'],sinif:'ic-zp'})+'<span class="t"><b>Zamanlanmış işler</b><small>'+ORV.zpAktif()+' aktif · İstanbul saati</small></span></div><div id="orvZpIc">'+ORV.zpIcerik()+'</div></section>'}});
 ORV.zpTog=function(v){d.zp=v===undefined?!(area=='orv'&&pg=='zamanlanmis'):!!v;if(d.zp&&!(area=='orv'&&pg=='zamanlanmis'))ORV.git0('zamanlanmis')};

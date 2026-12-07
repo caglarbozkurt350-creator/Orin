@@ -1,4 +1,4 @@
-// Orvane 0.9.28 · Pencere: Alt + sol tık basılı sürükle → pencere boyutu değişir (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır.
+// Orvane 0.9.30 · Pencere: Alt + sol tık basılı sürükle → pencere boyutu değişir (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır.
 // Programın her yerinde çalışır; giriş alanlarında (input, textarea, select, düzenlenebilir alan) ve Alt'sız tıklamada davranış değişmez.
 // Ayarlar › Görünüm › "Alt + sürükle ile pencere" (S.orvAltSurukle; varsayılan açık). Asıl taşıma/boyutlama ana süreçte (main.js pencere:bas / pencere:bit).
 (function(){

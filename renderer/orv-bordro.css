@@ -66,3 +66,18 @@
 .ip-7c.bk{border:1px dashed var(--cam-kenar)}
 @media (prefers-reduced-motion:reduce){.br-bas,.br-su{animation:none}}
 .br-sr.duz .br-bt{width:auto}
+/* 0.9.35 · Bordro görseli/PDF önizlemesi: tutmayan alan kırmızı, farktan tamamlanan sayı ≈ ile sarı */
+.br-in.br-hata,.br-hin.br-hata{border-color:#f87171;background:rgba(248,113,113,.14);box-shadow:0 0 0 1px rgba(248,113,113,.5)}
+.br-in.br-tamam{border-color:#fbbf24;background:rgba(251,191,36,.12)}
+.br-sr.br-kr .br-et{color:#fca5a5}
+.br-tm{font-style:normal;color:#fbbf24;font-weight:700}
+.br-denk{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:14px;background:var(--cam);border:1px solid var(--cam-kenar)}
+.br-dk{font-size:12.5px;line-height:17px}.br-dk.ok{color:#6be585}.br-dk.kr{color:#fca5a5}
+.br-pg>.ob-ok{text-align:left;padding:10px 12px;border-radius:12px;background:rgba(107,229,133,.10);border:1px solid rgba(107,229,133,.35)}
+.br-tumu{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+:where(html.orv.orv-acik) .br-dk.ok{color:#147128}:where(html.orv.orv-acik) .br-dk.kr,:where(html.orv.orv-acik) .br-sr.br-kr .br-et{color:#b91c1c}
+:where(html.orv.orv-acik) .br-tm{color:#a16207}
+/* Sürükle-bırak katmanı: Bordro sayfasının tamamı bırakma alanı */
+.br-birak{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.br-birak-ic{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 48px;border-radius:22px;border:2px dashed var(--acc);background:var(--cam);color:var(--yazi);font:600 18px var(--font-ana);text-align:center}
+:where(html.orv.orv-acik) .br-birak{background:rgba(240,240,248,.6)}

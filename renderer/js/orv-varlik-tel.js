@@ -61,7 +61,12 @@ OVT.fuzulev=function(){if(typeof FE=='undefined')return null;var f=FE.st();if(!f
   geciken:H.geciken.map(function(r){return Object.assign(kis(r),{gun:r.gecikme})}),
   teslim:H.teslim?{no:H.teslim.r.t.no,vade:H.teslim.r.t.vade||'',taksit:H.teslim.taksit,gun:H.teslim.gun,tamam:H.teslim.tamam?1:0}:null,
   son:H.son?{no:H.son.t.no,vade:H.son.t.vade||''}:null,
+  kural:OVT.feKural(H.kural),
   taksit:H.satir.map(function(r){return[r.t.no,r.t.tur,r.t.vade||'',r2(r.tutar),r2(r.odenen),r2(r.kalan),r.durum,r.gecikme||0,r.t.odemeTarih||'',r.t.id]})}};
+
+// 0.9.34 · Teslim kuralı (FE.teslimHesap): telefon hesaplamaz, masaüstünün sonucunu ve "neden" metnini gösterir
+OVT.feKural=function(K){if(!K)return null;return{oran:K.oran,gerekAy:K.gerekAy,gereken:K.gereken,yatirilan:K.yatirilan,odenenEksik:K.odenenEksik,gecenAy:K.gecenAy,aksatilan:K.aksatilan,aksatilanAy:K.aksatilanAy.slice(),
+ m1:K.m1||'',m2:K.m2||'',taban:K.taban||'',teslim:K.teslim||'',geldi:K.geldi?1:0,plan:K.plan?1:0,belirleyen:K.belirleyen,neden:FE.teslimNeden(K)}};
 
 // ---------- Özet: yalnız Çağlar'ın telefonu ----------
 var _ovtOz=bulutOzet;bulutOzet=function(){var oz=_ovtOz();try{OVT.tazele();oz.aile=oz.aile||OT9.aile();var al=OVT.altin(),fe=OVT.fuzulev();
@@ -83,7 +88,8 @@ OVT.altinKaydet=function(v){if(typeof AH=='undefined'||!idOk(v.id))return false;
 OVT.feTaksit=function(v){if(typeof FE=='undefined'||!idOk(v.id))return false;var t=FE.bul(v.id),o=t?{no:t.no,tur:t.tur,vade:t.vade,tutar:t.tutar,odendi:t.odendi,odenen:t.odenen,odemeTarih:t.odemeTarih}:{};
  ['no','tur','vade','tutar'].forEach(function(a){if(v[a]!==undefined)o[a]=v[a]});
  var d=FE.dogrula(o);if(d.hata){if(window.console)console.warn('[telefon] FuzulEv',d.hata);return false}if(FE.st().taksit.some(function(x){return x.no==d.no&&x.id!=v.id}))return false;
- if(!t){t={id:v.id,odendi:false,odenen:null};FE.st().taksit.push(t)}t.no=d.no;t.tur=d.tur;t.vade=d.vade;t.tutar=d.tutar;if(t.odendi&&t.butceId)FE.butceGuncelle(t);
+ if(!t){t={id:v.id,odendi:false,odenen:null};FE.st().taksit.push(t)}var kl=FE.tutarKilidi(t,{odendi:t.odendi,tutar:d.tutar,odenen:t.odenen});if(kl){if(window.console)console.warn('[telefon] FuzulEv',kl);return false}
+ t.no=d.no;t.tur=d.tur;t.vade=d.vade;t.tutar=d.tutar;if(t.odendi&&t.butceId)FE.butceGuncelle(t);
  FE.sirala();FE.st().ts=Date.now();OA.kaydet();return true};
 // Ödendi: v={id, odenen, odemeTarih}. Bütçeye yazma masaüstündeki varsayılanla (FE.varsayilanYaz) ve Aile Bütçesi kasasından; var olan kayda dokunulmaz, ikinci kez yazılmaz.
 OVT.feOdendi=function(v){if(typeof FE=='undefined')return false;var t=FE.bul(v.id);if(!t)return false;var once=!!t.odendi,tarih=FE.tarihOku(v.odemeTarih)||FE.bugun();

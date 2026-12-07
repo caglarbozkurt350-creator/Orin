@@ -7,7 +7,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { AltinFormu, BekleyenNot, OdendiFormu, TaksitFormu } from '@/bilesen/VarlikDuzen';
 import { Bolumler, Dugme, Ekran, Hap, Ikon, s } from '@/bilesen/ortak';
-import type { Altin, AltinGrup, AltinKalem, FeDurum, FuzulEv, Ozet } from '@/lib/depo';
+import type { Altin, AltinGrup, AltinKalem, FeDurum, FeKural, FuzulEv, Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { yeniGoruldu } from '@/lib/yeni';
 import { R, saydam, rk } from '@/lib/tema';
@@ -270,6 +270,45 @@ export function fuzulevOzet(fe?: FuzulEv): [string, string] {
 }
 export const fuzulevGecikti = (fe?: FuzulEv) => !!fe && feHesap(fe).geciken.length > 0;
 
+const ayFark = (a: string, b: string) => (+b.slice(0, 4) * 12 + +b.slice(5, 7)) - (+a.slice(0, 4) * 12 + +a.slice(5, 7));
+/** Kural 4: tutar değiştirilebilir mi (ödenmiş taksit hiç; teslimat ayı geldiyse hiçbiri). Masaüstü de aynı kuralla reddeder. */
+export function feTutarKilidi(fe: FuzulEv | undefined, r?: { no: number; durum: string; tutar: number | null }): string {
+  if (!r) return '';
+  if (r.durum === 'odendi' || r.durum === 'girilmedi') return r.no + '. taksit ödenmiş: tutarı değiştirilmez';
+  if (r.tutar != null && fe?.kural?.geldi) return 'Teslimat tarihi (' + ayY(fe.kural.teslim) + ') geldi: taksit tutarları artık değiştirilmez';
+  return '';
+}
+function Cubuk({ oran }: { oran: number }) {
+  return <View style={{ height: 6, borderRadius: 3, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}><View style={{ width: Math.max(0, Math.min(100, Math.round(oran))) + '%', height: '100%', borderRadius: 3, backgroundColor: R.ana }} /></View>;
+}
+/** Teslim koşulları: yatırılan / gereken %40, sistemde geçen ay / 6, aksatılan ay, hesaplanan teslimat ve nedeni */
+function KuralKart({ K }: { K: FeKural }) {
+  const yz = Math.round(K.oran * 100), ok1 = K.gereken != null && K.yatirilan >= K.gereken - 0.005, ok2 = K.gecenAy != null && K.gecenAy >= K.gerekAy;
+  const sat = (et: string, deger: string, alt: string, ok?: boolean, oran?: number) => (
+    <View key={et} style={{ width: '50%', gap: 3, paddingRight: 8 }}>
+      <Text style={[s.sub, { fontSize: 11 }]}>{et}</Text>
+      <Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>{deger}{ok ? <Text style={{ color: YESIL, fontSize: 11.5 }}>{'  ✓'}</Text> : null}</Text>
+      {oran != null && <Cubuk oran={oran} />}
+      <Text style={[s.sub, { fontSize: 10.5 }]}>{alt}</Text>
+    </View>
+  );
+  return (
+    <View style={{ padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 10 }}>
+      <Text style={[s.sub, { color: R.yazi, fontWeight: '600', fontSize: 13 }]}>Teslim koşulları</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
+        {sat('Yatırılan / gereken %' + yz, tl(K.yatirilan) + ' / ' + (K.gereken != null ? tl(K.gereken) : '—'), 'Peşinat ve ödenmiş taksitler', ok1, K.gereken ? K.yatirilan / K.gereken * 100 : 0)}
+        {sat('Sistemde geçen ay', (K.gecenAy != null ? K.gecenAy : '—') + ' / ' + K.gerekAy + ' ay', K.m2 ? K.gerekAy + ' ay ' + ayY(K.m2) + ' doluyor' : 'Sözleşme tarihi yok', ok2, K.gecenAy != null ? K.gecenAy / K.gerekAy * 100 : 0)}
+        {sat('Aksatılan ay', String(K.aksatilan), K.aksatilan ? 'Her biri teslimatı bir ay erteler' : 'Ödenmeyen ay yok')}
+        {sat('Hesaplanan teslimat', K.teslim ? ayY(K.teslim) : '—', K.teslim ? (K.geldi ? 'Tutarlar artık değişmez' : 'Gelecek tutarlar değişebilir') : 'Hesaplanamıyor')}
+      </View>
+      <View style={{ gap: 3 }}>
+        <Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Neden bu tarih?</Text>
+        {K.neden.map((x, i) => <Text key={i} style={[s.sub, { fontSize: 11.5 }]}>• {x}</Text>)}
+      </View>
+    </View>
+  );
+}
+
 function DurumHap({ r }: { r: Satir }) {
   const m: Record<FeDurum, [string, string, string]> = {
     odendi: ['Ödendi', 'rgba(62,207,90,0.16)', rk('#6be585')], girilmedi: ['Tutar girilmedi', 'rgba(245,165,36,0.16)', rk('#f7bd55')],
@@ -282,13 +321,14 @@ function DurumHap({ r }: { r: Satir }) {
 export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
   const fe = o.aile?.fuzulev, [suz, setSuz] = useState<'tum' | 'acik' | 'odendi'>('acik'), [hepsi, setHepsi] = useState(false);
   if (!fe || (!fe.taksit.length && !Object.keys(fe.soz).length)) return <Bos yazi={o.ts ? 'Henüz FuzulEv sözleşmesi yok. Sözleşme masaüstünde Ailem › FuzulEv’den girilir; taksitler buradan da eklenebilir.' : 'Bilgisayarla eşitlenince FuzulEv burada görünür.'} ikon="ev" />;
-  const H = feHesap(fe), Z = fe.ozet, S = fe.soz, n = H.L.length;
+  const H = feHesap(fe), Z = fe.ozet, S = fe.soz, n = H.L.length, K = fe.kural || null;
+  const tesNo = K ? (K.teslim ? H.L.find((r) => r.vade.slice(0, 7) === K.teslim)?.no : undefined) : fe.soz.teslimat;
   const liste = H.L.filter((r) => (suz === 'tum' ? true : suz === 'odendi' ? r.durum === 'odendi' || r.durum === 'girilmedi' : r.durum === 'gecikti' || r.durum === 'bekliyor'));
   const gorunen = hepsi ? liste : liste.slice(0, 8);
   const sozAlan: [string, string | undefined][] = [
     ['Finansman bedeli', S.bedel != null ? tl(S.bedel) : undefined], ['Organizasyon ücreti', S.orgUcret != null ? tl(S.orgUcret) : undefined],
     ['Peşinat', S.pesinat != null ? tl(S.pesinat) : undefined], ['Taksit sayısı', S.taksitSay != null ? String(S.taksitSay) : undefined],
-    ['Sözleşme tarihi', S.tarih ? tarihY(S.tarih) : undefined], ['Finansman türü', S.finTur], ['Kampanya', S.kampanya], ['Teslimat', S.teslimat ? S.teslimat + '. taksit' : undefined],
+    ['Sözleşme tarihi', S.tarih ? tarihY(S.tarih) : undefined], ['Finansman türü', S.finTur], ['Kampanya', S.kampanya], [K ? 'Sözleşmedeki teslimat' : 'Teslimat', S.teslimat ? S.teslimat + '. taksit' : undefined],
   ];
   return (
     <>
@@ -315,10 +355,15 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Gosterge et="Kalan borç" deger={Z.kalanEksik && !Z.kalan ? '—' : tl(Z.kalan)} alt={Z.kalanSay + ' taksit' + (H.son ? ' · son vade ' + tarihY(H.son.vade) : '') + (Z.kalanEksik ? ' · ' + Z.kalanEksik + ' tutarı yok' : '')} altRenk={Z.kalanEksik ? rk('#f7bd55') : undefined} />
         <Gosterge et="Toplam ödenen" deger={Z.odenenEksik && !Z.odenen ? '—' : tl(Z.odenen)} alt={Z.odenenEksik ? Z.odenenEksik + ' ödenmiş taksitin tutarı girilmedi' : Z.odenenSay + ' taksit ödendi'} altRenk={Z.odenenEksik ? rk('#f7bd55') : undefined} />
-        <Gosterge et="Teslimata kalan" deger={H.teslim ? (H.teslim.taksit === 0 ? 'Tamam' : H.teslim.gun != null ? String(Math.max(0, H.teslim.gun)) : String(H.teslim.taksit)) : '—'} birim={H.teslim && H.teslim.taksit !== 0 ? (H.teslim.gun != null ? 'gün' : 'taksit') : undefined}
-          vurgu={H.teslim && H.teslim.taksit === 0 ? YESIL : undefined} alt={H.teslim ? (H.teslim.taksit ? H.teslim.taksit + ' taksit · ' : '') + H.teslim.r.no + '. taksit (' + H.teslim.r.tur + ')' + (H.teslim.r.vade ? ' · ' + tarihY(H.teslim.r.vade) : '') : 'Teslimat taksiti girilmedi'} />
+        {K ? <Gosterge et="Teslimata kalan" deger={K.teslim ? (K.geldi ? 'Tamam' : String(Math.max(0, ayFark(H.bugun, K.teslim)))) : '—'} birim={K.teslim && !K.geldi ? 'ay' : undefined}
+          vurgu={K.geldi ? YESIL : undefined} alt={K.teslim ? (K.geldi ? 'Teslim koşulları sağlandı · ' : 'Hesaplanan teslimat · ') + ayY(K.teslim) + (K.aksatilan ? ' · ' + K.aksatilan + ' ay ertelendi' : '') : 'Teslimat tarihi hesaplanamıyor'} />
+        : <Gosterge et="Teslimata kalan" deger={H.teslim ? (H.teslim.taksit === 0 ? 'Tamam' : H.teslim.gun != null ? String(Math.max(0, H.teslim.gun)) : String(H.teslim.taksit)) : '—'} birim={H.teslim && H.teslim.taksit !== 0 ? (H.teslim.gun != null ? 'gün' : 'taksit') : undefined}
+          vurgu={H.teslim && H.teslim.taksit === 0 ? YESIL : undefined} alt={H.teslim ? (H.teslim.taksit ? H.teslim.taksit + ' taksit · ' : '') + H.teslim.r.no + '. taksit (' + H.teslim.r.tur + ')' + (H.teslim.r.vade ? ' · ' + tarihY(H.teslim.r.vade) : '') : 'Teslimat taksiti girilmedi'} />}
         <Gosterge et="Sonraki ödeme" deger={H.sonraki ? (H.sonraki.kalan != null ? tl(H.sonraki.kalan) : '—') : '—'} alt={H.sonraki ? H.sonraki.no + '. taksit · ' + tarihY(H.sonraki.vade) + ' · ' + (gunFark(H.bugun, H.sonraki.vade) === 0 ? 'bugün' : gunFark(H.bugun, H.sonraki.vade) + ' gün sonra') : H.geciken.length ? 'Önce geciken taksit' : 'Bekleyen taksit yok'} />
       </View>
+
+      {/* 0.9.34 · Teslim koşulları (masaüstünün hesabı) */}
+      {!!K && <KuralKart K={K} />}
 
       {/* Ödeme yolu */}
       {n > 0 && (
@@ -330,12 +375,13 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
             ))}
           </View>
           <View accessibilityLabel={Z.odenenSay + ' / ' + n + ' taksit ödendi'} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: n > 40 ? 1 : 3, height: 34 }}>
-            {H.L.map((r) => { const odendi = r.durum === 'odendi' || r.durum === 'girilmedi', tes = r.no === fe.soz.teslimat, c = FE_RENK[r.tur] || rk('#c4b0ff');
+            {H.L.map((r) => { const odendi = r.durum === 'odendi' || r.durum === 'girilmedi', tes = r.no === tesNo, c = FE_RENK[r.tur] || rk('#c4b0ff');
               return <View key={r.no} style={{ flex: 1, height: tes ? 34 : odendi ? 18 : 24, borderRadius: n > 24 ? 2 : 5, backgroundColor: odendi ? c : saydam(c, r.durum === 'gecikti' ? 0.32 : 0.28), borderWidth: r.durum === 'gecikti' || tes ? 1.5 : 0, borderColor: r.durum === 'gecikti' ? KIRMIZI : rk('#fde68a') }} />; })}
           </View>
           <View style={{ flexDirection: 'row' }}>
             <Text style={[s.sub, { fontSize: 11, flex: 1 }]}>{H.L[0]?.vade ? ayY(H.L[0].vade) : ''}</Text>
-            {H.teslim && <Text style={{ color: rk('#fde68a'), fontSize: 11, fontWeight: '700' }}>▼ Teslimat · {ayY(H.teslim.r.vade)}</Text>}
+            {K ? (!!K.teslim && <Text style={{ color: rk('#fde68a'), fontSize: 11, fontWeight: '700' }}>▼ Teslimat · {ayY(K.teslim)}</Text>)
+              : H.teslim && <Text style={{ color: rk('#fde68a'), fontSize: 11, fontWeight: '700' }}>▼ Teslimat · {ayY(H.teslim.r.vade)}</Text>}
             <Text style={[s.sub, { fontSize: 11, flex: 1, textAlign: 'right' }]}>{H.L[n - 1]?.vade ? ayY(H.L[n - 1].vade) : ''}</Text>
           </View>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}><View style={{ width: Z.ilerleme + '%', height: '100%', borderRadius: 3, backgroundColor: R.ana }} /></View>
@@ -425,8 +471,8 @@ export function VarlikSayfa({ id }: { id: 'altin' | 'fuzulev' }) {
       </ScrollView>
       <AltPencere acik={!!form} kapat={kapat}>
         {form?.t === 'altin' && <AltinFormu key={form.k?.id || 'yeni'} k={form.k} kapat={kapat} />}
-        {form?.t === 'taksit' && <TaksitFormu key={form.r?.id || 'yeni'} r={form.r} sonNo={sonNo} kapat={kapat} />}
-        {form?.t === 'odendi' && <OdendiFormu key={form.r.id} r={form.r} kapat={kapat} />}
+        {form?.t === 'taksit' && <TaksitFormu key={form.r?.id || 'yeni'} r={form.r} sonNo={sonNo} kapat={kapat} kilit={feTutarKilidi(o.aile?.fuzulev, form.r)} />}
+        {form?.t === 'odendi' && <OdendiFormu key={form.r.id} r={form.r} kapat={kapat} kilit={feTutarKilidi(o.aile?.fuzulev, form.r)} />}
       </AltPencere>
     </Ekran>
   );

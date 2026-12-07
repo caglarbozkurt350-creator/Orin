@@ -8,6 +8,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
+import { CepPaneli } from '@/bilesen/CepDuzen';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Dugme, Hap, Ikon, KartK, s } from '@/bilesen/ortak';
 import { IZIN_AD } from '@/ekran/IzinGirisi';
@@ -194,13 +195,14 @@ function KasaCubuk({ kasa, ad }: { kasa: Ortak['kasa']; ad: Ortak['ad'] }) {
     </View>
   );
 }
-function CepSatir({ ad, c, renk, ben, bakiye, iste }: { ad: string; c?: Ortak['cep']['c']; renk: string; ben: boolean; bakiye?: boolean; iste?: () => void }) {
+function CepSatir({ ad, c, renk, ben, bakiye, iste, duzen }: { ad: string; c?: Ortak['cep']['c']; renk: string; ben: boolean; bakiye?: boolean; iste?: () => void; duzen?: () => void }) {
   if (!c) return null; const p = c.har ? Math.max(0, Math.min(100, (c.harcanan / c.har) * 100)) : 0, asti = c.kal != null && c.kal < 0;
   return (
     <View style={{ gap: 5, padding: 10, borderRadius: 14, backgroundColor: ben ? saydam(renk, 0.08) : rk('rgba(255,255,255,0.04)') }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk }} />
         <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{ad} · cep harçlığı{bakiye ? '' : ' %' + c.oran}{ben ? ' (sen)' : ''}</Text>
+        {ben && duzen && <Pressable onPress={duzen} accessibilityRole="button" accessibilityLabel="Cep harçlığımı düzenle" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 11.5, fontWeight: '700' }}>Düzenle</Text></Pressable>}
         {ben && iste && <Pressable onPress={iste} accessibilityRole="button" accessibilityLabel="Cep harçlığı iste" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 11.5, fontWeight: '700' }}>İste</Text></Pressable>}
         <Text style={{ color: asti ? rk('#f4a3a3') : R.yazi, fontSize: 13, fontWeight: '700' }}>{c.kal == null ? '—' : tl(c.kal)}</Text>
       </View>
@@ -214,7 +216,7 @@ function CepSatir({ ad, c, renk, ben, bakiye, iste }: { ad: string; c?: Ortak['c
 export function OrtakBolum() {
   const o = useGorunum(), rol = useRol(), ben = benKimim(rol);
   const O: Ortak = o.aile?.ortak || bosOrtak(), ad = O.ad || AD;
-  const [pen, setPen] = useState<null | { t: 'para'; gelir?: boolean } | { t: 'cep' } | { t: 'etk'; e?: Etkinlik; randevu?: boolean } | { t: 'ozel'; g?: OzelGun }>(null), [n, setN] = useState(0);
+  const [pen, setPen] = useState<null | { t: 'para'; gelir?: boolean } | { t: 'cep' } | { t: 'cepD' } | { t: 'etk'; e?: Etkinlik; randevu?: boolean } | { t: 'ozel'; g?: OzelGun }>(null), [n, setN] = useState(0);
   const ac = (p: NonNullable<typeof pen>) => { setPen(p); setN((x) => x + 1); };
   const tr = O.trend[O.trend.length - 1] || ['', o.aile?.fin.bu.gelir || 0, o.aile?.fin.bu.gider || 0], once = O.trend[O.trend.length - 2];
   // 0.9.16: "Kalan" = Aile Bütçesi güncel bakiyesi (masaüstüyle aynı). Önceden bu ayın gelir − gideriydi; devreden ve bildirilen bakiye eksik kalıyordu.
@@ -254,8 +256,8 @@ export function OrtakBolum() {
         </>}
         <Text style={s.sub}>Bu ay giderler nereden çıktı?</Text>
         <KasaCubuk kasa={O.kasa} ad={ad} />
-        <CepSatir ad={ad.cagla} c={O.cep.c} renk={KISI_RENK.cagla} ben={ben === 'cagla'} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac({ t: 'cep' }) : undefined} />
-        <CepSatir ad={ad.kubra} c={O.cep.e} renk={KISI_RENK.kubra} ben={ben === 'kubra'} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac({ t: 'cep' }) : undefined} />
+        <CepSatir ad={ad.cagla} c={O.cep.c} renk={KISI_RENK.cagla} ben={ben === 'cagla'} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac({ t: 'cep' }) : undefined} duzen={O.cepX ? () => ac({ t: 'cepD' }) : undefined} />
+        <CepSatir ad={ad.kubra} c={O.cep.e} renk={KISI_RENK.kubra} ben={ben === 'kubra'} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac({ t: 'cep' }) : undefined} duzen={O.cepX ? () => ac({ t: 'cepD' }) : undefined} />
         {kat.length > 0 && <View style={{ gap: 7 }}>
           <Text style={s.sub}>Ortak giderler</Text>
           {kat.slice(0, 6).map(([k, v]) => (
@@ -313,6 +315,7 @@ export function OrtakBolum() {
       </KartK>
 
       <AltPencere acik={!!pen} kapat={() => setPen(null)}>
+        {pen?.t === 'cepD' && <CepPaneli key={n} O={O} rol={rol} kapat={() => setPen(null)} />}
         {pen?.t === 'cep' && <CepIsteFormu key={n} rol={rol} kapat={() => setPen(null)} />}
         {pen?.t === 'para' && <ParaFormu key={n} rol={rol} gelir0={pen.gelir} kapat={() => setPen(null)} />}
         {pen?.t === 'etk' && <EtkinlikFormu key={n} rol={rol} e={pen.e} randevu0={pen.randevu} kapat={() => setPen(null)} />}

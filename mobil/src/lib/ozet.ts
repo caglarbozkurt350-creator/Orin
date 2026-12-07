@@ -43,6 +43,8 @@ export function uygula(o: Ozet, e: Olay) {
     }
   } else if (/^(etkinlik|etkinlik_sil|ozel_gun|ozel_gun_sil|es_harcama|es_gelir|finans_kayit|cep_iste|es_cep_iste)$/.test(e.tur)) {
     aileUygula(o, e);
+  } else if (/^(es_)?cep_(tutar|duzelt|sil|geri|bakiye|aktar)$/.test(e.tur)) {
+    cepUygula(o, e);
   } else if (e.tur === 'spor') {
     sporUygula(o, v);
   } else if (/^(menu_yaz|market_ekle|market_tik|market_temizle|oneri_ekle|oneri_karar|ev_ekle|ev_tik|ev_temizle)$/.test(e.tur)) {
@@ -82,6 +84,20 @@ function katUygula(o: Ozet, e: Olay) {
   else if (e.tur === 'ev_ekle') { const ad = String(v.ad || '').trim().slice(0, 80); if (v.id && ad && !ev.some((x) => x.id === v.id)) ev.push({ id: v.id, ad, kim: ['Ortak', 'Çağlar', 'Kübra'].includes(v.kim) ? v.kim : 'Ortak', bitti: false }); }
   else if (e.tur === 'ev_tik') { const m = ev.find((x) => x.id === v.id); if (m) m.bitti = !!v.bitti; }
   else if (e.tur === 'ev_temizle') a.ev = ev.filter((x) => !x.bitti);
+}
+/** 0.9.29 cep düzenleme olayları (masaüstü orv-cep.js → OC.olay). Eşitlemeye kadar telefonda da görünsün diye yaklaşık uygulanır;
+ *  kesin değerler masaüstünün özetiyle gelir. Herkes yalnız kendi cebi: Çağlar 'cep_*' → c, eş 'es_cep_*' → e. */
+function cepUygula(o: Ozet, e: Olay) {
+  const v = e.veri || {}, O = o.aile?.ortak, X = O?.cepX; if (!O || !X) return;
+  const k: 'c' | 'e' = e.tur.startsWith('es_') ? 'e' : 'c', K = X[k], c = O.cep[k]; if (!K) return;
+  const sayi = (x: any) => Math.round((+String(x ?? '').replace(',', '.') || 0) * 100) / 100;
+  const kalEkle = (d: number) => { if (K.bak != null) K.bak = Math.round((K.bak + d) * 100) / 100; if (c && c.kal != null) { c.kal += d; c.gunluk = O.cep.kalanGun ? Math.max(0, Math.round(c.kal / O.cep.kalanGun)) : c.gunluk; } };
+  const tur = e.tur.replace(/^es_/, '');
+  if (tur === 'cep_aktar') { const t = sayi(v.tutar); if (!(t > 0)) return; if (v.yon === 'aile' && K.bak != null && t > K.bak) return; kalEkle(v.yon === 'aile' ? -t : t); }
+  else if (tur === 'cep_tutar') { const t = sayi(v.tutar); if (!/^d{4}-d{2}$/.test(v.ay || '') || v.ay < X.ay || !(t >= 0)) return; if (v.ay === X.ay) { const once = K.aylik ?? 0; if (!v.zaten) kalEkle(t - once); K.aylik = t; } else K.plan = [...K.plan.filter((p) => p[0] !== v.ay), [v.ay, t] as [string, number]].sort((a, b) => a[0].localeCompare(b[0])); }
+  else if (tur === 'cep_duzelt') { const h = K.h.find((x) => x[0] === v.id && x[5]); const t = sayi(v.tutar); if (!h || !(t > 0)) return; if (h[2] === 'harcama') kalEkle(h[4] - t); else if (h[2] === 'gelir') kalEkle(t - h[4]); h[4] = t; if (v.tarih) h[1] = v.tarih; if (v.not) h[3] = String(v.not); }
+  else if (tur === 'cep_sil') { const h = K.h.find((x) => x[0] === v.id && x[5]); if (!h) return; if (h[2] === 'harcama') kalEkle(h[4]); else if (h[2] === 'gelir') kalEkle(-h[4]); K.h = K.h.filter((x) => x !== h); K.sil = [['bekliyor-' + h[0], h[1], h[3], h[4]] as [string, string, string, number], ...K.sil]; }
+  else if (tur === 'cep_bakiye') { const t = sayi(v.tutar); if (t >= 0 && K.bak != null) kalEkle(t - K.bak); }
 }
 /** Aile olayları (masaüstü orv-aile.js → OAI.uygula ile aynı kurallar): takvim, randevu, özel gün, harcama / gelir */
 function aileUygula(o: Ozet, e: Olay) {

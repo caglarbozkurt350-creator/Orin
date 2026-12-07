@@ -44,6 +44,22 @@ async function pdfSatirlar(buf) {
   return out;
 }
 
+// Telefon fotoğrafında rakamlar OCR için küçük kalır: görüntü büyütülür (~3000 px genişlik), griye çevrilir, kontrast açılır.
+// Yalnız Electron ana sürecinde (nativeImage); başka ortamda görüntü olduğu gibi kullanılır. Bellekte yapılır, diske yazılmaz.
+function onIsle(buf) {
+  let ni; try { if (process.type !== 'browser') return buf; ni = require('electron').nativeImage; } catch (e) { return buf; }
+  let img = ni.createFromBuffer(buf); if (img.isEmpty()) return buf;
+  let { width: W, height: H } = img.getSize(); const k = Math.min(3, 3000 / Math.max(W, 1));
+  if (k > 1.15) { img = img.resize({ width: Math.round(W * k), quality: 'best' }); ({ width: W, height: H } = img.getSize()); }
+  const bm = Buffer.from(img.toBitmap()), n = W * H, g = new Uint8Array(n), hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) { const v = (bm[i * 4] * 0.114 + bm[i * 4 + 1] * 0.587 + bm[i * 4 + 2] * 0.299) | 0; g[i] = v; hist[v]++; }
+  // %1–%99 arası gri değerleri 0–255'e ger (soluk fotoğrafta yazı koyulaşır, kâğıt beyazlaşır)
+  let lo = 0, hi = 255, c = 0; for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.01) break; } c = 0; for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.01) break; }
+  const d = Math.max(1, hi - lo);
+  for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, ((g[i] - lo) * 255 / d) | 0)); bm[i * 4] = bm[i * 4 + 1] = bm[i * 4 + 2] = v; bm[i * 4 + 3] = 255; }
+  return ni.createFromBitmap(bm, { width: W, height: H }).toPNG();
+}
+const SAYI = /^[−-]?(\d{1,3}(\.\d{3})+|\d+),\d{2}$/;
 async function ocrSatirlar(buf) {
   const T = require('tesseract.js');
   // İşçi bordro-ocr-isci.js: tesseract'ı Node kipinde çalıştırır; dil verisi yerel klasörden okunur, ağ kullanılmaz, önbellek yazılmaz
@@ -52,13 +68,20 @@ async function ocrSatirlar(buf) {
     workerPath: acik(path.join(__dirname, 'bordro-ocr-isci.js'))
   });
   try {
-    await w.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' });
-    const r = await w.recognize(buf, {}, { text: false, blocks: true });
-    const k = [];
-    (r.data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(x => {
-      const bb = x.bbox || {}; k.push({ s: x.text, x: bb.x0, y: bb.y0, h: (bb.y1 - bb.y0) });
-    }))));
-    return satirKur(k);
+    const img = onIsle(buf);
+    // İki sayfa düzeni kipi denenir (otomatik · tek blok); en çok para biçimli sayı okuyan seçilir
+    let en = null;
+    for (const psm of ['3', '6']) {
+      await w.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300', tessedit_pageseg_mode: psm });
+      const r = await w.recognize(img, { rotateAuto: true }, { text: false, blocks: true });
+      const k = [];
+      (r.data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(x => {
+        const bb = x.bbox || {}; k.push({ s: x.text, x: bb.x0, y: bb.y0, h: (bb.y1 - bb.y0) });
+      }))));
+      const puan = k.filter(x => SAYI.test(String(x.s).trim())).length;
+      if (!en || puan > en.puan) en = { puan, k };
+    }
+    return satirKur(en.k);
   } finally { try { await w.terminate(); } catch (e) {} }
 }
 

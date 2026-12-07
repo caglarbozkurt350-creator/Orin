@@ -544,6 +544,36 @@ ipcMain.handle('piyasa:yilbasi', wrap(async zorla => { if (SMOKE) throw new Erro
     const gy = son && (+son.slice(0, 4) - 1) + son.slice(4), yillik = son && t[gy] ? (t[son] / t[gy] - 1) * 100 : null;
     if (t[bk] && son) c.tufe = { bas: t[bk], basAy: bk, son: t[son], sonAy: son, yillik, yillikAy: yillik == null ? null : gy, k: 'TÜİK TÜFE (BIS)', alindi: Date.now() }; });
   try { writeJSON(f, c); } catch (e) {} return c; }));
+// 0.9.32: Piyasa · kullanıcının eklediği BIST hisseleri. Kaynak aynı Yahoo Finance grafik yolu (KOD.IS). Yılbaşı kapanışı bir kez alınıp hisse-<yıl>.json'da saklanır;
+// güncel fiyat + önceki kapanış (günlük %) 30 dk önbellek. Bulunamayan kod (Yahoo 404) eklenmez; veri alınamazsa null (ekranda "—"), tahmin yok.
+const HISSE_RE = /^[A-Z0-9]{2,8}\.IS$/;
+function hisseKod(s) { s = String(s || '').trim().toLocaleUpperCase('tr-TR').replace(/İ/g, 'I').replace(/\s+/g, ''); if (/^[A-Z0-9]{2,8}$/.test(s)) s += '.IS'; return HISSE_RE.test(s) ? s : null; }
+async function yahooGrafik(kod, q) { const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(kod) + '?interval=1d&' + q, { cache: 'no-store', signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } });
+  if (r.status === 404) { const e = new Error('Bulunamadı'); e.yok = true; throw e; } if (!r.ok) throw new Error('Yahoo ' + r.status);
+  const j = await r.json(), x = j && j.chart && j.chart.result && j.chart.result[0]; if (!x || !x.meta) { const e = new Error('Bulunamadı'); e.yok = true; throw e; } return x; }
+async function hisseBugun(kod) { const x = await yahooGrafik(kod, 'range=1d'), m = x.meta, v = aralik(+m.regularMarketPrice, 0.0001, 1e9), o = aralik(+(m.previousClose || m.chartPreviousClose), 0.0001, 1e9);
+  return { v, onceki: o, gunluk: v && o ? (v / o - 1) * 100 : null, d: m.regularMarketTime ? new Date(m.regularMarketTime * 1000).toISOString().slice(0, 10) : null, ad: String(m.shortName || m.longName || '').trim().slice(0, 60), k: 'Yahoo Finance (' + kod.replace(/\.IS$/, '') + ')' }; }
+async function hisseBas(kod, yil) { const p1 = Math.floor(Date.UTC(yil, 0, 1) / 1000), x = await yahooGrafik(kod, 'period1=' + p1 + '&period2=' + (p1 + 16 * 86400));
+  const ts = x.timestamp || [], c = (x.indicators && x.indicators.quote && x.indicators.quote[0] && x.indicators.quote[0].close) || [];
+  for (let i = 0; i < ts.length; i++) if (c[i] > 0) return { v: aralik(+c[i], 0.0001, 1e9), d: new Date(ts[i] * 1000).toISOString().slice(0, 10), k: 'Yahoo Finance (' + kod.replace(/\.IS$/, '') + ')' };
+  return null; }
+// Ara: kod biçimindeyse doğrudan doğrulanır; değilse (ya da kod bulunamazsa) Yahoo aramasında yalnız Borsa İstanbul (.IS) hisseleri döner.
+ipcMain.handle('piyasa:hissebul', wrap(async q => { if (SMOKE) throw new Error('Testte ağ yok'); q = String(q || '').trim().slice(0, 60); if (!q) return { liste: [] };
+  const kod = hisseKod(q);
+  if (kod) { try { const b = await hisseBugun(kod); return { tam: { kod, ad: b.ad } }; } catch (e) { if (!e.yok) throw e; } }
+  const ara = async s => { const j = await jsonAl('https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(s) + '&quotesCount=12&newsCount=0&lang=tr-TR&region=TR', 10000, { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' });
+    return ((j && j.quotes) || []).filter(x => x && HISSE_RE.test(String(x.symbol || '')) && (!x.quoteType || x.quoteType === 'EQUITY')).slice(0, 8).map(x => ({ kod: x.symbol, ad: String(x.shortname || x.longname || '').trim().slice(0, 60) })); };
+  let liste = await ara(q); const sade = q.replace(/[çÇğĞıİöÖşŞüÜ]/g, h => ({ ç: 'c', Ç: 'C', ğ: 'g', Ğ: 'G', ı: 'i', İ: 'I', ö: 'o', Ö: 'O', ş: 's', Ş: 'S', ü: 'u', Ü: 'U' })[h]);
+  if (!liste.length && sade !== q) liste = await ara(sade); // Yahoo araması Türkçe harfte boş dönebiliyor
+  return { liste }; }));
+ipcMain.handle('piyasa:hisseler', wrap(async o => { if (SMOKE) throw new Error('Testte ağ yok'); o = o || {};
+  const kodlar = [...new Set((Array.isArray(o.kodlar) ? o.kodlar : []).map(hisseKod).filter(Boolean))].slice(0, 40), yil = new Date().getFullYear(), f = path.join(DATA(), 'hisse-' + yil + '.json');
+  const c = readJSON(f, null) || { yil, bas: {}, bugun: {} }; c.bas = c.bas || {}; c.bugun = c.bugun || {}; const hata = {};
+  await Promise.all(kodlar.map(async kod => {
+    if (!c.bas[kod]) { try { const b = await hisseBas(kod, yil); if (b && b.v) c.bas[kod] = b; } catch (e) { hata[kod] = e.message; } }
+    const g = c.bugun[kod]; if (o.zorla || !g || !g.alindi || Date.now() - g.alindi > 30 * 60e3) {
+      try { const b = await hisseBugun(kod); c.bugun[kod] = Object.assign(b, { alindi: Date.now() }); } catch (e) { hata[kod] = e.message; if (g && g.v) g.eski = true; } } }));
+  try { writeJSON(f, c); } catch (e) {} const v = { yil, bas: {}, bugun: {}, hata }; kodlar.forEach(k => { v.bas[k] = c.bas[k] || null; v.bugun[k] = c.bugun[k] || null; }); return v; }));
 // 0.9.30: Alt + sol tık basılı sürükle → pencere boyutu (basılan köşeye göre); Alt + sağ tık basılı sürükle → pencere taşınır. Renderer (orv-pencere.js) başlatır ve bitirir.
 let SURUKLE = null;
 function surukleBitir() { if (SURUKLE) { clearInterval(SURUKLE.t); SURUKLE = null; } }

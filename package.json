@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.34",
+  "version": "0.9.35",
   "description": "Orvane · iş raporu ve yapay zekâ çalışanları masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
@@ -17,15 +17,27 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
+    "@tesseract.js-data/tur": "^1.0.0",
     "electron-updater": "^6.8.11",
-    "pocketbase": "^0.29.0"
+    "pdfjs-dist": "^4.10.38",
+    "pocketbase": "^0.29.0",
+    "tesseract.js": "^5.1.1"
   },
   "build": {
     "appId": "com.caglar.orin",
+    "asarUnpack": [
+      "bordro-ocr-isci.js",
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**",
+      "node_modules/@tesseract.js-data/tur/**",
+      "node_modules/pdfjs-dist/**"
+    ],
     "productName": "Orvane",
     "files": [
       "main.js",
       "preload.js",
+      "bordro-oku.js",
+      "bordro-ocr-isci.js",
       "sheets.js",
       "renderer/**",
       "assets/**",

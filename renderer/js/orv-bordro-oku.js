@@ -61,7 +61,8 @@ BR.denkTutar=function(d,v){var s=BR.r2(BR.tv(v,d.sonuc)),h=BR.denkHesap(d,v);if(
 // Kesik sayıyı farktan tamamla: denklemde tek bilinmeyen (kesik ya da eksik toplam) varsa çöz; kesik yazı çözümün başıysa kabul et.
 BR.tamamla=function(o){var D=BR.DENK(),deg=true,tur=0;o.tamam=o.tamam||{};
  while(deg&&tur++<4){deg=false;D.forEach(function(d){if(BR.denkTutar(d,o.v))return;
-  var bil=[];if(o.kesik[d.sonuc]||o.v[d.sonuc]===undefined)bil.push({id:d.sonuc,k:-1});
+  // Yalnız kesik OKUNMUŞ sayı tamamlanır; hiç okunamayan toplam doldurulmaz (yanlış okunan kalemlerle tutarlı ama yanlış toplam üretmesin)
+  var bil=[];if(o.kesik[d.sonuc])bil.push({id:d.sonuc,k:-1});
   d.terim.forEach(function(x){var ks=o.kesik[x[0]],xf=BR.alan(x[0]),xp=xf[2]=='t'?0:(x[2]===undefined?1:x[2]);if(ks&&ks.p==xp&&!bil.some(function(b){return b.id==x[0]}))bil.push({id:x[0],k:x[1],p:xf[2]=='t'?undefined:xp})});
   if(bil.length!=1)return;var b=bil[0],f=BR.alan(b.id),p=b.p!==undefined?b.p:(f[2]=='t'?undefined:1),eski=o.ham[b.id],cikar=function(){var y=JSON.parse(JSON.stringify(o.v));if(p===undefined)y[b.id]=0;else{y[b.id]=Array.isArray(y[b.id])?y[b.id].slice():[0,0];y[b.id][p]=0}return y};
   var y=cikar(),val;if(b.k==-1)val=BR.denkHesap(d,y);else val=BR.r2((BR.tv(y,d.sonuc)-BR.denkHesap(d,y))/b.k);
@@ -74,9 +75,12 @@ BR.tamamla=function(o){var D=BR.DENK(),deg=true,tur=0;o.tamam=o.tamam||{};
   if(ks.p==xp){o.tamam[x[0]]=String([].concat(o.ham[x[0]])[xp]);delete o.kesik[x[0]]}})});
  return o};
 // Hatalı alanlar: tutmayan denklemin sonuç alanı + çözülemeyen kesik sayılar. {hata:{id:mesaj}, denk:[{ad,ok,hesap,deger}]}
+BR.ZORUNLU=['top','kesTop','net'];
 BR.denetle=function(o){var H={},R=[];BR.DENK().forEach(function(d){var ok=BR.denkTutar(d,o.v),h=BR.denkHesap(d,o.v);R.push({ad:d.ad,ok:ok,hesap:h,deger:BR.r2(BR.tv(o.v,d.sonuc)),sonuc:d.sonuc});
   if(!ok)H[d.sonuc]=d.ad+' tutmuyor: hesap '+BR.fmt(h)+' · bordroda '+BR.fmt(BR.tv(o.v,d.sonuc))});
  Object.keys(o.kesik||{}).forEach(function(id){if(!H[id])H[id]='Sayı kesik okunmuş görünüyor ('+[].concat(o.ham[id]).join(' / ')+'); bordroya bakıp düzelt'});
+ // Temel toplamlar okunmadıysa (boşsa) kırmızı: boş alanlar 0 = 0 diye denetimden geçmesin
+ BR.ZORUNLU.forEach(function(id){if(o.v[id]===undefined)H[id]=BR.alan(id)[1]+' okunamadı; bordroya bakıp yaz'});
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.ay||''))H._ay='Bordronun ayını seç';return {hata:H,denk:R,ok:!Object.keys(H).length}};
 // ---- Akış: düğme → main okur → öneri → önizleme → onay ----
 BR.oneriKur=function(r){var o=BR.metinCoz(r.satirlar||r.metin||'');o.ad=r.ad||'';o.tur=r.tur||'';if(!o.ay)o.ay=BR.adAy(r.ad);o.tum=false;return BR.tamamla(o)};

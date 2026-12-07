@@ -10,13 +10,19 @@
 //  d) 0.9.32: kullanıcının eklediği BIST hisseleri. Kod (THYAO → THYAO.IS) ya da şirket adıyla aranır; bulunamayan eklenmez. Liste kullanıcı verisidir:
 //     S.finans.piyasa.hisseler = [{kod,ad}]; her hisse onayla tek tek çıkarılır. Hazır araçlar (altın, gümüş, BIST 100, dolar, euro, TÜFE) çıkarılamaz.
 //     Fiyatlar ana süreçte piyasa:hisseler (Yahoo Finance grafik); günlük değişim önceki kapanışa göre. Veri yoksa "—".
+//  e) 0.9.32: "Otomatik" — yılbaşından bu yana en çok kazandıran 5 BIST 100 hissesi (piyasa:otomatik, günde bir hesap). Kullanıcı verisi değildir,
+//     kalıcı listeye yazılmaz; "Listeme ekle" ile sabitlenir. Piyasa'dan ya da Ayarlar › Görünüm'den gizlenir (S.finans.piyasa.otoGizli; varsayılan açık).
 // ========================================================================
 (function(){
-var YT=window.YT={tutar:100000,veri:null,hata:'',yuk:false,kur:null,kurYuk:false,hs:null,hsYuk:false,ara:{yuk:false,liste:null,uyari:'',q:''}};
+var YT=window.YT={tutar:100000,veri:null,hata:'',yuk:false,kur:null,kurYuk:false,hs:null,hsYuk:false,ara:{yuk:false,liste:null,uyari:'',q:''},oto:{veri:null,yuk:false,hata:''}};
 var HRE=/^[A-Z0-9]{2,8}\.IS$/;
 // Ana süreç köprüsü (smoke'ta YT._pa sahte yanıt verir; köprü nesnesi donuktur)
 var PA=function(){return YT._pa||(window.API&&API.piyasa)||null};
 // Kullanıcının hisse listesi (kalıcı, durum.json). Geçersiz kayıt gösterilmez ama silinmez.
+YT.otoAcik=function(){return !(typeof fnS=='function'&&fnS().piyasa.otoGizli===true)};
+YT.otoTog=function(){var p=fnS().piyasa;if(YT.otoAcik())p.otoGizli=true;else delete p.otoGizli;if(typeof save=='function')save();if(YT.otoAcik())YT.otoYukle();if(burada()){hsCiz();tbCiz()}else if(typeof ORV!='undefined'&&ORV.yenile&&typeof area!='undefined'&&area=='orv')ORV.yenile()};
+// Otomatik liste: kullanıcının listesinde olanlar tekrar gösterilmez (orada zaten var)
+YT.otoListe=function(){var v=YT.oto.veri;if(!YT.otoAcik()||!v||!Array.isArray(v.liste))return [];var my={};YT.hisseler().forEach(function(h){my[h.kod]=1});return v.liste.filter(function(h){return h&&HRE.test(h.kod)&&!my[h.kod]})};
 YT.hisseler=function(){if(typeof fnS!='function')return [];var p=fnS().piyasa;if(!Array.isArray(p.hisseler))p.hisseler=[];return p.hisseler.filter(function(h){return h&&HRE.test(h.kod)})};
 var e=function(s){return typeof esc=='function'?esc(s):String(s==null?'':s)};
 var tl=function(v,k){return v==null||!isFinite(v)?'—':v.toLocaleString('tr-TR',{minimumFractionDigits:k==null?2:k,maximumFractionDigits:k==null?2:k})};
@@ -31,6 +37,7 @@ YT.satirlar=function(){var v=YT.veri||{},b=v.bas||{},g=v.bugun||{},t=v.tufe||nul
  var L=[s('altin','Gram altın','ons altın ÷ 31,1035','gr','altin'),s('gumus','Gram gümüş','ons gümüş ÷ 31,1035','gr','gumus'),s('bist','BIST 100','Endeks · hisse sepeti','birim','bist'),s('usd','Dolar','ECB referans kuru','$','usd'),s('eur','Euro','ECB referans kuru','€','eur')];
  var hv=YT.hs||{},hb=hv.bas||{},hg=hv.bugun||{},i=3;
  YT.hisseler().forEach(function(h){var x=hb[h.kod]||{},y=hg[h.kod]||{};L.splice(i++,0,{id:'h:'+h.kod,ad:h.kod.replace(/\.IS$/,''),alt:h.ad||y.ad||'BIST hissesi',birim:'adet',bas:x.v||null,basD:x.d||'',bugun:y.v||null,bugunD:y.d||'',eski:!!y.eski,kaynak:x.k||y.k||'',hisse:true,gunluk:y.v&&y.gunluk!=null&&isFinite(y.gunluk)?+y.gunluk:null})});
+ YT.otoListe().forEach(function(h){var x=h.bas||{},y=h.bugun||{};L.splice(i++,0,{id:'o:'+h.kod,kod:h.kod,ad:h.kod.replace(/\.IS$/,''),alt:h.ad||'BIST 100 hissesi',birim:'adet',bas:x.v||null,basD:x.d||'',bugun:y.v||null,bugunD:y.d||'',kaynak:x.k||y.k||'',hisse:true,oto:true,gunluk:y.v&&y.gunluk!=null&&isFinite(y.gunluk)?+y.gunluk:null})});
  L.push({id:'tufe',ad:'Enflasyon (TÜFE)',alt:'Aynı alım gücü için gereken',birim:'',bas:t?t.bas:null,basD:t?ayAd(t.basAy)+' endeksi':'',bugun:t?t.son:null,bugunD:t?ayAd(t.sonAy)+' endeksi':'',kaynak:t?t.k:'TÜİK TÜFE (BIS)',tufe:true,yil:yil,yillik:t&&t.yillik!=null&&isFinite(t.yillik)?+t.yillik:null,sonAy:t?t.sonAy:''});
  L.forEach(function(r){r.h=YT.hesap(YT.tutar,r.bas,r.bugun)});return L};
 
@@ -48,7 +55,7 @@ YT.grafikH=function(L){L=L||YT.satirlar();var S=YT.sirala(L),tf=L.filter(functio
  S.forEach(function(r){if(r.h){lo=Math.min(lo,r.h.yuzde);hi=Math.max(hi,r.h.yuzde)}});if(hi-lo<1e-9)hi=lo+1;
  var x=function(v){return (v-lo)/(hi-lo)*100},x0=x(0),tx=tf&&tf.h?x(tf.h.yuzde):null;
  var sat=S.map(function(r){var h=r.h,k=YT.reelKayip(r,tf),ys=h?(h.kazanc>=0?'art':'eks'):'',
-  gn=r.hisse&&r.gunluk!=null?'<span class="yt-gn '+(r.gunluk>=0?'art':'eks')+'">günlük '+yz(r.gunluk)+'</span> ':'',
+  gn=(r.oto?'<span class="yt-oto">Otomatik</span> ':'')+(r.hisse&&r.gunluk!=null?'<span class="yt-gn '+(r.gunluk>=0?'art':'eks')+'">günlük '+yz(r.gunluk)+'</span> ':''),
   not=r.tufe?(h?'Yılbaşından bu yana'+(r.yillik!=null?' · yıllık '+yz(r.yillik).replace('+',''):''):(r.yillik!=null?'Yıllık '+yz(r.yillik).replace('+',''):'Veri yok')):(k?'<span class="yt-rk">reel kayıp</span>':(h&&tf&&tf.h?'<span class="yt-rk ok">enflasyonun üstünde</span>':(h?'':'Veri yok'))),
   bar='';if(h){var a=Math.min(x(h.yuzde),x0),w=Math.max(Math.abs(x(h.yuzde)-x0),.6);bar='<i class="'+(h.yuzde<0?'ng':'')+'" style="left:'+a.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>'}
   return '<div class="yt-gs'+(r.tufe?' tufe':'')+(k?' kayip':'')+(h?'':' bos')+'"><div class="yt-ga"><b>'+e(r.ad)+'</b><small>'+gn+not+'</small></div>'+
@@ -58,7 +65,7 @@ YT.grafikH=function(L){L=L||YT.satirlar();var S=YT.sirala(L),tf=L.filter(functio
   '<small class="yt-gl"><i></i>'+(tf&&tf.h?'Enflasyon (TÜFE) yılbaşından bu yana '+yz(tf.h.yuzde).replace('+','')+(tf.yillik!=null?', yıllık '+yz(tf.yillik).replace('+','')+' ('+e(ayAd(tf.sonAy))+')':'')+'. Kesikli çizginin gerisinde kalan araç reel kayıptadır: kazancı alım gücündeki düşüşü karşılamaz.':'Enflasyon verisi alınamadı; reel kayıp işareti gösterilmez.')+'</small>'};
 YT.tabloH=function(){var L=YT.satirlar();
  var sat=L.map(function(r){var h=r.h,ys=h?(h.kazanc>=0?'art':'eks'):'';
-  return '<tr><td><b>'+e(r.ad)+'</b><small>'+e(r.alt)+(r.kaynak?' · '+e(r.kaynak):'')+'</small></td>'+
+  return '<tr><td><b>'+e(r.ad)+'</b>'+(r.oto?' <span class="yt-oto">Otomatik</span> <button type="button" class="yt-sabit" onclick="YT.otoSabitle(\''+r.kod+'\')" aria-label="'+e(r.ad)+' listeme ekle">'+ORV.svg('arti',12,2.4)+'Listeme ekle</button>':'')+'<small>'+e(r.alt)+(r.kaynak?' · '+e(r.kaynak):'')+'</small></td>'+
    '<td>'+(r.bas?tl(r.bas)+(r.tufe?'':' ₺'):'—')+'<small>'+e(r.tufe?r.basD:tarih(r.basD))+'</small></td>'+
    '<td>'+(r.bugun?tl(r.bugun)+(r.tufe?'':' ₺'):'—')+'<small>'+e(r.tufe?r.bugunD:tarih(r.bugunD))+(r.eski?' · son bilinen':'')+(r.hisse?' · günlük '+(r.gunluk!=null?yz(r.gunluk):'—'):'')+'</small></td>'+
    '<td>'+(h&&!r.tufe?tl(h.miktar,r.birim=='gr'?3:2)+' '+r.birim:'—')+'</td>'+
@@ -79,7 +86,16 @@ YT.hisseH=function(){var a=YT.ara,L=YT.hisseler();
  return '<div class="yt-hs"><div class="yt-hgir"><label for="ytHisseQ">Hisse ekle</label><input id="ytHisseQ" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="BIST kodu ya da şirket adı" value="'+e(a.q)+'" oninput="YT.ara.q=this.value" onkeydown="if(event.key==\'Enter\'){event.preventDefault();YT.hisseAra()}">'+
   '<button type="button" class="oa-btn sm" onclick="YT.hisseAra()"'+(a.yuk?' disabled':'')+'>'+ORV.svg('arti',16,2.2)+(a.yuk?'Aranıyor…':'Ekle')+'</button></div>'+
   (a.uyari?'<div class="yt-huy" role="alert">'+e(a.uyari)+'</div>':'')+sec+
-  '<div class="yt-cipler">'+(cip?'<small>Hisselerim</small>'+cip:'<small>Eklediğin hisseler grafiğe ve tabloya diğer araçlarla birlikte girer. Kod yazınca “.IS” kendiliğinden eklenir.</small>')+'</div></div>'};
+  YT.otoH()+'<div class="yt-cipler">'+(cip?'<small>Hisselerim</small>'+cip:'<small>Eklediğin hisseler grafiğe ve tabloya diğer araçlarla birlikte girer. Kod yazınca “.IS” kendiliğinden eklenir.</small>')+'</div></div>'};
+YT.otoH=function(){var o=YT.oto,v=o.veri;
+ if(!YT.otoAcik())return '<div class="yt-otob"><small>Otomatik liste gizli.</small><button type="button" class="oa-btn ghost sm" onclick="YT.otoTog()">Göster</button></div>';
+ var L=YT.otoListe(),durum=o.yuk?'Hesaplanıyor… BIST 100 hisseleri sırayla taranıyor.':(v&&v.liste?(v.liste.length?(v.sayi<v.toplam?v.sayi+'/'+v.toplam+' hissenin verisi alınabildi. ':'')+'Günde bir kez hesaplanır.':'Veri alınamadı.'):(o.hata?'Veri alınamadı.':''));
+ var b=L.map(function(h){var k=h.kod.replace(/\.IS$/,'');return '<button type="button" class="yt-hsb yt-otb" onclick="YT.otoSabitle(\''+h.kod+'\')" aria-label="'+e(k)+' listeme ekle"><b>'+ORV.svg('arti',12,2.4)+e(k)+'</b><small>'+(h.yuzde!=null&&isFinite(h.yuzde)?yz(+h.yuzde):'—')+(h.ad?' · '+e(h.ad):'')+'</small></button>'}).join('');
+ return '<div class="yt-otob"><small><span class="yt-oto">Otomatik</span> Yılbaşından bu yana en çok kazandıran 5 BIST 100 hissesi · listene eklemek için seç.'+(durum?' '+e(durum):'')+'</small><button type="button" class="oa-btn ghost sm" onclick="YT.otoTog()">Gizle</button></div>'+(b?'<div class="yt-hsec">'+b+'</div>':'')};
+YT.otoSabitle=function(kod){var h=(YT.oto.veri&&YT.oto.veri.liste||[]).filter(function(x){return x&&x.kod==kod})[0];if(!h)return;
+ var o=YT.hs||{bas:{},bugun:{}};o.bas=o.bas||{};o.bugun=o.bugun||{};if(h.bas&&h.bas.v&&!o.bas[kod])o.bas[kod]=h.bas;if(h.bugun&&h.bugun.v&&!o.bugun[kod])o.bugun[kod]=h.bugun;YT.hs=o;YT.hisseEkle({kod:h.kod,ad:h.ad})};
+YT.otoYukle=function(){var o=YT.oto;if(o.yuk||!YT.otoAcik()||!PA()||!PA().otomatik)return;o.yuk=true;o.hata='';hsCiz();
+ PA().otomatik().then(function(r){o.yuk=false;if(r&&r.ok&&r.v)o.veri=r.v;else o.hata=r&&r.err||'';hsCiz();tbCiz()},function(x){o.yuk=false;o.hata=String(x&&x.message||x);hsCiz()})};
 function hsCiz(){var h=document.getElementById('ytHisse');if(!h)return;var a=document.activeElement,od=a&&a.id=='ytHisseQ';h.innerHTML=YT.hisseH();if(od){var i=document.getElementById('ytHisseQ');if(i){i.focus();var n=i.value.length;try{i.setSelectionRange(n,n)}catch(x){}}}}
 function tbCiz(){var t=document.getElementById('ytTablo');if(t)t.innerHTML=YT.tabloH()}
 YT.hisseAra=function(){var a=YT.ara,i=document.getElementById('ytHisseQ'),q=String(i?i.value:a.q).trim();a.q=q;if(!q||a.yuk)return;
@@ -101,7 +117,7 @@ YT.tutarAyarla=function(n){YT.tutar=YT.tutarOku(n);var t=document.getElementById
 function burada(){return typeof area!='undefined'&&area=='orv'&&pg=='yatirim'}
 function ciz(){if(!burada())return;var a=document.activeElement,odak=a&&a.id=='ytTutar',pos=odak?a.selectionStart:0;ORV.yenile();if(odak){var i=document.getElementById('ytTutar');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}}
 YT.yukle=function(zorla){if(YT.yuk||!window.API||!API.piyasa||!API.piyasa.yilbasi)return;YT.yuk=true;
- YT.hsYukle(zorla);API.piyasa.yilbasi(!!zorla).then(function(r){YT.yuk=false;if(r&&r.ok){YT.veri=r.v;var h=r.v&&r.v.hata?Object.keys(r.v.hata).map(function(k){return r.v.hata[k]}):[];YT.hata=h.length?h[0]:''}else YT.hata=r&&r.err||'';ciz()},function(x){YT.yuk=false;YT.hata=String(x&&x.message||x);ciz()});
+ YT.hsYukle(zorla);if(!YT.oto.veri||YT.oto.veri.gun!=new Date().toISOString().slice(0,10))YT.otoYukle();API.piyasa.yilbasi(!!zorla).then(function(r){YT.yuk=false;if(r&&r.ok){YT.veri=r.v;var h=r.v&&r.v.hata?Object.keys(r.v.hata).map(function(k){return r.v.hata[k]}):[];YT.hata=h.length?h[0]:''}else YT.hata=r&&r.err||'';ciz()},function(x){YT.yuk=false;YT.hata=String(x&&x.message||x);ciz()});
  if(!YT.kur&&typeof fnS=='function'){try{var p=fnS().piyasa;if(p&&p.tcmb)YT.kur=p.tcmb}catch(x){}}
  if(typeof fnTcmb=='function'&&!YT.kurYuk){YT.kurYuk=true;fnTcmb(!!zorla).then(function(r){YT.kurYuk=false;if(r&&r.ok&&r.v)YT.kur=r.v;ciz()},function(){YT.kurYuk=false})}};
 ORV.sayfa('yatirim',{ciz:YT.sayfa,baslik:'Finans › Yatırım',sonra:function(){if(!YT._t||Date.now()-YT._t>60000){YT._t=Date.now();YT.yukle(false)}}});

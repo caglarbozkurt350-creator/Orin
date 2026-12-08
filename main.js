@@ -120,7 +120,7 @@ function smoke(win) {
   });
 }
 
-// 0.9.42 · PDF çıktıları "Hepsini al" (yalnız smoke): geçici veri klasöründe, içeriksiz deneme sayfasıyla; klasör sonunda silinir.
+// 0.9.43 · PDF çıktıları "Hepsini al" (yalnız smoke): geçici veri klasöründe, içeriksiz deneme sayfasıyla; klasör sonunda silinir.
 async function pdfKlasorTests() {
   const R = [], t = (n, ok, m) => R.push({ n: 'PDF çıktıları: ' + n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') }), kok = path.join(DATA(), 'pdf-test');
   try {
@@ -407,7 +407,7 @@ async function saveAs(e, name, ext, label) {
 }
 ipcMain.handle('exp:xlsx', async (e, o) => { try { const f = await saveAs(e, o.name, 'xlsx', 'Excel'); if (!f) return { canceled: true }; fs.writeFileSync(f, exp.xlsx(o.sheets)); return { ok: true, file: f }; } catch (er) { return { ok: false, err: er.message }; } });
 ipcMain.handle('exp:pdf', async (e, o) => { try { const f = await saveAs(e, o.name, 'pdf', 'PDF'); if (!f) return { canceled: true }; await exp.pdf(o.html, f); return { ok: true, file: f }; } catch (er) { return { ok: false, err: er.message }; } });
-// 0.9.42: Ayarlar › Veri ve yedek › PDF çıktıları · "Hepsini al": kayıt penceresi sormadan Belgeler\Orin\PDF Çıktıları\<yyyy-aa-gg> klasörüne yazar.
+// 0.9.43: Ayarlar › Veri ve yedek › PDF çıktıları · "Hepsini al": kayıt penceresi sormadan Belgeler\Orin\PDF Çıktıları\<yyyy-aa-gg> klasörüne yazar.
 // Yalnız bu bilgisayara kaydedilir; hiçbir yere gönderilmez. Biri başarısız olursa diğerleri sürer; sonuçta hangisinin alınamadığı döner.
 const PDF_KOK = () => SMOKE ? path.join(DATA(), 'PDF Çıktıları') : path.join(app.getPath('documents'), 'Orin', 'PDF Çıktıları');
 async function pdfKlasor(kok, files) {

@@ -1,4 +1,4 @@
-// Orvane 0.9.42 · Ayarlar › Veri ve yedek › PDF çıktıları: programdaki tüm PDF'ler tek yerde.
+// Orvane 0.9.43 · Ayarlar › Veri ve yedek › PDF çıktıları: programdaki tüm PDF'ler tek yerde.
 // Sayfadaki düğmelerin işlevlerini çağırır (expPdf/expPdfVeri, GG.pdf/GG.pdfVeri); kopya rapor kodu yoktur.
 // PDF'ler yalnız bu bilgisayara kaydedilir; hiçbir yere gönderilmez. Sayfalardaki PDF düğmeleri yerinde kalır.
 var PDFC=(function(){
@@ -21,7 +21,7 @@ P.LISTE=[
 // Karşılığı olmayan telefon PDF'i çıkarsa buraya [ad, yer] olarak eklenir; listede "Telefonda" etiketiyle görünür.
 P.TEL=[];
 
-// ---------- Aylık İlaç Takibi (0.9.42): telefondaki ilacHtml'in masaüstü verisiyle (OA.st(): ilac, ilacAl, seker, sekerSaat) hali ----------
+// ---------- Aylık İlaç Takibi (0.9.43): telefondaki ilacHtml'in masaüstü verisiyle (OA.st(): ilac, ilacAl, seker, sekerSaat) hali ----------
 var GUN=86400000;
 function p2(n){return String(n).padStart(2,'0')}
 function tamA(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}

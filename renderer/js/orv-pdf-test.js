@@ -1,4 +1,4 @@
-// Orvane 0.9.42 · Ayarlar › PDF çıktıları smoke testleri (yalnız `electron . --smoke`). Gerçek PDF üretilmez: kayıt çağrıları sahte API'ye gider; durum geri alınır.
+// Orvane 0.9.43 · Ayarlar › PDF çıktıları smoke testleri (yalnız `electron . --smoke`). Gerçek PDF üretilmez: kayıt çağrıları sahte API'ye gider; durum geri alınır.
 window.__pdfCTest=function(){var R=[],on='PDF çıktıları (Ayarlar): ';
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:on+n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}catch(e){R.push({n:on+n,ok:false,m:e.message})}}
  var api0=API,toast0=window.toast,gv0=GG.pdfVeri,son0=PDFC.ui.son,sec0=JSON.stringify(PDFC.ui.sec);

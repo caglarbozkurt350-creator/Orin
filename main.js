@@ -220,7 +220,7 @@ async function bordroOkuTests() {
   } finally { try { w.destroy(); } catch (e) {} }
   return R;
 }
-// 0.9.38 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
+// 0.9.42 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
 async function dokumOkuTests() {
   const R = [], dene = async (n, f) => { try { const v = await f(); R.push({ n, ok: v === true, m: v === true ? '' : String(v) }); } catch (e) { R.push({ n, ok: false, m: e.message }); } };
   const sat = a => '<tr>' + a.map((x, i) => '<td' + (i > 1 ? ' align=right' : '') + ' style="padding:2px 12px">' + x + '</td>').join('') + '</tr>';

@@ -1,4 +1,4 @@
-// Orvane 0.9.38 · Banka dökümü (Yapı Kredi / Ziraat "Hesap Hareketleri" PDF) ayrıştırma ve sınıflama — SAF işlevler.
+// Orvane 0.9.42 · Banka dökümü (Yapı Kredi / Ziraat "Hesap Hareketleri" PDF) ayrıştırma ve sınıflama — SAF işlevler.
 // PDF bu bilgisayarda bordro-oku.js (pdfjs-dist) ile satırlara çevrilir; burada satırlar hareketlere ayrılır ve kurallarla sınıflanır.
 // Ağ yok, durum yok: aynı dosya hem ekranda (window.BDO) hem ana süreç testinde (require) kullanılır.
 // Kişi adı, hesap ve kart numarası koda gömülmez: iç transfer listesi Ayarlar › Veri ve yedek'ten gelir (S.finans.ayar.icTransfer).

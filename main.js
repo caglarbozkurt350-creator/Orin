@@ -311,7 +311,7 @@ ipcMain.handle('bordro:gorsel', async (e, yol) => {
 });
 // Sürükle-bırak: dosya içeriği renderer'dan gelir, aynı yerel okuma; klasör hatırlanmaz
 ipcMain.handle('bordro:gorselVeri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await require('./bordro-oku').okuVeri(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
-// 0.9.38: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
+// 0.9.42: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
 async function dokumOku(ad, veri) {
   if (path.extname(String(ad || '')).toLowerCase() !== '.pdf') throw new Error('Yalnız PDF banka dökümü okunur');
   const buf = Buffer.from(veri); if (buf.length > 40 * 1024 * 1024) throw new Error('Dosya çok büyük (40 MB üstü)');

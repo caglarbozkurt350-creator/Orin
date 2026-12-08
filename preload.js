@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   external: url => ipcRenderer.invoke('shell:external', url),
   win: (cmd, arg) => ipcRenderer.send('win:cmd', cmd, arg),
   iceaktar: { liste: () => ipcRenderer.invoke('iceaktar:liste'), tamam: (ad) => ipcRenderer.invoke('iceaktar:tamam', ad) },
+  dokum: { sec: (yol) => ipcRenderer.invoke('dokum:sec', yol), veri: (o) => ipcRenderer.invoke('dokum:veri', o), yedek: () => ipcRenderer.invoke('dokum:yedek') },
   bordro: { oku: () => ipcRenderer.invoke('bordro:oku'), sec: (yol) => ipcRenderer.invoke('bordro:sec', yol), gorsel: (yol) => ipcRenderer.invoke('bordro:gorsel', yol), gorselVeri: (o) => ipcRenderer.invoke('bordro:gorselVeri', o) },
   abonelik: {
     status: () => ipcRenderer.invoke('abonelik:status'),

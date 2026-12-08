@@ -110,6 +110,7 @@ function smoke(win) {
       mainTests().forEach(x => t.push(x));
       (await pbTests()).forEach(x => t.push(x));
       (await bordroOkuTests()).forEach(x => t.push(x));
+      (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
       t.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); });
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
@@ -236,6 +237,22 @@ async function bordroOkuTests() {
   } finally { try { w.destroy(); } catch (e) {} }
   return R;
 }
+// 0.9.45 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
+async function dokumOkuTests() {
+  const R = [], dene = async (n, f) => { try { const v = await f(); R.push({ n, ok: v === true, m: v === true ? '' : String(v) }); } catch (e) { R.push({ n, ok: false, m: e.message }); } };
+  const sat = a => '<tr>' + a.map((x, i) => '<td' + (i > 1 ? ' align=right' : '') + ' style="padding:2px 12px">' + x + '</td>').join('') + '</tr>';
+  const html = '<body style="font:13px Arial;background:#fff;color:#000;margin:20px"><h3>Hesap Hareketleri</h3><table>' + sat(['Tarih', 'Açıklama', 'İşlem Tutarı', 'Bakiye']) +
+    sat(['01.10.2026 09:15', 'MARKET ALIŞVERİŞİ', '-25,40 TL', '974,60 TL']) + sat(['02.10.2026 11:00', 'FAST ÜCRETİ', '-6,00 TL', '968,60 TL']) + sat(['03.10.2026 12:30', 'GELEN TRANSFER', '1.000,00 TL', '1.968,60 TL']) + '</table></body>';
+  const w = new BrowserWindow({ show: false, width: 900, height: 300 });
+  try {
+    await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)); await new Promise(s => setTimeout(s, 300));
+    const pdf = await w.webContents.printToPDF({}), BDO = require('./renderer/js/orv-dokum-oku.js');
+    await dene('Döküm PDF: metin katmanı okunur, hareketler ayrışır', async () => { const r = await dokumOku('d.pdf', pdf), H = BDO.ayristir(r.satirlar).hareketler;
+      return (H.length === 3 && H[0].tarih === '2026-10-01' && H[0].tutar === 25.4 && H[0].yon === 'cikis' && H[1].aciklama === 'FAST ÜCRETİ' && H[2].yon === 'giris' && H[2].bakiye === 1968.6) || JSON.stringify(H); });
+    await dene('Döküm PDF: PDF dışı dosya reddedilir', async () => { try { await dokumOku('d.jpg', Buffer.from('x')); return 'reddedilmedi'; } catch (e) { return /Yalnız PDF/.test(e.message) || e.message; } });
+  } finally { try { w.destroy(); } catch (e) {} }
+  return R;
+}
 async function pbTests() {
   const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
   const http = require('http'), pbm = require('./pb'), sifreli = (() => { try { return require('electron').safeStorage.isEncryptionAvailable(); } catch (e) { return false; } })();
@@ -311,6 +328,24 @@ ipcMain.handle('bordro:gorsel', async (e, yol) => {
 });
 // Sürükle-bırak: dosya içeriği renderer'dan gelir, aynı yerel okuma; klasör hatırlanmaz
 ipcMain.handle('bordro:gorselVeri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await require('./bordro-oku').okuVeri(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
+// 0.9.45: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
+async function dokumOku(ad, veri) {
+  if (path.extname(String(ad || '')).toLowerCase() !== '.pdf') throw new Error('Yalnız PDF banka dökümü okunur');
+  const buf = Buffer.from(veri); if (buf.length > 40 * 1024 * 1024) throw new Error('Dosya çok büyük (40 MB üstü)');
+  const s = await require('./bordro-oku')._test.pdfSatirlar(buf);
+  if (s.reduce((n, r) => n + r.length, 0) < 10) throw new Error('Bu PDF’te okunabilir metin yok (taranmış görüntü). Bankanın internet şubesinden PDF olarak indir.');
+  return { tur: 'pdf', satirlar: s };
+}
+ipcMain.handle('dokum:sec', async (e, yol) => {
+  const d = yol && fs.existsSync(yol) ? yol : app.getPath('documents');
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Banka dökümü (PDF)', defaultPath: fs.existsSync(d) ? d : undefined, filters: [{ name: 'Banka dökümü (PDF)', extensions: ['pdf'] }], properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return null; const f = r.filePaths[0];
+  try { return Object.assign({ klasor: path.dirname(f), ad: path.basename(f) }, await dokumOku(path.basename(f), fs.readFileSync(f))); }
+  catch (x) { return { ad: path.basename(f), klasor: path.dirname(f), hata: x.message }; }
+});
+ipcMain.handle('dokum:veri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await dokumOku(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
+// Kayıtlar yazılmadan önce Veriler\Yedekler'e yedek (durum-dokum-oncesi-<zaman>.json; silinmez)
+ipcMain.handle('dokum:yedek', () => yedekAl('dokum-oncesi'));
 ipcMain.handle('bordro:oku', () => { if (SMOKE) return null; try { const p = path.join(app.getPath('documents'), 'Orin', 'Bordro-gecici', 'bordro.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; } catch (e) { return null; } });
 ipcMain.on('state:load', e => { const f = STATE_FILE(); e.returnValue = f ? readJSON(f, null) : null; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet

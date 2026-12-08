@@ -1,4 +1,4 @@
-// Orvane 0.9.43 · Aile Bütçesi › "Döküm içe aktar": banka dökümü PDF'i (Yapı Kredi / Ziraat Hesap Hareketleri) önizlemeyle içe aktarılır.
+// Orvane 0.9.45 · Aile Bütçesi › "Döküm içe aktar": banka dökümü PDF'i (Yapı Kredi / Ziraat Hesap Hareketleri) önizlemeyle içe aktarılır.
 // PDF bu bilgisayarda okunur (main.js dokum:* → bordro-oku.js, pdfjs-dist); ağ ve yapay zekâ yok. Ayrıştırma/sınıflama: orv-dokum-oku.js (BDO).
 // Kurallar (kullanıcı onayı, kararlar/butce.md › Banka dökümü içe aktarma):
 //  • İç transfer (Ayarlar › Veri ve yedek › iç transfer listesi) ve gelen para (gelir bordrodan gelir) kaydedilmez.

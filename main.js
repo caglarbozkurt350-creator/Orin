@@ -237,7 +237,7 @@ async function bordroOkuTests() {
   } finally { try { w.destroy(); } catch (e) {} }
   return R;
 }
-// 0.9.43 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
+// 0.9.45 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
 async function dokumOkuTests() {
   const R = [], dene = async (n, f) => { try { const v = await f(); R.push({ n, ok: v === true, m: v === true ? '' : String(v) }); } catch (e) { R.push({ n, ok: false, m: e.message }); } };
   const sat = a => '<tr>' + a.map((x, i) => '<td' + (i > 1 ? ' align=right' : '') + ' style="padding:2px 12px">' + x + '</td>').join('') + '</tr>';
@@ -328,7 +328,7 @@ ipcMain.handle('bordro:gorsel', async (e, yol) => {
 });
 // Sürükle-bırak: dosya içeriği renderer'dan gelir, aynı yerel okuma; klasör hatırlanmaz
 ipcMain.handle('bordro:gorselVeri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await require('./bordro-oku').okuVeri(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
-// 0.9.43: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
+// 0.9.45: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
 async function dokumOku(ad, veri) {
   if (path.extname(String(ad || '')).toLowerCase() !== '.pdf') throw new Error('Yalnız PDF banka dökümü okunur');
   const buf = Buffer.from(veri); if (buf.length > 40 * 1024 * 1024) throw new Error('Dosya çok büyük (40 MB üstü)');

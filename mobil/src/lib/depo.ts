@@ -24,7 +24,13 @@ export type Aile = {
   spor?: Record<string, Spor>;
   /** 0.9.14 Altın Hesabım ve FuzulEv (masaüstü orv-varlik-tel.js; 0.9.26: iki eşin ortak kaydı, telefondan olayla düzenlenir) */
   altin?: Altin; fuzulev?: FuzulEv;
+  /** 0.9.39 Birikim kartları (masaüstü orv-birikim.js BRK.tel): Çağlar'a aktif kartlar, eşe yalnız ortak kartlar */
+  birikim?: BirikimKart[];
 };
+/** Birikim kartı: bak = hareketlerin toplamı; aylik/ay hedef tarih varsa; bitis 'YYYY-MM' (son 3 ayın ortalamasıyla) ya da ''.
+ * h: [id, tarih, tutar (+ ekleme, − çekme), kaynak 'pc' | 'tel' | 'es'] (en yeni 20) */
+export type BirikimKart = { id: string; ad: string; simge: string; renk: string; hedef: number; tarih: string; ortak: 0 | 1; bak: number; kalan: number; yuzde: number | null;
+  aylik: number | null; ay: number | null; gecti: 0 | 1; bitis: string; tamam: 0 | 1; buAy: number; h: [string, string, number, 'pc' | 'tel' | 'es'][] };
 /** Altın kaydı: miktar gram (gr) ya da adet; alis toplam alış tutarı (yoksa null); deger/kar/gunluk fiyat yoksa null */
 export type AltinKalem = { id: string; tur: string; ad: string; birim: 'gr' | 'adet'; miktar: number; tarih: string; alis: number | null; not: string; deger: number | null; kar: number | null; gunluk: number | null;
   /** 0.9.15: toplam ağırlık (gram), gramStd 1 = gram girilmemiş, türün standart ağırlığıyla; ayar (24/22/18/14); has altın karşılığı (gram) */

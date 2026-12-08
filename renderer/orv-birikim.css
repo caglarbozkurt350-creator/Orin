@@ -1,0 +1,89 @@
+/* Orvane 0.9.39 · Finans › Birikim (Claude Design · 0.9.39 satırı) */
+.brk-pg{display:flex;flex-direction:column;gap:18px;font-variant-numeric:tabular-nums}
+.brk-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brk-hl{display:flex;align-items:center;gap:12px}
+.brk-hl h1{margin:0;font-size:20px;font-weight:800}
+.brk-hr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.brk-ik{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#a7f3d0,#2fbf8a);color:#053b28}
+.brk-geri{width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.06);color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.brk-ortak{font-size:11px;font-weight:700;color:#c4b0ff;background:rgba(139,92,246,.16);border-radius:999px;padding:3px 9px}
+.brk-tamam{font-size:11px;font-weight:700;color:#7ee2a0;background:rgba(126,226,160,.12);border-radius:999px;padding:3px 9px}
+.brk-btn,.brk-btn2,.brk-btn3{height:40px;border-radius:20px;padding:0 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.brk-btn{border:0;background:#2fbf8a;color:#04140d}
+.brk-btn2{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;font-weight:600}
+.brk-btn3{border:1px solid rgba(126,226,160,.35);background:rgba(126,226,160,.08);color:#7ee2a0;font-weight:600}
+.brk-btn2.sm{height:34px;font-size:12.5px;padding:0 14px}
+.brk-btn2:disabled{opacity:.5;cursor:default}
+.brk-seg{display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10)}
+.brk-seg button{height:34px;border-radius:17px;border:0;padding:0 14px;background:transparent;color:var(--yazi3,#a9a9b0);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.brk-seg button.on{background:rgba(255,255,255,.14);color:inherit}
+.brk-oz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.brk-oz section,.brk-gs section{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.brk-oz b{font-size:24px;font-weight:800}
+.brk-bilgi{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(47,191,138,.08);border:1px solid rgba(47,191,138,.22);font-size:12.5px}
+.brk-kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.brk-kart{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.brk-kb{display:flex;align-items:center;gap:10px}
+.brk-ka{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.brk-ka b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brk-git{width:32px;height:32px;border-radius:16px;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.brk-git:hover{background:rgba(255,255,255,.08)}
+.brk-tut{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brk-tut>span{display:flex;align-items:baseline;gap:5px}
+.brk-tut>span>b{font-size:26px;font-weight:800}
+.brk-tut>span>span{font-size:13px;color:var(--yazi3,#a9a9b0)}
+.brk-cb{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.brk-cb i{display:block;height:100%;border-radius:4px}
+.brk-uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px}
+.brk-uc>span{display:flex;flex-direction:column;gap:2px}
+.brk-kd{display:flex;gap:8px}
+.brk-kd button{flex:1}
+.brk-bos{min-height:420px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.18);border-radius:26px;padding:40px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.brk-bos.kucuk{min-height:120px}
+.brk-bos h2{margin:0;font-size:22px;font-weight:800}
+.brk-bos p{margin:0;max-width:520px;font-size:14px;line-height:21px;color:var(--yazi3,#a9a9b0)}
+.brk-bik{width:72px;height:72px;border-radius:22px;background:rgba(47,191,138,.14);color:#7ee2a0;display:flex;align-items:center;justify-content:center}
+.brk-oneri{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:12.5px}
+.brk-oneri span{border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10)}
+.brk-dip{padding:0 4px;font-size:12px}
+.brk-dt{display:flex;flex-wrap:wrap;gap:14px}
+.brk-buyuk{flex:1.3 1 420px;min-width:0;background:rgba(255,255,255,.07);border:1px solid;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.brk-buyuk .brk-cb{height:12px}
+.brk-sat{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--yazi3,#a9a9b0)}
+.brk-sat b{color:var(--yazi,#f2f2f3)}
+.brk-bt{display:flex;align-items:baseline;gap:6px}
+.brk-bt>b:first-child{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.brk-gs{flex:1 1 380px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.brk-gs b{font-size:20px;font-weight:800}
+.brk-gec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.brk-gb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 6px}
+.brk-gb h2{margin:0;font-size:15px;font-weight:700}
+.brk-tw{overflow-x:auto}
+.brk-tw table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+.brk-tw th{padding:8px 10px;text-align:left;font-weight:600;font-size:12px;color:var(--yazi3,#8e8e95)}
+.brk-tw td{padding:9px 10px;border-top:1px solid rgba(255,255,255,.08)}
+.brk-tw .sag{text-align:right;white-space:nowrap}
+.brk-tw td.e{color:#7ee2a0}.brk-tw td.c{color:#ffb39e}
+.brk-not{color:var(--yazi3,#8e8e95);max-width:320px}
+.brk-hap{font-size:11.5px;font-weight:700;border-radius:10px;padding:3px 9px}
+.brk-hap.e{color:#7ee2a0;background:rgba(126,226,160,.12)}.brk-hap.c{color:#ffb39e;background:rgba(255,91,55,.14)}
+.brk-ib{width:32px;height:32px;border-radius:16px;border:0;background:transparent;color:var(--yazi3,#a9a9b0);cursor:pointer}
+.brk-ib:hover{background:rgba(255,255,255,.08)}.brk-ib.sil{color:#ff9a85}
+.brk-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.brk-ksil{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08)}
+.brk-sec{display:flex;flex-wrap:wrap;gap:6px}
+.brk-sb{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.brk-sb.on{border:2px solid #2fbf8a}
+.brk-rb{width:32px;height:32px;border-radius:16px;border:0;cursor:pointer}
+.brk-rb.on{outline:3px solid var(--yazi,#f2f2f3);outline-offset:2px}
+.brk-ortakSec{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.22);font-size:13px;cursor:pointer}
+.brk-ortakSec input{width:20px;height:20px;accent-color:#8b5cf6}
+.brk-ortakSec>span{display:flex;flex-direction:column;gap:2px}
+.brk-yon{display:flex;align-items:center;gap:10px;font-size:13px}
+.brk-yk{flex:1;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:2px;min-width:0}
+.brk-yk.v{background:rgba(47,191,138,.08);border-color:rgba(47,191,138,.24)}
+.brk-ibilgi{font-size:12px;line-height:18px;padding:10px 12px;border-radius:12px;background:rgba(47,191,138,.08)}
+.brk-uyari{font-size:12px;color:#f7bd55;padding:10px 12px;border-radius:12px;background:rgba(245,165,36,.10)}
+.brk-butce{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.brk-bb{background:rgba(47,191,138,.07);border:1px solid rgba(47,191,138,.22);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.brk-bb b{font-size:22px}

@@ -111,6 +111,7 @@ function smoke(win) {
       (await pbTests()).forEach(x => t.push(x));
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
+      (await pdfKlasorTests()).forEach(x => t.push(x));
       t.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); });
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
     } catch (e) { errors.push('smoke ' + e.message); fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors }, null, 1)); }
@@ -118,6 +119,22 @@ function smoke(win) {
     console.log(errors.length ? 'SMOKE HATA\n' + errors.join('\n') : 'SMOKE TAMAM');
     app.exit(errors.length ? 1 : 0);
   });
+}
+
+// 0.9.42 · PDF çıktıları "Hepsini al" (yalnız smoke): geçici veri klasöründe, içeriksiz deneme sayfasıyla; klasör sonunda silinir.
+async function pdfKlasorTests() {
+  const R = [], t = (n, ok, m) => R.push({ n: 'PDF çıktıları: ' + n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') }), kok = path.join(DATA(), 'pdf-test');
+  try {
+    t('Kök klasör geçici veri klasöründe', PDF_KOK().indexOf(DATA()) === 0, PDF_KOK());
+    const r = await pdfKlasor(kok, [{ ad: 'Bozuk', name: 'bozuk.pdf', err: 'bilerek' }, { ad: 'Deneme', name: 'deneme:1', html: '<!doctype html><p>.</p>' }]);
+    const ok = r.sonuc.filter(x => x.ok), no = r.sonuc.filter(x => !x.ok);
+    t('Tarihli klasöre yazar', /[\\/]pdf-test[\\/]\d{4}-\d{2}-\d{2}$/.test(r.dir), r.dir);
+    t('Biri başarısız olsa da diğeri kaydedilir', ok.length === 1 && fs.existsSync(ok[0].file) && fs.statSync(ok[0].file).size > 200 && /deneme-1\.pdf$/.test(ok[0].file), JSON.stringify(r.sonuc));
+    t('Alınamayan adıyla ve sebebiyle döner', no.length === 1 && no[0].ad === 'Bozuk' && no[0].err === 'bilerek', JSON.stringify(no));
+    t('IPC kanalı kayıtlı', typeof ipcHandlers['exp:pdfKlasor'] === 'function');
+  } catch (e) { t('çöktü', false, e.message); }
+  try { fs.rmSync(kok, { recursive: true, force: true }); } catch (e) {}
+  return R;
 }
 
 // Ana süreç testleri (yalnız smoke; geçici userData içinde): konum.json koruması, güncelleme öncesi yedek, duraklatma
@@ -220,7 +237,7 @@ async function bordroOkuTests() {
   } finally { try { w.destroy(); } catch (e) {} }
   return R;
 }
-// 0.9.42 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
+// 0.9.43 · Banka dökümü PDF'i yerel okuma (yalnız smoke): bellekte çizilen isimsiz örnek tablo; PDF diske yazılmaz.
 async function dokumOkuTests() {
   const R = [], dene = async (n, f) => { try { const v = await f(); R.push({ n, ok: v === true, m: v === true ? '' : String(v) }); } catch (e) { R.push({ n, ok: false, m: e.message }); } };
   const sat = a => '<tr>' + a.map((x, i) => '<td' + (i > 1 ? ' align=right' : '') + ' style="padding:2px 12px">' + x + '</td>').join('') + '</tr>';
@@ -311,7 +328,7 @@ ipcMain.handle('bordro:gorsel', async (e, yol) => {
 });
 // Sürükle-bırak: dosya içeriği renderer'dan gelir, aynı yerel okuma; klasör hatırlanmaz
 ipcMain.handle('bordro:gorselVeri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await require('./bordro-oku').okuVeri(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
-// 0.9.42: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
+// 0.9.43: Banka dökümü (Hesap Hareketleri PDF) — bordro altyapısıyla bu bilgisayarda okunur (pdfjs metin katmanı). Ağa/yapay zekâya gitmez.
 async function dokumOku(ad, veri) {
   if (path.extname(String(ad || '')).toLowerCase() !== '.pdf') throw new Error('Yalnız PDF banka dökümü okunur');
   const buf = Buffer.from(veri); if (buf.length > 40 * 1024 * 1024) throw new Error('Dosya çok büyük (40 MB üstü)');
@@ -425,6 +442,24 @@ async function saveAs(e, name, ext, label) {
 }
 ipcMain.handle('exp:xlsx', async (e, o) => { try { const f = await saveAs(e, o.name, 'xlsx', 'Excel'); if (!f) return { canceled: true }; fs.writeFileSync(f, exp.xlsx(o.sheets)); return { ok: true, file: f }; } catch (er) { return { ok: false, err: er.message }; } });
 ipcMain.handle('exp:pdf', async (e, o) => { try { const f = await saveAs(e, o.name, 'pdf', 'PDF'); if (!f) return { canceled: true }; await exp.pdf(o.html, f); return { ok: true, file: f }; } catch (er) { return { ok: false, err: er.message }; } });
+// 0.9.42: Ayarlar › Veri ve yedek › PDF çıktıları · "Hepsini al": kayıt penceresi sormadan Belgeler\Orin\PDF Çıktıları\<yyyy-aa-gg> klasörüne yazar.
+// Yalnız bu bilgisayara kaydedilir; hiçbir yere gönderilmez. Biri başarısız olursa diğerleri sürer; sonuçta hangisinin alınamadığı döner.
+const PDF_KOK = () => SMOKE ? path.join(DATA(), 'PDF Çıktıları') : path.join(app.getPath('documents'), 'Orin', 'PDF Çıktıları');
+async function pdfKlasor(kok, files) {
+  const d = new Date(), p = n => String(n).padStart(2, '0'), dir = path.join(kok, d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()));
+  fs.mkdirSync(dir, { recursive: true });
+  const sonuc = [];
+  for (const f of Array.isArray(files) ? files : []) {
+    const ad = f && (f.ad || f.name) || 'PDF';
+    try {
+      if (!f || !f.html) throw new Error(f && f.err || 'içerik yok');
+      let ism = String(f.name || ad).replace(/[\\/:*?"<>|]/g, '-'); if (!/\.pdf$/i.test(ism)) ism += '.pdf';
+      const file = path.join(dir, ism); await exp.pdf(f.html, file); sonuc.push({ ad, ok: true, file });
+    } catch (er) { sonuc.push({ ad, ok: false, err: er.message }); }
+  }
+  return { ok: true, dir, sonuc };
+}
+ipcMain.handle('exp:pdfKlasor', async (e, o) => { try { return await pdfKlasor(PDF_KOK(), o && o.files); } catch (er) { return { ok: false, err: er.message }; } });
 ipcMain.handle('news', async () => { try { return { ok: true, items: await exp.news() }; } catch (er) { return { ok: false, err: er.message }; } });
 // 0.7.1: güncelleme kurulmadan önce otomatik veri yedeği (Yedekler/durum-guncelleme-oncesi-X-zaman.json, son 10 tutulur)
 function yedekAl(etiket) {

@@ -1,4 +1,4 @@
-// Orvane 0.9.42 · Banka dökümü içe aktarma testleri (yalnız `electron . --smoke`, geçici veri klasöründe).
+// Orvane 0.9.43 · Banka dökümü içe aktarma testleri (yalnız `electron . --smoke`, geçici veri klasöründe).
 // Gerçek döküm kullanılmaz: ayrıştırma metin satırlarıyla denenir; kişi adı yok, numaralar örnek desen. Durum sonunda geri alınır.
 window.__dokumTest=function(){var R=[];
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:'Döküm: '+n,ok:!!ok,m:ok?'':String(typeof m=='function'?m():m||'beklenmeyen sonuç')})}catch(e){R.push({n:'Döküm: '+n,ok:false,m:e.message})}}

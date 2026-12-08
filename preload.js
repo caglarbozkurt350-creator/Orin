@@ -19,7 +19,7 @@ contextBridge.exposeInMainWorld('api', {
     adopt: () => ipcRenderer.invoke('data:adopt'),
     dismiss: () => ipcRenderer.invoke('data:dismiss')
   },
-  exp: { xlsx: o => ipcRenderer.invoke('exp:xlsx', o), pdf: o => ipcRenderer.invoke('exp:pdf', o) },
+  exp: { xlsx: o => ipcRenderer.invoke('exp:xlsx', o), pdf: o => ipcRenderer.invoke('exp:pdf', o), pdfKlasor: o => ipcRenderer.invoke('exp:pdfKlasor', o) },
   news: () => ipcRenderer.invoke('news'),
   update: { check: () => ipcRenderer.invoke('update:check'), install: () => ipcRenderer.invoke('update:install'), resume: () => ipcRenderer.invoke('update:resume'), on: fn => ipcRenderer.on('upd', (e, s) => fn(s)) },
   surum: { liste: () => ipcRenderer.invoke('surum:liste'), don: v => ipcRenderer.invoke('surum:don', v), on: fn => ipcRenderer.on('surum:ilerle', (e, s) => fn(s)) },

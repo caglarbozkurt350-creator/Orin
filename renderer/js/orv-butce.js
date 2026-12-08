@@ -270,8 +270,9 @@ GG.raporHtml=function(ay){var v=GG.veri(ay),S=v.ayR.slice().sort(function(x,y){r
   '<h2>Kalemler</h2><table><tr><th>Kalem</th><th>Tutar</th><th>Pay</th></tr>'+v.kl.map(function(k){return '<tr'+(k==GG.KD?' class="kd"':'')+'><td>'+E(k)+'</td><td class="n">'+tl(v.kat[k])+' ₺</td><td class="n">%'+(v.gd?Math.round(v.kat[k]/v.gd*100):0)+'</td></tr>'}).join('')+'</table>'+
   '<h2>Kim ne harcadı</h2><table><tr><th>Kişi</th><th>Gider</th></tr>'+Object.keys(v.kisiT).map(function(k){return '<tr><td>'+GG.KISI[k][0]+'</td><td class="n">'+tl(v.kisiT[k])+' ₺</td></tr>'}).join('')+'</table>'+
   '<h2>Kayıtlar ('+S.length+')</h2><table><tr><th>Tarih</th><th>Tür</th><th>Kalem</th><th>Açıklama</th><th>Kişi</th><th>Kasa</th><th>Kaynak</th><th>Tutar</th></tr>'+S.map(function(r){return '<tr'+(GG.kdHer(r)?' class="kd"':'')+'><td>'+E(r.tarih)+'</td><td>'+(r.tur=='gelir'?'Gelir':'Gider')+'</td><td>'+E(r.kalem)+'</td><td>'+E(r.not)+'</td><td>'+GG.KISI[GG.kisi(r)][0]+'</td><td>'+GG.KASA[GG.kasa(r)]+'</td><td>'+GG.KAYNAK[GG.kaynak(r)][0]+'</td><td class="n">'+(r.tur=='gelir'?'+':'−')+tl(r.tutar)+' ₺</td></tr>'}).join('')+'</table></body></html>'};
-GG.pdf=function(){var ay=GG.ay();if(typeof API=='undefined'||!API||!API.exp||!API.exp.pdf){toast('PDF bu ortamda kullanılamıyor');return}
- API.exp.pdf({name:'Orvane ay sonu raporu '+ay+'.pdf',html:GG.raporHtml(ay)}).then(function(r){if(r&&r.ok)toast('PDF kaydedildi');else if(r&&r.err)toast('PDF hatası: '+r.err)},function(e){toast('PDF hatası: '+(e&&e.message||e))})};
+GG.pdfVeri=function(ay){return{name:'Orvane ay sonu raporu '+ay+'.pdf',html:GG.raporHtml(ay)}}; // 0.9.42: Ayarlar › PDF çıktıları da bunu kullanır
+GG.pdf=function(ay0){var ay=typeof ay0=='string'&&/^\d{4}-\d{2}$/.test(ay0)?ay0:GG.ay();if(typeof API=='undefined'||!API||!API.exp||!API.exp.pdf){toast('PDF bu ortamda kullanılamıyor');return}
+ API.exp.pdf(GG.pdfVeri(ay)).then(function(r){if(r&&r.ok)toast('PDF kaydedildi');else if(r&&r.err)toast('PDF hatası: '+r.err)},function(e){toast('PDF hatası: '+(e&&e.message||e))})};
 
 ORV.sayfa('aylikbutce',{ciz:GG.sayfa,sonra:GG.sonra,baslik:'Ailem › Aylık Bütçe'});
 })();

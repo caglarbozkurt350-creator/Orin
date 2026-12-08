@@ -1,20 +1,29 @@
-/* Orvane 0.9.30 · Alt yüzen cam dock (sol menünün yerine) + alt sekme hapı + sayfa içi bölüm şeridi + hareketli simgeler.
-   Tasarım: Claude Design tuvali › "0.9.30 · Alt cam dock". orvane08-kabuk.css'teki eski .orv-nav kurallarını ezer. */
+/* Orvane 0.9.30 · Yüzen cam dock (sol menünün yerine) + alt sekme hapı + sayfa içi bölüm şeridi + hareketli simgeler.
+   Tasarım: Claude Design tuvali › "0.9.30 · Alt cam dock". orvane08-kabuk.css'teki eski .orv-nav kurallarını ezer.
+   0.9.41: dock üste, üst çubuğun hemen altına taşındı; hapla birlikte tek "üst bölge" (#orvUstK › #orvUstIc): açılışta kısa süre görünür,
+   sonra üst çubuğun altına kayıp ince çizgiye döner; üzerine gelince / çizgiye tıklayınca / klavyeyle odaklanınca açılır.
+   Ayarlar › Görünüm › "Menüyü her zaman göster" (S.orvMenuSabit) açıkken hep açık kalır ve içerik altına iner. */
 
-/* ---------- Yerleşim: sol boşluk kalkar, içerik dock'un altında kalmasın ---------- */
+/* ---------- Yerleşim: sol boşluk kalkar; altta dock yok (alt boşluk kalktı). "Her zaman göster" açıkken içerik üst bölgenin altına iner ---------- */
 html.orv.orv-dockl{--orv-ml:0px}
 html.orv.orv-dockl .pn{margin-left:0}
-html.orv.orv-dockl #ct{padding-bottom:108px}
-html.orv.orv-dockl #sb{padding-bottom:108px;box-sizing:border-box}
+html.orv.orv-dockl.orv-ust-sabit:not(.orv-gizli) .pn{margin-top:var(--orv-kh,120px)}
 
 /* ---------- Üst çubuk: yalnız zorunlular (logo, yol, profil). Ara ve bildirim dock'ta; geri/ileri kısayolla (Ctrl+[ · Alt+→) ---------- */
 html.orv.orv-dockl #orvMenuBtn,html.orv.orv-dockl #nbk,html.orv.orv-dockl #nfw,html.orv.orv-dockl #nsb,html.orv.orv-dockl #orvAra,html.orv.orv-dockl .orv-zilw{display:none!important}
 
+/* ---------- Üst bölge: üst çubuğun hemen altında (top = üst çubuğun alt kenarı, JS ölçer). Kapalıyken içerik yukarı kayar ve kesilir: üst çubuğun altına girmiş görünür ---------- */
+#orvUstK{position:fixed;left:0;right:0;top:var(--orv-ust,64px);z-index:39;overflow:hidden;pointer-events:none;padding:0 12px 44px;box-sizing:border-box}
+#orvUstIc{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px;transform:translateY(calc(-100% - 4px));opacity:0;transition:transform .45s var(--ease-akis,ease),opacity .3s ease}
+html.orv-ust-acik #orvUstIc,html.orv-ust-sabit #orvUstIc{transform:none;opacity:1}
+html.orv-ust-acik #orvUstIc>*,html.orv-ust-sabit #orvUstIc>*{pointer-events:auto}
+html:not(.orv) #orvUstK{display:none}
+
 /* ---------- Dock ---------- */
-html.orv #orvNav.orv-dock8{position:fixed;left:50%;right:auto;top:auto;bottom:14px;width:auto;height:auto;transform:translateX(-50%);z-index:45;display:flex;flex-direction:row;align-items:flex-end;gap:0;padding:5px 7px;box-sizing:border-box;border-radius:24px;
+html.orv #orvNav.orv-dock8{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:100%;height:auto;transform:none;z-index:auto;flex:none;display:flex;flex-direction:row;align-items:flex-end;gap:0;padding:5px 7px;box-sizing:border-box;border-radius:24px;
   background:linear-gradient(180deg,rgba(64,64,72,.46),rgba(30,30,34,.6));backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.13);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px rgba(0,0,0,.36),0 2px 6px rgba(0,0,0,.2);transition:transform .45s var(--ease-akis),opacity .3s;font-family:var(--font-ana);color:#e9e9ec;-webkit-app-region:no-drag}
-html.orv #orvNav.orv-dock8.gizli{transform:translate(-50%,170%);opacity:0;pointer-events:none}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px rgba(0,0,0,.36),0 2px 6px rgba(0,0,0,.2);font-family:var(--font-ana);color:#e9e9ec;-webkit-app-region:no-drag}
+html.orv #orvNav.orv-dock8.gizli{display:none}
 .orv-dock8 .orv-ig{margin:0!important;flex:none}
 .orv-dock8 .orv-it{width:60px;height:56px;padding:3px 0 0;flex-direction:column;justify-content:flex-start;align-items:center;gap:3px;border-radius:18px;font:500 10.5px var(--font-ana);letter-spacing:.01em;color:#c9c9cf;text-align:center}
 .orv-dock8 .orv-it:hover{background:none}
@@ -32,22 +41,20 @@ html.orv #orvNav.orv-dock8.gizli{transform:translate(-50%,170%);opacity:0;pointe
 .orv-dock8 .orv-dyan .orv-bdg{top:-5px;right:-5px}
 .orv-dock8 .orv-dsep{width:1px;height:28px;align-self:center;margin:0 5px;background:rgba(255,255,255,.14);flex:none}
 .orv-dock8 .orv-it:focus-visible,.orv-hb:focus-visible,.orv-sgb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-/* gizliyken geri çağırma düğmesi (altta ortada) */
-html.orv #orvEdge{position:fixed;left:50%;top:auto;bottom:0;width:72px;height:22px;margin:0 0 0 -36px;border-radius:14px 14px 0 0;border:1px solid var(--cam-kenar);border-bottom:0;z-index:46}
-html.orv #orvEdge:hover{width:72px;height:28px}
+/* gizliyken (Ctrl+Shift+S) geri çağırma düğmesi: üst çubuğun altında ortada */
+html.orv #orvEdge{position:fixed;left:50%;top:var(--orv-ust,64px);bottom:auto;width:72px;height:20px;margin:0 0 0 -36px;border-radius:0 0 14px 14px;border:1px solid var(--cam-kenar);border-top:0;z-index:39}
+html.orv #orvEdge svg{transform:rotate(180deg)}
+html.orv #orvEdge:hover{width:72px;height:26px}
 
-/* ---------- Alt sekme hapı: üst çubuğun altında. Açılınca aşağı iner; kapanınca üst çubuğun altına kayar ve incelerek ortada çizgi kalır; üzerine gelince açılır ---------- */
-#orvHapK{position:absolute;left:0;right:0;top:100%;height:64px;overflow:hidden;pointer-events:none}
-#orvHap{position:absolute;left:50%;top:8px;transform:translate(-50%,calc(-100% - 14px)) scaleX(.55);opacity:0;pointer-events:none;z-index:44;display:flex;gap:2px;padding:4px;border-radius:20px;max-width:calc(100% - 32px);overflow-x:auto;scrollbar-width:none;
-  background:rgba(40,40,46,.62);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.3);font-family:var(--font-ana);-webkit-app-region:no-drag;
-  transition:transform .5s var(--ease-yay,cubic-bezier(.34,1.56,.64,1)),opacity .35s ease}
-#mb.hap-acik #orvHap{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+/* ---------- Alt sekme hapı: üst bölgede dock'un altında; dockla birlikte açılıp kapanır. Kapalıyken üst çubuğun alt kenarında ortada ince çizgi kalır ---------- */
+#orvHap{position:relative;left:auto;top:auto;transform:none;z-index:auto;flex:none;display:flex;gap:2px;padding:4px;border-radius:20px;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none;
+  background:rgba(40,40,46,.62);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.3);font-family:var(--font-ana);-webkit-app-region:no-drag}
 #orvHapCizgi{position:absolute;left:50%;bottom:5px;width:46px;height:4px;margin:0 0 0 -23px;padding:0;border:0;border-radius:2px;background:rgba(255,255,255,.38);cursor:pointer;-webkit-app-region:no-drag;transform-origin:center;
   transition:transform .4s .3s var(--ease-akis,ease),opacity .3s .3s,background .2s}
 #orvHapCizgi::before{content:'';position:absolute;left:-10px;right:-10px;top:-8px;bottom:-5px}
 #orvHapCizgi:hover{background:rgba(255,255,255,.7)}
-#mb.hap-acik #orvHapCizgi{transform:scaleX(5) scaleY(.5);opacity:0;transition-delay:0s}
-#mb:has(#orvHap.bos) #orvHapCizgi,html.orv-gizli #orvHapCizgi,html:not(.orv) #orvHapCizgi{display:none}
+html.orv-ust-acik #orvHapCizgi{transform:scaleX(5) scaleY(.5);opacity:0;transition-delay:0s}
+html.orv-gizli #orvHapCizgi,html.orv-ust-sabit #orvHapCizgi,html:not(.orv) #orvHapCizgi{display:none}
 #orvHap::-webkit-scrollbar{display:none}
 #orvHap.bos,html.orv-gizli #orvHap{display:none}
 html:not(.orv) #orvHap,html:not(.orv) #orvNav.orv-dock8{display:none}
@@ -122,9 +129,10 @@ html.orv.orv-acik .orv-seg{background:rgba(20,22,28,.04);border-color:rgba(20,22
 /* İşletim sisteminde "hareketi azalt" açıkken simgeler ve dock hareketleri durur */
 @media (prefers-reduced-motion: reduce){
   [class^="ia-"],[class*=" ia-"],.orv-dock8 .ic-date{animation:none!important}
-  .orv-dock8 .orv-sq,.orv-hb,#orvNav.orv-dock8,#orvHap,#orvHapCizgi{transition:none!important;animation:none!important}
+  .orv-dock8 .orv-sq,.orv-hb,#orvNav.orv-dock8,#orvHap,#orvHapCizgi,#orvUstIc{transition:none!important;animation:none!important}
   .orv-dock8 .orv-it.act .orv-sq{transform:none!important}
 }
 
 /* Dar pencere: etiketler küçülür */
 @media (max-width:760px){.orv-dock8 .orv-it{width:52px}.orv-dock8 .orv-dl{font-size:10px}.orv-dock8 .orv-sq{--bs:32px}}
+@media (max-width:520px){.orv-dock8 .orv-it{width:44px}.orv-dock8 .orv-dl{font-size:9px}.orv-dock8 .orv-dsep{margin:0 2px}}

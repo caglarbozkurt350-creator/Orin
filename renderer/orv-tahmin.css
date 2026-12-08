@@ -1,0 +1,38 @@
+/* Orvane 0.9.37 · Ay sonu tahmini kartı (orv-tahmin.js). Sıvı cam kartlarının (oa-card / gg-k) içinde çalışır; açık tema altta. */
+.ts-cam{border-radius:22px;padding:16px;display:flex;flex-direction:column;min-width:0;background:var(--cam);border:1px solid var(--cam-kenar);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:var(--cam-golge);animation:orvRise .6s var(--ease-akis) backwards}
+@media (prefers-reduced-motion:reduce){.ts-cam{animation:none}}
+.ts-kart{gap:0}
+.ts-gg{margin-bottom:14px}
+.ts{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ts-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ts-et{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--yazi2)}
+.ts-nok{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.ts-pil{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.08);color:var(--yazi2);white-space:nowrap}
+.ts-buyuk{font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ts-buyuk.soluk{color:var(--yazi3)}
+.ts-buyuk.ts-iyi{color:#7ee2a0}.ts-buyuk.ts-sari{color:#f7bd55}.ts-buyuk.ts-kirmizi{color:#fca5a5}
+.ts-alt{font-size:12.5px;color:var(--yazi2);line-height:17px}
+.ts-iz{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.ts-iz span{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);min-width:0}
+.ts-iz small{font-size:11px;color:var(--yazi3)}
+.ts-iz b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ts-uy{padding:8px 10px;border-radius:12px;font-size:12px;line-height:16px;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.4);color:#f7d08a}
+.ts-kirmizi .ts-uy{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.45);color:#fecaca}
+.ts-neden{font-size:12px;color:var(--yazi2)}
+.ts-neden summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%;padding:2px 0;color:var(--yazi2);list-style:revert}
+.ts-neden summary:focus-visible{outline:2px solid var(--acc,#ff8a3d);outline-offset:2px;border-radius:6px}
+.ts-neden ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ts-neden li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ts-neden li span{min-width:0}
+.ts-neden li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-neden small{color:var(--yazi3)}
+.ts-bil{padding-top:6px!important;border-top:1px dashed rgba(255,255,255,.12)}
+.ts-not{display:block;margin-top:6px}
+@media (max-width:640px){.ts-buyuk{font-size:26px;line-height:32px}}
+html.orv.orv-acik .ts-pil{background:rgba(20,22,28,.07);color:#2b2e37}
+html.orv.orv-acik .ts-iz span{background:rgba(20,22,28,.04);border-color:rgba(20,22,28,.08)}
+html.orv.orv-acik .ts-buyuk.ts-iyi{color:#147128}html.orv.orv-acik .ts-buyuk.ts-sari{color:#7f5306}html.orv.orv-acik .ts-buyuk.ts-kirmizi{color:#a01010}
+html.orv.orv-acik .ts-uy{color:#7c5308}
+html.orv.orv-acik .ts-kirmizi .ts-uy{color:#800404}
+html.orv.orv-acik .ts-bil{border-top-color:rgba(20,22,28,.15)}
+html.orv.orv-acik .ts-cam{background:rgba(255,255,255,.74);border-color:rgba(255,255,255,.95);backdrop-filter:none;-webkit-backdrop-filter:none}

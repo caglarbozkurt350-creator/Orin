@@ -1,0 +1,27 @@
+/* Orvane 0.9.38 · Aile Bütçesi › Döküm içe aktar önizlemesi (bordro önizlemesiyle aynı dil: orv-bordro.css) */
+.bd-pg{display:flex;flex-direction:column;gap:12px}
+.bd-ay{display:flex;flex-direction:column;gap:8px;padding:14px 16px}
+.bd-ab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bd-ab .br-sb{border-bottom:0;padding-bottom:2px;margin-bottom:0}
+.bd-at{display:inline-flex;gap:6px;flex-wrap:wrap}
+.bd-kay{overflow-x:auto;max-width:100%}
+.bd-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.bd-tb th{text-align:left;font-weight:600;color:var(--yazi2);padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.bd-tb td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+.bd-tb .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bd-t{white-space:nowrap}
+.bd-a{min-width:220px}
+.bd-a b{display:block;font-weight:600;word-break:break-word}
+.bd-a .oa-sub{display:block;font-size:11.5px}
+.bd-g{color:#6be585}.bd-c{color:#ffad6b}
+.bd-uy{color:#fca5a5}
+.bd-sel{height:30px;padding:0 6px;font-size:12.5px;min-width:150px}
+.bd-r.bd-ic td,.bd-r.bd-gelir td{opacity:.62}
+.bd-r.bd-ic td:nth-child(6),.bd-r.bd-gelir td:nth-child(6){opacity:1}
+.bd-r.bd-ekle td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.oa-pg>.ob-ok,.oa-pg>.ob-uy{text-align:left;padding:10px 12px;border-radius:12px;margin-bottom:12px}
+.oa-pg>.ob-ok{background:rgba(107,229,133,.10);border:1px solid rgba(107,229,133,.35)}
+.oa-pg>.ob-uy{background:rgba(252,165,165,.10);border:1px solid rgba(252,165,165,.35)}
+:where(html.orv.orv-acik) .bd-tb th{border-bottom-color:rgba(0,0,0,.14)}
+:where(html.orv.orv-acik) .bd-tb td{border-bottom-color:rgba(0,0,0,.07)}
+:where(html.orv.orv-acik) .bd-g{color:#147128}:where(html.orv.orv-acik) .bd-c{color:#9a3d00}:where(html.orv.orv-acik) .bd-uy{color:#820202}

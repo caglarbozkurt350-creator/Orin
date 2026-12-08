@@ -96,7 +96,7 @@ if(window.API&&API.update&&API.update.on)API.update.on(function(){if(area=='orv'
 // ========================================================================
 // 0.9.30: beş başlık. Eski sekme adları yeni yerine gider (huk/kural → hakkinda/veri, zeka → yz, telefon/sheets/oturum → esitleme)
 var AT=[['gorunum','Görünüm'],['yz','Yapay zekâ'],['esitleme','Telefon ve eşitleme'],['veri','Veri ve yedek'],['hakkinda','Hakkında']];
-var AT_ESKI={huk:'hakkinda',kural:'veri',zeka:'yz',telefon:'esitleme',sheets:'esitleme',oturum:'esitleme',baglanti:'esitleme'};
+var AT_ESKI={dokum:'veri',huk:'hakkinda',kural:'veri',zeka:'yz',telefon:'esitleme',sheets:'esitleme',oturum:'esitleme',baglanti:'esitleme'};
 var GA={akiskan:'Eski kartlar bulanıklaşıp kaybolur, yenileri netleşir',kaydir:'Sayfa yana kayarak değişir',yakinlas:'Sayfa küçülüp büyür',sol:'Yumuşak solma',yok:'Geçiş yok'};
 OB.temaSec=function(k){ORV.tema(k);yenile()};
 OB.gecisSec=function(k){ORV.gecisSet(k);yenile()};
@@ -120,6 +120,7 @@ OB.ayarlar=function(){var t=tabSec(AT_ESKI[arg]||arg,AT),sag=OA.sekmeler(AT,t,'O
   '<div class="ob-huk k" role="alert">'+ORV.svg('uyari',20,2)+'<span><b>1 gün mazeretsiz devamsızlık:</b> erken uyarı. Yarın da gitmezsen üst üste 2 gün olur ve tazminatsız fesih sebebi doğar.</span></div><div class="ob-huk t">'+ORV.svg('uyari',20,2)+'<span><b>2 ardışık gün</b> mazeretsiz ve izinsiz gelmemek tazminatsız fesih sebebidir. '+esc(r.m||'')+'</span></div>'+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#d4d4d8,#71717a)','kilit'),'Hukuki Sorumluluk'),OB.kutu(OB.eski(P.huk,'')),.05)}
  else h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#9fdcff,#6366f1)','indir'),'Yerel yedek',OA.kp(S.lastBackup?'Alındı':'Henüz yok',S.lastBackup?'g':'n')),'<span class="oa-sub">Veri klasöründeki Yedekler’e her hafta kendiliğinden alınır; son 8 yedek tutulur.'+(S.lastBackup?' Son yedek: '+esc(OA.tarihSaat(S.lastBackup))+'.':'')+'</span><div><button type="button" class="oa-btn ghost" onclick="if(typeof backupNow==\'function\')backupNow(true)">Şimdi yedekle</button></div>',0)+
   OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','not'),'Notlar'),'<span class="oa-sub">Planlar › Notlar (.txt not klasörü) eski sayfada çalışır.</span><div><button type="button" class="oa-btn ghost" onclick="nav(\'plan\',\'notlar\',\'\')">Notları aç ›</button></div>',.03)+OA.kart('',OB.kutu(OB.eski(P.ice,'')+OB.eski(P.aktar,'')),.05)+OA.kart('',OB.kutu(OB.eski(P.kur,'')),.08);
+ if(t=='veri'&&typeof BD!='undefined'&&BD.ayarKart)h+=BD.ayarKart();
  return h+'</div>'};
 // 0.9.30: Ayarlar › Yapay zekâ — Claude aboneliği (Claude Code CLI) durumu ve aç/kapa. Varsayılan kapalı; bordro ve şirket verisi buluta gitmez.
 OB.yzTog=function(){if(typeof FT=='undefined'||!window.API||!API.abonelik)return;var ac=!!(FT.anaSt&&FT.anaSt.acik);API.abonelik.ayar({acik:!ac}).then(function(r){if(r&&r.ok)FT.anaSt=r.v;if(area=='orv'&&pg=='ayarlar')yenile()})};

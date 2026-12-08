@@ -22,6 +22,18 @@ window.__dockTest=function(){var R=[],t=function(n,c,m){try{var ok=typeof c=='fu
  t('Simgeler hareketli: dock ve hap simgelerinde animasyon sınıfları; seçili/üzerine gelinen sekmede oynar (smoke’ta animasyonlar kapalı olduğundan CSS kuralı denetlenir)',function(){ORV.git0('aylikbutce');var act=nv.querySelector('.orv-it.act [class*="ia-"]'),hp=document.querySelector('#orvHap .orv-hb.on [class*="ia-"]'),ad=false,oy=false;
   [].forEach.call(document.styleSheets,function(sh){try{[].forEach.call(sh.cssRules,function(x){if(x.selectorText=='.ia-coin'&&x.style.animationName=='iaCoin')ad=true;if(x.selectorText&&x.selectorText.indexOf('.orv-it.act [class*="ia-"]')>=0&&x.style.animationPlayState=='running')oy=true})}catch(e){}});
   ORV.git0('anasayfa');if(!(act&&hp&&ad&&oy))throw new Error(!!act+' '+!!hp+' '+ad+' '+oy);return true},'');
+ t('Üst bölge (0.9.41): dock ve hap birlikte açılır/kapanır; Ctrl K ve klavye odağı açar; çizgiye tıklamak açar; her zaman göster kalıcı ve varsayılan kapalı',function(){var H=document.documentElement,ac=function(){return H.classList.contains('orv-ust-acik')},kap=function(){H.classList.remove('orv-ust-acik');document.getElementById('mb').classList.remove('hap-acik')},sb0=S.orvMenuSabit,r=[];
+  try{delete S.orvMenuSabit;ORV.mod('dock');ORV.ustSabitTog(false);delete S.orvMenuSabit;r.push(ORV.ayarAl('orvMenuSabit',false)===false&&!H.classList.contains('orv-ust-sabit'));
+   ORV.git0('aylikbutce');kap();var ic=document.getElementById('orvUstIc');r.push(ic.contains(nv)&&ic.contains(document.getElementById('orvHap'))&&getComputedStyle(ic).opacity=='0');
+   openPal();r.push(ac());cfNo();kap();
+   document.getElementById('orvHapCizgi').click();r.push(ac());kap();
+   var b=nv.querySelector('.orv-it[data-k]');b.focus();b.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));r.push(ac());b.blur();kap();
+   ORV.ustSabitTog(true);r.push(S.orvMenuSabit===true&&H.classList.contains('orv-ust-sabit')&&getComputedStyle(ic).opacity=='1');ORV.hapKapat();r.push(getComputedStyle(ic).opacity=='1');
+   ORV.ustSabitTog(false);r.push(S.orvMenuSabit===false&&!H.classList.contains('orv-ust-sabit'));
+   ORV.git0('ayarlar','gorunum');r.push(/Menüyü her zaman göster/.test(ct().textContent))}
+  finally{if(sb0===undefined)delete S.orvMenuSabit;else{S.orvMenuSabit=sb0;ORV.ustSabitTog(sb0)}ORV.git0('anasayfa')}
+  if(r.indexOf(false)>=0)throw new Error(r.join(' '));return true},'');
+ t('Hareketi azalt: üst bölge kayma animasyonunu durduran CSS kuralı var',function(){var txt='';[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function(x){if(x.type==4&&/prefers-reduced-motion/.test(x.conditionText||''))txt+=x.cssText})}catch(e){}});return /#orvUstIc/.test(txt)});
  t('Hareketi azalt: simge animasyonlarını durduran CSS kuralı var',function(){var txt='';[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function(x){if(x.type==4&&/prefers-reduced-motion/.test(x.conditionText||''))txt+=x.cssText})}catch(e){}});return /ia-/.test(txt)&&/orv-dock8/.test(txt)});
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__dockTest()}catch(e){y=[{n:'Dock testi çöktü',ok:false,m:String(e&&e.stack||e)}]}return x.concat(y)})}})();

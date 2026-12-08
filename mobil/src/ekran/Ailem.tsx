@@ -1,5 +1,5 @@
 // Ailem: tek sayfada ortak bölüm (bütçe, takvim, özel günler) ve kategoriler. Kutucuğa dokununca altta o kategorinin
-// içeriği açılır ve telefondan değiştirilebilir (bilesen/AileKat.tsx); Altın Hesabım, FuzulEv ve Birikim (0.9.39) tam sayfa açılır.
+// içeriği açılır ve telefondan değiştirilebilir (bilesen/AileKat.tsx); Altın Hesabım, FuzulEv ve Birikim (0.9.44) tam sayfa açılır.
 // 0.9.24: ekip kaldırıldı; Çağlar ve Kübra aynı sayfayı görür (herkes yalnız kendi eklediğini değiştirir).
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';

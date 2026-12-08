@@ -24,7 +24,7 @@ export type Aile = {
   spor?: Record<string, Spor>;
   /** 0.9.14 Altın Hesabım ve FuzulEv (masaüstü orv-varlik-tel.js; 0.9.26: iki eşin ortak kaydı, telefondan olayla düzenlenir) */
   altin?: Altin; fuzulev?: FuzulEv;
-  /** 0.9.39 Birikim kartları (masaüstü orv-birikim.js BRK.tel): Çağlar'a aktif kartlar, eşe yalnız ortak kartlar */
+  /** 0.9.44 Birikim kartları (masaüstü orv-birikim.js BRK.tel): Çağlar'a aktif kartlar, eşe yalnız ortak kartlar */
   birikim?: BirikimKart[];
 };
 /** Birikim kartı: bak = hareketlerin toplamı; aylik/ay hedef tarih varsa; bitis 'YYYY-MM' (son 3 ayın ortalamasıyla) ya da ''.

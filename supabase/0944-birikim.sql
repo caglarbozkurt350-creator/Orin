@@ -1,4 +1,4 @@
--- Orvane 0.9.39 · Birikim (hedef kartları) · eşin telefonu.
+-- Orvane 0.9.44 · Birikim (hedef kartları) · eşin telefonu.
 -- Eşin telefonu orvane_aile_olay'a bir yeni olay türü yazar: birikim_ekle (yalnız "ortak" işaretli karta para ekleme; masaüstü ayrıca denetler).
 -- Bu SQL çalıştırılmadan telefon güncellemesi (OTA) gönderilmemeli: tür kısıtı eşin bütün olay partisini reddeder.
 -- Tür listesi mobil/src/lib/senk.ts ES_TUR ve masaüstü OAI.ES_TUR ile aynıdır (0.9.24, 0.9.26 ve 0.9.29 türleri dahil). Tekrar çalıştırmak güvenlidir.

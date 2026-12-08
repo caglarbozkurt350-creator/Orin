@@ -1,4 +1,4 @@
-// Orvane 0.9.39 · Birikim testleri (yalnız `electron . --smoke`). Durum geçici kurulur, sonunda eski haline döner; iz bırakmaz.
+// Orvane 0.9.44 · Birikim testleri (yalnız `electron . --smoke`). Durum geçici kurulur, sonunda eski haline döner; iz bırakmaz.
 window.__birikimTest=function(){var R=[];
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:'Birikim: '+n,ok:!!ok,m:ok?'':String(typeof m=='function'?m():m||'beklenmeyen sonuç')})}catch(e){R.push({n:'Birikim: '+n,ok:false,m:e.message})}}
  var y={fn:S.finans?JSON.stringify(S.finans):null,a:S.orvA?JSON.stringify(S.orvA):null,ui:JSON.stringify(BRK.ui)},toast0=window.toast,yen=ORV.yenile;

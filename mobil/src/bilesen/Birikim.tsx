@@ -1,4 +1,4 @@
-// 0.9.39 · Ailem › Birikim (hedef kartları). Veri masaüstünden gelir (renderer/js/orv-birikim.js → BRK.tel → aile.birikim):
+// 0.9.44 · Ailem › Birikim (hedef kartları). Veri masaüstünden gelir (renderer/js/orv-birikim.js → BRK.tel → aile.birikim):
 // Çağlar'ın telefonunda bütün aktif kartlar, eşin telefonunda yalnız "ortak" işaretli kartlar.
 // Telefonda: kartları görür ve para ekler (olay birikim_ekle). Karttan çekme, düzeltme, silme, kart açma ve arşiv masaüstünde.
 // Para ekleme Aile Bütçesi'nden karta iç aktarımdır: gelir ya da gider değildir. Tasarım: Claude Design telefon tuvali › 0.9.39 satırı.

@@ -55,7 +55,7 @@ export const P: Record<string, string> = {
   link: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
   grafik: 'M4 20V4M4 20h16M7 15l4-4 3 3 5-6',
   sessiz: 'M6 9a6 6 0 0 1 9.4-4.9M18 11c.2 4 2 5 2 5H8M10 20a2 2 0 0 0 4 0M3 3l18 18',
-  // 0.9.39 Birikim
+  // 0.9.44 Birikim
   kumbara: 'M19 7c-1-2-3.5-3-7-3-5 0-8 3-8 7 0 2.4 1.2 4.3 3 5.5V20h3v-2h4v2h3v-3.5c1.2-.8 2.1-1.8 2.6-3H21v-4h-1.6c-.1-.9-.3-1.7-.4-2.5zM15 10h.01',
   hediye: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13',
   araba: 'M5 17h14M3 17v-4l2-5h14l2 5v4M7 17v2M17 17v2M7 13h.01M17 13h.01',

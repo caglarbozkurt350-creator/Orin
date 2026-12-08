@@ -1,5 +1,5 @@
 // ========================================================================
-// Orvane 0.9.39 · Finans › Birikim (hedef kartları). Tasarım: Claude Design "Orvane · FuzulEv ve Altın Hesabım" › 0.9.39 satırı (ana sekme onayı 2026-12-08).
+// Orvane 0.9.44 · Finans › Birikim (hedef kartları). Tasarım: Claude Design "Orvane · FuzulEv ve Altın Hesabım" › 0.9.39 satırı (ana sekme onayı 2026-12-08).
 //  Veri S.orvA.birikim = {kart:[{id,ad,simge,renk,hedef,tarih,ortak,arsiv,ts}], har:[{id,kart,t,tarih,not,kaynak,kim,ts}], cop:[{id,h,ts,kim}]}
 //  • Kart bakiyesi = hareketlerin toplamı (t > 0 para ekleme, t < 0 karttan çekme); ayrıca saklanmaz.
 //  • Para ekle / çek Aile Bütçesi ile kart arasında İÇ AKTARIMDIR: gelir ya da gider kaydı yazılmaz (fnS().kayit'e dokunulmaz), gelir artmaz,
@@ -8,7 +8,7 @@
 //  • Hareket düzeltilir (eski değer nota yazılır) ya da onayla silinir (cop = Silinenler, geri alınabilir). Program kendiliğinden kayıt silmez.
 //  • Kart arşivlenir ("Tamamlandı"), geri açılır. Kalıcı silme yalnız hiç hareketi (silinenler dahil) olmayan kartta ve onayla.
 //  • Telefon: Çağlar'ın özetine bütün aktif kartlar, eşin özetine yalnız "ortak" kartlar gider (aile.birikim).
-//    Olay birikim_ekle (iki telefon da; eşte yalnız ortak kart). Supabase tür kısıtı: supabase/0939-birikim.sql.
+//    Olay birikim_ekle (iki telefon da; eşte yalnız ortak kart). Supabase tür kısıtı: supabase/0944-birikim.sql.
 //  • Ay sonu tahmini vb. için: BRK.ayNet(ay) o ayın net birikim aktarımı (gider değildir).
 // Hiçbir eski özellik silinmez; OA.aileUst ve OA.butce sarmalanır.
 // ========================================================================

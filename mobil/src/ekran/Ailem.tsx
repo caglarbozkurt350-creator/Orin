@@ -1,11 +1,12 @@
 // Ailem: tek sayfada ortak bölüm (bütçe, takvim, özel günler) ve kategoriler. Kutucuğa dokununca altta o kategorinin
-// içeriği açılır ve telefondan değiştirilebilir (bilesen/AileKat.tsx); Altın Hesabım ve FuzulEv tam sayfa açılır.
+// içeriği açılır ve telefondan değiştirilebilir (bilesen/AileKat.tsx); Altın Hesabım, FuzulEv ve Birikim (0.9.44) tam sayfa açılır.
 // 0.9.24: ekip kaldırıldı; Çağlar ve Kübra aynı sayfayı görür (herkes yalnız kendi eklediğini değiştirir).
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { OrtakBolum } from '@/bilesen/AileOrtak';
 import { KatPanel } from '@/bilesen/AileKat';
 import { altinOzet, fuzulevGecikti, fuzulevOzet } from '@/bilesen/Varlik';
+import { birikimOzet } from '@/bilesen/Birikim';
 import { PdfDugme } from '@/bilesen/Pdf';
 import { Ikon, SayfaBasligi, s } from '@/bilesen/ortak';
 import { aileSec, useGezinti } from '@/lib/gezinti';
@@ -23,9 +24,10 @@ const KAT: [string, string, string, string, string][] = [
   ['takvim', 'Aile Takvimi', 'Aile takvimi ve hatırlatmalar.', 'izin', '#a7f3d0'],
   ['altin', 'Altın Hesabım', 'Altın birikimi, güncel değer ve kâr/zarar.', 'altin', '#fde68a'],
   ['fuzulev', 'FuzulEv', 'Birikim sözleşmesi, taksitler ve gecikme.', 'ev', '#fdba74'],
+  ['birikim', 'Birikim', 'Hedef kartları: ne kadar birikti, ne kadar kaldı.', 'kumbara', '#7ee2a0'],
 ];
 /** Tam sayfa açılan kategoriler: kutucuğun alt satırı canlı özet */
-const VARLIK: Record<string, (o: Ozet) => [string, string]> = { altin: (o) => altinOzet(o.aile?.altin), fuzulev: (o) => fuzulevOzet(o.aile?.fuzulev) };
+const VARLIK: Record<string, (o: Ozet) => [string, string]> = { altin: (o) => altinOzet(o.aile?.altin), fuzulev: (o) => fuzulevOzet(o.aile?.fuzulev), birikim: (o) => birikimOzet(o.aile?.birikim) };
 /** Varlık kutucuğu tam sayfa açar (geri ok / Android geri → Ailem); diğerleri altta paneli açar */
 const katAc = (id: string, digeri: () => void) => (VARLIK[id] ? router.push(('/' + id) as any) : digeri());
 /** "Yeni" etiketi: sayfa bir kez açılınca ya da ilk görüldükten 14 gün sonra kaybolur (lib/yeni.ts) */

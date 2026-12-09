@@ -5,7 +5,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import Storage from 'expo-sqlite/kv-store';
 import { AppState, Platform } from 'react-native';
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
-import { durum, guncelle, Ozet } from '@/lib/depo';
+import { durum, guncelle, Olay, Ozet } from '@/lib/depo';
 
 // Masaüstüyle aynı Supabase projesi. Ayarlar ekranından değiştirilebilir.
 export const VARSAYILAN = { url: 'https://fhoakoxqvhmqvvovsbfo.supabase.co', anahtar: 'sb_publishable_MlUnQDC2yHt2xMVITQyDFA_f0J1MLj0' };
@@ -21,7 +21,16 @@ export function istemci(): SupabaseClient | null {
 }
 /** Uygulama önde değilse eşitleme yapılmaz (arka planda mobil veri harcamaz) */
 export function onde() { return Platform.OS === 'web' || AppState.currentState === 'active'; }
-if (Platform.OS !== 'web') AppState.addEventListener('change', (s) => { const c = istemci(); if (!c) return; if (s === 'active') { c.auth.startAutoRefresh(); esitle(); } else c.auth.stopAutoRefresh(); });
+// 0.9.46: arka plana geçerken gönderilmemiş olay varsa hemen gönderilir (eş harcamayı yazıp uygulamayı kapatınca
+// 400 ms'lik gecikme dolmadan JS duruyordu; olay bir sonraki açılışa, bazen saatler sonrasına kalıyordu)
+if (Platform.OS !== 'web') AppState.addEventListener('change', (s) => {
+  const c = istemci(); if (!c) return;
+  if (s === 'active') { c.auth.startAutoRefresh(); esitle(); return; }
+  if (bekleyenVar()) esitle().finally(() => { if (AppState.currentState !== 'active') c.auth.stopAutoRefresh(); });
+  else c.auth.stopAutoRefresh();
+});
+/** Sunucuya gitmemiş (gönderilebilir) olay var mı */
+function bekleyenVar() { return durum().olaylar.some((o) => !o.gitti); }
 
 export function hataMetni(e: any): string {
   const m = String((e && (e.message || e.error_description)) || e || '');
@@ -64,18 +73,42 @@ async function rolBul(c: SupabaseClient): Promise<{ rol: 'ben' | 'es'; sahip?: s
   return al && al[0] ? { rol: 'es', sahip: al[0].sahip } : null;
 }
 /** Bekleyen olayları gönderir, masaüstü özetini ve diğer cihazların olaylarını alır */
+// 0.9.46: eşitleme sürerken gelen istek artık düşmez (eskiden yeni olay 60 sn'lik bir sonraki tura ya da bir sonraki açılışa kalıyordu)
+let _tekrar = false;
+// Gönderim başarısız olursa ve bekleyen olay varsa geri çekilmeli yeniden deneme (uygulama öndeyken): 5, 15, 30, 60 sn...
+let _yd: ReturnType<typeof setTimeout> | null = null, _ydAdim = 0;
+const YD_SN = [5, 15, 30, 60];
+function yenidenDene(basarili: boolean) {
+  if (_yd) { clearTimeout(_yd); _yd = null; }
+  if (basarili || !bekleyenVar()) { _ydAdim = 0; return; }
+  const sn = YD_SN[Math.min(_ydAdim++, YD_SN.length - 1)];
+  _yd = setTimeout(() => { _yd = null; if (onde()) esitle(); }, sn * 1000);
+}
 export async function esitle(): Promise<void> {
-  const c = istemci(); if (!c || _calisiyor) return;
-  const s = await oturum(); if (!s) return;
-  _calisiyor = true; guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: true, hata: undefined } }));
+  const c = istemci(); if (!c) return;
+  if (_calisiyor) { _tekrar = true; return; }
+  _calisiyor = true; let basarili = false;
   try {
+    const s = await oturum();
+    if (!s) { // oturum düşmüşse olaylar sessizce beklemesin: Ayarlar'da görünür
+      const n = durum().olaylar.filter((o) => !o.gitti).length;
+      guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: false, hata: n ? 'Oturum kapalı: ' + n + ' işlem telefonda bekliyor. Ayarlar’dan giriş yap.' : d.senk.hata } }));
+      return;
+    }
+    guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: true, hata: undefined } }));
     // 0) profil (bir kez bulunur; eşin hesabı hiçbir zaman 'ben' olmaz çünkü orvane_durum satırı yok)
     let A = durum().ayar;
     if (!A.rol || (A.rol === 'es' && !A.sahip)) {
       const r = await rolBul(c);
       if (r) { guncelle((d) => ({ ...d, ayar: { ...d.ayar, rol: r.rol, sahip: r.sahip }, ozet: d.ayar.rol !== r.rol ? null : d.ozet })); A = durum().ayar; }
     }
-    if (A.rol === 'es') return await esitleEs(c, A.sahip as string);
+    // 0.9.46: profil bulunamadıysa olaylar gönderilmez, telefonda bekler. Eskiden 'ben' yoluna düşüp orvane_olay'a gidiyor,
+    // "gitti" işaretleniyordu: eşin harcaması masaüstünün okumadığı tabloya yazılıp kayboluyordu.
+    if (!A.rol) {
+      const n = durum().olaylar.filter((o) => !o.gitti).length;
+      throw new Error('Profil bulunamadı (aile paylaşımı açık mı, e-posta doğru mu?)' + (n ? ': ' + n + ' işlem telefonda bekliyor' : ''));
+    }
+    if (A.rol === 'es') { await esitleEs(c, A.sahip as string); basarili = true; return; }
     // 1) gönder
     const gid = durum().olaylar.filter((o) => !o.gitti);
     if (gid.length) {
@@ -103,30 +136,66 @@ export async function esitle(): Promise<void> {
       const k = bugunAnahtari(), sk = sekerSiniri(), olaylar = [...yer.values()].filter((o) => !o.gitti || !o.sira || o.sira > bas || bugunIsareti(o, k) || yerelSeker(o, sk)); // bugünkü ilaç işaretleri 00:00'a kadar kalır (ekip.ts gorunum)
       return { ...d, ozet: ozet || d.ozet, olaylar, senk: { son: Date.now(), calisiyor: false } };
     });
+    basarili = true;
   } catch (e) {
     guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: false, hata: hataMetni(e) } }));
-  } finally { _calisiyor = false; }
+  } finally {
+    _calisiyor = false;
+    if (_tekrar) { _tekrar = false; esitleSonra(300); } else yenidenDene(basarili);
+  }
+}
+/** Sunucunun bu olayı kesin reddettiği (tekrar denense de aynı sonuç) hata: tür kısıtı, RLS, eksik alan, geçersiz veri.
+ *  Ağ / zaman aşımı hataları kod taşımaz: onlarda bütün parti telefonda kalır ve yeniden denenir. */
+function kesinRed(e: any) { return !!e && /^(23|42|22)/.test(String(e.code || '')); }
+/** Eşin telefonunda profil belli olmadan yazılmış olay (ör. ilk kurulumda eşitleme bitmeden girilen harcama):
+ *  ES_TUR karşılığı varsa o türe çevrilir; değerler aynı kalır. Karşılığı yoksa null (olay silinmez, gönderilmez). */
+function esKarsiligi(o: Olay): Olay | null {
+  if (ES_TUR.includes(o.tur)) return o;
+  const v = o.veri || {};
+  if (o.tur === 'finans_kayit' && v.kim !== 'sirket') {
+    if (v.tur === 'gelir') return { ...o, tur: 'es_gelir', veri: { tutar: v.tutar, ad: v.kalem || '', kat: v.kalem || 'Gelir', tarih: v.tarih } };
+    const cep = v.hk === 'c';
+    return { ...o, tur: 'es_harcama', veri: { tutar: v.tutar, ad: v.not || '', kasa: cep ? 'cep' : 'ortak', kat: cep ? 'Cep harçlığı' : v.kalem || 'Diğer', tarih: v.tarih } };
+  }
+  if (['ilac_kaydet', 'ilac_sil', 'ilac_al', 'seker', 'cep_iste'].includes(o.tur)) return { ...o, tur: 'es_' + o.tur };
+  return null;
 }
 /** Eşin telefonu: olaylar orvane_aile_olay'a (yalnız ES_TUR), özet orvane_aile'den */
 async function esitleEs(c: SupabaseClient, sahip: string) {
-  // izin verilmeyen tür sırada kalmasın (ör. profil değişmeden önce girilmiş iş kaydı): atılır
-  guncelle((d) => ({ ...d, olaylar: d.olaylar.filter((o) => o.gitti || ES_TUR.includes(o.tur)) }));
-  const gid = durum().olaylar.filter((o) => !o.gitti);
+  // 0.9.46: profil belli olmadan yazılmış olaylar eskiden burada SİLİNİYORDU (ör. ilk kurulumda girilen harcama 'finans_kayit'
+  // olarak kalıp atılıyordu). Artık karşılığı olan ES_TUR türüne çevrilir; karşılığı olmayan silinmez, gönderilmez, hata olarak görünür.
+  guncelle((d) => ({ ...d, olaylar: d.olaylar.map((o) => { if (o.gitti || ES_TUR.includes(o.tur)) return o; const k = esKarsiligi(o); return k || (o.red ? o : { ...o, red: 'Eşin profiliyle gönderilemeyen işlem (' + o.tur + ')' }); }) }));
+  const gid = durum().olaylar.filter((o) => !o.gitti && ES_TUR.includes(o.tur));
+  const red = new Map<string, string>();
   if (gid.length) {
     // orvane_aile_olay'da eşin yalnız INSERT izni var (UPDATE politikası yok). Düz upsert, daha önce gitmiş bir olay yeniden
     // gönderilince (yanıt gelmeden uygulama kapandı, "gitti" diske yazılamadı) ON CONFLICT DO UPDATE yoluna girip RLS'e takılıyor,
     // bütün parti reddediliyordu: o andan sonra eklenen randevu ve etkinlikler hiç gitmiyor, masaüstüne ve Çağlar'a ulaşmıyordu.
     // ignoreDuplicates → ON CONFLICT DO NOTHING (yalnız INSERT izni ister); zaten sunucuda olanların sırası ayrıca okunur.
-    const { data, error } = await c.from('orvane_aile_olay').upsert(gid.map((o) => ({ id: o.id, sahip, tur: o.tur, veri: o.veri, ts: new Date(o.ts).toISOString() })), { onConflict: 'id', ignoreDuplicates: true }).select('id,sira');
-    if (error) throw error;
-    const m = new Map((data || []).map((r: any) => [r.id, r.sira]));
-    const eksik = gid.filter((o) => !m.has(o.id)).map((o) => o.id);
+    const satir = (o: Olay) => ({ id: o.id, sahip, tur: o.tur, veri: o.veri, ts: new Date(o.ts).toISOString() });
+    const yaz = (L: Olay[]) => c.from('orvane_aile_olay').upsert(L.map(satir), { onConflict: 'id', ignoreDuplicates: true }).select('id,sira');
+    const m = new Map<string, number>();
+    const { data, error } = await yaz(gid);
+    if (error) {
+      if (!kesinRed(error)) throw error;
+      // 0.9.46: tek bir olayın reddi (ör. Supabase'de tür kısıtı güncellenmemiş yeni bir tür) bütün partiyi, dolayısıyla
+      // sonraki BÜTÜN harcamaları sonsuza dek tıkıyordu. Artık olaylar tek tek gönderilir; reddedilen telefonda bekler.
+      for (const o of gid) {
+        const r1 = await yaz([o]);
+        if (r1.error) { if (!kesinRed(r1.error)) throw r1.error; red.set(o.id, String(r1.error.message || r1.error.code)); continue; }
+        (r1.data || []).forEach((r: any) => m.set(r.id, r.sira));
+      }
+    } else (data || []).forEach((r: any) => m.set(r.id, r.sira));
+    const eksik = gid.filter((o) => !m.has(o.id) && !red.has(o.id)).map((o) => o.id);
     if (eksik.length) {
       const { data: var0, error: e9 } = await c.from('orvane_aile_olay').select('id,sira').in('id', eksik);
       if (e9) throw e9;
       (var0 || []).forEach((r: any) => m.set(r.id, r.sira));
     }
-    guncelle((d) => ({ ...d, olaylar: d.olaylar.map((o) => (m.has(o.id) ? { ...o, gitti: true, sira: m.get(o.id) } : o)) }));
+    guncelle((d) => ({ ...d, olaylar: d.olaylar.map((o) => {
+      if (m.has(o.id)) { const { red: _r, ...x } = o; return { ...x, gitti: true, sira: m.get(o.id) }; }
+      return red.has(o.id) ? { ...o, red: red.get(o.id) } : o;
+    }) }));
   }
   const { data: zt, error: e0 } = await c.from('orvane_aile').select('ts').eq('sahip', sahip).maybeSingle(); if (e0) throw e0;
   if (!zt) { guncelle((d) => ({ ...d, ayar: { ...d.ayar, rol: undefined, sahip: undefined } })); throw new Error('Aile paylaşımı kapatılmış ya da e-posta değişmiş'); }
@@ -141,7 +210,10 @@ async function esitleEs(c: SupabaseClient, sahip: string) {
     const yer = new Map(d.olaylar.map((o) => [o.id, o]));
     (ol || []).forEach((r: any) => { if (!yer.has(r.id)) yer.set(r.id, { id: r.id, tur: r.tur, veri: r.veri, ts: Date.parse(r.ts), sira: r.sira, gitti: true }); });
     const k = bugunAnahtari(), sk = sekerSiniri(), olaylar = [...yer.values()].filter((o) => !o.gitti || !o.sira || o.sira > bas || bugunIsareti(o, k) || yerelSeker(o, sk)); // bugünkü ilaç işaretleri 00:00'a kadar kalır (ekip.ts gorunum)
-    return { ...d, ozet: ozet || d.ozet, olaylar, senk: { son: Date.now(), calisiyor: false } };
+    // 0.9.46: reddedilen olay sessiz kalmaz; Ayarlar › Eşitleme'de görünür, her eşitlemede yeniden denenir
+    const rd = olaylar.filter((o) => !o.gitti && o.red);
+    const hata = rd.length ? rd.length + ' işlem sunucuya kabul edilmedi, telefonda bekliyor: ' + rd[0].red : undefined;
+    return { ...d, ozet: ozet || d.ozet, olaylar, senk: { son: Date.now(), calisiyor: false, hata } };
   });
 }
 let _p: ReturnType<typeof setTimeout> | null = null;

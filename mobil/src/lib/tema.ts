@@ -106,13 +106,16 @@ export function saydam(hex: string, a: number) {
   return hex.length === 7 ? hex + h : hex;
 }
 
-type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean };
+type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa };
+/** Açılış sayfası (0.9.46): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
+export type AcilisSayfa = 'ana' | 'son';
+export const ACILIS_SAYFA: Record<AcilisSayfa, string> = { ana: 'Anasayfa', son: 'Son açılan' };
 const ANAHTAR = 'orvane-gorunum-v1';
 function yukle(): Gorunum {
-  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'centik', acikCam: false }; // açık sıvı cam masaüstü gibi varsayılan kapalı
+  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'centik', acikCam: false, acilisSayfa: 'ana' }; // açık sıvı cam masaüstü gibi varsayılan kapalı
   try {
     const s = Storage.getItemSync(ANAHTAR);
-    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; }
+    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
   } catch {}
   return v;
 }
@@ -146,6 +149,8 @@ function degistir(y: Partial<Gorunum>) {
 export const temaSec = (k: TemaAnahtari) => degistir({ tema: k });
 export const gecisSec = (k: GecisAnahtari) => degistir({ gecis: k });
 export const acilisSec = (b: boolean) => degistir({ acilis: b });
+export const acilisSayfaSec = (k: AcilisSayfa) => degistir({ acilisSayfa: k });
+export const acilisSayfaAl = () => G.acilisSayfa;
 export const cubukSec = (k: CubukAnahtari) => degistir({ cubuk: k });
 /** Açık sıvı cam: kaydedilir; uygulama yeniden başlayınca geçerli olur (Ayarlar yeniden başlatır). */
 export const acikCamSec = (b: boolean) => degistir({ acikCam: b });

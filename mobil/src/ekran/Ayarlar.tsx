@@ -11,7 +11,7 @@ import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
 import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
 import { cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
-import { acikCamSec, acikMi, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
+import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
 
 /** Alt çubuk stilinin küçük çizimi (Ayarlar kartı) */
@@ -115,6 +115,20 @@ export function AyarlarSayfasi() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
           <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5 }}>Açılış ekranı</Text><Text style={s.sub}>Uygulama açılırken ORVANE animasyonu</Text></View>
           <Switch value={g.acilis} onValueChange={acilisSec} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.acilis ? R.ana : rk('#c9c9cf')} accessibilityLabel="Açılış ekranı" />
+        </View>
+        <View style={{ gap: 8 }}>
+          <View><Text style={{ color: R.yazi, fontSize: 14.5 }}>Açılış sayfası</Text><Text style={s.sub}>Uygulama açıldığında gelen sayfa</Text></View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {(Object.keys(ACILIS_SAYFA) as AcilisSayfa[]).map((k) => {
+              const on = g.acilisSayfa === k;
+              return (
+                <Pressable key={k} onPress={() => acilisSayfaSec(k)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={'Açılış sayfası: ' + ACILIS_SAYFA[k]}
+                  style={{ flex: 1, minHeight: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? R.ana : rk('rgba(255,255,255,0.1)'), backgroundColor: on ? saydam(R.ana, 0.12) : rk('rgba(255,255,255,0.04)') }}>
+                  <Text style={{ color: R.yazi, fontSize: 13 }}>{ACILIS_SAYFA[k]}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
         <Text style={[s.sub, { fontSize: 11.5 }]}>Tema ve geçiş yalnız bu telefonda saklanır; masaüstüyle eşitlenmez.</Text>
       </KartK>

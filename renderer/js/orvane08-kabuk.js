@@ -117,7 +117,13 @@ window.orvBaslik=function(){var d=ORV.sayfalar[pg],a=ORV.altBul(pg),k=ORV.altKat
 ORV.yenile=function(){render()};
 ORV.git0=function(id,ar){id=ORV.ESKI_ID[id]||id;var a=ORV.altBul(id);if(!a)return;ORV._g0=true;ORV.son=id;ORV.sonKonum=null;
  try{if(ORV.sayfalar[id])nav('orv',id,ar||'');else if(typeof a.hedef=='function')a.hedef();else nav(a.hedef[0],a.hedef[1],a.hedef[2]||'')}finally{ORV._g0=false}
- ORV.son=id;ORV.sonKonum=area+'|'+pg+'|'+arg;ORV.ustGuncelle();ORV.navGuncelle()};
+ ORV.son=id;ORV.sonKonum=area+'|'+pg+'|'+arg;ORV.sonSayfaKaydet(id);ORV.ustGuncelle();ORV.navGuncelle()};
+// Açılış sayfası (0.9.48): program her açılışta yeni Anasayfa ile başlar; Ayarlar › Görünüm › Açılış sayfası “Son açılan” ise son gidilen sayfa açılır.
+// Son sayfa yalnız bu bilgisayarda (localStorage) tutulur; durum.json'a yazılmaz.
+ORV.ACILIS_SAYFA=[['anasayfa','Anasayfa'],['son','Son açılan']];
+ORV.sonSayfaKaydet=function(id){try{if(id)localStorage.setItem('orvSonSayfa',id)}catch(e){}};
+ORV.acilisHedef=function(){var m=ORV.ayarAl('orvAcilisSayfa','anasayfa'),id=null;if(m=='son'){try{id=localStorage.getItem('orvSonSayfa')}catch(e){}id=id&&(ORV.ESKI_ID[id]||id)}return id&&ORV.altBul(id)?id:'anasayfa'};
+ORV.acilisGit=function(){try{ORV.git0(ORV.acilisHedef())}catch(e){console.error(e)}};
 ORV.git=function(id,ar,o){id=ORV.ESKI_ID[id]||id;if(!ORV.altBul(id))return;gecis(function(){ORV.git0(id,ar)},o)};
 ORV.gitEski=function(i){var x=ORV.ESKI[i];if(!x)return;ORV.son=null;gecis(function(){ORV._g0=true;try{x[1]()}finally{ORV._g0=false}ORV.ustGuncelle();ORV.navGuncelle()})};
 
@@ -285,7 +291,7 @@ ORV.baslat=function(){
  var lg=document.getElementById('orvLogo');if(lg)lg.innerHTML=ORV.logo(30);
  var mb=document.getElementById('orvMenuBtn');if(mb)mb.setAttribute('aria-pressed',d.mod=='gizli'?'true':'false');
  ORV.tema(ORV.temaAl(),true);
- navCiz();render();ustOlc();if(ustSabit())ustDurum(true);else ORV.ustGoster(2200);ORV.acilis()};
+ if(!INFO.smoke)ORV.acilisGit();navCiz();render();ustOlc();if(ustSabit())ustDurum(true);else ORV.ustGoster(2200);ORV.acilis()};
 // pages.js başlangıçta render() çağırmıştı; DOM hazır olduğundan kabuk şimdi kurulur
 // menü imzası (bildirim sayısı, tarih) zamanla değişir: smoke dışında 4 sn'de bir denetle
 if(!INFO.smoke)setInterval(function(){if(!document.hidden&&d.mod!='gizli')ORV.navGuncelle()},4000);

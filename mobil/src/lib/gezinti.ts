@@ -1,6 +1,8 @@
 // Orvane Mobil · gezinti durumu: alt menü sekmesi, sekme içi bölümler, Ailem'de seçili kategori.
 // Ekranlar arası geçiş buradan yapılır. (0.9.24: çalışan menüsü, Görevler ve Ekip sayfaları kaldırıldı)
+import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
+import { acilisSayfaAl } from '@/lib/tema';
 
 type Durum = {
   sekme: number; yon: 'r' | 'l';
@@ -8,7 +10,13 @@ type Durum = {
   aile: { kat: string | null };
   onizle: number;
 };
-let D: Durum = { sekme: 0, yon: 'r', kayitBolum: 'gun', aile: { kat: null }, onizle: 0 };
+// Açılış sayfası (0.9.48): varsayılan her açılışta 0 Anasayfa; Ayarlar'da “Son açılan” seçiliyse son alt menü sekmesi (0-4) açılır.
+const SON_ANAHTAR = 'orvane-son-sekme';
+function acilisSekmesi(): number {
+  if (acilisSayfaAl() !== 'son') return 0;
+  try { const n = Number(Storage.getItemSync(SON_ANAHTAR)); return Number.isInteger(n) && n >= 0 && n <= 4 ? n : 0; } catch { return 0; }
+}
+let D: Durum = { sekme: acilisSekmesi(), yon: 'r', kayitBolum: 'gun', aile: { kat: null }, onizle: 0 };
 const dn = new Set<() => void>();
 const yay = () => dn.forEach((f) => f());
 export const gezinti = () => D;
@@ -19,6 +27,7 @@ function koy(y: Partial<Durum>) { D = { ...D, ...y }; yay(); }
  *  Alt menüde olmayan sayfa: 5 Ayarlar (üstteki profil düğmesi) */
 export const SEKME_AYAR = 5;
 export function sekmeGit(i: number, o?: { kayit?: Durum['kayitBolum'] }) {
+  if (i >= 0 && i <= 4) { try { Storage.setItemSync(SON_ANAHTAR, String(i)); } catch {} }
   koy({ sekme: i, yon: i >= D.sekme ? 'r' : 'l', ...(o?.kayit ? { kayitBolum: o.kayit } : {}) });
 }
 export const kayitBolumu = (b: Durum['kayitBolum']) => koy({ kayitBolum: b });

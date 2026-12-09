@@ -16,6 +16,7 @@ import { SURUM } from '@/veri/surum';
 
 /** Alt çubuk stilinin küçük çizimi (Ayarlar kartı) */
 const ORNEK: Record<CubukAnahtari, string> = {
+  masaustu: 'M6 4 H114 a6 6 0 0 1 0 12 H6 a6 6 0 0 1 0 -12 Z M20 19 h14 v6 h-14 Z M43 19 h14 v6 h-14 Z M66 19 h14 v6 h-14 Z M89 19 h14 v6 h-14 Z',
   centik: 'M0 8 H44 C50 8 50 22 60 22 C70 22 70 8 76 8 H120 V26 H0 Z',
   kemer: 'M0 10 H44 Q60 22 76 10 H120',
   spot: 'M44 2 H76 L92 26 H28 Z',
@@ -31,7 +32,7 @@ function CubukSecimi() {
           <Pressable key={k} onPress={() => cubukSec(k)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={ad + ' alt çubuk, ' + acik}
             style={({ pressed }) => ({ width: '48.5%', gap: 6, padding: 12, borderRadius: 16, borderWidth: 1.5, borderColor: on ? R.ana : rk('rgba(255,255,255,0.1)'), backgroundColor: on ? rk('rgba(255,255,255,0.07)') : rk('rgba(255,255,255,0.03)'), transform: [{ scale: pressed ? 0.97 : 1 }] })}>
             <Svg width="100%" height={26} viewBox="0 0 120 26" preserveAspectRatio="none">
-              <Path d={ORNEK[k]} fill={k === 'kemer' ? 'none' : k === 'spot' ? saydam(R.ana, 0.2) : k === 'hap' ? saydam(R.ana, 0.33) : rk('rgba(255,255,255,0.08)')} stroke={k === 'kemer' ? R.ana : k === 'centik' ? rk('rgba(255,255,255,0.2)') : 'none'} strokeWidth={1.6} />
+              <Path d={ORNEK[k]} fill={k === 'masaustu' ? saydam(R.ana, 0.3) : k === 'kemer' ? 'none' : k === 'spot' ? saydam(R.ana, 0.2) : k === 'hap' ? saydam(R.ana, 0.33) : rk('rgba(255,255,255,0.08)')} stroke={k === 'kemer' ? R.ana : k === 'centik' ? rk('rgba(255,255,255,0.2)') : 'none'} strokeWidth={1.6} />
             </Svg>
             <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>{ad}</Text>
             <Text style={[s.sub, { fontSize: 11.5 }]}>{acik}</Text>

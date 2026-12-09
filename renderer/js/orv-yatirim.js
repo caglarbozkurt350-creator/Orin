@@ -75,11 +75,32 @@ YT.tabloH=function(){var L=YT.satirlar();
  return YT.grafikH(L)+'<div class="yt-tw"><table class="yt-t"><thead><tr><th>Araç</th><th>Yılbaşı fiyatı</th><th>Bugünkü fiyat</th><th>Miktar</th><th>Bugünkü değer</th><th>Kazanç ₺</th><th>Kazanç %</th></tr></thead><tbody>'+sat+'</tbody></table></div>'+
   
   '<small class="yt-not">Yatırılan: <b>'+tl(YT.tutar,0)+' ₺</b> · Yılbaşı fiyatı yılın ilk işlem gününün kapanışıdır; bir kez alınıp saklanır. Veri yoksa “—” görünür, tahmin değer gösterilmez. Vergi, komisyon ve alış-satış farkı dahil değildir.'+(YT.hata?' · Son deneme: '+e(YT.hata):'')+'</small>'};
+// 0.9.46: terminal görünümü (Claude Design › "0.9.40 önerisi · Yatırım (terminal görünümü)"). Siyah zemin, turuncu başlık bandı, monospace;
+//  üstte kayan fiyat şeridi, altta olay şeridi (TAPE) ve Birikim özeti. Yalnız gerçek veri: değer yoksa "—"; şerit ve TAPE yalnız gelen fiyatlardan kurulur.
+var sg=function(v){return v==null||!isFinite(v)?'':(v>=0?'art':'eks')};
+YT.bandH=function(){var L=YT.satirlar(),hs=L.filter(function(r){return r.hisse&&!r.oto}).length,ot=L.filter(function(r){return r.oto}).length,k=YT.kur,son=k&&k.tarih?e(k.tarih):'—';
+ return '<header class="yt-band"><span>YATIRIM &lt;GİT&gt; · '+L.filter(function(r){return !r.hisse&&!r.tufe}).length+' ARAÇ · '+hs+' HİSSE · '+ot+' OTOMATİK</span><span>TCMB/ECB · YAHOO · TRUNCGİL · BIS · SON '+son+'</span></header>'};
+YT.seritH=function(){var L=YT.satirlar().filter(function(r){return !r.tufe});
+ var bir=L.map(function(r){var d=r.gunluk!=null?r.gunluk:(r.h?r.h.yuzde:null);return '<span class="yt-si"><b>'+e(r.ad)+'</b> '+(r.bugun?tl(r.bugun):'—')+' <i class="'+sg(d)+'">'+(d!=null?(d>=0?'▲ ':'▼ ')+yz(d):'%—')+'</i></span>'}).join('<span class="yt-sa" aria-hidden="true">│</span>');
+ return '<div class="yt-serit" aria-label="Fiyat şeridi"><div class="yt-sk">'+bir+'<span class="yt-sa" aria-hidden="true">│</span><span aria-hidden="true">'+bir+'<span class="yt-sa">│</span></span></div></div>'};
+// TAPE: gelen fiyatların tarihli listesi (en yeni üstte). Uydurma olay yok; veri gelmediyse boş durum yazar.
+YT.tapeH=function(){var L=YT.satirlar().filter(function(r){return r.bugun&&r.bugunD}).map(function(r){return {d:r.tufe?(r.sonAy||''):r.bugunD,ad:r.ad,tip:r.tufe?'TÜFE':r.oto?'OTO':r.hisse?'HİSSE':(r.id=='usd'||r.id=='eur')?'KUR':'FİYAT',v:r.bugun,yz:r.gunluk!=null?r.gunluk:(r.h?r.h.yuzde:null),k:r.kaynak||''}});
+ var k=YT.kur,ku=k&&k.kur||{};[['usd','USD/TL'],['eur','EUR/TL']].forEach(function(x){if(ku[x[0]]&&ku[x[0]].satis)L.push({d:k.tarih||'',ad:x[1],tip:'KUR',v:ku[x[0]].satis,yz:null,k:k.kaynak||''})});
+ if(k&&k.altin&&k.altin.gram)L.push({d:k.altin.tarih||'',ad:'Gram altın',tip:'FİYAT',v:k.altin.gram,yz:null,k:k.altin.kaynak||'Truncgil'});
+ L.sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
+ var sat=L.slice(0,12).map(function(r){return '<div class="yt-tr"><span class="yt-td">'+e(/^\d{4}-\d{2}-\d{2}/.test(r.d)?tarih(r.d):r.d?ayAd(r.d):'—')+'</span><b>'+e(r.ad)+'</b><span class="yt-tt">'+r.tip+'</span><span class="yt-tv">'+tl(r.v)+'</span><span class="yt-ty '+sg(r.yz)+'">'+(r.yz!=null?yz(r.yz):'')+'</span><span class="yt-tk">'+e(r.k)+'</span></div>'}).join('');
+ return '<section class="yt-tape" aria-label="Olay şeridi"><div class="yt-sec">TAPE <small>fiyat · kur · hisse · otomatik · tüfe</small></div>'+(sat||'<div class="yt-tbos">Henüz fiyat gelmedi. Veri geldikçe burada tarihleriyle listelenir.</div>')+'</section>'};
+// Birikim özeti (salt okunur): Finans › Birikim kartlarından. Birikim yatırım değildir; yalnız bilgi.
+YT.birikimH=function(){if(typeof BRK=='undefined'||!BRK.st)return '';var b,ak,top=0,hed=0,ay;try{b=BRK.st();ak=b.kart.filter(function(k){return !k.arsiv});ak.forEach(function(k){top+=BRK.bakiye(k.id);hed+=+k.hedef||0});ay=(typeof OA!='undefined'&&OA.bugunKey?OA.bugunKey():new Date().toISOString()).slice(0,7)}catch(x){return ''}
+ var t=function(v){return tl(v)+' ₺'},sat=[['TOPLAM BİRİKEN',ak.length?t(top):'—'],['HEDEFLER TOPLAMI',ak.length?t(hed):'—'],['BU AY AKTARILAN',b.har.length?t(BRK.ayNet(ay)):'—'],['AKTİF KART',String(ak.length)]];
+ return '<section class="yt-brk" aria-label="Birikim özeti"><div class="yt-sec">BİRİKİM <small>özet · salt okunur</small></div>'+sat.map(function(s){return '<div class="yt-kv"><span>'+s[0]+'</span><b>'+s[1]+'</b></div>'}).join('')+
+  '<small class="yt-bn">Bütçeden ayrılan para; yatırım değildir. <button type="button" class="yt-git" onclick="ORV.git(\'birikim\')">› Finans › Birikim</button></small></section>'};
 YT.sayfa=function(){var yil=(YT.veri&&YT.veri.yil)||new Date().getFullYear();
- return '<div class="yt-pg" id="ytKok">'+YT.fiyatH()+
+ return '<div class="yt-pg yt-term" id="ytKok">'+YT.bandH()+YT.seritH()+YT.fiyatH()+
   '<section class="yt-kutu"><div class="yt-ust"><div><h2>Yılbaşında yatırsaydım</h2><small>'+yil+' yılının ilk işlem günü fiyatıyla alınsaydı bugün ne ederdi? Yalnız hesap; kayıt oluşturmaz.</small></div>'+
   '<div class="yt-gir"><label for="ytTutar">Tutar (₺)</label><input id="ytTutar" type="text" inputmode="numeric" autocomplete="off" value="'+tl(YT.tutar,0)+'" oninput="YT.tutarYaz(this)"><button type="button" class="oa-btn ghost sm" onclick="YT.yukle(true)"'+(YT.yuk?' disabled':'')+'>'+ORV.svg('yenile',16,2.2)+(YT.yuk?'Alınıyor…':'Yenile')+'</button></div></div>'+
-  '<div id="ytHisse">'+YT.hisseH()+'</div><div id="ytTablo">'+YT.tabloH()+'</div></section></div>'};
+  '<div id="ytHisse">'+YT.hisseH()+'</div><div id="ytTablo">'+YT.tabloH()+'</div></section>'+
+  '<div class="yt-alt"><div id="ytTape">'+YT.tapeH()+'</div>'+YT.birikimH()+'</div></div>'};
 YT.hisseH=function(){var a=YT.ara,L=YT.hisseler();
  var cip=L.map(function(h){var k=h.kod.replace(/\.IS$/,'');return '<span class="yt-cip" title="'+e(h.ad||'')+'"><b>'+e(k)+'</b><button type="button" aria-label="'+e(k)+' listeden çıkar" onclick="YT.hisseCikar(\''+h.kod+'\')">'+ORV.svg('kapat',13,2.4)+'</button></span>'}).join('');
  var sec=a.liste&&a.liste.length?'<div class="yt-hsec" role="list" aria-label="Arama sonuçları"><small>Seç:</small>'+a.liste.map(function(h,i){return '<button type="button" role="listitem" class="yt-hsb" onclick="YT.hisseSec('+i+')"><b>'+e(h.kod.replace(/\.IS$/,''))+'</b>'+(h.ad?'<small>'+e(h.ad)+'</small>':'')+'</button>'}).join('')+'</div>':'';
@@ -97,7 +118,7 @@ YT.otoSabitle=function(kod){var h=(YT.oto.veri&&YT.oto.veri.liste||[]).filter(fu
 YT.otoYukle=function(){var o=YT.oto;if(o.yuk||!YT.otoAcik()||!PA()||!PA().otomatik)return;o.yuk=true;o.hata='';hsCiz();
  PA().otomatik().then(function(r){o.yuk=false;if(r&&r.ok&&r.v)o.veri=r.v;else o.hata=r&&r.err||'';hsCiz();tbCiz()},function(x){o.yuk=false;o.hata=String(x&&x.message||x);hsCiz()})};
 function hsCiz(){var h=document.getElementById('ytHisse');if(!h)return;var a=document.activeElement,od=a&&a.id=='ytHisseQ';h.innerHTML=YT.hisseH();if(od){var i=document.getElementById('ytHisseQ');if(i){i.focus();var n=i.value.length;try{i.setSelectionRange(n,n)}catch(x){}}}}
-function tbCiz(){var t=document.getElementById('ytTablo');if(t)t.innerHTML=YT.tabloH()}
+function tbCiz(){var t=document.getElementById('ytTablo');if(t)t.innerHTML=YT.tabloH();var p=document.getElementById('ytTape');if(p)p.innerHTML=YT.tapeH()}
 YT.hisseAra=function(){var a=YT.ara,i=document.getElementById('ytHisseQ'),q=String(i?i.value:a.q).trim();a.q=q;if(!q||a.yuk)return;
  if(!PA()||!PA().hisseBul){a.uyari='Arama şu an kullanılamıyor.';return hsCiz()}
  a.yuk=true;a.uyari='';a.liste=null;hsCiz();

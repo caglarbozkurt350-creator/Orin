@@ -107,7 +107,7 @@ export function saydam(hex: string, a: number) {
 }
 
 type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa };
-/** Açılış sayfası (0.9.46): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
+/** Açılış sayfası (0.9.48): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
 export type AcilisSayfa = 'ana' | 'son';
 export const ACILIS_SAYFA: Record<AcilisSayfa, string> = { ana: 'Anasayfa', son: 'Son açılan' };
 const ANAHTAR = 'orvane-gorunum-v1';

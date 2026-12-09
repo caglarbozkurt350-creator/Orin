@@ -64,8 +64,8 @@ OT9.spor=function(v,a){if(!/^\d{4}-\d{2}-\d{2}$/.test(v.k||'')||(v.kim!='cagla'&
 // Ailem kategorileri (menü, market, satın alma, ev işleri): telefondan gelen olaylar. Masaüstündeki OA.menuKaydet / marketEkle / oneriKarar / evTik ile aynı kurallar.
 OT9.KARAR={bekliyor:1,onay:1,ertele:1,red:1};
 OT9.aileOlay=function(e,v,a){var t=e.tur,bul=function(L){return L.filter(function(x){return x.id==v.id})[0]},ok=function(){OA.kaydet();return true};
- if(t=='menu_yaz'){if(!/^[0-6]-(ogle|aksam)$/.test(v.k||''))return true;var mv=String(v.v||'').trim().slice(0,60);if(mv)a.menu[v.k]=mv;else delete a.menu[v.k];return ok()}
- if(t=='market_ekle'){var ma=String(v.ad||'').trim().slice(0,60);if(!v.id||!ma||bul(a.market))return true;a.market.push({id:v.id,ad:ma,al:false});return ok()}
+ if(t=='menu_yaz'){if(!/^([0-6]|\d{4}-\d{2}-\d{2})-(ogle|aksam)$/.test(v.k||''))return true;var mv=String(v.v||'').trim().slice(0,60);if(mv)a.menu[v.k]=mv;else delete a.menu[v.k];return ok()}
+ if(t=='market_ekle'){var ma=String(v.ad||'').trim().slice(0,60);if(!v.id||!ma||bul(a.market))return true;var mx={id:v.id,ad:ma,al:false},mm=String(v.mk||'').trim().slice(0,20);if(/^\d{4}-\d{2}-\d{2}$/.test(v.gun||''))mx.gun=v.gun;if({et:1,sut:1,sebze:1,temel:1,diger:1}[v.kat])mx.kat=v.kat;if(mm)mx.mk=mm;a.market.push(mx);return ok()}
  if(t=='market_tik'){var m=bul(a.market);if(!m)return true;m.al=!!v.al;return ok()}
  if(t=='market_temizle'){a.market=a.market.filter(function(x){return !x.al});return ok()}
  if(t=='oneri_ekle'){var oa=String(v.ad||'').trim().slice(0,80);if(!v.id||!oa||bul(a.oneri))return true;a.oneri.push({id:v.id,ad:oa,fiyat:String(v.fiyat||'').slice(0,30),alt:String(v.alt||'').slice(0,200),otto:'',karar:'bekliyor',ts:e.ts||Date.now()});return ok()}

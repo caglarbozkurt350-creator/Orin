@@ -109,7 +109,7 @@ html.orv.orv-acik .yt-gy.art,html.orv.orv-acik .yt-gk.art{color:#0f7a3a}html.orv
 html.orv.orv-acik .yt-gs.kayip .yt-ga b,html.orv.orv-acik .yt-gs.kayip .yt-gy,html.orv.orv-acik .yt-gs.kayip .yt-gk{color:#b42318}
 html.orv.orv-acik .yt-rk{color:#b42318;background:rgba(180,35,24,.08);border-color:rgba(180,35,24,.25)}
 html.orv.orv-acik .yt-rk.ok{color:#0f7a3a;background:rgba(15,122,58,.08);border-color:rgba(15,122,58,.22)}
-/* 0.9.46 · Terminal görünümü (Claude Design › "0.9.40 önerisi · Yatırım (terminal görünümü)"): siyah zemin, turuncu bant, monospace,
+/* 0.9.47 · Terminal görünümü (Claude Design › "0.9.40 önerisi · Yatırım (terminal görünümü)"): siyah zemin, turuncu bant, monospace,
    turuncu/cyan etiket, yeşil artış / kırmızı düşüş, kayan fiyat şeridi ve TAPE. Açık temada da terminal siyah kalır. */
 .yt-term{--yt-or:#ffa028;--yt-cy:#22d3ee;--yt-gr:#22c55e;--yt-rd:#ff5a52;--yt-tx:#e5e5e5;--yt-dm:#8f8f8f;--yt-ln:#2a2a2a;
  gap:0;background:#000;color:var(--yt-tx);border:1px solid var(--yt-ln);font:13px/1.5 ui-monospace,'Cascadia Mono',Consolas,'Courier New',monospace;font-variant-numeric:tabular-nums}

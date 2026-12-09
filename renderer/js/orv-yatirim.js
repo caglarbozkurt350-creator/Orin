@@ -75,7 +75,7 @@ YT.tabloH=function(){var L=YT.satirlar();
  return YT.grafikH(L)+'<div class="yt-tw"><table class="yt-t"><thead><tr><th>Araç</th><th>Yılbaşı fiyatı</th><th>Bugünkü fiyat</th><th>Miktar</th><th>Bugünkü değer</th><th>Kazanç ₺</th><th>Kazanç %</th></tr></thead><tbody>'+sat+'</tbody></table></div>'+
   
   '<small class="yt-not">Yatırılan: <b>'+tl(YT.tutar,0)+' ₺</b> · Yılbaşı fiyatı yılın ilk işlem gününün kapanışıdır; bir kez alınıp saklanır. Veri yoksa “—” görünür, tahmin değer gösterilmez. Vergi, komisyon ve alış-satış farkı dahil değildir.'+(YT.hata?' · Son deneme: '+e(YT.hata):'')+'</small>'};
-// 0.9.46: terminal görünümü (Claude Design › "0.9.40 önerisi · Yatırım (terminal görünümü)"). Siyah zemin, turuncu başlık bandı, monospace;
+// 0.9.47: terminal görünümü (Claude Design › "0.9.40 önerisi · Yatırım (terminal görünümü)"). Siyah zemin, turuncu başlık bandı, monospace;
 //  üstte kayan fiyat şeridi, altta olay şeridi (TAPE) ve Birikim özeti. Yalnız gerçek veri: değer yoksa "—"; şerit ve TAPE yalnız gelen fiyatlardan kurulur.
 var sg=function(v){return v==null||!isFinite(v)?'':(v>=0?'art':'eks')};
 YT.bandH=function(){var L=YT.satirlar(),hs=L.filter(function(r){return r.hisse&&!r.oto}).length,ot=L.filter(function(r){return r.oto}).length,k=YT.kur,son=k&&k.tarih?e(k.tarih):'—';

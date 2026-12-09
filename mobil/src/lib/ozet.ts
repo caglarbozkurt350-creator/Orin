@@ -2,7 +2,7 @@
 // Masaüstündeki bulut.js / orv-telefon.js / orv-aile.js kurallarıyla aynı. Birini değiştirirken ötekini de güncelle.
 // 0.9.24: ekip (çalışanlar, görev, mesaj, gelişim) kaldırıldı; eski ekip olayları yok sayılır.
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
-import { Aile, ButceAy, Durum, Etkinlik, Kisi, Olay, Ortak, Ozet, uid, useDurum } from '@/lib/depo';
+import { Aile, ButceAy, Durum, Etkinlik, Kisi, MarketMadde, Olay, Ortak, Ozet, uid, useDurum } from '@/lib/depo';
 const bosAy = (ay: string): ButceAy => ({ ay, gelir: 0, gider: 0, kat: {}, hg: [0, 0, 0, 0, 0], hc: [0, 0, 0, 0, 0] });
 export const SPOR_TUR: Record<string, string> = { kosu: 'Koşu', bisiklet: 'Bisiklet', fitness: 'Fitness', yuzme: 'Yüzme', yoga: 'Yoga', diger: 'Diğer' };
 /** Masaüstündeki OT9.spor ile aynı kurallar */
@@ -75,8 +75,8 @@ export function uygula(o: Ozet, e: Olay) {
 function katUygula(o: Ozet, e: Olay) {
   const v = e.veri || {}, a = (o.aile = o.aile || bosAile());
   const menu = (a.menu = { ...(a.menu || {}) }), market = (a.market = a.market || []), oneri = (a.oneri = a.oneri || []), ev = (a.ev = a.ev || []);
-  if (e.tur === 'menu_yaz') { if (!/^[0-6]-(ogle|aksam)$/.test(v.k || '')) return; const y = String(v.v || '').trim().slice(0, 60); if (y) menu[v.k] = y; else delete menu[v.k]; }
-  else if (e.tur === 'market_ekle') { const ad = String(v.ad || '').trim().slice(0, 60); if (v.id && ad && !market.some((x) => x.id === v.id)) market.push({ id: v.id, ad, al: false }); }
+  if (e.tur === 'menu_yaz') { if (!/^([0-6]|\d{4}-\d{2}-\d{2})-(ogle|aksam)$/.test(v.k || '')) return; const y = String(v.v || '').trim().slice(0, 60); if (y) menu[v.k] = y; else delete menu[v.k]; }
+  else if (e.tur === 'market_ekle') { const ad = String(v.ad || '').trim().slice(0, 60); if (v.id && ad && !market.some((x) => x.id === v.id)) { const m: MarketMadde = { id: v.id, ad, al: false }, mk = String(v.mk || '').trim().slice(0, 20); if (/^\d{4}-\d{2}-\d{2}$/.test(v.gun || '')) m.gun = v.gun; if (['et', 'sut', 'sebze', 'temel', 'diger'].includes(v.kat)) m.kat = v.kat; if (mk) m.mk = mk; market.push(m); } }
   else if (e.tur === 'market_tik') { const m = market.find((x) => x.id === v.id); if (m) m.al = !!v.al; }
   else if (e.tur === 'market_temizle') a.market = market.filter((x) => !x.al);
   else if (e.tur === 'oneri_ekle') { const ad = String(v.ad || '').trim().slice(0, 80); if (v.id && ad && !oneri.some((x) => x.id === v.id)) oneri.push({ id: v.id, ad, fiyat: String(v.fiyat || ''), alt: String(v.alt || ''), otto: '', karar: 'bekliyor', ts: e.ts }); }

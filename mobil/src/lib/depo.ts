@@ -20,6 +20,8 @@ export type Aile = {
   ortak?: Ortak;
   /** 0.9.4 Ailem kategorileri (masaüstü S.orvA): menü "gün-ogle|aksam" (gün 0 = Pazartesi), market listesi, satın alma önerileri, ev işleri */
   menu?: Record<string, string>; market?: MarketMadde[]; oneri?: Oneri[]; ev?: EvIsi[];
+  /** 0.9.50 menüde ayrıca "YYYY-AA-GG-ogle|aksam" (aylık menü); beslenme notları */
+  beslenme?: Beslenme;
   /** 0.9.4 spor: "YYYY-MM-DD|cagla|kubra" → günlük kayıt */
   spor?: Record<string, Spor>;
   /** 0.9.14 Altın Hesabım ve FuzulEv (masaüstü orv-varlik-tel.js; 0.9.26: iki eşin ortak kaydı, telefondan olayla düzenlenir) */
@@ -74,7 +76,11 @@ export type FuzulEv = {
 };
 /** Günlük spor: adım, yürüyüş dk, başka aktivite (tur: kosu|bisiklet|fitness|yuzme|yoga|diger) ve dakikası, yazıldığı saat */
 export type Spor = { adim: number; dk: number; tur: string; tdk: number; s?: string };
-export type MarketMadde = { id: string; ad: string; al: boolean };
+/** 0.9.50 gun: 'YYYY-AA-GG' (o günün listesi), kat: et | sut | sebze | temel | diger, mk: miktar. Üçü de isteğe bağlı; eski maddelerde yok. */
+export type MarketKat = 'et' | 'sut' | 'sebze' | 'temel' | 'diger';
+export type MarketMadde = { id: string; ad: string; al: boolean; gun?: string; kat?: MarketKat; mk?: string };
+/** 0.9.50 Beslenme notları: masaüstünde düzenlenir, telefonda yalnız görünür */
+export type Beslenme = { not: string; dikkat: string[]; por: Record<string, string>; su: number };
 export type Oneri = { id: string; ad: string; fiyat: string; alt: string; otto: string; karar: 'bekliyor' | 'onay' | 'ertele' | 'red'; ts: number };
 export type EvIsi = { id: string; ad: string; kim: string; bitti: boolean };
 export type Kisi = 'cagla' | 'kubra';

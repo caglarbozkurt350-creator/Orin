@@ -14,6 +14,7 @@ import { EtkinlikFormu } from '@/bilesen/AileOrtak';
 import { AltPencere, Bos, FinansFormu } from '@/bilesen/formlar';
 import { Dugme, Hap, Ikon, KartK, s } from '@/bilesen/ortak';
 import { bugunIlac, IlacSatiri, SekerSatiri, SporKarti } from '@/bilesen/Saglik';
+import { KiloBant } from '@/bilesen/Kilo';
 import { useBugun } from '@/lib/bugun';
 import type { Etkinlik, Kisi, MarketKat, MarketMadde, Oneri, Ozet } from '@/lib/depo';
 import { olayEkle, uid } from '@/lib/depo';
@@ -106,6 +107,7 @@ function Saglik({ o }: { o: Ozet }) {
       {L.length ? L.map((i, n) => <IlacSatiri key={i.id} o={o} i={i} no={n + 1} />) : <Bos yazi={(o.aile?.ilac || []).length ? 'Bugün için ilaç yok.' : 'İlaç planı boş. Bana Özel › Sağlık’tan ilaç ekleyebilirsin.'} ikon="ilac" />}
       <SekerSatiri o={o} />
       <SporKarti key={'sp' + o.ts} o={o} />
+      <KiloBant o={o} />
       <Dugme yazi="İlaç planını düzenle" ikon="ilac" tur="ikinci" onPress={() => sekmeGit(3)} />
     </>
   );

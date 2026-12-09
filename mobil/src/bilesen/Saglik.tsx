@@ -166,6 +166,8 @@ export function SporKarti({ o }: { o: Ozet }) {
         <Ikon ad="adim" boy={18} renk={SPOR_RENK} kalin={2} />
         <Text style={{ flex: 1, color: R.yazi, fontSize: 14, fontWeight: '700' }}>Bugün · spor</Text>
         {oz.seri > 1 && <Text style={{ color: SPOR_RENK, fontSize: 12, fontWeight: '700' }}>{oz.seri} gün üst üste</Text>}
+        {/* 0.9.51: bant yapıldıysa yalnız rozet; bant adımı buraya eklenmez */}
+        {!!o.aile?.bant?.[k + '|' + ben]?.ok && <Text style={{ color: R.yesil, fontSize: 12, fontWeight: '700' }}>Bant ✓</Text>}
         {!duz && <Pressable onPress={ac} accessibilityRole="button" accessibilityLabel="Bugünkü sporu düzelt" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600' }}>Düzelt</Text></Pressable>}
       </View>
 

@@ -28,7 +28,16 @@ export type Aile = {
   altin?: Altin; fuzulev?: FuzulEv;
   /** 0.9.44 Birikim kartları (masaüstü orv-birikim.js BRK.tel): Çağlar'a aktif kartlar, eşe yalnız ortak kartlar */
   birikim?: BirikimKart[];
+  /** 0.9.51 Kilo ve Bant (masaüstü orv-kilo.js KB.tel): "YYYY-AA-GG|kim" anahtarlı. Eşin kilosu yalnız paylaşıyorsa gelir; eşin bandından yalnız ok gelir. */
+  kilo?: Record<string, { kg: number }>; kiloHedef?: Partial<Record<Kisi, KiloHedef>>;
+  bant?: Record<string, Bant>; bantHedef?: Partial<Record<Kisi, BantHedef>>;
 };
+/** 0.9.51 Kilo hedefi: hedef kg (yoksa null), paylas 1 = eşim kilomu görsün (varsayılan 0) */
+export type KiloHedef = { hedef: number | null; paylas: 0 | 1 };
+/** 0.9.51 Günlük yürüyüş bandı: dk, km, adım; ok 1 = yapıldı */
+export type Bant = { dk: number; km: number; adim: number; ok: 0 | 1 };
+/** 0.9.51 Bant günlük hedefi: 0 = o ölçü hedef değil */
+export type BantHedef = { dk: number; km: number; adim: number };
 /** Birikim kartı: bak = hareketlerin toplamı; aylik/ay hedef tarih varsa; bitis 'YYYY-MM' (son 3 ayın ortalamasıyla) ya da ''.
  * h: [id, tarih, tutar (+ ekleme, − çekme), kaynak 'pc' | 'tel' | 'es'] (en yeni 20) */
 export type BirikimKart = { id: string; ad: string; simge: string; renk: string; hedef: number; tarih: string; ortak: 0 | 1; bak: number; kalan: number; yuzde: number | null;

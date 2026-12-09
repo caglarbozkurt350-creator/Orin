@@ -5,6 +5,7 @@ import { Animated, BackHandler, Easing, Pressable, ScrollView, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Acilis } from '@/bilesen/Acilis';
 import { AltMenu } from '@/bilesen/AltMenu';
+import { MASAUSTU_MENU_H, MasaustuMenu } from '@/bilesen/MasaustuMenu';
 import { Ikon, Logo, SiviZemin } from '@/bilesen/ortak';
 import { Ailem } from '@/ekran/Ailem';
 import { Anasayfa } from '@/ekran/Anasayfa';
@@ -83,12 +84,12 @@ export default function Kabuk() {
           <View pointerEvents="none" style={{ position: 'absolute', right: -160, bottom: -140, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(70,90,115,0.14)' }} />
         </>}
         <Animated.View style={[{ flex: 1 }, stil]}>
-          <ScrollView key={sekme} ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : 130 + ins.bottom }}>
+          <ScrollView key={sekme} ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : (g.cubuk === 'masaustu' ? MASAUSTU_MENU_H + 30 : 130) + ins.bottom }}>
             {SEKMELER[sekme]}
           </ScrollView>
         </Animated.View>
         <Ust cevrim={cevrim} />
-        <AltMenu sekme={sekme} git={(i) => sekmeGit(i)} bildirim={okunmamis > 0} stil={g.cubuk} />
+        {g.cubuk === 'masaustu' ? <MasaustuMenu bildirim={okunmamis} /> : <AltMenu sekme={sekme} git={(i) => sekmeGit(i)} bildirim={okunmamis > 0} stil={g.cubuk} />}
       </View>
       {splash && <Acilis bitti={() => { ACILDI = true; setSplash(false); }} />}
     </View>

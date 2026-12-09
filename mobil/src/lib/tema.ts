@@ -27,7 +27,7 @@ export const SIVI: Partial<Record<TemaAnahtari, [string, string, string, string]
 export const GECISLER = { akiskan: 'Akışkan', kaydir: 'Kaydır', yakinlas: 'Yakınlaş', sol: 'Solma', yok: 'Kapalı' } as const;
 export type GecisAnahtari = keyof typeof GECISLER;
 /** Alt çubuk stilleri (tasarım: Android › Alt çubuk seçenekleri). Ayarlar’dan seçilir. */
-export const CUBUKLAR = { centik: ['Çentik', 'Seçili simge kabarcıkta'], kemer: ['Kemer', 'Işıklı çizgi kemer olur'], spot: ['Spot', 'Seçiliye üstten ışık'], hap: ['Hap', 'Arkada kayan renkli hap'] } as const;
+export const CUBUKLAR = { masaustu: ['Masaüstü', 'Masaüstü menüsünün aynısı, alt sekmeler üstte'], centik: ['Çentik', 'Seçili simge kabarcıkta'], kemer: ['Kemer', 'Işıklı çizgi kemer olur'], spot: ['Spot', 'Seçiliye üstten ışık'], hap: ['Hap', 'Arkada kayan renkli hap'] } as const;
 export type CubukAnahtari = keyof typeof CUBUKLAR;
 
 /** Renkler. `ana` / `ana2` / `bilgi` tema rengine göre değişir (uygulaTema), gerisi sabittir. */
@@ -107,15 +107,16 @@ export function saydam(hex: string, a: number) {
 }
 
 type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa };
+/** menu49 (0.9.49): kayıtlı ayarda yoksa alt çubuk bir kez Masaüstü'ne geçer; sonra kullanıcının seçimi korunur */
 /** Açılış sayfası (0.9.48): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
 export type AcilisSayfa = 'ana' | 'son';
 export const ACILIS_SAYFA: Record<AcilisSayfa, string> = { ana: 'Anasayfa', son: 'Son açılan' };
 const ANAHTAR = 'orvane-gorunum-v1';
 function yukle(): Gorunum {
-  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'centik', acikCam: false, acilisSayfa: 'ana' }; // açık sıvı cam masaüstü gibi varsayılan kapalı
+  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana' }; // açık sıvı cam masaüstü gibi varsayılan kapalı
   try {
     const s = Storage.getItemSync(ANAHTAR);
-    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
+    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
   } catch {}
   return v;
 }
@@ -143,7 +144,7 @@ export function uygulaTema(k: TemaAnahtari) {
 uygulaTema(G.tema);
 function degistir(y: Partial<Gorunum>) {
   G = { ...G, ...y }; uygulaTema(G.tema);
-  try { Storage.setItemSync(ANAHTAR, JSON.stringify(G)); } catch {}
+  try { Storage.setItemSync(ANAHTAR, JSON.stringify({ ...G, menu49: true })); } catch {}
   dinleyenler.forEach((f) => f());
 }
 export const temaSec = (k: TemaAnahtari) => degistir({ tema: k });

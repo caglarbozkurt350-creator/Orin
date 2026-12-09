@@ -57,7 +57,9 @@ export const ES_TUR = ['es_harcama', 'es_gelir', 'es_cep_iste', 'es_ilac_kaydet'
   // 0.9.29: eşin kendi cep harçlığını düzenlemesi (Supabase: supabase/0929-cep.sql)
   'es_cep_tutar', 'es_cep_duzelt', 'es_cep_sil', 'es_cep_geri', 'es_cep_bakiye', 'es_cep_aktar',
   // 0.9.44: ortak birikim kartına para ekleme (Supabase: supabase/0944-birikim.sql)
-  'birikim_ekle'];
+  'birikim_ekle',
+  // 0.9.51: kilo ve yürüyüş bandı (Supabase: supabase/0951-kilo-bant.sql)
+  'kilo_yaz', 'kilo_sil', 'kilo_hedef', 'bant_hedef', 'bant_yaz'];
 /** Eşin özetini (orvane_aile.veri) ekranların kullandığı Özet biçimine çevirir: iş kaydı yok, izin günleri takvimden */
 function esOzeti(v: any, ts: string): Ozet {
   const gun: Ozet['gun'] = {}; const iz = v?.aile?.ortak?.izin || {};

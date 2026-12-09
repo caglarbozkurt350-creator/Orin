@@ -13,6 +13,20 @@ function sporUygula(o: Ozet, v: any) {
   if (!y.tur) y.tdk = 0; if (/^\d{2}:\d{2}$/.test(v.s || '')) y.s = v.s;
   const k = v.k + '|' + v.kim; if (!y.adim && !y.dk && !y.tdk) delete sp[k]; else sp[k] = y;
 }
+/** 0.9.51 Masaüstündeki KB.olay ile aynı kurallar (kilo_yaz, kilo_sil, kilo_hedef, bant_hedef, bant_yaz). Telefonda kim olayın içindedir. */
+const kbSinir = (x: any, en: number, ond?: boolean) => { let v = parseFloat(String(x ?? '').replace(',', '.')); if (!isFinite(v) || v < 0) v = 0; v = Math.min(en, v); return ond ? Math.round(v * 100) / 100 : Math.round(v); };
+function kiloBantUygula(o: Ozet, e: Olay) {
+  const v = e.veri || {}, kim = v.kim; if (kim !== 'cagla' && kim !== 'kubra') return;
+  const a = (o.aile = o.aile || bosAile()), gun = /^\d{4}-\d{2}-\d{2}$/.test(v.k || '') && v.k <= bugunAnahtari();
+  if (e.tur === 'kilo_yaz') { const kg = parseFloat(String(v.kg ?? '').replace(',', '.')); if (!gun || !(kg >= 30 && kg <= 300)) return; a.kilo = { ...(a.kilo || {}), [v.k + '|' + kim]: { kg: Math.round(kg * 100) / 100 } }; }
+  else if (e.tur === 'kilo_sil') { if (!a.kilo) return; const y = { ...a.kilo }; delete y[v.k + '|' + kim]; a.kilo = y; }
+  else if (e.tur === 'kilo_hedef') { const h = v.hedef == null || v.hedef === 0 ? null : parseFloat(String(v.hedef).replace(',', '.')); if (h != null && !(h >= 30 && h <= 300)) return; a.kiloHedef = { ...(a.kiloHedef || {}), [kim]: { hedef: h == null ? null : Math.round(h * 100) / 100, paylas: v.paylas ? 1 : 0 } }; }
+  else if (e.tur === 'bant_hedef') a.bantHedef = { ...(a.bantHedef || {}), [kim]: { dk: kbSinir(v.dk, 600), km: kbSinir(v.km, 100, true), adim: kbSinir(v.adim, 100000) } };
+  else if (e.tur === 'bant_yaz') {
+    if (!gun) return; const b = { ...(a.bant || {}) }, y = { dk: kbSinir(v.dk, 600), km: kbSinir(v.km, 100, true), adim: kbSinir(v.adim, 100000), ok: (v.ok ? 1 : 0) as 0 | 1 };
+    if (!y.dk && !y.km && !y.adim && !y.ok) delete b[v.k + '|' + kim]; else b[v.k + '|' + kim] = y; a.bant = b;
+  }
+}
 export function bosAile(): Aile { return { fin: { bu: bosAy(''), once: bosAy(''), islem: [] }, ilac: [], al: {}, seker: {}, tcmb: null }; }
 export function bosOzet(): Ozet {
   return { v: 1, ts: 0, olaySira: 0, gun: {}, proj: [], ayar: { w1: 525, w2: 435 } };
@@ -47,6 +61,8 @@ export function uygula(o: Ozet, e: Olay) {
     cepUygula(o, e);
   } else if (e.tur === 'spor') {
     sporUygula(o, v);
+  } else if (/^(kilo_yaz|kilo_sil|kilo_hedef|bant_hedef|bant_yaz)$/.test(e.tur)) {
+    kiloBantUygula(o, e);
   } else if (/^(menu_yaz|market_ekle|market_tik|market_temizle|oneri_ekle|oneri_karar|ev_ekle|ev_tik|ev_temizle)$/.test(e.tur)) {
     katUygula(o, e);
   } else if (/^es_ilac_(al|kaydet|sil)$/.test(e.tur) || e.tur === 'ilac_al' || e.tur === 'ilac_kaydet' || e.tur === 'ilac_sil' || e.tur === 'seker' || e.tur === 'es_seker') {

@@ -1,4 +1,4 @@
-// Masaüstü menüsünün telefondaki aynısı (0.9.47): ana sekmeler, sıra, simgeler ve gruplar renderer/js/orvane08-kabuk.js › ORV.KAT
+// Masaüstü menüsünün telefondaki aynısı (0.9.49): ana sekmeler, sıra, simgeler ve gruplar renderer/js/orvane08-kabuk.js › ORV.KAT
 // (+ orv-birikim.js Birikim) ile aynıdır. Her öğenin telefondaki karşılığı `hedef`te; karşılığı olmayan öğe (null) menüde kalır,
 // "masaüstünde" notuyla soluk gösterilir. Telefonda olup masaüstünde olmayan sayfa (Bana Özel) silinmez: `tel: true` ile kendi grubunda durur.
 // Masaüstündeki `ust` alt öğeler (İlaç Planı, Altın Hesabım, FuzulEv) masaüstünde olduğu gibi hapta görünmez; telefonda Ailem'den açılır.

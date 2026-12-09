@@ -118,7 +118,7 @@ ORV.yenile=function(){render()};
 ORV.git0=function(id,ar){id=ORV.ESKI_ID[id]||id;var a=ORV.altBul(id);if(!a)return;ORV._g0=true;ORV.son=id;ORV.sonKonum=null;
  try{if(ORV.sayfalar[id])nav('orv',id,ar||'');else if(typeof a.hedef=='function')a.hedef();else nav(a.hedef[0],a.hedef[1],a.hedef[2]||'')}finally{ORV._g0=false}
  ORV.son=id;ORV.sonKonum=area+'|'+pg+'|'+arg;ORV.sonSayfaKaydet(id);ORV.ustGuncelle();ORV.navGuncelle()};
-// Açılış sayfası (0.9.46): program her açılışta yeni Anasayfa ile başlar; Ayarlar › Görünüm › Açılış sayfası “Son açılan” ise son gidilen sayfa açılır.
+// Açılış sayfası (0.9.48): program her açılışta yeni Anasayfa ile başlar; Ayarlar › Görünüm › Açılış sayfası “Son açılan” ise son gidilen sayfa açılır.
 // Son sayfa yalnız bu bilgisayarda (localStorage) tutulur; durum.json'a yazılmaz.
 ORV.ACILIS_SAYFA=[['anasayfa','Anasayfa'],['son','Son açılan']];
 ORV.sonSayfaKaydet=function(id){try{if(id)localStorage.setItem('orvSonSayfa',id)}catch(e){}};

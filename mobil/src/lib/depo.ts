@@ -110,7 +110,8 @@ export type Ozet = {
   /** 'es': eşin telefonu (masaüstünün orvane_aile özeti; iş verisi yok, Çağlar'ın verileri salt okunur) */
   rol?: 'es';
 };
-export type Olay = { id: string; tur: string; veri: any; ts: number; sira?: number; gitti?: boolean };
+/** red: sunucunun reddettiği olay (ör. tür kısıtı); silinmez, telefonda bekler ve her eşitlemede yeniden denenir */
+export type Olay = { id: string; tur: string; veri: any; ts: number; sira?: number; gitti?: boolean; red?: string };
 export type Durum = {
   ozet: Ozet | null;
   olaylar: Olay[];

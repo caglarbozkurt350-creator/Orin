@@ -107,8 +107,8 @@ export function saydam(hex: string, a: number) {
 }
 
 type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa };
-/** menu47 (0.9.47): kayıtlı ayarda yoksa alt çubuk bir kez Masaüstü'ne geçer; sonra kullanıcının seçimi korunur */
-/** Açılış sayfası (0.9.46): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
+/** menu49 (0.9.49): kayıtlı ayarda yoksa alt çubuk bir kez Masaüstü'ne geçer; sonra kullanıcının seçimi korunur */
+/** Açılış sayfası (0.9.48): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
 export type AcilisSayfa = 'ana' | 'son';
 export const ACILIS_SAYFA: Record<AcilisSayfa, string> = { ana: 'Anasayfa', son: 'Son açılan' };
 const ANAHTAR = 'orvane-gorunum-v1';
@@ -116,7 +116,7 @@ function yukle(): Gorunum {
   const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana' }; // açık sıvı cam masaüstü gibi varsayılan kapalı
   try {
     const s = Storage.getItemSync(ANAHTAR);
-    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu47) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
+    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
   } catch {}
   return v;
 }
@@ -144,7 +144,7 @@ export function uygulaTema(k: TemaAnahtari) {
 uygulaTema(G.tema);
 function degistir(y: Partial<Gorunum>) {
   G = { ...G, ...y }; uygulaTema(G.tema);
-  try { Storage.setItemSync(ANAHTAR, JSON.stringify({ ...G, menu47: true })); } catch {}
+  try { Storage.setItemSync(ANAHTAR, JSON.stringify({ ...G, menu49: true })); } catch {}
   dinleyenler.forEach((f) => f());
 }
 export const temaSec = (k: TemaAnahtari) => degistir({ tema: k });

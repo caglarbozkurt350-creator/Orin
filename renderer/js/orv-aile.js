@@ -102,13 +102,22 @@ var _oaiBu=bulutUygula;bulutUygula=function(e){
  var r=_oaiBu(e);if(e.tur=='finans_kayit'&&e.veri&&e.veri.hk=='c'){var k=(fnS().kayit||[]).filter(function(x){return x.id==e.id})[0];if(k&&k.tur=='gider'&&!k.bakDus){k.hk='c';if(OA.bakIsle&&OA.bakIsle('cagla',-(+k.tutar||0)).length)k.bakDus=1;save()}}return r};
 
 // ---------- Eşitleme: eşin özeti + eşin olayları ----------
+// 0.9.46: aynı anda iki tur çalışmaz (10 sn'lik bulutTick, telefonaGonder ve e-posta kaydı üst üste binebiliyordu: iki tur aynı
+// imleçten çekip aynı olayı iki kez uygulayabilirdi). Çalışırken gelen istek düşmez, tur bitince bir kez daha çekilir.
+// 500'lük sayfa dolu geldiyse kalan olaylar 10 sn beklemeden hemen çekilir. Uygulanamayan olay sessiz kalmaz: Ayarlar › Telefon'da görünür.
+OAI._mesgul=0;OAI._tekrar=0;
 OAI.tick=function(){var A=OAI.ayar();if(!A.eposta||!API||!API.bulut||!API.bulut.aileYayin||(INFO&&INFO.smoke))return Promise.resolve();
- var gelen=0;
- return call(API.bulut.ailePull(A.sira||0)).then(function(rows){(rows||[]).forEach(function(r){try{if(OAI.uygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)},'es'))gelen++}catch(e){if(window.console)console.warn('[aile] olay',r.tur,e)}A.sira=Math.max(A.sira||0,+r.sira||0)});
+ if(OAI._mesgul){OAI._tekrar=1;return OAI._mesgul}
+ var p=OAI._tick1(A).then(function(dolu){OAI._mesgul=0;if(dolu||OAI._tekrar){OAI._tekrar=0;return OAI.tick()}},function(){OAI._mesgul=0});
+ OAI._mesgul=p;return p};
+OAI._tick1=function(A){
+ var gelen=0,bozuk=[],dolu=false;
+ return call(API.bulut.ailePull(A.sira||0)).then(function(rows){dolu=(rows||[]).length>=500;(rows||[]).forEach(function(r){try{if(OAI.uygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)},'es'))gelen++}catch(e){bozuk.push((r.tur||'?')+' #'+(r.sira||'?')+': '+(e&&e.message||e));if(window.console)console.warn('[aile] olay',r.tur,e)}A.sira=Math.max(A.sira||0,+r.sira||0)});
+  if(bozuk.length)OAI._bozuk='Eşinin telefonundan gelen '+bozuk.length+' işlem uygulanamadı ('+bozuk.join('; ').slice(0,200)+')';
   if(gelen){toast(gelen+' işlem eşinin telefonundan geldi');try{if(typeof ORV!='undefined'&&ORV.yenile)ORV.yenile()}catch(e){}}
   var oz=OAI.esOzet(),k=JSON.stringify(oz)+'|'+A.eposta;if(k==A.yayin)return;
   return call(API.bulut.aileYayin({veri:Object.assign(oz,{ts:Date.now()}),uyeler:[A.eposta]})).then(function(){A.yayin=k})})
- .then(function(){if(A.hata){A.hata='';save()}else if(gelen)save()},function(e){A.hata=String(e&&e.message||e);if(/does not exist|orvane_aile/i.test(A.hata))A.hata='Supabase’de aile tabloları yok: güncel orvane.sql’i SQL Editor’da çalıştır'})};
+ .then(function(){var h=OAI._bozuk||'';OAI._bozuk='';if((A.hata||'')!=h){A.hata=h;save()}else if(gelen)save();return dolu},function(e){A.hata=String(e&&e.message||e);if(/does not exist|orvane_aile/i.test(A.hata))A.hata='Supabase’de aile tabloları yok: güncel orvane.sql’i SQL Editor’da çalıştır';return false})};
 var _oaiTick=bulutTick;bulutTick=function(z){var p=_oaiTick(z);return Promise.resolve(p).then(function(){if(BL.st&&BL.st.eposta&&navigator.onLine)return OAI.tick()})};
 
 // ---------- Ayarlar › Telefon: aile paylaşımı kartı ----------

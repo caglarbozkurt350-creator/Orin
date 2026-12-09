@@ -9,10 +9,10 @@ type Durum = {
   kayitBolum: 'gun' | 'izin';
   aile: { kat: string | null };
   onizle: number;
-  /** Masaüstü menüsünde (0.9.47) son dokunulan öğe; lib/menu.ts › aktifOge */
+  /** Masaüstü menüsünde (0.9.49) son dokunulan öğe; lib/menu.ts › aktifOge */
   oge: string | null;
 };
-// Açılış sayfası (0.9.46): varsayılan her açılışta 0 Anasayfa; Ayarlar'da “Son açılan” seçiliyse son alt menü sekmesi (0-4) açılır.
+// Açılış sayfası (0.9.48): varsayılan her açılışta 0 Anasayfa; Ayarlar'da “Son açılan” seçiliyse son alt menü sekmesi (0-4) açılır.
 const SON_ANAHTAR = 'orvane-son-sekme';
 function acilisSekmesi(): number {
   if (acilisSayfaAl() !== 'son') return 0;

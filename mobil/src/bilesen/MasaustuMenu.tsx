@@ -1,4 +1,4 @@
-// Masaüstü menüsünün telefondaki aynısı (0.9.47 · Ayarlar › Alt çubuk › Masaüstü): altta 5 ana sekmeli cam dock
+// Masaüstü menüsünün telefondaki aynısı (0.9.49 · Ayarlar › Alt çubuk › Masaüstü): altta 5 ana sekmeli cam dock
 // (Anasayfa · Ailem · Finans · İş Günleri · Merkez; degradeli kare simge + ad, İş Günleri'nde takvim yaprağı),
 // hemen üstünde seçili ana sekmenin alt sekmeleri (hap). Simgeler masaüstüyle aynı SVG (menuIkon.ts).
 // Hareket: masaüstünde üzerine gelince/seçiliyken oynayan simge, telefonda seçiliyken oynar ve dokununca bir kez oynar.

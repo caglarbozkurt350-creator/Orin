@@ -40,6 +40,7 @@ Object.assign(ORV.IKON,{
  esitleA:'<g class="ia-spin2"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 20v-4h-4"/></g>',
  yukleA:'<circle cx="12" cy="12" r="9"/><g class="ia-bob"><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/></g>',
  kronoA:'<circle cx="12" cy="13" r="8"/><path class="ia-tick" d="M12 9v4"/><path d="M9 2h6"/>',
+ kilitA:'<rect x="5" y="11" width="14" height="9" rx="2"/><path class="ia-bob" d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  surgu:'<path d="M4 6h16M4 12h16M4 18h16" stroke-opacity=".45"/><circle class="ia-slide" cx="16" cy="6" r="2"/><circle class="ia-slide2" cx="10" cy="12" r="2"/><circle class="ia-slide" cx="18" cy="18" r="2"/>',
  araA:'<g class="ia-scan"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g>'
 });
@@ -72,6 +73,7 @@ ORV.KAT=[
   {id:'esitleme',ad:'Eşitleme',renk:'#5fe0f5',ikon:'esitleA',hedef:['set','baglanti','']},
   {id:'guncellemeler',ad:'Güncellemeler',renk:'#7cf096',ikon:'yukleA',hedef:['set','sorun','']},
   {id:'ayarlar',ad:'Ayarlar',renk:'#d4d4d8',ikon:'surgu',hedef:['set','huk','']},
+  {id:'kasa',ad:'Şifre Kasası',kisa:'Şifre Kasası',renk:'#ffb35b',ikon:'kilitA'}, // 0.9.53: yalnız bu bilgisayar (orv-kasa.js)
   {id:'zamanlanmis',ad:'Zamanlanmış işler',renk:'#9fdcff',ikon:'kronoA'}]}
 ];
 var KEYS=ORV.KAT.map(function(k){return k.id});

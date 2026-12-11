@@ -27,3 +27,4 @@ Son güncelleme: 2026-11-27 · Sürüm 0.9.11
 - [aile-profili](kararlar/aile-profili.md) — eşin telefonu, görünürlük
 - [telefon](kararlar/telefon.md) — telefon sekmeleri, PDF, bildirim
 - [is-gunleri-izin](kararlar/is-gunleri-izin.md) — izin kuralları
+- [sifre-kasasi](kararlar/sifre-kasasi.md) — şifre kasası (yalnız bu bilgisayar, kasa.orvk, CSV içe/dışa aktarma)

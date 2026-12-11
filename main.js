@@ -1,5 +1,5 @@
 // Orvane · ana süreç
-const { app, BrowserWindow, ipcMain, shell, dialog, Menu, powerMonitor, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Menu, powerMonitor, screen, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -79,6 +79,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  if (KASA) KASA.pencereBagla(win); // 0.9.53: pencere küçülünce şifre kasası kilitlenir (ayar açıksa)
   if (SMOKE) smoke(win);
   if (SEED) win.webContents.on('did-finish-load', () => setTimeout(() => win.close(), 2500));
   return win;
@@ -112,6 +113,7 @@ function smoke(win) {
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
+      (await kasaTests()).forEach(x => t.push(x));
       t.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); });
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
     } catch (e) { errors.push('smoke ' + e.message); fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors }, null, 1)); }
@@ -172,6 +174,12 @@ function mainTests() {
     const y = yedekAl('guncelleme-oncesi-9.9.9');
     t('Güncelleme öncesi yedek alınır', y.ok && /Yedekler/.test(y.file) && /durum-guncelleme-oncesi-9\.9\.9-/.test(path.basename(y.file)) && fs.existsSync(y.file), JSON.stringify(y));
     t('Yedek içeriği veriyle aynı', y.ok && fs.readFileSync(y.file, 'utf8') === fs.readFileSync(path.join(cus, 'durum.json'), 'utf8'));
+    fs.writeFileSync(path.join(cus, 'kasa.orvk'), JSON.stringify({ orvk: 1, deneme: 'test-yalnız-bayt-karşılaştırma' }));
+    const yk = yedekAl('guncelleme-oncesi-9.9.11'), kd = fs.readdirSync(path.join(cus, 'Yedekler')).filter(f => /^kasa-guncelleme-oncesi-9\.9\.11-.*\.orvk$/.test(f));
+    t('Kasa: güncelleme yedeğinde kasa.orvk aynen (şifreli) kopyalanır', yk.ok && kd.length === 1 && fs.readFileSync(path.join(cus, 'Yedekler', kd[0]), 'utf8') === fs.readFileSync(path.join(cus, 'kasa.orvk'), 'utf8'), kd.join(','));
+    const kb = ipcHandlers['data:backup'](), kg = fs.readdirSync(path.join(cus, 'Yedekler')).filter(f => /^kasa-\d{4}-\d{2}-\d{2}\.orvk$/.test(f));
+    t('Kasa: haftalık yedekte kasa-YYYY-AA-GG.orvk alınır', kb.ok && kg.length === 1, kg.join(','));
+    fs.unlinkSync(path.join(cus, 'kasa.orvk'));
     for (let i = 0; i < 12; i++) { const f = path.join(cus, 'Yedekler', 'durum-guncelleme-oncesi-eski-' + i + '.json'); fs.writeFileSync(f, '{}'); fs.utimesSync(f, new Date(2020, 0, 1 + i), new Date(2020, 0, 1 + i)); }
     yedekAl('guncelleme-oncesi-9.9.10');
     const kalan = fs.readdirSync(path.join(cus, 'Yedekler')).filter(f => /^durum-guncelleme-oncesi-/.test(f));
@@ -304,6 +312,34 @@ async function pbTests() {
 // ---- IPC ----
 const ipcHandlers = {}; { const h = ipcMain.handle.bind(ipcMain); ipcMain.handle = (ch, fn) => { ipcHandlers[ch] = fn; return h(ch, fn); }; }
 const wrap = fn => async (e, a) => { try { return { ok: true, v: await fn(a, e) }; } catch (err) { return { ok: false, err: err.message }; } };
+// ---- 0.9.53 · Şifre kasası (kasa.js): yalnız bu bilgisayar; buluta/eşe/telefona/yapay zekâya gitmez ----
+const KASA_DOSYA = () => { const d = dataDir(); return d ? path.join(d, 'kasa.orvk') : null; };
+function kasaYedekAl(etiket, ts) {
+  try {
+    const f = KASA_DOSYA(); if (!f) return { ok: false, err: BLOCK_MSG() }; if (!fs.existsSync(f)) return { ok: false, yok: true };
+    const dir = path.join(path.dirname(f), 'Yedekler'); fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'kasa-' + String(etiket).replace(/[^\w.-]/g, '-') + '-' + (ts || require('./kasa').damga()) + '.orvk');
+    fs.copyFileSync(f, file);
+    fs.readdirSync(dir).filter(x => /^kasa-(guncelleme-oncesi|geri-donus-oncesi|dokum-oncesi|elle)-.*\.orvk$/.test(x)).map(x => ({ x, t: fs.statSync(path.join(dir, x)).mtimeMs })).sort((a, b) => b.t - a.t).slice(15).forEach(o => fs.unlinkSync(path.join(dir, o.x)));
+    return { ok: true, file };
+  } catch (e) { return { ok: false, err: 'Kasa yedeği alınamadı' }; }
+}
+function kasaTasi(eskiDir, yeniDir) {
+  try {
+    const src = path.join(eskiDir, 'kasa.orvk'), dst = path.join(yeniDir, 'kasa.orvk'); if (!fs.existsSync(src) || path.resolve(src) === path.resolve(dst)) return;
+    if (fs.existsSync(dst)) { const yd = path.join(yeniDir, 'Yedekler'); fs.mkdirSync(yd, { recursive: true }); fs.copyFileSync(dst, path.join(yd, 'kasa-tasima-oncesi-' + require('./kasa').damga() + '.orvk')); }
+    fs.copyFileSync(src, dst); fs.renameSync(src, src.replace(/\.orvk$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.orvk'));
+  } catch (e) {}
+}
+let KASA = null;
+try { KASA = require('./kasa').ipcBagla({ ipcMain, BrowserWindow, dialog, clipboard, shell, powerMonitor, dosya: KASA_DOSYA, yedekDizin: () => path.join(dataDir() || DATA(), 'Yedekler'), yedekAl: et => kasaYedekAl(et) }); } catch (e) { KASA = null; }
+app.on('before-quit', () => { try { if (KASA) KASA.kilitle(); } catch (e) {} });
+// Yalnız smoke: kasa testleri geçici klasörde (os.tmpdir) çalışır; sonunda klasör silinir. Paketli kurulumda test dosyası yoktur.
+async function kasaTests() {
+  if (app.isPackaged) return [];
+  try { return await require('./tools/kasa-test.js')(); } catch (e) { return [{ n: 'Kasa testleri yüklenemedi', ok: false, m: e && e.code || 'hata' }]; }
+}
+
 // 0.8.3: Bordro ilk içe aktarma — yalnız Belgeler\Orin\Bordro-gecici\bordro.json okunur (smoke'ta okunmaz)
 // 0.9.7: Belgeler\Orin\İçe Aktar\*.json — bakiye, cep harçlığı ayarı ve banka/harcama kayıtları bir kez işlenir, sonra İşlendi'ye taşınır
 const ICE = () => path.join(app.getPath('documents'), 'Orin', 'İçe Aktar');
@@ -360,6 +396,7 @@ ipcMain.handle('data:dismiss', () => { DWARN = null; return true; });
 ipcMain.handle('data:info', () => dataInfo());
 ipcMain.handle('data:move', (e, { dir, mode }) => {
   try {
+    if (KASA) KASA.kilitle();
     if (!dir) throw new Error('Klasör seçilmedi');
     fs.mkdirSync(dir, { recursive: true });
     fs.accessSync(dir, fs.constants.W_OK);
@@ -369,6 +406,7 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
     if (mode !== 'use' && src && fs.existsSync(src)) {
       fs.copyFileSync(src, dst);
       fs.renameSync(src, src.replace(/\.json$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.json'));
+      kasaTasi(path.dirname(src), dir); // 0.9.53: şifre kasası da taşınır; hedefte kasa varsa önce yedeklenir
     }
     if (path.resolve(dir) === path.resolve(DATA())) { try { fs.unlinkSync(LOC()); } catch (er) {} KONUM_OK = null; konumYedekYaz(null); } else { fs.writeFileSync(LOC(), JSON.stringify({ dir })); KONUM_OK = dir; }
     DWARN = null;
@@ -433,6 +471,8 @@ ipcMain.handle('data:backup', () => {
     const d = new Date(), name = 'durum-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
     fs.copyFileSync(src, path.join(dir, name));
     fs.readdirSync(dir).filter(f => /^durum-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse().slice(8).forEach(f => fs.unlinkSync(path.join(dir, f)));
+    const kf = path.join(path.dirname(src), 'kasa.orvk'); // 0.9.53: şifre kasası şifreli hâliyle (kasa-YYYY-AA-GG.orvk, son 8)
+    if (fs.existsSync(kf)) { fs.copyFileSync(kf, path.join(dir, name.replace(/^durum-/, 'kasa-').replace(/\.json$/, '.orvk'))); fs.readdirSync(dir).filter(f => /^kasa-\d{4}-\d{2}-\d{2}\.orvk$/.test(f)).sort().reverse().slice(8).forEach(f => fs.unlinkSync(path.join(dir, f))); }
     return { ok: true, file: path.join(dir, name), dir };
   } catch (e) { return { ok: false, err: e.message }; }
 });
@@ -469,6 +509,7 @@ function yedekAl(etiket) {
     const d = new Date(), p2 = n => String(n).padStart(2, '0'), ts = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + '-' + p2(d.getMinutes()) + '-' + p2(d.getSeconds());
     const file = path.join(dir, 'durum-' + String(etiket).replace(/[^\w.-]/g, '-') + '-' + ts + '.json');
     fs.copyFileSync(src, file);
+    kasaYedekAl(etiket, ts); // 0.9.53: şifre kasası da (şifreli hâliyle) aynı anda yedeklenir
     fs.readdirSync(dir).filter(f => /^durum-(guncelleme-oncesi|geri-donus-oncesi)-.*\.json$/.test(f)).map(f => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t).slice(10).forEach(x => fs.unlinkSync(path.join(dir, x.f)));
     return { ok: true, file };
   } catch (e) { return { ok: false, err: e.message }; }

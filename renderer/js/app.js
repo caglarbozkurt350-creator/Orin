@@ -60,7 +60,7 @@ function dot(t){var c={tam:BLU,hata:RED,girdi:RED,yillik:GRN,refakat:GRN,rapor4:
 function kidem(){var h=hireD(),t=pk(TODAY),m=(t.getFullYear()-h.getFullYear())*12+t.getMonth()-h.getMonth()-(t.getDate()<h.getDate()?1:0);return{m:m,t:Math.floor(m/12)+' yıl '+(m%12)+' ay',ok:m>=12}}
 function anniv(){var h=hireD();return (h.getDate()<10?'0':'')+h.getDate()+'.'+(h.getMonth()+1<10?'0':'')+(h.getMonth()+1)+'.'+(h.getFullYear()+1)}
 function izy(){var h=hireD();return h.getDate()+' '+AY[h.getMonth()]}
-function kal(){return S.hak+S.dev-S.kul}
+function kal(){var b=S.hak+S.dev-S.kul;return window.IZC?b-IZC.sonraDusum().toplam:b} // 0.9.52: hak sonrası yıllık izin kayıtları + Cumartesi bağlama
 function best(b){var bm=0,bo=-1,n=IT.length;for(var m=0;m<(1<<n);m++){var c=0,o=0;for(var i=0;i<n;i++)if(m>>i&1){c+=IT[i].c;o+=IT[i].o}if(c<=b+1e-9&&(o>bo||(o==bo&&c<ptot(bm).c))){bo=o;bm=m}}return bm}
 function ptot(m){var c=0,o=0;IT.forEach(function(x,i){if(m>>i&1){c+=x.c;o+=x.o}});return{c:c,o:o}}
 function pick(m){return IT.filter(function(x,i){return m>>i&1}).sort(function(a,b){return a.t-b.t})}

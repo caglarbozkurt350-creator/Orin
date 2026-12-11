@@ -142,3 +142,17 @@ html.orv-acik .ks-tehlikek{border-color:rgba(168,50,42,.4);color:#14161c}
 html.orv-acik .ks-tog{background:rgba(20,22,28,.22)}html.orv-acik .ks-tog::after{background:#fff}
 html.orv-acik .ks-csv{background:rgba(20,22,28,.03)}html.orv-acik .ks-set,html.orv-acik .ks-gsat{border-color:rgba(20,22,28,.08)}
 html.orv-acik .ks-bos{border-color:rgba(20,22,28,.16)}
+/* 0.9.54 · kurtarma anahtarı, parolamı unuttum, cihaz bağı, güvenli silme */
+.ks-genis{width:min(620px,100%)}
+.ks-link{background:none;border:0;color:#ffb35b;font-size:14px;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:3px;align-self:center}
+.ks-mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.ks-yazdir{border:1px dashed rgba(255,179,91,.55);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.ks-yazdir-bas,.ks-yazdir-alt{font-size:12px;color:#a9a9b0}
+.ks-kurtarma{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ks-kurtarma code{font:600 20px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-align:center;padding:10px 6px;border-radius:10px;background:rgba(255,255,255,.06);color:#f2f2f3}
+.ks-nowrap{flex-wrap:nowrap;white-space:nowrap}
+.ks-bant{align-items:center;margin:0 0 14px}.ks-bant>div{flex:1}
+div.ks-sari{border:1px solid rgba(245,165,36,.4);border-radius:14px;padding:12px 14px;gap:4px}
+html.orv-acik .ks-link{color:#a8381c}html.orv-acik .ks-kurtarma code{background:rgba(20,22,28,.06);color:#14161c}html.orv-acik .ks-yazdir-bas,html.orv-acik .ks-yazdir-alt{color:#4a4d57}
+@media print{body *{visibility:hidden!important}.ks-yazdir,.ks-yazdir *{visibility:visible!important;color:#000!important;background:#fff!important}.ks-yazdir{position:fixed;left:0;top:0;width:100%;border-color:#000}}
+.ks-set .ks-nowrap{flex-wrap:nowrap;flex-shrink:0}.ks-set>.ks-chip{flex:0 0 auto}

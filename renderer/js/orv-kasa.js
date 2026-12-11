@@ -2,7 +2,7 @@
 // Orvane 0.9.54 · Merkez › Şifre Kasası. Tasarım: Claude Design "Orvane şifre kasası — tasarım" (ana sekme onayı 2026-12-11).
 //  Yalnız bu bilgisayar: veri main süreçteki kasa.js'te, ayrı şifreli dosyada (Veriler\kasa.orvk). Bu dosya durum verisine (S) yazmaz.
 //  Arayüz kasanın tamamını hiç almaz: liste yalnız başlık bilgisi; parola yalnız "Göster" (süreli) ya da "Kopyala" (pano 30 sn) ile tek kayıt için gelir.
-//  Ekranlar: kurulum · kilit · liste · detay/düzenle · parola üretici · ayarlar · CSV içe aktarma (+ çakışma) · CSV dışa aktarma (Google biçimi).
+//  Ekranlar: kurulum · kurtarma anahtarı · kilit · parolamı unuttum · liste · detay/düzenle · parola üretici · ayarlar · CSV içe aktarma (+ çakışma) · CSV dışa aktarma (Google biçimi).
 //  Buluta, eşe, telefona, yapay zekâya gitmez. Tarayıcıda otomatik doldurma yok (kapsam dışı).
 // ========================================================================
 var KS=window.KS||{};
@@ -29,24 +29,25 @@ var ikon={
  uyari:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tamam:'<path d="M5 12l4 4 10-10"/>',yenile:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',anahtar:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'};
 var svg=function(k,b){return '<svg width="'+(b||18)+'" height="'+(b||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ikon[k]+'</svg>'};
 
-var st={ekran:null,durum:null,liste:[],ara:'',kat:'Tümü',filtre:'',form:null,goster:null,uret:null,csv:null,cakisma:{},secilen:{},icSonuc:null,disa:{klasor:null},pano:null,sonEtkin:0,sayfada:false,mesaj:''};
+var st={ekran:null,durum:null,liste:[],ara:'',kat:'Tümü',filtre:'',form:null,goster:null,uret:null,csv:null,cakisma:{},secilen:{},icSonuc:null,disa:{klasor:null},pano:null,kurtarma:null,csvBekleyen:null,disaDurum:null,sonEtkin:0,sayfada:false,mesaj:''};
 KS._st=st;
 var ayar=function(){return st.durum&&st.durum.ayar||{kilitDk:5,panoSn:30,gosterSn:15,kucukKilit:true,ekranKoru:true}};
 function cagir(ad,arg){var a=API();if(!a||!a[ad])return Promise.resolve({hata:'Kasa bu ortamda kullanılamıyor'});st.sonEtkin=Date.now();
  return Promise.resolve(a[ad](arg)).then(function(r){return r||{}},function(){return {hata:'Beklenmeyen hata'}})}
-function hassasTemizle(){if(st.goster&&st.goster.t)clearTimeout(st.goster.t);st.goster=null;if(st.uret)st.uret.sonuc=null;st.form=null;st.csv=null;st.icSonuc=null;st.disa={klasor:null};st.pano=null}
+function hassasTemizle(){if(st.goster&&st.goster.t)clearTimeout(st.goster.t);st.goster=null;if(st.uret)st.uret.sonuc=null;st.form=null;st.csv=null;st.icSonuc=null;st.disa={klasor:null};st.pano=null;if(st.kurtarma){st.kurtarma=null;cagir('koruZorla',false)}st.csvBekleyen=null;st.disaDurum=null}
 
 // ---------- yükleme / gezinme ----------
 function yukle(){st.ekran='yukle';ciz();return cagir('durum').then(function(d){st.durum=d;
  if(d.engel)st.ekran='engel';else if(d.bozuk)st.ekran='bozuk';else if(!d.kurulu)st.ekran='kurulum';else if(!d.acik)st.ekran='kilit';else return listeYukle('liste');ciz()})}
 function listeYukle(ekran){return cagir('liste').then(function(r){if(r&&r.hata){if(/kilitli/.test(r.hata)){st.ekran='kilit';ciz();return}tst(r.hata);return}st.liste=Array.isArray(r)?r:[];if(ekran)st.ekran=ekran;ciz()})}
-KS.git=function(ekran){if(st.goster&&st.goster.t)clearTimeout(st.goster.t);st.goster=null;st.ekran=ekran;ciz();var k=el('ksKok');if(k&&k.scrollIntoView)try{k.scrollTop=0}catch(e){}};
+KS.git=function(ekran){if(st.goster&&st.goster.t)clearTimeout(st.goster.t);st.goster=null;st.ekran=ekran;ciz();
+ if(ekran=='ayarlar')cagir('disaDurum').then(function(r){st.disaDurum=r&&!r.hata&&!r.yok?r:null;if(st.ekran=='ayarlar'&&st.disaDurum)ciz()});var k=el('ksKok');if(k&&k.scrollIntoView)try{k.scrollTop=0}catch(e){}};
 function ciz(){var k=el('ksKok');if(!k)return;k.innerHTML=icerik();var f=k.querySelector('[data-odak]');if(f)try{f.focus()}catch(e){}}
 KS.ciz=ciz;KS.yukle=function(){return yukle()};
 function icerik(){switch(st.ekran){
  case 'engel':return bilgiEkran('Veri klasörü kullanılamıyor','Ayarlar › Veri ve yedek bölümündeki uyarıyı çöz; kasa veri klasöründe durur.');
  case 'bozuk':return bilgiEkran('Kasa dosyası okunamadı',e_(st.durum&&st.durum.hata||'')+'. Dosyaya dokunulmadı. Ayarlardan bir yedeği geri yükleyebilirsin.','<button type="button" class="ks-btn2" onclick="KS.geriYukle()">'+svg('yukle')+'Yedekten geri yükle…</button>');
- case 'kurulum':return kurulumEkran();case 'kilit':return kilitEkran();case 'liste':return listeEkran();case 'detay':return detayEkran();
+ case 'kurulum':return kurulumEkran();case 'kurtarma':return kurtarmaEkran();case 'unuttum':return unuttumEkran();case 'kilit':return kilitEkran();case 'liste':return listeEkran();case 'detay':return detayEkran();
  case 'ayarlar':return ayarEkran();case 'ice':return iceEkran();case 'cakisma':return cakismaEkran();case 'disa':return disaEkran();
  default:return '<div class="ks-orta"><span class="ks-alt">Kasa açılıyor…</span></div>'}}
 function bilgiEkran(b,m,d){return '<div class="ks-orta"><div class="ks-cam ks-kutu"><h1>'+b+'</h1><p class="ks-alt">'+m+'</p>'+(d||'')+'</div></div>'}
@@ -62,17 +63,42 @@ KS.olc=function(inp,hedef){var x=el(hedef);if(x)x.outerHTML=olcer(hedef,deger(in
 function kurulumEkran(){return '<div class="ks-iki">'+
  '<section class="ks-yan"><span class="ks-chip ks-turuncu">İlk kurulum</span><h1 class="ks-buyuk">Şifre kasanı oluştur</h1>'+
  '<p class="ks-alt">Kasa yalnız bu bilgisayarda, ayrı ve şifreli bir dosyada durur. Orvane’nin bütçe verisine, buluta, eşine, telefona ve yapay zekâya hiç gitmez.</p>'+
- '<div class="ks-cam ks-not"><b>Nasıl korunur?</b><br>Ana paroladan '+(st.durum&&st.durum.argon===false?'PBKDF2-SHA256 (600 000 tur)':'Argon2id')+' ile anahtar türetilir; her kayıt AES-256-GCM ile, kendi rastgele IV’siyle şifrelenir. Dosya: <code>Veriler\\kasa.orvk</code></div></section>'+
+ '<div class="ks-cam ks-not"><b>Nasıl korunur?</b><br>Kayıtlar rastgele bir veri anahtarıyla AES-256-GCM ile, her biri kendi rastgele IV’siyle şifrelenir. Bu anahtar ana paroladan '+(st.durum&&st.durum.argon===false?'PBKDF2-SHA256 (600 000 tur)':'Argon2id')+' ile türetilen anahtarla ve ayrıca kurtarma anahtarıyla kilitlenir. Dosya: <code>Veriler\\kasa.orvk</code></div></section>'+
  '<section class="ks-cam ks-form">'+
  '<label class="ks-lbl" for="ksP1">Ana parola</label><input id="ksP1" class="ks-in" type="password" autocomplete="new-password" data-odak placeholder="En az 12 karakter, tercihen 4+ kelimelik bir cümle" oninput="KS.olc(\'ksP1\',\'ksOlc1\');KS.kurDenetle()">'+olcer('ksOlc1','')+
  '<label class="ks-lbl" for="ksP2">Ana parola (tekrar)</label><input id="ksP2" class="ks-in" type="password" autocomplete="new-password" placeholder="Aynısını yaz" oninput="KS.kurDenetle()">'+
- '<div class="ks-kirmizi">'+svg('uyari',24)+'<div><b>Kurtarma yok</b><br>Ana parolayı unutursan kasayı kimse açamaz: Orvane, Claude, destek ya da yedek dosyası da. Parolayı kâğıda yazıp güvenli bir yerde saklamanı öneririz.</div></div>'+
- '<label class="ks-cb"><input type="checkbox" id="ksOnay" onchange="KS.kurDenetle()"> Ana parolamı unutursam kasadaki tüm kayıtların kalıcı olarak kaybolacağını anladım.</label>'+
+ '<div class="ks-kirmizi">'+svg('uyari',24)+'<div><b>Kurtarma anahtarını kaybedersen ve parolayı unutursan kurtarma yok</b><br>Kasayı oluşturunca bir kez bir kurtarma anahtarı gösterilir; onu kâğıda yaz. Parolayı unutursan yalnız o anahtarla açılır. İkisi de yoksa kasayı kimse açamaz: Orvane, Claude, destek ya da yedek dosyası da.</div></div>'+
+ '<label class="ks-cb"><input type="checkbox" id="ksOnay" onchange="KS.kurDenetle()"> Kurtarma anahtarını kaybeder ve ana parolamı unutursam kasadaki tüm kayıtların kalıcı olarak kaybolacağını anladım.</label>'+
  '<div class="ks-sira"><button type="button" class="ks-btn" id="ksKurBtn" disabled onclick="KS.kur()">Kasayı oluştur</button><span class="ks-alt">Onay kutusu işaretlenmeden düğme açılmaz</span></div></section></div>'}
 KS.kurDenetle=function(){var b=el('ksKurBtn'),o=el('ksOnay');if(b)b.disabled=!(o&&o.checked&&deger('ksP1')&&deger('ksP2'))};
 KS.kur=function(){var p1=deger('ksP1'),p2=deger('ksP2');if(p1!==p2){tst('İki parola aynı değil');return}if(p1.length<12){tst('Ana parola en az 12 karakter olmalı');return}
  if(!(el('ksOnay')||{}).checked)return;var b=el('ksKurBtn');if(b){b.disabled=true;b.textContent='Oluşturuluyor…'}
- cagir('kur',p1).then(function(r){if(r.hata){tst(r.hata);KS.kurDenetle();if(b)b.textContent='Kasayı oluştur';return}tst('Kasa oluşturuldu');return cagir('durum').then(function(d){st.durum=d;return listeYukle('liste')})})};
+ cagir('kur',p1).then(function(r){if(r.hata){tst(r.hata);KS.kurDenetle();if(b)b.textContent='Kasayı oluştur';return}st.kurtarma={anahtar:r.kurtarma,kaynak:'kur'};cagir('koruZorla',true);return cagir('durum').then(function(d){st.durum=d;KS.git('kurtarma')})})};
+
+// ---------- Kurtarma anahtarı (bir kez gösterilir) ----------
+function kurtarmaEkran(){var k=st.kurtarma;if(!k)return listeEkran();var g=String(k.anahtar||'').split('-');
+ return '<div class="ks-orta"><div class="ks-cam ks-kutu ks-genis"><span class="ks-chip ks-turuncu">'+(k.kaynak=='kur'?'Kasa oluşturuldu · son adım':'Yeni kurtarma anahtarı')+'</span><h1>Kurtarma anahtarını kâğıda yaz</h1>'+
+ '<p class="ks-alt">Ana parolanı unutursan kasayı yalnız bu anahtar açar. Yalnız şimdi gösterilir; Orvane onu hiçbir yerde saklamaz.'+(k.kaynak=='kur'?'':' Eski kurtarma anahtarı artık geçersiz.')+'</p>'+
+ '<div class="ks-yazdir"><div class="ks-yazdir-bas">Orvane şifre kasası · kurtarma anahtarı</div><div class="ks-kurtarma" aria-label="Kurtarma anahtarı">'+g.map(function(x){return '<code>'+e_(x)+'</code>'}).join('')+'</div><div class="ks-yazdir-alt">Güvenli bir yerde sakla. Fotoğrafını çekme, buluta ya da e-postaya koyma.</div></div>'+
+ '<p class="ks-alt">Ekran görüntüsü koruması bu ekranda açık. Fotoğrafını çekme; buluta, e-postaya ya da telefona yazma.</p>'+
+ '<div class="ks-sira"><button type="button" class="ks-btn2" onclick="window.print()">Yazdır…</button></div>'+
+ '<label class="ks-cb"><input type="checkbox" id="ksKOnay" onchange="var b=document.getElementById(\'ksKBtn\');if(b)b.disabled=!this.checked"> Kurtarma anahtarını kâğıda yazdım (ya da yazdırdım) ve güvenli bir yere koydum.</label>'+
+ '<button type="button" class="ks-btn ks-tam" id="ksKBtn" disabled onclick="KS.kurtarmaTamam()">Devam</button></div></div>'}
+KS.kurtarmaTamam=function(){if(!(el('ksKOnay')||{}).checked)return;st.kurtarma=null;cagir('koruZorla',false);listeYukle('liste')};
+
+// ---------- Parolamı unuttum (kurtarma anahtarıyla) ----------
+function unuttumEkran(){return '<div class="ks-orta"><div class="ks-cam ks-kutu"><h1>Parolamı unuttum</h1><p class="ks-alt">Kurulumda kâğıda yazdığın kurtarma anahtarını gir ve yeni bir ana parola belirle. Kayıtların değişmez.</p>'+
+ '<label class="ks-lbl" for="ksKa">Kurtarma anahtarı</label><input id="ksKa" class="ks-in ks-mono" autocomplete="off" spellcheck="false" data-odak placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX">'+
+ '<label class="ks-lbl" for="ksKy">Yeni ana parola (en az 12)</label><input id="ksKy" class="ks-in" type="password" autocomplete="new-password" oninput="KS.olc(\'ksKy\',\'ksOlcK\')">'+olcer('ksOlcK','')+
+ '<label class="ks-lbl" for="ksKy2">Yeni ana parola (tekrar)</label><input id="ksKy2" class="ks-in" type="password" autocomplete="new-password">'+
+ (st.durum&&st.durum.cihaz?'<div class="ks-sari ks-dikey"><b>Cihaz bağı açık</b><span class="ks-alt">Başka bir bilgisayarda ya da Windows hesabında açarsan cihaz bağı kapanır; sonra Ayarlar’dan yeniden açabilirsin.</span></div>':'')+
+ '<span class="ks-alt" id="ksKm">'+e_(st.mesaj||'')+'</span>'+
+ '<div class="ks-sira"><button type="button" class="ks-btn2" onclick="KS.unuttum(false)">Geri</button><button type="button" class="ks-btn" id="ksKAcBtn" onclick="KS.kurtarmaAc()">Kasayı aç ve parolayı değiştir</button></div></div></div>'}
+KS.unuttum=function(v){st.mesaj='';KS.git(v===false?'kilit':'unuttum')};
+KS.kurtarmaAc=function(){var a=deger('ksKa'),y=deger('ksKy'),y2=deger('ksKy2');if(y!==y2){tst('Yeni parolalar aynı değil');return}if(y.length<12){tst('Yeni ana parola en az 12 karakter olmalı');return}
+ var b=el('ksKAcBtn');if(b){b.disabled=true;b.textContent='Açılıyor…'}
+ cagir('kurtarmaAc',{anahtar:a,yeni:y}).then(function(r){['ksKa','ksKy','ksKy2'].forEach(function(i){var x=el(i);if(x)x.value=''});
+  if(r.hata){st.mesaj=r.hata;ciz();return}st.mesaj='';tst(r.uyari||'Kasa açıldı; yeni ana parola kaydedildi');return cagir('durum').then(function(d){st.durum=d;return listeYukle('liste')})})};
 
 // ---------- 1 · Kilit ----------
 function kilitEkran(){var b=st.durum&&st.durum.bekleSn||0;return '<div class="ks-orta"><div class="ks-baslik">'+'<b>Şifre kasası</b>'+rozet()+'</div>'+
@@ -80,7 +106,8 @@ function kilitEkran(){var b=st.durum&&st.durum.bekleSn||0;return '<div class="ks
  '<label class="ks-lbl" for="ksAp">Ana parola</label><input id="ksAp" class="ks-in" type="password" autocomplete="current-password" data-odak onkeydown="if(event.key==\'Enter\')KS.ac()" onkeyup="KS.caps(event)">'+
  '<span class="ks-alt" id="ksCaps">'+(st.mesaj?e_(st.mesaj):b?'Çok fazla hatalı deneme: '+b+' sn bekle.':'')+'</span>'+
  '<button type="button" class="ks-btn ks-tam" id="ksAcBtn" onclick="KS.ac()">Kasayı aç</button>'+
- '<span class="ks-alt ks-ortala">Windows Hello ile hızlı açma sonraki sürümde (isteğe bağlı; ana parolanın yerine geçmez).</span></div>'+
+ '<button type="button" class="ks-link ks-ortala" onclick="KS.unuttum()">Parolamı unuttum · kurtarma anahtarıyla aç</button>'+
+ (st.durum&&st.durum.cihaz?'<span class="ks-alt ks-ortala">'+svg('kilit',14)+' Cihaz bağı açık: kasa yalnız bu Windows hesabında açılır.</span>':'')+'</div>'+
  '<div class="ks-dip"><span>AES-256-GCM · '+(st.durum&&st.durum.kdf=='pbkdf2'?'PBKDF2':'Argon2id')+'</span><span>Buluta, eşe, telefona gitmez</span><span>5 hatalı denemeden sonra bekleme süresi artar</span></div></div>'}
 KS.caps=function(ev){var c=el('ksCaps');if(c&&ev&&ev.getModifierState)c.textContent=ev.getModifierState('CapsLock')?'Caps Lock açık':(st.mesaj||'')};
 KS.ac=function(){var p=deger('ksAp'),b=el('ksAcBtn');if(!p)return;if(b){b.disabled=true;b.textContent='Açılıyor…'}
@@ -108,6 +135,7 @@ function listeEkran(){var say=function(f){return st.liste.filter(f).length},canl
  return '<div class="ks-pano">'+ust('Şifre kasası','','<div class="ks-arak">'+svg('ara')+'<label for="ksAra" class="ks-gizli">Ara</label><input id="ksAra" class="ks-in" placeholder="Site, kullanıcı adı, etiket ara" value="'+e_(st.ara)+'" oninput="KS.araYaz(this.value)"></div>'+
   '<button type="button" class="ks-btn" onclick="KS.yeni()">'+svg('arti')+'Yeni kayıt</button><button type="button" class="ks-btn2" onclick="KS.csvSec()">'+svg('indir')+'CSV içe aktar</button><button type="button" class="ks-btn2" onclick="KS.uretAc(null)">'+svg('anahtar')+'Üretici</button>'+
   '<span class="ks-sag">'+sayac()+'<button type="button" class="ks-btn2" onclick="KS.kilitle()">'+svg('kilit')+'Kilitle</button><button type="button" class="ks-ikon" aria-label="Kasa ayarları" onclick="KS.git(\'ayarlar\')">'+svg('disli')+'</button></span>')+
+ (st.csvBekleyen?'<div class="ks-kirmizi ks-bant">'+svg('uyari',20)+'<div><b>İçe aktarılan CSV şifresiz duruyor</b> · '+e_(st.csvBekleyen.ad)+'<br><span class="ks-alt">Silmedin; dosyaya dokunulmadı. '+SSD_NOT+'</span></div><button type="button" class="ks-btn ks-kirmizib" onclick="KS.csvSilSor()">Güvenli sil…</button></div>':'')+
  '<div class="ks-govde"><aside class="ks-kenar"><div class="ks-lbl">Kategoriler</div>'+kats+'<div class="ks-lbl">Parola sağlığı</div>'+
   yan('Zayıf',say(function(x){return canli(x)&&x.guc<=1}),'ks-kirmizit',st.filtre=='zayif',"KS.filtre('zayif')")+yan('Tekrar kullanılan',say(function(x){return canli(x)&&x.tekrar}),'ks-sarit',st.filtre=='tekrar',"KS.filtre('tekrar')")+
   yan('1 yıldır değişmeyen',say(function(x){return canli(x)&&x.eski}),'',st.filtre=='eski',"KS.filtre('eski')")+yan('Silinenler',say(function(x){return !!x.silindi}),'',st.filtre=='silinen',"KS.filtre('silinen')")+'</aside>'+
@@ -184,16 +212,28 @@ function ayarEkran(){var acik=st.durum&&st.durum.acik;return '<div class="ks-pan
   satir('Panoyu temizle','Kopyalanan parola panodan silinir',secim('ksA2','panoSn',[15,30,60],'Pano temizleme süresi'))+
   satir('Parola gösterme süresi','Tek kayıt, süre dolunca gizlenir',secim('ksA3','gosterSn',[10,15,30],'Gösterme süresi'))+
   satir('Ekran görüntüsünden koru','Kasa sayfası açıkken Orvane penceresi kayıt ve paylaşımda boş görünür',anahtarDug('ekranKoru','Ekran görüntüsünden koru'))+'</section>'+
- '<section class="ks-cam ks-bolum"><div class="ks-lbl">Açma yöntemi</div>'+satir('Ana parolayı değiştir','Eski parola sorulur; kasa yeni anahtarla yeniden şifrelenir','<button type="button" class="ks-btn2" onclick="KS.parolaDegistirSor()">Değiştir…</button>')+
+ '<section class="ks-cam ks-bolum"><div class="ks-lbl">Açma yöntemi</div>'+satir('Ana parolayı değiştir','Eski parola sorulur; yalnız veri anahtarı yeni parolayla yeniden kilitlenir, kayıtlar değişmez','<button type="button" class="ks-btn2" onclick="KS.parolaDegistirSor()">Değiştir…</button>')+
+  satir('Kurtarma anahtarı','Parolanı unutursan kasayı açar. Yenisini üretince eskisi geçersiz olur; ana parola ister','<button type="button" class="ks-btn2" onclick="KS.kurtarmaYenileSor()">Yeni anahtar üret…</button>')+
+  satir('Cihaz bağı (ikinci adım)','Açıkken kasa yalnız bu Windows hesabında, ana parola + bu cihazla açılır. Başka bilgisayarda ya da yeniden kurulumda yalnız kurtarma anahtarı açar'+(st.durum&&st.durum.cihazVar===false?' · bu bilgisayarda kullanılamıyor':''),'<button type="button" class="ks-tog'+(st.durum&&st.durum.cihaz?' on':'')+'" role="switch" aria-checked="'+!!(st.durum&&st.durum.cihaz)+'" aria-label="Cihaz bağı" '+(st.durum&&st.durum.cihazVar===false&&!st.durum.cihaz?'disabled ':'')+'onclick="KS.cihazSor('+!(st.durum&&st.durum.cihaz)+')"></button>')+
   satir('Windows Hello ile hızlı aç <span class="ks-chip">Sonraki sürüm</span>','İsteğe bağlı olacak; anahtar yalnız bu Windows kullanıcısına bağlı saklanacak. Ana parolanın yerine geçmez; 7 günde bir ve yeniden başlatmada ana parola sorulur.','<button type="button" class="ks-tog" role="switch" aria-checked="false" aria-label="Windows Hello (sonraki sürüm)" disabled></button>')+
   satir('Hatalı deneme koruması','5 hatadan sonra bekleme süresi katlanarak artar','<span class="ks-chip ks-yesil">Açık</span>')+'</section>'+
- '<section class="ks-cam ks-bolum"><div class="ks-lbl">Veri</div>'+satir('CSV içe / dışa aktar','Google Şifre Yöneticisi biçimi','<span class="ks-sira"><button type="button" class="ks-btn2" onclick="KS.csvSec()">İçe aktar…</button><button type="button" class="ks-btn2" onclick="KS.disaAc()">Dışa aktar…</button></span>')+
+ '<section class="ks-cam ks-bolum"><div class="ks-lbl">Veri</div>'+satir('CSV içe / dışa aktar','Google Şifre Yöneticisi biçimi','<span class="ks-sira ks-nowrap"><button type="button" class="ks-btn2" onclick="KS.csvSec()">İçe aktar…</button><button type="button" class="ks-btn2" onclick="KS.disaAc()">Dışa aktar…</button></span>')+
+  (st.disaDurum&&!st.disaDurum.yok?satir('Son dışa aktarılan dosya',e_(st.disaDurum.ad)+' · '+tarihSaat(st.disaDurum.tarih)+(st.disaDurum.var?' · şifresiz duruyor':' · bulunamadı (silinmiş olabilir)'),'<button type="button" class="ks-btn2 ks-tehlike" onclick="KS.disaSilSor()">'+(st.disaDurum.var?'Güvenli sil…':'Kaldır')+'</button>'):'')+
   satir('Şifreli yedek','Veriler\\Yedekler’e yalnız şifreli kasa.orvk kopyalanır (haftalık yedekte ve güncelleme öncesinde de)','<button type="button" class="ks-btn2" onclick="KS.yedekle()">Şimdi yedekle</button>')+
   satir('Yedekten geri yükle','Mevcut kasa üzerine yazılmadan önce Yedekler’e kopyalanır','<button type="button" class="ks-btn2" onclick="KS.geriYukle()">Geri yükle…</button>')+
   satir('Silinenler','30 gün sonra kalıcı silinir · '+st.liste.filter(function(x){return x.silindi}).length+' kayıt','<button type="button" class="ks-btn2" onclick="KS.filtreGit(\'silinen\')">Aç</button>')+'</section>'+
  '<section class="ks-dikey"><div class="ks-yesilk"><b>Bu kasa nereye gider? Hiçbir yere.</b><br>Buluta, Supabase’e, eşine, telefona ve yapay zekâ yardımcısına gönderilmez. Bu ayar kapatılamaz.</div>'+
   '<div class="ks-tehlikek"><div><b>Kasayı sil</b><br><span class="ks-alt">Ana parola ister. Kasa önce Yedekler’e şifreli kopyalanır, sonra kaldırılır.</span></div><button type="button" class="ks-btn2 ks-tehlike" onclick="KS.kasaSilSor()">Sil…</button></div></section></div></div>'}
 KS.filtreGit=function(f){st.filtre=f;KS.git('liste')};
+function parolaDlg(baslik,alt,dug,fn){OA.dlg('<h3>'+baslik+'</h3><span class="oa-sub">'+alt+'</span><label class="ks-lbl" for="ksDp">Ana parola</label><input id="ksDp" class="ks-in" type="password" autocomplete="current-password"><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="'+fn+'">'+dug+'</button></div>')}
+KS.kurtarmaYenileSor=function(){parolaDlg('Yeni kurtarma anahtarı üretilsin mi?','Eski kurtarma anahtarı hemen geçersiz olur. Yenisi bir kez gösterilir; kâğıda yazman gerekir.','Üret','KS.kurtarmaYenile()')};
+KS.kurtarmaYenile=function(){var p=deger('ksDp');cagir('kurtarmaYenile',p).then(function(r){if(r.hata){tst(r.hata);return}OA.dlgKapat();st.kurtarma={anahtar:r.kurtarma,kaynak:'yenile'};cagir('koruZorla',true);KS.git('kurtarma')})};
+KS.cihazSor=function(v){parolaDlg(v?'Cihaz bağı açılsın mı?':'Cihaz bağı kapatılsın mı?',v?'Kasa yalnız bu Windows hesabında, ana parola + bu cihazla açılır. Başka bilgisayara taşırsan, Windows’u yeniden kurarsan ya da yedeği başka yerde açarsan yalnız kurtarma anahtarı açar. Kurtarma anahtarın elinde mi?':'Kasa yeniden yalnız ana parolayla açılır (her bilgisayarda).',v?'Aç':'Kapat','KS.cihazBag('+v+')')};
+KS.cihazBag=function(v){var p=deger('ksDp');cagir('cihazBag',{acik:v,parola:p}).then(function(r){if(r.hata){tst(r.hata);return}OA.dlgKapat();return cagir('durum').then(function(d){st.durum=d;ciz();tst(v?'Cihaz bağı açıldı':'Cihaz bağı kapatıldı')})})};
+var SSD_NOT='SSD ve flash bellekte üzerine yazma tam garanti vermez (disk eski blokları başka yerde tutabilir). İndirilenler klasörünü ve Geri Dönüşüm Kutusu’nu da kontrol et.';
+KS.disaSilSor=function(){var d=st.disaDurum;if(!d)return;if(!d.var){cagir('disaSil').then(function(){st.disaDurum=null;ciz()});return}
+ OA.dlg('<h3>Dışa aktarılan dosya güvenli silinsin mi?</h3><span>'+e_(d.ad)+'</span><span class="oa-sub">İçeriği aynı boyda rastgele baytla üzerine yazılır, sonra kalıcı silinir (çöp kutusuna gitmez, geri alınamaz). '+SSD_NOT+'</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" style="background:#ff3b30;color:#fff" onclick="KS.disaSil()">Güvenli sil</button></div>')};
+KS.disaSil=function(){OA.dlgKapat();cagir('disaSil').then(function(r){if(r.hata){tst(r.hata);return}st.disaDurum=null;ciz();tst('Dosya güvenli silindi')})};
 KS.ayarYaz=function(k,v){var o={};o[k]=v;cagir('ayar',o).then(function(r){if(r.hata){tst(r.hata);return}st.durum=Object.assign({},st.durum,{ayar:r.ayar});ciz();tst('Ayar kaydedildi')})};
 KS.yedekle=function(){cagir('yedekle').then(function(r){if(r.hata||r.ok===false){tst(r.hata||r.err||'Yedek alınamadı');return}tst('Şifreli yedek alındı')})};
 KS.geriYukle=function(){OA.dlg('<h3>Kasa yedekten geri yüklensin mi?</h3><span class="oa-sub">Seçeceğin .orvk yedeği kasanın yerine geçer. Mevcut kasa önce Yedekler’e kopyalanır (silinmez). Geri yüklenen kasa, yedeğin alındığı andaki ana parolayla açılır.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="KS.geriYukleSec()">Yedek seç…</button></div>')};
@@ -211,7 +251,7 @@ function cakisanlar(){return st.csv?st.csv.onizleme.filter(function(x){return x.
 function iceDugme(){var n=Object.keys(st.secilen).filter(function(k){return st.secilen[k]}).length,c=cakisanlar().length;
  return c?'<button type="button" class="ks-btn" id="ksIceDevam" onclick="KS.git(\'cakisma\')">Devam: çakışmalar ('+c+')</button>':'<button type="button" class="ks-btn" id="ksIceDevam" '+(n?'':'disabled ')+'onclick="KS.iceUygula()">Seçilenleri içe aktar ('+n+')</button>'}
 var DURUM={yeni:['Yeni','ks-yesil'],var:['Var · çakışma','ks-sari'],bos:['Parola boş','ks-kirmizic'],tekrar:['CSV’de tekrar','ks-sari']};
-function adim(n){return '<div class="ks-sira">'+['Dosya seçildi','Önizleme','CSV dosyasını sil'].map(function(a,i){return '<span class="ks-chip '+(i+1<n?'ks-yesil':i+1==n?'ks-turuncu':'')+'">'+(i+1)+' · '+a+'</span>'}).join('')+'</div>'}
+function adim(n){return '<div class="ks-sira">'+['Dosya seçildi','Önizleme','CSV’yi güvenli sil'].map(function(a,i){return '<span class="ks-chip '+(i+1<n?'ks-yesil':i+1==n?'ks-turuncu':'')+'">'+(i+1)+' · '+a+'</span>'}).join('')+'</div>'}
 function iceEkran(){var c=st.csv;if(!c)return listeEkran();var s=st.icSonuc;
  var sol=s?'<section class="ks-cam ks-form"><h2>İçe aktarma tamamlandı</h2><div class="ks-sira"><span class="ks-chip ks-yesil">Eklenen '+s.eklenen+'</span><span class="ks-chip">Üzerine yazılan '+s.guncellenen+'</span><span class="ks-chip">Ayrı tutulan '+s.ayri+'</span><span class="ks-chip">Atlanan '+s.atlanan+'</span></div><p class="ks-alt">Mevcut kayıtlardan hiçbiri silinmedi. Üzerine yazılanların eski parolası parola geçmişinde.</p><div class="ks-sira ks-sona"><button type="button" class="ks-btn2" onclick="KS.iceBitir()">Kasaya dön</button></div></section>'
  :'<section class="ks-cam ks-form"><div class="ks-sira ks-alt">'+svg('indir')+'<b>'+e_(c.ad)+'</b> · '+c.satir+' satır · sütunlar: name, url, username, password, note</div>'+
@@ -220,8 +260,8 @@ function iceEkran(){var c=st.csv;if(!c)return listeEkran();var s=st.icSonuc;
   '<p class="ks-alt">Parolalar önizlemede de gösterilmez. Aynı site + kullanıcı adı kasada varsa sonraki adımda çakışma ekranı açılır (varsayılan: atla). Dosya yalnız bu bilgisayarda okundu, hiçbir yere gönderilmedi.</p>'+
   '<div class="ks-sira ks-sona"><button type="button" class="ks-btn2" onclick="KS.iceVazgec()">Vazgeç</button>'+iceDugme()+'</div></section>';
  return '<div class="ks-pano">'+ust('CSV içe aktar','liste','<span class="ks-chip">Google Şifre Yöneticisi · Chrome</span>')+adim(s?3:2)+'<div class="ks-detay">'+sol+
- '<aside class="ks-yan2"><div class="ks-kirmizi ks-dikey">'+'<b>'+svg('uyari',20)+' CSV dosyası şifresiz</b><span>İndirdiğin CSV tüm parolalarını düz metin olarak içerir. İçe aktarma bitince bu dosyayı silmelisin; İndirilenler’de kalmasın.</span>'+
-  (s?'<button type="button" class="ks-btn ks-kirmizib" onclick="KS.csvSilSor()">CSV’yi çöp kutusuna gönder…</button><span class="ks-alt">Silme yalnız bu düğmeyle ve onayınla yapılır. Dosya Geri Dönüşüm Kutusu’na gider; oradan da boşaltmanı öneririz.</span>':'<span class="ks-alt">İçe aktarma bitince burada “CSV’yi çöp kutusuna gönder” düğmesi çıkar.</span>')+
+ '<aside class="ks-yan2"><div class="ks-kirmizi ks-dikey">'+'<b>'+svg('uyari',20)+' CSV dosyası şifresiz</b><span>İndirdiğin CSV tüm parolalarını düz metin olarak içerir. Orvane onu yalnız okudu; hiçbir yere kopyalamadı.</span>'+
+  (s?'<b>CSV dosyası şifresiz duruyor. Güvenli sil?</b><button type="button" class="ks-btn ks-kirmizib" onclick="KS.csvSilSor()">Güvenli sil…</button><span class="ks-alt">Onaylarsan içeriği rastgele baytla üzerine yazılır, sonra kalıcı silinir (çöp kutusuna gitmez). Onaylamazsan dosyaya dokunulmaz.</span><span class="ks-alt">'+SSD_NOT+'</span>':'<span class="ks-alt">İçe aktarma bitince burada “Güvenli sil” düğmesi çıkar.</span>')+
   '<span class="ks-alt">Google Şifre Yöneticisi’ndeki parolaları silip silmemek senin kararın.</span></div>'+
  '<div class="ks-cam ks-bilgi"><b>Google Şifre Yöneticisi’nden farkı</b><span class="ks-alt">Tarayıcıda otomatik doldurma yok (tarayıcı eklentisi gerekir; şimdilik kapsam dışı). Kopyala-yapıştır ile kullanılır. Karşılığında parolalar hiçbir hesaba ya da sunucuya bağlı değildir.</span></div></aside></div></div>'}
 function cakismaEkran(){var L=cakisanlar();if(!st.csv)return listeEkran();
@@ -239,9 +279,9 @@ KS.tumune=function(v){if(!v)return;cakisanlar().forEach(function(x){st.cakisma[x
 KS.iceUygula=function(){var sec=Object.keys(st.secilen).filter(function(k){return st.secilen[k]}).map(Number);
  cagir('csvUygula',{secilen:sec,cakisma:st.cakisma}).then(function(r){if(r.hata){tst(r.hata);return}st.icSonuc=r;listeYukle('ice')})};
 KS.iceVazgec=function(){cagir('csvVazgec');st.csv=null;KS.git('liste')};
-KS.iceBitir=function(){st.csv=null;st.icSonuc=null;KS.git('liste')};
-KS.csvSilSor=function(){var c=st.csv;if(!c)return;OA.dlg('<h3>CSV dosyası çöp kutusuna gönderilsin mi?</h3><span>'+e_(c.ad)+'</span><span class="oa-sub">Dosya kalıcı silinmez, Geri Dönüşüm Kutusu’na taşınır. Oradan da boşaltmanı öneririz.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" style="background:#ff3b30;color:#fff" onclick="KS.csvSil()">Çöp kutusuna gönder</button></div>')};
-KS.csvSil=function(){OA.dlgKapat();cagir('csvSil').then(function(r){if(r.hata){tst(r.hata);return}tst('CSV dosyası çöp kutusuna taşındı');KS.iceBitir()})};
+KS.iceBitir=function(){if(st.icSonuc&&st.csv)st.csvBekleyen={ad:st.csv.ad};st.csv=null;st.icSonuc=null;KS.git('liste')}; // silinmediyse uyarı listede kalır
+KS.csvSilSor=function(){var c=st.csv||st.csvBekleyen;if(!c)return;OA.dlg('<h3>CSV dosyası güvenli silinsin mi?</h3><span>'+e_(c.ad)+'</span><span class="oa-sub">İçeriği aynı boyda rastgele baytla üzerine yazılır, diske işlenir ve kalıcı silinir. Çöp kutusuna gitmez, geri alınamaz. '+SSD_NOT+'</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" style="background:#ff3b30;color:#fff" onclick="KS.csvSil()">Güvenli sil</button></div>')};
+KS.csvSil=function(){OA.dlgKapat();cagir('csvSil').then(function(r){if(r.hata){tst(r.hata);return}tst('CSV dosyası güvenli silindi');st.csvBekleyen=null;if(st.csv)KS.iceBitir();else ciz()})};
 
 // ---------- 9 · CSV dışa aktarma (Google biçimi) ----------
 KS.disaAc=function(){st.disa={klasor:null,kapsam:'tum',kat:{}};KS.git('disa')};
@@ -261,7 +301,7 @@ KS.disaKat=function(i,v){st.disa.kat[KAT[i]]=v};
 KS.klasorSec=function(){var p=deger('ksDp');cagir('klasorSec').then(function(r){if(r.iptal)return;if(r.hata){tst(r.hata);return}st.disa.klasor=r.klasor;ciz();var i=el('ksDp');if(i)i.value=p;KS.disaDenetle()})};
 KS.disaAktar=function(){var d=st.disa,kat=d.kapsam=='kat'?Object.keys(d.kat).filter(function(k){return d.kat[k]}):[];if(d.kapsam=='kat'&&!kat.length){tst('En az bir kategori seç');return}
  cagir('disaAktar',{parola:deger('ksDp'),onay:!!(el('ksDo')||{}).checked,kategoriler:kat}).then(function(r){var i=el('ksDp');if(i)i.value='';if(r.hata){tst(r.hata);return}
-  st.disa={klasor:null};OA.dlg('<h3>Dışa aktarıldı</h3><span>'+r.kayit+' kayıt · '+e_(r.dosya)+'</span><span class="oa-sub">Dosya şifresizdir. Google’a yükledikten sonra sil; buluta ya da e-postaya koyma.</span><div class="acts"><button type="button" class="oa-btn" onclick="OA.dlgKapat();KS.git(\'ayarlar\')">Tamam</button></div>')})};
+  st.disa={klasor:null};OA.dlg('<h3>Dışa aktarıldı</h3><span>'+r.kayit+' kayıt · '+e_(r.dosya)+'</span><span class="oa-sub">Dosya şifresizdir. Google’a yükledikten sonra Kasa ayarları › “Son dışa aktarılan dosya” satırından güvenli sil; buluta ya da e-postaya koyma.</span><div class="acts"><button type="button" class="oa-btn" onclick="OA.dlgKapat();KS.git(\'ayarlar\')">Tamam</button></div>')})};
 
 // ---------- sayfa, zamanlayıcılar ----------
 function etkinlik(){var n=Date.now();if(n-st.sonEtkin>15000){st.sonEtkin=n;var a=API();if(a&&a.etkin&&st.durum&&st.durum.acik)a.etkin()}}

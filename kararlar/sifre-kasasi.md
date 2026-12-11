@@ -4,13 +4,20 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 
 - Yalnız masaüstü, yalnız bu bilgisayar. Kasa buluta, Supabase'e, eşe, telefona ASLA gitmez; yapay zekâ / OmniRoute erişemez. `kasa.js` ağ ya da bulut modülü yüklemez; bulut/eşitleme/eş/telefon/yapay zekâ dosyaları kasayı yüklemez (smoke testi denetler).
 - Dosya `Veriler\kasa.orvk`, durum.json'a girmez. Yedeğe yalnız şifreli hâli gider (haftalık, güncelleme/geri dönüş öncesi, elle). Geri yüklemede mevcut kasa önce Yedekler'e kopyalanır. Veri klasörü taşınınca kasa da taşınır.
-- Ana parola kullanıcınındır, hiçbir yerde saklanmaz. Kurtarma YOK; ilk kurulumda uyarı + onay kutusu zorunlu.
-- Anahtar: Argon2id (hash-wasm, sürüm sabit 4.12.0; m=64 MiB, t=3, p=1); yoksa PBKDF2-SHA256 600 000 tur. Şifreleme AES-256-GCM, her şifrelemede rastgele 12 bayt IV; kayıt kimliği + alan AAD'dir.
+- Ana parola kullanıcınındır, hiçbir yerde saklanmaz.
+- Zarf şifreleme (ana sekme kararı 2026-12-11): kayıtlar rastgele 32 B veri anahtarıyla (DEK) şifrelenir. DEK dosyada ayrı ayrı sarılır: (a) Argon2id(ana parola) ile, (b) kurtarma anahtarıyla, (c) cihaz bağı açıksa (a) ayrıca bu Windows hesabının safeStorage/DPAPI sırrıyla birleştirilir (HKDF). Başlıkta yalnız sarılmış DEK'ler durur (`orvk: 2`).
+- Ana parola değiştirme: eski parola ile (ya da "Parolamı unuttum" → kurtarma anahtarıyla) açılır, yeni parolayla yalnız DEK yeniden sarılır; kayıtlar yeniden şifrelenmez.
+- Kurtarma anahtarı: kurulumda üretilir (6×5 Base32, 150 bit), bir kez gösterilir, "kâğıda yazdım" onayı, yazdırma; o ekranda ekran görüntüsü koruması zorla açık. Ayarlar'da "Yeni kurtarma anahtarı üret" (ana parola ister, eskisi geçersiz). Kurulum uyarısı: "Kurtarma anahtarını kaybedersen ve parolayı unutursan kurtarma yok" + onay kutusu.
+- Cihaz bağı = ikinci adım (isteğe bağlı, varsayılan kapalı): açıkken kasa yalnız bu Windows hesabında parola + cihazla açılır; başka bilgisayarda/yeniden kurulumda yalnız kurtarma anahtarı açar (açınca cihaz bağı kapanır, uyarılır).
+- E-postayla giriş ve TOTP YOK: yerel dosyada kriptografik koruma katmaz (yalnız ekran kapısı olur), e-posta buluta bağımlılık getirir.
+- Anahtar türetme: Argon2id (hash-wasm, sürüm sabit 4.12.0; m=64 MiB, t=3, p=1); yoksa PBKDF2-SHA256 600 000 tur. Şifreleme AES-256-GCM, her şifrelemede rastgele 12 bayt IV; kayıt kimliği + alan AAD'dir.
 - Arayüze kasanın tamamı verilmez: liste yalnız başlık bilgisi; parola yalnız tek kayıt için "göster" (süreli) ya da "kopyala" ile ana süreçte çözülür.
 - Otomatik kilit varsayılan 5 dk boşta + pencere küçülünce; Windows ekran kilidi, uyku ve çıkışta her zaman. Pano 30 sn sonra (hâlâ aynıysa) temizlenir. Göster 15 sn. Kasa sayfası açıkken pencere içerik koruması (ekran görüntüsünde boş).
 - 5 hatalı denemeden sonra katlanan bekleme; sayaç dosyada tutulur.
-- CSV içe aktarma (Google/Chrome: name,url,username,password,note): çakışmada Atla varsayılan / Üzerine yaz (eski parola + not geçmişe) / İkisini tut. Mevcut kayıt silinmez. "CSV'yi sil" yalnız kullanıcı düğmeye basıp onaylayınca, `shell.trashItem` ile çöp kutusuna; kalıcı silme yapılmaz.
-- CSV dışa aktarma aynı Google biçiminde: ana parola yeniden, klasörü kullanıcı seçer (varsayılan yok), "dosya şifresiz" uyarısı + onay kutusu.
+- CSV içe aktarma (Google/Chrome: name,url,username,password,note): çakışmada Atla varsayılan / Üzerine yaz (eski parola + not geçmişe) / İkisini tut. Mevcut kayıt silinmez. CSV yalnız main süreçte akış olarak okunur; kopyalanmaz, geçici dosya yazılmaz; arayüze yalnız meta (site, kullanıcı adı, sayı) gider; okunan Buffer'lar fill(0).
+- Güvenli sil (ana sekme düzeltmesi 2026-12-11; önceki "çöp kutusuna gönder" kararının yerine, çünkü çöp kutusu düz metin saklar): içe aktarma bitince "CSV dosyası şifresiz duruyor. Güvenli sil?" Onaylanırsa içerik aynı boyda rastgele baytla üzerine yazılır, fsync, kalıcı silinir. Onaylanmazsa dosyaya dokunulmaz, uyarı listede kalır. SSD'de tam garanti olmadığı tek satırla söylenir + "İndirilenler ve Geri Dönüşüm Kutusu'nu da kontrol et". Silinen yol yalnız main'in kendi `dialog.showOpenDialog` sonucundan gelir; arayüzden yol kabul edilmez.
+- CSV dışa aktarma aynı Google biçiminde: ana parola yeniden, klasörü kullanıcı seçer (varsayılan yok), "dosya şifresiz" uyarısı + onay kutusu. Son dışa aktarılan dosyanın yolu kasada şifreli tutulur; Ayarlar'da aynı "Güvenli sil" düğmesi.
+- Tarayıcının kendi şifre deposu (Chrome Login Data vb.) doğrudan OKUNMAZ; yalnız resmî CSV dışa aktarımı.
 - Hiçbir log, hata mesajı ya da konsol çıktısı parola, kullanıcı adı veya CSV içeriği yazmaz; hata metinleri sabittir (test denetler).
-- Windows Hello / DPAPI hızlı açma sonraki sürüm, isteğe bağlı; ana parolanın yerine geçmez, 7 günde bir ana parola.
+- Windows Hello ile hızlı açma sonraki sürüm, isteğe bağlı; ana parolanın yerine geçmez, 7 günde bir ana parola.
 - Tarayıcıda otomatik doldurma yok (eklenti gerekir, kapsam dışı).

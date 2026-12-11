@@ -1,11 +1,16 @@
 // Orvane 0.9.54 · Şifre kasası (yalnız masaüstü, yalnız bu bilgisayar)
 // Dosya: <veri klasörü>\kasa.orvk — durum.json'dan ayrı. Buluta, Supabase'e, eşe, telefona, yapay zekâya HİÇ gitmez:
 //   bu modül ağ modülü (http/https/net, bulut.js, pb.js, sheets.js, @anthropic-ai) yüklemez; o modüller de bunu yüklemez (smoke testi denetler).
-// Anahtar: ana paroladan Argon2id (hash-wasm, m=64 MiB, t=3, p=1); kitaplık yoksa PBKDF2-SHA256 600 000 tur. Ana parola ve anahtar diske yazılmaz.
+// Zarf şifreleme: kayıtlar rastgele 32 baytlık veri anahtarıyla (DEK) şifrelenir. DEK dosyada iki ayrı sarılı hâlde durur:
+//   (a) ana paroladan Argon2id (hash-wasm, m=64 MiB, t=3, p=1; kitaplık yoksa PBKDF2-SHA256 600 000 tur) ile türetilen anahtarla,
+//   (b) kurulumda üretilen kurtarma anahtarıyla (30 karakter Base32, 150 bit; HKDF). İsteğe bağlı cihaz bağı açıksa (a) ayrıca
+//   Windows safeStorage (DPAPI) ile korunan rastgele sırla birleştirilir: kasa yalnız bu Windows hesabında parola + cihazla açılır.
+// Kurtarma anahtarı da kaybolur ve parola unutulursa kurtarma yok. Hata mesajları sabit metindir: parola, kullanıcı adı ya da CSV içeriği hiçbir loga/hataya yazılmaz.
+// E-postayla giriş ve TOTP yok (ana sekme kararı): yerel dosyada kriptografik koruma katmaz, buluta bağımlılık getirir.
 // Şifreleme: AES-256-GCM, her şifrelemede rastgele 12 bayt IV; kayıt kimliği ve alan adı ek doğrulama verisi (AAD) olarak bağlanır (kayıtlar yer değiştirilemez).
 // Her kayıtta iki ayrı şifreli parça: m (site, kullanıcı adı, kategori, etiket, tarihler, güç) ve s (parola, not, parola geçmişi).
 // Kasa açılınca yalnız m parçaları main süreç belleğinde çözülür; s parçası yalnız istenen tek kayıt için çözülür. Arayüze kasanın tamamı hiç gitmez.
-// Kurtarma YOK: ana parola unutulursa kasa açılamaz. Hata mesajları sabit metindir: parola, kullanıcı adı ya da CSV içeriği hiçbir loga/hataya yazılmaz.
+// Kurtarma anahtarı da kaybolur ve parola unutulursa kurtarma yok. Hata mesajları sabit metindir: parola, kullanıcı adı ya da CSV içeriği hiçbir loga/hataya yazılmaz.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const KSG = require('./renderer/js/orv-kasa-guc.js');
@@ -17,7 +22,8 @@ const AYAR_VARSAYILAN = { kilitDk: 5, kucukKilit: true, panoSn: 30, gosterSn: 15
 const AYAR_SECENEK = { kilitDk: [1, 5, 15, 30], panoSn: [15, 30, 60], gosterSn: [10, 15, 30] };
 const KATEGORI = ['Banka', 'E-posta', 'Alışveriş', 'Sosyal', 'İş / e-Devlet', 'Diğer'];
 const SILINEN_GUN = 30, GECMIS_EN = 5, EN_AZ_PAROLA = 12, CSV_EN_BUYUK = 10 * 1024 * 1024;
-const DOGRULA_METIN = 'orvane-kasa-v1';
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', KURTARMA_UZ = 30;
+const CIHAZ_HATA = 'Bu kasa başka bir bilgisayara ya da Windows hesabına bağlı. Burada yalnız kurtarma anahtarıyla açılabilir.';
 const KELIMELER = ('ada agac akil alan altin anahtar armut aslan ayna bahce balik bardak bayrak bilet boya bulut cadde cami canta cicek corba dag damla defter deniz dolap duvar elma ' +
   'emek fener fidan film gemi gezi gol hamur harita hava hediye heykel inci irmak kale kalem kanat kapi kar kartal kazan kedi kemer kent kiraz kitap koltuk kopru kova kum kupa kus lale ' +
   'liman limon mavi masa melek meyve minder mum nehir nar orman oyun pamuk pazar perde pinar portakal radyo resim ruzgar saat sabun sahil salata sandal saray sehir sepet seker simit ' +
@@ -57,7 +63,35 @@ function coz(k, aad, b64) {
   catch (e) { throw H('Kasa dosyası bozuk ya da değiştirilmiş'); }
   try { return JSON.parse(pt.toString('utf8')); } catch (e) { throw H('Kasa dosyası bozuk ya da değiştirilmiş'); } finally { pt.fill(0); }
 }
-const aadM = id => 'orvk1|' + id + '|m', aadS = id => 'orvk1|' + id + '|s', AAD_D = 'orvk1|dogrula';
+function sar(k, aad, buf) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', k, iv); c.setAAD(Buffer.from(aad, 'utf8'));
+  const ct = Buffer.concat([c.update(buf), c.final()]); return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
+}
+function ac_(k, aad, b64) { // sarılı anahtarı açar; yanlış anahtar/değiştirilmiş veri → null
+  const b = Buffer.from(String(b64 || ''), 'base64'); if (b.length < 29) return null;
+  try { const d = crypto.createDecipheriv('aes-256-gcm', k, b.subarray(0, 12)); d.setAAD(Buffer.from(aad, 'utf8')); d.setAuthTag(b.subarray(12, 28)); return Buffer.concat([d.update(b.subarray(28)), d.final()]); }
+  catch (e) { return null; }
+}
+const hkdf = (k, tuz, bilgi) => Buffer.from(crypto.hkdfSync('sha256', k, tuz || Buffer.alloc(0), bilgi, 32));
+const aadM = id => 'orvk1|' + id + '|m', aadS = id => 'orvk1|' + id + '|s', AAD_P = 'orvk2|dek|parola', AAD_K = 'orvk2|dek|kurtarma', AAD_SD = 'orvk2|son-disa';
+function yeniKurtarma() { let s = ''; for (let i = 0; i < KURTARMA_UZ; i++) s += B32[crypto.randomInt(32)]; return s.match(/.{5}/g).join('-'); }
+const kurtarmaNorm = s => String(s || '').toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I').replace(/8/g, 'B').replace(/[^A-Z2-7]/g, '');
+function kurtarmaKek(s, tuz) {
+  const n = kurtarmaNorm(s); if (n.length !== KURTARMA_UZ) throw H('Kurtarma anahtarı ' + KURTARMA_UZ + ' karakter olmalı (6 grup × 5)');
+  const b = Buffer.from(n, 'utf8'); try { return hkdf(b, Buffer.from(tuz, 'base64'), 'orvk-kurtarma'); } finally { b.fill(0); }
+}
+// Güvenli silme: dosya aynı boyda rastgele baytla üzerine yazılır, diske işlenir (fsync), sonra kalıcı silinir (çöp kutusuna DEĞİL).
+function guvenliSil(f) {
+  let st; try { st = fs.lstatSync(f); } catch (e) { throw H('Dosya bulunamadı; zaten silinmiş olabilir'); }
+  if (!st.isFile()) throw H('Yalnız sıradan bir dosya silinebilir');
+  try {
+    const fd = fs.openSync(f, 'r+');
+    try { const blok = Buffer.alloc(64 * 1024); let poz = 0; while (poz < st.size) { const n = Math.min(blok.length, st.size - poz); crypto.randomFillSync(blok, 0, n); fs.writeSync(fd, blok, 0, n, poz); poz += n; } fs.fsyncSync(fd); }
+    finally { fs.closeSync(fd); }
+    fs.unlinkSync(f);
+  } catch (e) { throw H('Dosya güvenli silinemedi; elle silmelisin'); }
+  return { ok: true, ad: path.basename(f) };
+}
 const sha = s => crypto.createHash('sha256').update(String(s), 'utf8').digest('hex');
 function yeniKdf(ozel) {
   const tuz = crypto.randomBytes(16).toString('base64');
@@ -69,7 +103,8 @@ function yeniKdf(ozel) {
 function dosyaOku(f) {
   let s; try { s = fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw H('Kasa dosyası okunamadı'); }
   let d; try { d = JSON.parse(s); } catch (e) { throw H('Kasa dosyası okunamadı (bozuk)'); }
-  if (!d || d.orvk !== 1 || !d.kdf || !d.dogrula || !d.kayitlar || typeof d.kayitlar !== 'object') throw H('Kasa dosyası tanınmadı');
+  if (!d || d.orvk !== 2 || !d.kdf || !d.sar || !d.sar.parola || !d.sar.kurtarma || !d.sar.kurtarmaTuz || !d.kayitlar || typeof d.kayitlar !== 'object') throw H('Kasa dosyası tanınmadı');
+  if (!d.cihaz) d.cihaz = { acik: false, sir: null };
   return d;
 }
 function dosyaYaz(f, d) {
@@ -112,7 +147,8 @@ const KIMLIK = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function kimlikDenetle(id) { if (!KIMLIK.test(String(id || ''))) throw H('Kayıt bulunamadı'); return id; }
 
 // ========== Kasa ==========
-// secenek: { dosya: () => yol|null, simdi?: () => ms, pano?: {yaz(s), oku()}, zamanla?: (fn, ms) => any, cope?: async yol => void, kilitlendi?: () => void }
+// secenek: { dosya: () => yol|null, simdi?: () => ms, pano?: {yaz(s), oku()}, zamanla?: (fn, ms) => any, kilitlendi?: () => void,
+//            cihaz?: { var(): bool, sifrele(Buffer) => metin, coz(metin) => Buffer } }  (Electron'da safeStorage / DPAPI)
 function olustur(secenek) {
   const sec = Object.assign({ simdi: () => Date.now(), zamanla: (fn, ms) => { const t = setTimeout(fn, ms); if (t.unref) t.unref(); return t; } }, secenek);
   let A = null, PH = null, D = null, META = new Map(), sonEtkin = 0, panoH = null, CSV = null, disaKlasor = null;
@@ -127,9 +163,37 @@ function olustur(secenek) {
   function metaYaz(id, m) { D.kayitlar[id] = Object.assign({}, D.kayitlar[id], { m: sifrele(A, aadM(id), m) }); META.set(id, m); }
   function gizliOku(id) { const r = D.kayitlar[id]; if (!r || !META.has(id)) throw H('Kayıt bulunamadı'); return coz(A, aadS(id), r.s); }
   function gizliYaz(id, s) { D.kayitlar[id] = Object.assign({}, D.kayitlar[id], { s: sifrele(A, aadS(id), s) }); }
+  const cihazVar = () => { try { return !!(sec.cihaz && sec.cihaz.var()); } catch (e) { return false; } };
+  function cihazSir() {
+    if (!sec.cihaz) throw H(CIHAZ_HATA);
+    let b; try { b = sec.cihaz.coz(D.cihaz.sir); } catch (e) { b = null; }
+    if (!b || b.length !== 32) throw H(CIHAZ_HATA); return b;
+  }
+  // Parola sarımının anahtarı: Argon2id(parola); cihaz bağı açıksa HKDF(Argon2id(parola) ‖ cihaz sırrı)
+  async function parolaKek(parola, kdf) {
+    const k = await anahtarTuret(String(parola == null ? '' : parola), kdf || D.kdf);
+    if (!D.cihaz || !D.cihaz.acik) return k;
+    let sir; try { sir = cihazSir(); } catch (e) { k.fill(0); throw e; }
+    const b = Buffer.concat([k, sir]); k.fill(0); sir.fill(0);
+    try { return hkdf(b, null, 'orvk-cihaz'); } finally { b.fill(0); }
+  }
   async function parolaDogru(parola) {
-    const k = await anahtarTuret(parola, D.kdf);
-    try { return coz(k, AAD_D, D.dogrula) === DOGRULA_METIN; } catch (e) { return false; } finally { k.fill(0); }
+    let k; try { k = await parolaKek(parola); } catch (e) { return false; }
+    const d = ac_(k, AAD_P, D.sar.parola); k.fill(0); if (!d) return false; d.fill(0); return true;
+  }
+  async function parolaSar(parola, dek) { // yeni tuzla Argon2id; PBKDF2 kasası Argon2id'ye geçer
+    const kdf = yeniKdf(argon2id ? { ad: 'argon2id', m: (D.kdf && D.kdf.ad === 'argon2id' ? D.kdf : KDF_VARSAYILAN).m, t: (D.kdf && D.kdf.ad === 'argon2id' ? D.kdf : KDF_VARSAYILAN).t, p: (D.kdf && D.kdf.ad === 'argon2id' ? D.kdf : KDF_VARSAYILAN).p } : null);
+    const k = await parolaKek(parola, kdf); try { D.kdf = kdf; D.sar.parola = sar(k, AAD_P, dek); } finally { k.fill(0); }
+  }
+  function kurtarmaSar(dek) { const anahtar = yeniKurtarma(), tuz = crypto.randomBytes(16).toString('base64'), k = kurtarmaKek(anahtar, tuz); try { D.sar.kurtarma = sar(k, AAD_K, dek); D.sar.kurtarmaTuz = tuz; } finally { k.fill(0); } return anahtar; }
+  function hataSay() { D.hata = { n: (D.hata && D.hata.n || 0) + 1, son: sec.simdi() }; kaydet(); return bekleSn(D); }
+  function acilis(dek) { // DEK elde; meta parçaları çöz, eski silinenleri temizle
+    A = dek; PH = hkdf(A, null, 'orvk-ph'); META = new Map();
+    for (const id of Object.keys(D.kayitlar)) { try { META.set(id, coz(A, aadM(id), D.kayitlar[id].m)); } catch (e) { K.kilitle(); throw H('Kasa dosyası bozuk ya da değiştirilmiş'); } }
+    const sinir = sec.simdi() - SILINEN_GUN * 864e5; let degisti = !!(D.hata && D.hata.n);
+    for (const [id, m] of META) if (m.silindi && Date.parse(m.silindi) < sinir) { delete D.kayitlar[id]; META.delete(id); degisti = true; }
+    D.hata = { n: 0, son: 0 }; if (degisti) kaydet();
+    sonEtkin = sec.simdi();
   }
   function panoTemizle(zorla) {
     if (!panoH || !sec.pano) return; let su = ''; try { su = sec.pano.oku() || ''; } catch (e) {}
@@ -144,30 +208,40 @@ function olustur(secenek) {
       let f; try { f = sec.dosya(); } catch (e) { f = null; }
       if (!f) return { kurulu: false, engel: true, acik: false };
       if (!A) { try { D = dosyaOku(f); } catch (e) { return { kurulu: true, bozuk: true, hata: e instanceof KasaHata ? e.message : 'Kasa dosyası okunamadı', acik: false }; } }
-      return { kurulu: !!D, acik: acikMi(), ayar: ayar(), bekleSn: bekleSn(D), kdf: D ? D.kdf.ad : null, argon: !!argon2id };
+      return { kurulu: !!D, acik: acikMi(), ayar: ayar(), bekleSn: bekleSn(D), kdf: D ? D.kdf.ad : null, argon: !!argon2id, cihaz: !!(D && D.cihaz && D.cihaz.acik), cihazVar: cihazVar() };
     },
     async kur(parola, ozelKdf) {
       const f = yol(); if (fs.existsSync(f)) throw H('Bu bilgisayarda zaten bir kasa var');
       parola = String(parola || ''); if (parola.length < EN_AZ_PAROLA) throw H('Ana parola en az ' + EN_AZ_PAROLA + ' karakter olmalı');
-      const kdf = yeniKdf(ozelKdf), k = await anahtarTuret(parola, kdf);
-      D = { orvk: 1, olusturma: new Date(sec.simdi()).toISOString(), kdf, dogrula: sifrele(k, AAD_D, DOGRULA_METIN), ayar: Object.assign({}, AYAR_VARSAYILAN), hata: { n: 0, son: 0 }, kayitlar: {} };
+      const kdf = yeniKdf(ozelKdf), k = await anahtarTuret(parola, kdf), dek = crypto.randomBytes(32);
+      D = { orvk: 2, olusturma: new Date(sec.simdi()).toISOString(), kdf, sar: { parola: sar(k, AAD_P, dek) }, cihaz: { acik: false, sir: null }, ayar: Object.assign({}, AYAR_VARSAYILAN), hata: { n: 0, son: 0 }, kayitlar: {} };
+      k.fill(0); const kurtarma = kurtarmaSar(dek);
       dosyaYaz(f, D);
-      A = k; PH = Buffer.from(crypto.hkdfSync('sha256', A, Buffer.alloc(0), 'orvk-ph', 32)); META = new Map(); sonEtkin = sec.simdi();
-      return { ok: true, kdf: kdf.ad };
+      A = dek; PH = hkdf(A, null, 'orvk-ph'); META = new Map(); sonEtkin = sec.simdi();
+      return { ok: true, kdf: kdf.ad, kurtarma }; // kurtarma anahtarı yalnız bu yanıtta bir kez döner; hiçbir yere yazılmaz
     },
     async ac(parola) {
       const f = yol(); D = dosyaOku(f); if (!D) throw H('Kasa henüz kurulmadı');
       const b = bekleSn(D); if (b) return { hata: 'Çok fazla hatalı deneme. ' + b + ' sn sonra yeniden dene.', bekleSn: b };
-      const k = await anahtarTuret(String(parola || ''), D.kdf);
-      let dogru = false; try { dogru = coz(k, AAD_D, D.dogrula) === DOGRULA_METIN; } catch (e) { dogru = false; }
-      if (!dogru) { k.fill(0); D.hata = { n: (D.hata && D.hata.n || 0) + 1, son: sec.simdi() }; kaydet(); const b2 = bekleSn(D); return { hata: 'Ana parola yanlış' + (b2 ? '. ' + b2 + ' sn beklemelisin.' : ''), bekleSn: b2, deneme: D.hata.n }; }
-      A = k; PH = Buffer.from(crypto.hkdfSync('sha256', A, Buffer.alloc(0), 'orvk-ph', 32)); META = new Map();
-      for (const id of Object.keys(D.kayitlar)) { try { META.set(id, coz(A, aadM(id), D.kayitlar[id].m)); } catch (e) { K.kilitle(); throw H('Kasa dosyası bozuk ya da değiştirilmiş'); } }
-      const sinir = sec.simdi() - SILINEN_GUN * 864e5; let degisti = !!(D.hata && D.hata.n);
-      for (const [id, m] of META) if (m.silindi && Date.parse(m.silindi) < sinir) { delete D.kayitlar[id]; META.delete(id); degisti = true; }
-      D.hata = { n: 0, son: 0 }; if (degisti) kaydet();
-      sonEtkin = sec.simdi();
+      let k; try { k = await parolaKek(parola); } catch (e) { if (e instanceof KasaHata && e.message === CIHAZ_HATA) return { hata: CIHAZ_HATA, cihaz: true }; throw e; }
+      const dek = ac_(k, AAD_P, D.sar.parola); k.fill(0);
+      if (!dek) { const b2 = hataSay(); return { hata: 'Ana parola yanlış' + (b2 ? '. ' + b2 + ' sn beklemelisin.' : ''), bekleSn: b2, deneme: D.hata.n }; }
+      acilis(dek);
       return { ok: true };
+    },
+    // Parolamı unuttum: kurtarma anahtarı DEK'i açar, yeni ana parolayla yalnız DEK yeniden sarılır.
+    // Başka bilgisayarda (cihaz sırrı açılamıyorsa) cihaz bağı kapatılır ve uyarı döner.
+    async kurtarmaIleAc(anahtar, yeni) {
+      const f = yol(); D = dosyaOku(f); if (!D) throw H('Kasa henüz kurulmadı');
+      yeni = String(yeni || ''); if (yeni.length < EN_AZ_PAROLA) throw H('Yeni ana parola en az ' + EN_AZ_PAROLA + ' karakter olmalı');
+      const b = bekleSn(D); if (b) return { hata: 'Çok fazla hatalı deneme. ' + b + ' sn sonra yeniden dene.', bekleSn: b };
+      const k = kurtarmaKek(anahtar, D.sar.kurtarmaTuz), dek = ac_(k, AAD_K, D.sar.kurtarma); k.fill(0);
+      if (!dek) { const b2 = hataSay(); return { hata: 'Kurtarma anahtarı yanlış' + (b2 ? '. ' + b2 + ' sn beklemelisin.' : ''), bekleSn: b2 }; }
+      let uyari = null;
+      if (D.cihaz && D.cihaz.acik) { try { cihazSir().fill(0); } catch (e) { D.cihaz = { acik: false, sir: null }; uyari = 'Kasa başka bir bilgisayardan ya da Windows hesabından açıldı; cihaz bağı kapatıldı. İstersen Ayarlar’dan bu bilgisayar için yeniden aç.'; } }
+      try { await parolaSar(yeni, dek); } catch (e) { dek.fill(0); throw e; }
+      kaydet(); acilis(dek);
+      return { ok: true, uyari };
     },
     kilitle() {
       panoTemizle();
@@ -248,23 +322,38 @@ function olustur(secenek) {
     async parolaDegistir(eski, yeni) {
       ister(); yeni = String(yeni || ''); if (yeni.length < EN_AZ_PAROLA) throw H('Yeni ana parola en az ' + EN_AZ_PAROLA + ' karakter olmalı');
       if (!(await parolaDogru(eski))) return { hata: 'Eski ana parola yanlış' };
-      const kdf = yeniKdf(D.kdf.ad === 'argon2id' && argon2id ? { ad: 'argon2id', m: D.kdf.m, t: D.kdf.t, p: D.kdf.p } : null); // aynı ayarlar, yeni tuz (PBKDF2 kasası Argon2id'ye geçer)
-      const k = await anahtarTuret(yeni, kdf), yeniPH = Buffer.from(crypto.hkdfSync('sha256', k, Buffer.alloc(0), 'orvk-ph', 32)), kayitlar = {};
-      for (const id of Object.keys(D.kayitlar)) {
-        const m = Object.assign({}, META.get(id)), s = gizliOku(id);
-        m.ph = crypto.createHmac('sha256', yeniPH).update(String(s.parola), 'utf8').digest('hex');
-        kayitlar[id] = { m: sifrele(k, aadM(id), m), s: sifrele(k, aadS(id), s) }; META.set(id, m);
-      }
-      D = Object.assign({}, D, { kdf, dogrula: sifrele(k, AAD_D, DOGRULA_METIN), kayitlar }); kaydet();
-      A.fill(0); PH.fill(0); A = k; PH = yeniPH;
+      await parolaSar(yeni, A); kaydet(); // kayıtlar yeniden şifrelenmez
       return { ok: true };
     },
+    // Yeni kurtarma anahtarı: ana parola ister; eskisi geçersiz olur. Yeni anahtar yalnız bu yanıtta bir kez döner.
+    async kurtarmaYenile(parola) {
+      ister(); if (!(await parolaDogru(parola))) return { hata: 'Ana parola yanlış' };
+      const kurtarma = kurtarmaSar(A); kaydet(); return { ok: true, kurtarma };
+    },
+    // Cihaz bağı (isteğe bağlı, varsayılan kapalı): parola sarımı ayrıca bu Windows hesabının safeStorage sırrına bağlanır.
+    async cihazBag(acik, parola) {
+      ister(); acik = acik === true;
+      if (acik && !cihazVar()) throw H('Cihaz bağı bu bilgisayarda kullanılamıyor (Windows şifreleme hizmeti yok)');
+      if (!(await parolaDogru(parola))) return { hata: 'Ana parola yanlış' };
+      const eski = D.cihaz;
+      if (acik) { const sir = crypto.randomBytes(32); try { D.cihaz = { acik: true, sir: sec.cihaz.sifrele(sir) }; } catch (e) { throw H('Cihaz sırrı oluşturulamadı'); } finally { sir.fill(0); } }
+      else D.cihaz = { acik: false, sir: null };
+      try { await parolaSar(parola, A); } catch (e) { D.cihaz = eski; throw e; }
+      kaydet(); return { ok: true, cihaz: acik };
+    },
     // --- CSV içe aktarma: dosya yalnız main süreçte okunur; önizlemeye parola girmez ---
-    csvOku(dosyaYolu) {
-      ister(); let st; try { st = fs.statSync(dosyaYolu); } catch (e) { throw H('CSV dosyası açılamadı'); }
+    // Akış olarak okunur; hiçbir yere kopyalanmaz, geçici dosya yazılmaz; okunan Buffer'lar iş bitince sıfırlanır (fill(0)).
+    async csvOku(dosyaYolu) {
+      ister(); let st; try { st = fs.lstatSync(dosyaYolu); } catch (e) { throw H('CSV dosyası açılamadı'); }
       if (!st.isFile() || st.size > CSV_EN_BUYUK) throw H('CSV dosyası çok büyük ya da geçersiz');
-      let ham; try { ham = fs.readFileSync(dosyaYolu, 'utf8'); } catch (e) { throw H('CSV dosyası açılamadı'); }
-      const satirlar = csvSatirlari(ham); ham = null;
+      const parca = [];
+      try {
+        await new Promise((ok, no) => { let top = 0; const r = fs.createReadStream(dosyaYolu, { highWaterMark: 64 * 1024 });
+          r.on('data', c => { top += c.length; parca.push(c); if (top > CSV_EN_BUYUK) { r.destroy(); no(H('CSV dosyası çok büyük ya da geçersiz')); } });
+          r.on('error', () => no(H('CSV dosyası açılamadı'))); r.on('end', ok); });
+      } catch (e) { parca.forEach(c => c.fill(0)); throw e instanceof KasaHata ? e : H('CSV dosyası açılamadı'); }
+      const tam = Buffer.concat(parca); parca.forEach(c => c.fill(0));
+      let satirlar; try { satirlar = csvSatirlari(tam.toString('utf8')); } finally { tam.fill(0); }
       const var_ = new Map(); for (const [id, m] of META) if (!m.silindi) var_.set(eslesme(m.site, m.url, m.kullanici), id);
       const gorulen = {};
       const onizleme = satirlar.map((r, i) => {
@@ -301,12 +390,11 @@ function olustur(secenek) {
       kaydet(); CSV.satirlar = null; CSV.uygulandi = true;
       return Object.assign({ ok: true }, sonuc);
     },
-    // CSV'yi sil: YALNIZ kullanıcı düğmeye basıp onaylayınca çağrılır; çöp kutusuna gönderilir (kalıcı silme yok).
-    async csvSil() {
+    // CSV'yi güvenli sil: YALNIZ kullanıcı düğmeye basıp onaylayınca; yol main'in kendi dosya seçim penceresinden gelir (arayüzden yol alınmaz).
+    // Çöp kutusuna gönderilmez (orada düz metin kalırdı): üzerine rastgele bayt + fsync + kalıcı silme.
+    csvSil() {
       if (!CSV || !CSV.yol) throw H('Silinecek CSV dosyası yok');
-      if (!sec.cope) throw H('Çöp kutusu kullanılamıyor');
-      const y = CSV.yol; try { await sec.cope(y); } catch (e) { throw H('CSV dosyası çöp kutusuna taşınamadı; elle silmelisin'); }
-      CSV = null; return { ok: true, ad: path.basename(y) };
+      const r = guvenliSil(CSV.yol); CSV = null; return r;
     },
     csvVazgec() { CSV = null; return { ok: true }; },
     // --- CSV dışa aktarma (Google biçimi) ---
@@ -323,8 +411,21 @@ function olustur(secenek) {
       let f = path.join(disaKlasor, ad + '.csv');
       for (let i = 2; fs.existsSync(f) && i < 100; i++) f = path.join(disaKlasor, ad + '-' + i + '.csv');
       try { fs.writeFileSync(f, satir.join('\n') + '\n', { encoding: 'utf8', flag: 'wx' }); } catch (e) { throw H('Dosya yazılamadı; klasöre yazma izni yok olabilir'); }
-      disaKlasor = null;
+      disaKlasor = null; D.sonDisa = sifrele(A, AAD_SD, { yol: f, tarih: new Date(sec.simdi()).toISOString() }); kaydet(); // yol kasada şifreli durur
       return { ok: true, dosya: f, kayit: satir.length - 1 };
+    },
+    // Son dışa aktarılan dosya (Ayarlar'da "Güvenli sil" için). Yol arayüze gitmez; yalnız ad ve durum.
+    disaDurum() {
+      ister(); if (!D.sonDisa) return { yok: true };
+      let o; try { o = coz(A, AAD_SD, D.sonDisa); } catch (e) { return { yok: true }; }
+      return { ad: path.basename(o.yol), tarih: o.tarih, var: fs.existsSync(o.yol) };
+    },
+    disaSil() {
+      ister(); if (!D.sonDisa) throw H('Silinecek dışa aktarma dosyası yok');
+      const o = coz(A, AAD_SD, D.sonDisa);
+      if (!/^orvane-kasa-[0-9-]+\.csv$/.test(path.basename(o.yol))) throw H('Dosya tanınmadı');
+      let r; if (fs.existsSync(o.yol)) r = guvenliSil(o.yol); else r = { ok: true, yok: true, ad: path.basename(o.yol) };
+      delete D.sonDisa; kaydet(); return r;
     },
     // --- yedek / geri yükleme (dosya şifreli olduğu gibi kopyalanır) ---
     yedekle(hedef) { const f = yol(); if (!fs.existsSync(f)) return { ok: false, yok: true }; fs.mkdirSync(path.dirname(hedef), { recursive: true }); fs.copyFileSync(f, hedef); return { ok: true, file: hedef }; },
@@ -349,11 +450,13 @@ function olustur(secenek) {
 // Her kanal try/catch ile sarılır: KasaHata sabit metniyle döner, başka hata "Beklenmeyen hata" olur (asıl ileti hiçbir yere yazılmaz).
 function guvenli(fn) { return async (...a) => { try { return await fn(...a); } catch (e) { return { hata: e instanceof KasaHata ? e.message : 'Beklenmeyen hata' }; } }; }
 function ipcBagla(o) {
-  const { ipcMain, BrowserWindow, dialog, clipboard, shell, powerMonitor } = o;
-  let sayfada = false;
+  const { ipcMain, BrowserWindow, dialog, clipboard, powerMonitor, safeStorage } = o;
+  let sayfada = false, zorKoru = false;
   const pencereler = () => BrowserWindow.getAllWindows().filter(w => !w.isDestroyed());
-  const koru = () => { const a = K.acikMi() && sayfada && K.durum().ayar && K.durum().ayar.ekranKoru; pencereler().forEach(w => { try { w.setContentProtection(!!a); } catch (e) {} }); };
-  const K = olustur({ dosya: o.dosya, pano: { yaz: s => clipboard.writeText(s), oku: () => clipboard.readText() }, cope: p => shell.trashItem(p),
+  const koru = () => { const a = (K.acikMi() && sayfada && K.durum().ayar && K.durum().ayar.ekranKoru) || zorKoru; pencereler().forEach(w => { try { w.setContentProtection(!!a); } catch (e) {} }); };
+  // Cihaz bağı sırrı Windows safeStorage (DPAPI) ile korunur: yalnız bu Windows hesabı çözebilir.
+  const cihaz = safeStorage ? { var: () => safeStorage.isEncryptionAvailable(), sifrele: b => safeStorage.encryptString(b.toString('base64')).toString('base64'), coz: m => Buffer.from(safeStorage.decryptString(Buffer.from(m, 'base64')), 'base64') } : null;
+  const K = olustur({ dosya: o.dosya, pano: { yaz: s => clipboard.writeText(s), oku: () => clipboard.readText() }, cihaz,
     kilitlendi: () => { pencereler().forEach(w => { try { w.setContentProtection(false); w.webContents.send('kasa:kilitlendi'); } catch (e) {} }); } });
   const h = (ad, fn) => ipcMain.handle('kasa:' + ad, guvenli(fn));
   h('durum', () => K.durum());
@@ -374,11 +477,15 @@ function ipcBagla(o) {
   h('panoYaz', (e, s) => K.panoYaz(s));
   h('ayar', (e, a) => { const r = K.ayarYaz(a); koru(); return r; });
   h('parolaDegistir', (e, x) => K.parolaDegistir(x && x.eski, x && x.yeni));
+  h('kurtarmaAc', async (e, x) => { const r = await K.kurtarmaIleAc(x && x.anahtar, x && x.yeni); koru(); return r; });
+  h('kurtarmaYenile', (e, p) => K.kurtarmaYenile(p));
+  h('cihazBag', (e, x) => K.cihazBag(x && x.acik, x && x.parola));
+  h('koruZorla', (e, v) => { zorKoru = !!v; koru(); return { ok: true }; }); // kurtarma anahtarı gösterilirken ekran görüntüsü koruması
   h('csvSec', async e => {
     if (!K.acikMi()) return { hata: 'Kasa kilitli' };
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Google Şifre Yöneticisi / Chrome CSV dosyası', filters: [{ name: 'CSV', extensions: ['csv'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { iptal: true };
-    return K.csvOku(r.filePaths[0]);
+    return await K.csvOku(r.filePaths[0]); // yol yalnız bu pencerenin sonucundan; arayüzden yol kabul edilmez
   });
   h('csvUygula', (e, x) => K.csvUygula(x));
   h('csvSil', () => K.csvSil());
@@ -390,6 +497,8 @@ function ipcBagla(o) {
     return K._disaKlasorAyarla(r.filePaths[0]);
   });
   h('disaAktar', (e, x) => K.disaAktar(x));
+  h('disaDurum', () => K.disaDurum());
+  h('disaSil', () => K.disaSil());
   h('yedekle', () => { if (!K.acikMi()) return { hata: 'Kasa kilitli' }; return o.yedekAl ? o.yedekAl('elle') : { hata: 'Yedek alınamadı' }; });
   h('kasaSil', (e, x) => K.kasaSil(x && x.parola, path.join(o.yedekDizin(), 'kasa-silme-oncesi-' + damga() + '.orvk')));
   // Geri yükleme kasa kilitliyken de yapılabilir (dosya bozulduysa); mevcut kasa.orvk üzerine yazılmadan önce Yedekler'e kopyalanır.
@@ -406,4 +515,4 @@ function ipcBagla(o) {
 }
 function damga(d) { d = d || new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds()); }
 
-module.exports = { olustur, ipcBagla, KasaHata, csvAyristir, csvSatirlari, csvAlan, damga, KATEGORI, AYAR_VARSAYILAN, KDF_VARSAYILAN, _argon: () => !!argon2id };
+module.exports = { olustur, ipcBagla, KasaHata, guvenliSil, kurtarmaNorm, csvAyristir, csvSatirlari, csvAlan, damga, KATEGORI, AYAR_VARSAYILAN, KDF_VARSAYILAN, _argon: () => !!argon2id };

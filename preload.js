@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld('api', {
     panoYaz: s => ipcRenderer.invoke('kasa:panoYaz', s), ayar: a => ipcRenderer.invoke('kasa:ayar', a), parolaDegistir: o => ipcRenderer.invoke('kasa:parolaDegistir', o),
     csvSec: () => ipcRenderer.invoke('kasa:csvSec'), csvUygula: o => ipcRenderer.invoke('kasa:csvUygula', o), csvSil: () => ipcRenderer.invoke('kasa:csvSil'),
     csvVazgec: () => ipcRenderer.invoke('kasa:csvVazgec'), klasorSec: () => ipcRenderer.invoke('kasa:klasorSec'), disaAktar: o => ipcRenderer.invoke('kasa:disaAktar', o),
+    kurtarmaAc: o => ipcRenderer.invoke('kasa:kurtarmaAc', o), kurtarmaYenile: p => ipcRenderer.invoke('kasa:kurtarmaYenile', p), cihazBag: o => ipcRenderer.invoke('kasa:cihazBag', o),
+    koruZorla: v => ipcRenderer.invoke('kasa:koruZorla', v), disaDurum: () => ipcRenderer.invoke('kasa:disaDurum'), disaSil: () => ipcRenderer.invoke('kasa:disaSil'),
     yedekle: () => ipcRenderer.invoke('kasa:yedekle'), kasaSil: o => ipcRenderer.invoke('kasa:kasaSil', o), geriYukle: () => ipcRenderer.invoke('kasa:geriYukle'),
     kilitlendi: fn => ipcRenderer.on('kasa:kilitlendi', () => fn())
   },

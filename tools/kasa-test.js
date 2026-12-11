@@ -1,5 +1,5 @@
 // Orvane 0.9.54 · Şifre kasası testleri. `npm run smoke` içinde ana süreçte çalışır (ya da `node tools/kasa-test.js`).
-// Yalnız os.tmpdir() altında geçici klasör kullanılır; gerçek veri klasörüne, panoya ya da çöp kutusuna dokunulmaz (sahteleri kullanılır); sonunda klasör silinir.
+// Yalnız os.tmpdir() altında geçici klasör kullanılır; gerçek veri klasörüne, panoya ya da Windows şifreleme hizmetine dokunulmaz (sahteleri kullanılır); sonunda klasör silinir.
 // Deneme değerleri "IZ-" ile başlayan uydurma etiketlerdir; hiçbirinin loga, konsola, hata metnine ya da kasa dosyasına düz yazılmadığı denetlenir.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -18,9 +18,11 @@ module.exports = async function kasaTest() {
   const donenler = []; // tüm dönüş değerleri (hata metinleri dahil) — iz aranır
   const kayit = x => { donenler.push(x); return x; };
   const HIZLI = { ad: 'argon2id', m: 1024, t: 1, p: 1 };
-  let saat = Date.parse('2026-12-11T12:00:00Z'), panoIc = '', zamanli = [], copeyeGiden = [], kilitBildirim = 0;
-  const yeniKasa = f => kasa.olustur({ dosya: () => f, simdi: () => saat, pano: { yaz: s => { panoIc = s; }, oku: () => panoIc }, zamanla: (fn, ms) => zamanli.push({ fn, ms }),
-    cope: async y => { copeyeGiden.push(y); fs.renameSync(y, y + '.cop'); }, kilitlendi: () => kilitBildirim++ });
+  let saat = Date.parse('2026-12-11T12:00:00Z'), panoIc = '', zamanli = [], kilitBildirim = 0;
+  // Sahte cihaz sırrı koruması (safeStorage/DPAPI yerine): yalnız aynı "makine" çözebilir
+  const makine = ad => ({ var: () => true, sifrele: b => ad + ':' + Buffer.from(b).toString('hex'), coz: m => { const [a, h] = String(m).split(':'); if (a !== ad) throw new Error('baska makine'); return Buffer.from(h, 'hex'); } });
+  const yeniKasa = (f, cihaz) => kasa.olustur({ cihaz: cihaz === undefined ? makine('A') : cihaz, dosya: () => f, simdi: () => saat, pano: { yaz: s => { panoIc = s; }, oku: () => panoIc }, zamanla: (fn, ms) => zamanli.push({ fn, ms }),
+    kilitlendi: () => kilitBildirim++ });
   const dene = async fn => { try { return kayit(await fn()); } catch (e) { return kayit({ hata: e instanceof kasa.KasaHata ? e.message : 'Beklenmeyen hata', istisna: !(e instanceof kasa.KasaHata) }); } };
   try {
     const f = path.join(tmp, 'kasa.orvk'), K = yeniKasa(f);
@@ -30,16 +32,19 @@ module.exports = async function kasaTest() {
     const fGercek = path.join(tmp, 'gercek', 'kasa.orvk'), KG = yeniKasa(fGercek), r0 = await dene(() => KG.kur(IZ.ana));
     const dG = JSON.parse(fs.readFileSync(fGercek, 'utf8'));
     t('Varsayılan anahtar türetme Argon2id m=64 MiB t=3 p=1, 16 bayt tuz', r0.ok && dG.kdf.ad === 'argon2id' && dG.kdf.m === 65536 && dG.kdf.t === 3 && dG.kdf.p === 1 && Buffer.from(dG.kdf.tuz, 'base64').length === 16, JSON.stringify(dG.kdf));
+    t('Kurulumda kurtarma anahtarı üretilir (6×5 Base32), dosyaya yazılmaz', /^([A-Z2-7]{5}-){5}[A-Z2-7]{5}$/.test(r0.kurtarma || '') && fs.readFileSync(fGercek, 'utf8').indexOf(r0.kurtarma.replace(/-/g, '')) < 0 && fs.readFileSync(fGercek, 'utf8').indexOf(r0.kurtarma) < 0);
+    if (r0.kurtarma) izler.push(r0.kurtarma);
     KG.kilitle(); t('Gerçek ayarla kilit aç', (await dene(() => KG.ac(IZ.ana))).ok === true);
     KG.kilitle();
 
-    t('Kurulum', (await dene(() => K.kur(IZ.ana, HIZLI))).ok === true && fs.existsSync(f));
+    const rKur = await dene(() => K.kur(IZ.ana, HIZLI)); if (rKur.kurtarma) izler.push(rKur.kurtarma);
+    t('Kurulum', rKur.ok === true && fs.existsSync(f));
     t('İkinci kurulum reddedilir (mevcut kasa ezilmez)', !!(await dene(() => K.kur(IZ.ana, HIZLI))).hata);
     const r1 = await dene(() => K.kaydetKayit({ site: IZ.site, url: 'https://ornek.invalid/giris', kullanici: IZ.kul, parola: IZ.parola, kategori: 'Banka', etiketler: ['IZ-etiket'], not: IZ.not }));
     t('Kayıt eklenir', r1.ok && /^[0-9a-f-]{36}$/.test(r1.id));
     const ham = fs.readFileSync(f, 'utf8');
     t('Kasa dosyasında hiçbir değer düz yazılmaz (site, kullanıcı, parola, not, etiket, ana parola)', !izler.concat(['IZ-etiket', 'ornek.invalid', 'Banka']).some(x => ham.indexOf(x) >= 0));
-    t('durum.json ile ilgisi yok: dosya ayrı ve kendi biçiminde', JSON.parse(ham).orvk === 1 && path.basename(f) === 'kasa.orvk');
+    t('durum.json ile ilgisi yok: dosya ayrı ve kendi biçiminde', JSON.parse(ham).orvk === 2 && path.basename(f) === 'kasa.orvk');
     const L = K.liste();
     t('Liste parola ve not taşımaz', L.length === 1 && !('parola' in L[0]) && !('not' in L[0]) && JSON.stringify(L).indexOf(IZ.parola) < 0 && JSON.stringify(L).indexOf(IZ.not) < 0);
     const ka = K.kayitAc(r1.id);
@@ -70,7 +75,7 @@ module.exports = async function kasaTest() {
     const ids = [r1.id];
     for (let i = 0; i < 25; i++) ids.push(K.kaydetKayit({ site: 'IZ-toplu-' + i, kullanici: 'k' + i, parola: 'IZ-toplu-parola-' + i + '-Aa!', kategori: 'Diğer' }).id);
     for (let i = 0; i < 10; i++) K.kaydetKayit({ id: ids[i + 1], site: 'IZ-toplu-' + i, kullanici: 'k' + i, parola: 'IZ-degisen-' + i, kategori: 'Sosyal' });
-    const d1 = JSON.parse(fs.readFileSync(f, 'utf8')), ivler = [d1.dogrula].concat(...Object.values(d1.kayitlar).map(r => [r.m, r.s])).map(b => Buffer.from(b, 'base64').subarray(0, 12).toString('hex'));
+    const d1 = JSON.parse(fs.readFileSync(f, 'utf8')), ivler = [d1.sar.parola, d1.sar.kurtarma].concat(...Object.values(d1.kayitlar).map(r => [r.m, r.s])).map(b => Buffer.from(b, 'base64').subarray(0, 12).toString('hex'));
     t('Her şifrelemede ayrı rastgele IV (tekrar yok)', ivler.length > 50 && new Set(ivler).size === ivler.length, ivler.length + '/' + new Set(ivler).size);
     const kg = K.kayitAc(ids[1]);
     t('Parola değişince eskisi geçmişe şifreli taşınır', kg.gecmisSay === 1);
@@ -121,19 +126,25 @@ module.exports = async function kasaTest() {
        'IZ-bos,https://bos.invalid/,x,,',
        'IZ-iki,https://iki.invalid/,y,IZ-iki-parola,'].join('\r\n') + '\r\n');
     // mevcut kayıt: aynı host (www. yok sayılır) + kullanıcı → çakışma
-    const on = K.csvOku(csvF);
+    const on = await K.csvOku(csvF);
     t('CSV önizleme: parola içermez; yeni/var/boş ayrılır', on.satir === 4 && JSON.stringify(on).indexOf(IZ.csvParola) < 0 && on.onizleme[0].durum === 'var' && on.onizleme[1].durum === 'yeni' && on.onizleme[2].durum === 'bos', JSON.stringify(on.onizleme.map(x => x.durum)));
-    t('CSV çöp kutusuna kendiliğinden gitmez', copeyeGiden.length === 0 && fs.existsSync(csvF));
+    t('CSV kendiliğinden silinmez, değiştirilmez', fs.existsSync(csvF) && fs.readFileSync(csvF, 'utf8').indexOf(IZ.csvParola) > 0);
     const ru = K.csvUygula({ secilen: [0, 1, 2, 3], cakisma: {} });
     t('Çakışmada varsayılan "atla": mevcut kayıt aynen kalır', ru.atlanan === 2 && ru.eklenen === 2 && K.parolaGoster(r1.id).parola === IZ.parola, JSON.stringify(ru));
     const yeniK = K.liste().find(x => x.site === 'IZ-yeni');
     t('Tırnaklı/virgüllü/çok satırlı alanlar doğru okunur', yeniK && K.parolaGoster(yeniK.id).parola === IZ.csvParola + ',virgüllü"tırnaklı' && K.kayitAc(yeniK.id).not === 'çok\nsatırlı' && yeniK.kaynak === 'CSV');
-    K.csvOku(csvF); const ry2 = K.csvUygula({ secilen: [0], cakisma: { 0: 'yaz' } });
+    await K.csvOku(csvF); const ry2 = K.csvUygula({ secilen: [0], cakisma: { 0: 'yaz' } });
     t('"Üzerine yaz": parola güncellenir, eski parola geçmişe gider, kayıt silinmez', ry2.guncellenen === 1 && K.parolaGoster(r1.id).parola === IZ.csvParola && K.kayitAc(r1.id).gecmisSay === 1 && K.liste().filter(x => x.id === r1.id).length === 1);
-    K.csvOku(csvF); const ri = K.csvUygula({ secilen: [0], cakisma: { 0: 'ikisi' } });
+    await K.csvOku(csvF); const ri = K.csvUygula({ secilen: [0], cakisma: { 0: 'ikisi' } });
     t('"İkisini tut": ayrı kayıt "(içe aktarılan)" adıyla eklenir', ri.ayri === 1 && K.liste().some(x => x.site === IZ.site + ' (içe aktarılan)') && K.liste().some(x => x.id === r1.id));
-    const rs = await dene(() => K.csvSil());
-    t('CSV\'yi sil: yalnız istenince, çöp kutusuna (kalıcı silme yok)', rs.ok && copeyeGiden.length === 1 && copeyeGiden[0] === csvF && fs.existsSync(csvF + '.cop'));
+    t('Arayüze giden içe aktarma sonuçlarında parola yok', [ru, ry2, ri].every(x => JSON.stringify(x).indexOf(IZ.csvParola) < 0 && JSON.stringify(x).indexOf('IZ-iki-parola') < 0));
+    // Güvenli sil: sabit bağ (hard link) aynı veriyi gösterir; silmeden sonra bağdaki içerik rastgele baytlar olmalı
+    const csvBoy = fs.statSync(csvF).size, bag = path.join(tmp, 'bag-ice.csv'); fs.linkSync(csvF, bag);
+    const rs = await dene(() => K.csvSil()), bagIc = fs.readFileSync(bag);
+    t('CSV\'yi güvenli sil: dosya kalıcı silinir (çöp kutusu yok), içerik aynı boyda rastgele baytla ezilmiş', rs.ok && !fs.existsSync(csvF) && bagIc.length === csvBoy && bagIc.toString('latin1').indexOf('IZ-') < 0 && bagIc.toString('utf8').indexOf('name,url') < 0, JSON.stringify(rs));
+    t('Güvenli sil yanıtı yol/parola taşımaz; ikinci çağrı reddedilir', JSON.stringify(rs).indexOf(tmp.replace(/\\/g, '\\\\')) < 0 && JSON.stringify(rs).indexOf('IZ-') < 0 && !!(await dene(() => K.csvSil())).hata);
+    fs.writeFileSync(csvF, 'name,url,username,password\nIZ-x,https://x.invalid/,u,IZ-x-parola\n'); await K.csvOku(csvF); K.csvVazgec();
+    t('Vazgeçilen CSV silinmez (dosyaya dokunulmaz)', fs.existsSync(csvF) && !!(await dene(() => K.csvSil())).hata);
     fs.writeFileSync(csvF, 'baslik1,baslik2\n' + IZ.csvParola + ',x\n');
     const rc = await dene(() => K.csvOku(csvF));
     t('Tanınmayan CSV: hata metni içerik göstermez', rc.hata && rc.hata.indexOf(IZ.csvParola) < 0 && /sütun/.test(rc.hata));
@@ -150,11 +161,49 @@ module.exports = async function kasaTest() {
     const geri = kasa.csvSatirlari(cikti), gk = geri.find(x => x.site === 'IZ-yeni');
     t('Dışa aktarılan dosya geri okunduğunda aynı değerler (Google içe aktarma biçimi)', gk && gk.parola === IZ.csvParola + ',virgüllü"tırnaklı' && gk.not === 'çok\nsatırlı' && gk.kullanici === IZ.csvKul);
     t('Dışa aktarma sonrası klasör seçimi düşer (her seferinde yeniden seçilir)', !!(await dene(() => K.disaAktar({ parola: IZ.ana, onay: true }))).hata);
+    const dd = K.disaDurum();
+    t('Son dışa aktarılan dosya: arayüze yalnız ad/durum (yol yok); yol kasada şifreli', dd.var === true && dd.ad === path.basename(rd.dosya) && JSON.stringify(dd).indexOf('Secilen Klasor') < 0 && fs.readFileSync(f, 'utf8').indexOf('Secilen Klasor') < 0);
+    const disaBoy = fs.statSync(rd.dosya).size, bag2 = path.join(tmp, 'bag-disa.csv'); fs.linkSync(rd.dosya, bag2);
+    const rds = await dene(() => K.disaSil()), bag2Ic = fs.readFileSync(bag2);
+    t('Dışa aktarılan dosya güvenli silinir (üzerine yazma + kalıcı silme)', rds.ok && !fs.existsSync(rd.dosya) && bag2Ic.length === disaBoy && bag2Ic.toString('latin1').indexOf('IZ-') < 0 && K.disaDurum().yok === true, JSON.stringify(rds));
+    t('Güvenli sil yalnız sıradan dosyada çalışır', (() => { try { kasa.guvenliSil(dk); return false; } catch (e) { return e instanceof kasa.KasaHata && fs.existsSync(dk); } })());
 
-    // Ana parola değiştirme
+    // Ana parola değiştirme: yalnız DEK yeniden sarılır, kayıtlar yeniden şifrelenmez
+    const kayitOnce = JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8')).kayitlar);
     const rp = await dene(() => K.parolaDegistir(IZ.ana, IZ.ana + '-yeni'));
+    t('Ana parola değişince kayıtların şifreli hâli aynen kalır (yalnız veri anahtarı yeniden sarılır)', rp.ok && JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8')).kayitlar) === kayitOnce);
+    t('Ana parola değiştirme eski parolayı ister', !!(await dene(() => K.parolaDegistir('IZ-yanlis-parola-xx', 'IZ-baska-uzun-parola'))).hata);
     K.kilitle();
     t('Ana parola değişir: eskisi açmaz, yenisi açar, kayıtlar yerinde', rp.ok && !!(await dene(() => K.ac(IZ.ana))).hata && (await dene(() => K.ac(IZ.ana + '-yeni'))).ok && K.parolaGoster(r1.id).parola === IZ.csvParola);
+
+    // Kurtarma anahtarı
+    K.kilitle();
+    t('Yanlış kurtarma anahtarı açmaz', !!(await dene(() => K.kurtarmaIleAc('AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA', IZ.ana + '-uc'))).hata && !K.acikMi());
+    const rk1 = await dene(() => K.kurtarmaIleAc(rKur.kurtarma.toLowerCase().replace(/-/g, ' '), IZ.ana + '-uc'));
+    t('Parolamı unuttum: kurtarma anahtarı açar (küçük harf/boşluk olur), yeni parola kaydedilir', rk1.ok && K.acikMi() && K.parolaGoster(r1.id).parola === IZ.csvParola, JSON.stringify(rk1));
+    K.kilitle();
+    t('Kurtarmadan sonra eski parola açmaz, yeni parola açar', !!(await dene(() => K.ac(IZ.ana + '-yeni'))).hata && (await dene(() => K.ac(IZ.ana + '-uc'))).ok);
+    const rk2 = await dene(() => K.kurtarmaYenile(IZ.ana + '-uc')); if (rk2.kurtarma) izler.push(rk2.kurtarma);
+    t('Yeni kurtarma anahtarı ana parola ister', !!(await dene(() => K.kurtarmaYenile('IZ-yanlis-parola-xx'))).hata);
+    K.kilitle();
+    t('Yeni kurtarma anahtarı üretilince eskisi geçersiz, yenisi açar', rk2.ok && rk2.kurtarma !== rKur.kurtarma && !!(await dene(() => K.kurtarmaIleAc(rKur.kurtarma, IZ.ana + '-uc'))).hata && (await dene(() => K.kurtarmaIleAc(rk2.kurtarma, IZ.ana + '-uc'))).ok);
+    const P = IZ.ana + '-uc';
+
+    // Cihaz bağı (ikinci adım)
+    const cb = await dene(() => K.cihazBag(true, P));
+    t('Cihaz bağı açılır (ana parola ister)', cb.ok && K.durum().cihaz === true && !!(await dene(() => K.cihazBag(false, 'IZ-yanlis-parola-xx'))).hata);
+    K.kilitle(); t('Cihaz bağı açıkken aynı cihazda parola açar', (await dene(() => K.ac(P))).ok === true);
+    K.kilitle();
+    const KBaska = yeniKasa(f, makine('B')), rbk = await dene(() => KBaska.ac(P));
+    t('Cihaz bağı açıkken başka bilgisayarda parola açmaz (cihaz sırrı yok)', rbk.hata && rbk.cihaz === true && !KBaska.acikMi(), JSON.stringify(rbk));
+    t('Cihaz koruması olmayan ortamda da açmaz', !!(await dene(() => yeniKasa(f, null).ac(P))).hata);
+    const dC = JSON.parse(fs.readFileSync(f, 'utf8')), fC = path.join(tmp, 'cihazsiz', 'kasa.orvk'); fs.mkdirSync(path.dirname(fC));
+    fs.writeFileSync(fC, JSON.stringify(Object.assign({}, dC, { cihaz: { acik: false, sir: null } })));
+    t('Cihaz bayrağı dosyada kapatılsa da yalnız parola açmaz (sarım cihaz sırrına bağlı)', !!(await dene(() => yeniKasa(fC).ac(P))).hata);
+    const rbk2 = await dene(() => KBaska.kurtarmaIleAc(rk2.kurtarma, P));
+    t('Başka bilgisayarda kurtarma anahtarı açar; cihaz bağı kapanır ve uyarılır', rbk2.ok && !!rbk2.uyari && KBaska.durum().cihaz === false, JSON.stringify(rbk2));
+    KBaska.kilitle();
+    t('Cihaz bağı kapandıktan sonra parola her yerde açar', (await dene(() => K.ac(P))).ok === true);
 
     // Geri yükleme: mevcut kasa üzerine yazılmadan önce yedeklenir
     const yedek = path.join(tmp, 'Yedekler', 'kasa-elle.orvk'); K.yedekle(yedek);

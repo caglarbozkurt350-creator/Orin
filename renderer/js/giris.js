@@ -21,7 +21,7 @@ return '<div class="pbg-drag"></div><div class="pbg-kart" role="dialog" aria-lab
 (s.sifreleme===false?'<div class="hn" style="margin-top:10px;color:#f1c88a">Windows şifrelemesi kullanılamıyor: “Beni hatırla” çalışmaz, her açılışta giriş istenir.</div>':'')+
 '</div>'}
 
-function pbGirisGoster(mesaj){if(INFO.smoke&&!window.__pbTestModu)return;PB.mesaj=mesaj||PB.mesaj||'';PB.acik=true;
+function pbGirisGoster(mesaj){if(INFO.smoke&&!window.__pbTestModu||INFO.pbKapali)return;PB.mesaj=mesaj||PB.mesaj||'';PB.acik=true;
 var o=document.getElementById('pbg');if(!o){o=document.createElement('div');o.id='pbg';o.className='pbg';document.body.appendChild(o)}
 o.innerHTML=pbGirisHtml();o.style.display='flex';setTimeout(function(){var e=document.getElementById('pbgE'),s=document.getElementById('pbgS');if(e&&!e.value)e.focus();else if(s)s.focus()},30)}
 function pbGirisKapat(){PB.acik=false;PB.mesaj='';PB.adresAcik=false;var o=document.getElementById('pbg');if(o){o.style.display='none';o.innerHTML=''}}

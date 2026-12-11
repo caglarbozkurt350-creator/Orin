@@ -273,6 +273,7 @@ async function pbTests() {
   await new Promise(r => sunucu.listen(0, '127.0.0.1', r));
   const adres = 'http://127.0.0.1:' + sunucu.address().port, ses = pbm._test.SES;
   const dene = async (n, fn) => { try { const m = await fn(); t(n, m === true, m); } catch (e) { t(n, false, e.message); } };
+  pbm._test.kapaliAyarla(false); // bağlantı kodu sunucu yeniden açılırsa diye test edilmeye devam eder
   try {
     await dene('PB: varsayılan adres veri.orinorvane.com', async () => { pbm._test.istemciKur(); return pbm.durum().url === 'https://veri.orinorvane.com' || pbm.durum().url; });
     await dene('PB: geçersiz adres reddedilir', async () => { try { pbm.setCfg({ url: 'http://kotu-adres.com' }); return 'kabul edildi'; } catch (e) { return /https/.test(e.message) || e.message; } });
@@ -298,7 +299,9 @@ async function pbTests() {
     await dene('PB: beni hatırla kapalı → dosya yazılmaz', async () => { const s2 = http.createServer((q, s) => { let b = ''; q.on('data', c => b += c); q.on('end', () => { s.writeHead(200, { 'Content-Type': 'application/json' }); s.end(JSON.stringify({ token: 'tkn-gecici', record: kayit })); }); }); await new Promise(r => s2.listen(0, '127.0.0.1', r)); try { pbm.setCfg({ url: 'http://127.0.0.1:' + s2.address().port }); const d = await pbm.giris({ eposta: 'caglar@test.local', sifre: 'x', hatirla: false }); return (d.girisli && !d.hatirla && !fs.existsSync(ses())) || JSON.stringify(d); } finally { await new Promise(r => s2.close(r)); } });
     await dene('PB: adres değişince eski oturum kapanır', async () => { const d = pbm.setCfg({ url: 'https://baska.orinorvane.com' }); return !d.girisli || JSON.stringify(d); });
     await dene('PB: çıkış oturumu ve dosyayı siler', async () => { const d = pbm.cikis(); return (!d.girisli && !fs.existsSync(ses())) || JSON.stringify(d); });
-  } finally { try { sunucu.close(); } catch (e) {} try { fs.unlinkSync(pbm._test.CFG()); } catch (e) {} pbm._test.istemciKur(); }
+    pbm._test.kapaliAyarla(true);
+    await dene('PB kapalı: durum kapalı, giriş/okuma/yazma reddedilir, yenileme istek atmaz', async () => { istekler = []; const d = pbm.durum(), y = await pbm.yenile(); let r1 = false, r2 = false, r3 = false; try { await pbm.giris({ eposta: 'a@b.c', sifre: 'x' }); } catch (e) { r1 = e.message === 'Sunucu kapatıldı'; } try { await pbm.liste({ k: 'gorevler' }); } catch (e) { r2 = true; } try { await pbm.yaz({ k: 'gorevler', id: 'abcde1234567890', veri: {} }); } catch (e) { r3 = true; } return (d.kapali && !d.girisli && y.kapali && r1 && r2 && r3 && !istekler.length && pbm.kapali()) || JSON.stringify({ d, r1, r2, r3, istekler }); });
+  } finally { try { sunucu.close(); } catch (e) {} try { fs.unlinkSync(pbm._test.CFG()); } catch (e) {} pbm._test.kapaliAyarla(true); pbm._test.istemciKur(); }
   return R;
 }
 // ---- IPC ----
@@ -377,7 +380,7 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
 });
 // Yalnız smoke: yerleşim testleri pencere içerik genişliğini değiştirir (1024 / 1280 / 1440 px). Smoke dışında hiçbir şey yapmaz.
 ipcMain.handle('smoke:boyut', async (e, o) => { if (!SMOKE) return null; const w = BrowserWindow.fromWebContents(e.sender); const W = Math.round(+(o && o.w) || 0), H = Math.round(+(o && o.h) || 0); if (!w || W < 600 || H < 400) return null; w.setMinimumSize(600, 400); w.setContentSize(W, H); await new Promise(s => setTimeout(s, 350)); return w.getContentSize(); });
-ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents') }; });
+ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents'), pbKapali: !SMOKE && require('./pb').kapali() }; });
 
 ipcMain.handle('notes:list', (e, dir) => {
   if (!dir || !fs.existsSync(dir)) return { ok: false, items: [] };

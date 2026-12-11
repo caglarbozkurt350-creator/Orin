@@ -11,6 +11,9 @@ const PocketBase = PBmod.default || PBmod;
 const { BaseAuthStore } = PBmod;
 
 const VARSAYILAN_URL = 'https://veri.orinorvane.com';
+// 2026-12: Hostinger VPS kapatıldı → PocketBase bağlantısı KAPALI. Giriş ekranı açılmaz, sunucuya istek gitmez, kayıtlar bilgisayarda kalır.
+// Sunucu yeniden kurulursa false yapmak yeterli (oturum dosyası ve adres ayarı silinmedi).
+let KAPALI = true;
 const KOLEKSIYON = 'users';
 const ZAMAN_ASIMI = 15000;          // tek istek için en uzun bekleme (ms)
 const GUN = 24 * 3600e3;            // günlük oturum yenileme
@@ -65,6 +68,7 @@ function hataMetni(e) {
 
 // ---------- Durum (renderer'a giden; token içermez) ----------
 function durum() {
+  if (KAPALI) return { kapali: true, girisli: false, eposta: '', ad: '', url: VARSAYILAN_URL, varsayilanUrl: VARSAYILAN_URL, hatirla: false, sifreleme: sifrelemeVar(), cevrimdisi: false, sonYenileme: 0, sonHata: '' };
   const p = istemci(), r = p.authStore.record || null;
   return {
     girisli: !!p.authStore.token,
@@ -81,6 +85,7 @@ function degisti(fn) { dinleyiciler.push(fn); }
 
 // ---------- İşlemler ----------
 async function giris({ eposta, sifre, hatirla: h } = {}) {
+  if (KAPALI) throw new Error('Sunucu kapatıldı');
   eposta = String(eposta || '').trim();
   if (!eposta || !sifre) throw new Error('E-posta ve şifreyi yaz');
   const p = istemci();
@@ -96,6 +101,7 @@ async function giris({ eposta, sifre, hatirla: h } = {}) {
 // Açılışta, 24 saatte bir ve uykudan uyanınca çağrılır. Yalnız 401 oturumu kapatır; ağ hatasında oturum korunur.
 let yenileniyor = null;
 function yenile() {
+  if (KAPALI) return Promise.resolve(durum());
   if (yenileniyor) return yenileniyor;
   const p = istemci();
   if (!p.authStore.token) return Promise.resolve(durum());
@@ -128,7 +134,7 @@ async function saglik() { try { await istemci().health.check(); return true; } c
 // ---------- Koleksiyon okuma/yazma (şema DEĞİŞMEZ: yalnız mevcut koleksiyonlar, izinli listeyle) ----------
 const OKU_IZIN = ['gorevler', 'ayarlar', 'is_kayitlari', 'gun_durumu', 'projeler', 'calisanlar', 'mesajlar', 'hafizalar', 'toplantilar'];
 const YAZ_IZIN = ['gorevler', 'ayarlar'];
-function girisGerek() { const p = istemci(); if (!p.authStore.token) throw new Error('Sunucu oturumu açık değil'); return p; }
+function girisGerek() { if (KAPALI) throw new Error('Sunucu kapatıldı'); const p = istemci(); if (!p.authStore.token) throw new Error('Sunucu oturumu açık değil'); return p; }
 function kimlikGecerli(id) { return /^[a-z0-9]{15}$/.test(String(id || '')); }
 async function liste({ k, adet, sirala, filtre } = {}) {
   if (!OKU_IZIN.includes(k)) throw new Error('Bu koleksiyon okunamaz');
@@ -153,6 +159,7 @@ async function yaz({ k, id, veri } = {}) {
 }
 
 function baslat({ otomatik = true } = {}) {
+  if (KAPALI) return;
   istemciKur();
   if (!otomatik) return;
   yenile();
@@ -160,4 +167,4 @@ function baslat({ otomatik = true } = {}) {
   zamanlayici = setInterval(yenile, GUN);
 }
 
-module.exports = { liste, yaz, baslat, durum, giris, yenile, cikis, setCfg, saglik, degisti, VARSAYILAN_URL, _test: { istemciKur, SES, CFG } };
+module.exports = { liste, yaz, baslat, durum, giris, yenile, cikis, setCfg, saglik, degisti, VARSAYILAN_URL, kapali: () => KAPALI, _test: { istemciKur, SES, CFG, kapaliAyarla: v => { KAPALI = !!v; } } };

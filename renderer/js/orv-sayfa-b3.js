@@ -71,13 +71,13 @@ OB.zGeriAl=function(){var g=OB.zp.geri;if(!g)return;clearTimeout(g.t);OB.zp.geri
 // ========================================================================
 // POCKETBASE (mevcut oturum; ana süreç pb.js liste/yaz) — şema değişmez
 // ========================================================================
-OB.pbSt=function(){if(!S.orvPb)S.orvPb={};var b=S.orvPb;b.kuyruk=b.kuyruk||[];b.imza=b.imza||{};b.hata=b.hata||[];if(!b.bas)b.bas=Date.now();return b};
+OB.pbSt=function(){if(!S.orvPb)S.orvPb={};var b=S.orvPb;b.kuyruk=b.kuyruk||[];b.imza=b.imza||{};b.hata=b.hata||[];if(!b.bas)b.bas=Date.now();if(INFO.pbKapali&&b.kuyruk.length)b.kuyruk=[];return b}; // sunucu kapalı: bekleyen kopyalar atılır (asıl kayıtlar bilgisayarda)
 OB.pbD={d:null,t:0,mesgul:false,son:0};
-OB.pbHazir=function(){return !!(window.API&&API.pb&&API.pb.yaz&&API.pb.liste)};
+OB.pbHazir=function(){return !!(!INFO.pbKapali&&window.API&&API.pb&&API.pb.yaz&&API.pb.liste)};
 OB.pbDurumAl=function(zorla){if(!window.API||!API.pb)return Promise.resolve(null);if(!zorla&&OB.pbD.d&&Date.now()-OB.pbD.t<20000)return Promise.resolve(OB.pbD.d);
  return API.pb.durum().then(function(r){OB.pbD.d=r&&r.ok?r.v:null;OB.pbD.t=Date.now();return OB.pbD.d},function(){return null})};
 OB.pbId=function(x){var s=String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');while(s.length<15)s+=(s.length*7%36).toString(36);return s.slice(0,15)};
-OB.pbYaz=function(k,id,veri){var b=OB.pbSt(),i=b.kuyruk.map(function(x){return x.k+'|'+x.id}).indexOf(k+'|'+id);var o={k:k,id:id,veri:veri,ts:Date.now()};if(i>=0)b.kuyruk[i]=o;else b.kuyruk.push(o);if(typeof save=='function')save();OB.pbAkit()};
+OB.pbYaz=function(k,id,veri){if(INFO.pbKapali)return;var b=OB.pbSt(),i=b.kuyruk.map(function(x){return x.k+'|'+x.id}).indexOf(k+'|'+id);var o={k:k,id:id,veri:veri,ts:Date.now()};if(i>=0)b.kuyruk[i]=o;else b.kuyruk.push(o);if(typeof save=='function')save();OB.pbAkit()};
 OB.pbZaman=function(){var j=OB.zIsler().map(function(x){return{id:x.id,ad:x.ad,saat:x.saat,tekrar:x.tekrar,durum:x.durum,eylem:x.eylem,son:x.son||null,tarih:x.tarih||null}});OB.pbYaz('ayarlar','zamanlanmisisle',{anahtar:'zamanlanmis_isler',deger:{isler:j,guncel:Date.now()}})};
 OB.pbAkit=function(){if(!OB.pbHazir()||OB.pbD.mesgul)return Promise.resolve(0);var b=OB.pbSt();if(!b.kuyruk.length)return Promise.resolve(0);
  OB.pbD.mesgul=true;var say=0;

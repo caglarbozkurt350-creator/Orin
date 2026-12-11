@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Dugme, Ikon, s } from '@/bilesen/ortak';
 import { olayEkle, useDurum } from '@/lib/depo';
+import { izinOnizleme } from '@/lib/izinCumartesi';
 import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam, rk } from '@/lib/tema';
@@ -58,6 +59,9 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
   const bit = once(son, b) ? b : son, gunler = izinGunleri(b, bit);
   const isGunu = gunler.filter((k) => { const g = o.gun[k]; if (g) return !!g.L && (!g.D || g.D === tur || (!!duzelt && g.D === duzelt.t)); const d = tarihOf(k).getDay(); return d !== 0 && d !== 6; });
   const bekleyen = olaylar.filter((e) => e.tur === 'izin' && !e.gitti);
+  // 0.9.52: yıllık izinde Cumartesi bağlama önizlemesi (düzeltilen eski aralık mevcut sayılmaz)
+  const eski = duzelt && duzelt.t === 'yillik' ? new Set(izinGunleri(duzelt.b, duzelt.s)) : null;
+  const onizleme = tur === 'yillik' ? izinOnizleme(isGunu, Object.keys(o.gun).filter((k) => o.gun[k].D === 'yillik' && !eski?.has(k))) : '';
 
   const basDegis = (k: string) => { setB(k); if (once(son, k)) setSon(k); setHata(''); setOk(''); };
   const kaydet = () => {
@@ -91,6 +95,7 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
         <GunSec etiket="Başlangıç" deger={b} degis={basDegis} />
         <GunSec etiket="Bitiş" deger={bit} degis={(k) => { setSon(k); setHata(''); setOk(''); }} en={b} />
         <Text style={{ color: R.yazi2, fontSize: 13 }}>{gunler.length} gün · {isGunu.length} iş günü işlenecek</Text>
+        {!!onizleme && <Text style={{ color: R.turuncu, fontSize: 13 }} accessibilityLiveRegion="polite">{onizleme}</Text>}
         <TextInput value={not} onChangeText={setNot} placeholder="Açıklama (isteğe bağlı)" placeholderTextColor={R.soluk} accessibilityLabel="Açıklama"
           style={{ color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }} />
         {!!hata && <Text style={{ color: R.kirmizi, fontSize: 13 }}>{hata}</Text>}
@@ -99,7 +104,7 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
           {duzelt && bitti && <Dugme yazi="Vazgeç" tur="ikinci" onPress={bitti} stil={{ flex: 1 }} />}
           <Dugme yazi={duzelt ? 'Güncelle' : 'İzni kaydet'} ikon="kaydet" onPress={kaydet} stil={{ flex: 1 }} />
         </View>
-        <Text style={{ color: R.soluk, fontSize: 12.5 }}>Hafta sonu, resmî tatil ve başka türle dolu günler atlanır. Bilgisayardaki Orvane’de İzinler’e işlenir.</Text>
+        <Text style={{ color: R.soluk, fontSize: 12.5 }}>Hafta sonu, resmî tatil ve başka türle dolu günler atlanır. Yıllık izin hafta sonuna bitişikse Cumartesi de izinden düşer. Bilgisayardaki Orvane’de İzinler’e işlenir.</Text>
       </View>
       {bekleyen.length > 0 && (
         <View style={[s.cam, { padding: 14, borderRadius: 20, gap: 8 }]}>

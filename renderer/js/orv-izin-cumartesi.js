@@ -8,12 +8,14 @@
  function pp(k){var a=String(k).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
  function kay(k,n){var d=pp(k);d.setDate(d.getDate()+n);return kk(d)}
  var GA=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
- // gunler: yıllık izin günleri (anahtar 'Y-M-D'); tatilMi(k): resmî tatil/arife mi; bakiye: başlangıç kalan (null = sınırsız/önizleme sınırı yok)
+ // gunler: yıllık izin günleri (anahtar 'Y-M-D'); tatilMi(k): 1 tam gün resmî tatil, .5 arife, 0 değil. Arife yarım iş günüdür:
+ // bağlamayı keser; arife yıllık izin olarak girildiyse bağlar.
+ // bakiye: başlangıç kalan (null = sınırsız/önizleme sınırı yok)
  // Dönüş: {toplam, isGunu, cts:[{k,neden,tetik,dustu}], sira:[{k,tur:'is'|'cts',dustu}]}
  function dusum(gunler,tatilMi,bakiye){
   tatilMi=tatilMi||function(){return false};
-  var set={},L=(gunler||[]).filter(function(k){var w=pp(k).getDay();return w>0&&w<6&&!tatilMi(k)}).filter(function(k){if(set[k])return false;set[k]=1;return true}).sort(function(a,b){return pp(a)-pp(b)});
-  var acik=function(k){var w=pp(k).getDay();return w>0&&w<6&&(set[k]||tatilMi(k))};
+  var set={},L=(gunler||[]).filter(function(k){var w=pp(k).getDay();return w>0&&w<6&&tatilMi(k)!=1}).filter(function(k){if(set[k])return false;set[k]=1;return true}).sort(function(a,b){return pp(a)-pp(b)});
+  var acik=function(k){var w=pp(k).getDay();return w>0&&w<6&&(set[k]||tatilMi(k)==1)};
   var gor={},cts=[],sira=[],kal=bakiye==null?null:+bakiye,top=0,isg=0;
   L.forEach(function(k){
    isg++;top++;if(kal!=null)kal--;sira.push({k:k,tur:'is',dustu:true});
@@ -25,22 +27,17 @@
     var r={k:c,neden:x[1],tetik:k,dustu:ok};cts.push(r);sira.push({k:c,tur:'cts',dustu:ok,neden:x[1]})});
   });
   return {toplam:top,isGunu:isg,cts:cts,sira:sira,kalan:kal}}
- function tatilVar(k){return typeof HO!='undefined'&&!!HO[k]}
+ function tatilVar(k){return typeof HO!='undefined'&&HO[k]?(HO[k][1]==1?1:.5):0}
  function gunAd(k){var d=pp(k);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+' '+GA[d.getDay()]}
- // Hak başlangıcı: işe giriş + 1 yıl. Öncesindeki yıllık izinler avanstır (Ayarlar › Kullanılan), sonrası kayıtlardan düşülür.
- function hakBas(){try{var h=hireD();return new Date(h.getFullYear()+1,h.getMonth(),h.getDate())}catch(e){return null}}
  function yillikGunler(){return Object.keys(typeof D!='undefined'?D:{}).filter(function(k){return D[k]=='yillik'})}
- function bolum(){var hb=hakBas(),av=[],so=[];yillikGunler().forEach(function(k){(hb&&pp(k)<hb?av:so).push(k)});return {hb:hb,avans:av,sonra:so}}
- // Hak doğduktan sonraki kayıtların düşümü (bakiye sınırıyla)
- function sonraDusum(){var b=bolum();return dusum(b.sonra,tatilVar,S.hak+S.dev-S.kul)}
- // Avans dönemi kayıtları: yalnız bilgi (Ayarlar'daki "Kullanılan" kullanıcının değeridir, değiştirilmez)
- function avansDusum(){var b=bolum();return dusum(b.avans,tatilVar,null)}
- // Önizleme: yeni izin aralığının (iş günleri) mevcut kayıtlarla birlikte ek düşümü
- function onizle(yeni,bakiye){var mevcut=yillikGunler(),hb=hakBas(),ilgili=function(k){return !hb||pp(k)>=hb};
-  var once=dusum(mevcut.filter(ilgili),tatilVar,null),sonra=dusum(mevcut.concat(yeni).filter(ilgili),tatilVar,null);
+ // Kayıtlardan hesaplanan kullanım (bilgi). Kalan izin bundan hesaplanmaz: kalan = hak + devreden − Ayarlar›Kullanılan
+ // ("Kullanılan" işverenden alınan rakamdır, Cumartesiler içindedir; kayıtlar ayrıca düşülürse çift sayım olur).
+ function kayitDusum(){return dusum(yillikGunler(),tatilVar,null)}
+ // Önizleme: yeni izin aralığının (iş günleri) mevcut kayıtlarla birlikte ek düşümü; bakiye sırayla düşer, 0 ise Cumartesi düşülmez
+ function onizle(yeni,bakiye){var mevcut=yillikGunler();
+  var once=dusum(mevcut,tatilVar,null),sonra=dusum(mevcut.concat(yeni),tatilVar,null);
   var es={};once.cts.forEach(function(c){es[c.k]=1});
   var yc=sonra.cts.filter(function(c){return !es[c.k]}),yi=(yeni||[]).filter(function(k){return D[k]!='yillik'});
-  // bakiye 0 kuralı yalnız hak döneminde; önizleme yeni günleri sırayla bakiyeden düşer
   var kal=bakiye==null?null:+bakiye,sat=[];
   sonra.sira.forEach(function(s){var yeniMi=s.tur=='is'?yi.indexOf(s.k)>=0:yc.some(function(c){return c.k==s.k});if(!yeniMi)return;
    var ok=s.tur=='is'||kal==null||kal>0;if(ok&&kal!=null)kal--;sat.push({k:s.k,tur:s.tur,dustu:ok,neden:s.neden})});
@@ -51,14 +48,13 @@
  // Köprü planlarının maliyeti (program verisi): izin günleri + bağlanan Cumartesiler
  function planMaliyet(it){var g=(it.L||[]).map(function(l){return l[3]});var r=dusum(g,tatilVar,null);return {c:r.toplam,cts:r.cts.length}}
  function planlariGuncelle(){if(typeof IT=='undefined'||!IT||!IT.forEach)return;IT.forEach(function(it){if(it.c0==null)it.c0=it.c;var m=planMaliyet(it);it.c=m.c;it.cts=m.cts})}
- // Yıllık izin kartı notu: Cumartesi (bağlama) günleri ve avans karşılaştırması (bilgi; veri değişmez)
- function kartNot(){var so=sonraDusum(),av=avansDusum(),h=[];
-  var cs=function(c){return gunAd(c.k)+' (bağlama · '+c.neden+' izni)'+(c.dustu?'':' · düşülmedi, kalan izin yoktu')};
-  if(so.isGunu)h.push('Hak sonrası yıllık izin: '+so.isGunu+' iş günü'+(so.cts.length?' + '+so.cts.filter(function(c){return c.dustu}).length+' Cumartesi (bağlama)':'')+' = '+so.toplam+' gün düşüldü.'+(so.cts.length?' '+so.cts.map(cs).join('; ')+'.':''));
-  if(av.isGunu){var ad=av.isGunu+' iş günü'+(av.cts.length?' + '+av.cts.length+' Cumartesi (bağlama)':'');
-   h.push(av.toplam!=S.kul?'Kayıtlara göre avans izin '+av.toplam+' gün ('+ad+'); Ayarlar › Kullanılan '+S.kul+'. Girdiğin değer kullanılıyor, değiştirilmedi.':'Avans izin '+av.toplam+' gün ('+ad+').')}
-  h.push('Cumartesi işveren iznidir, yıllık izinden düşmez. Yıllık izin hafta sonuna bitişikse (Cuma ya da Pazartesi, araya giren resmî tatil dahil) o Cumartesi de 1 gün düşer; kalan izin yoksa düşülmez. Pazar ve resmî tatil düşmez.');
+ // Yıllık izin kartı notu: kayıtlara göre kullanım ve Cumartesi (bağlama) günleri (bilgi; veri ve kalan değişmez)
+ function kartNot(){var r=kayitDusum(),h=[];
+  if(r.isGunu){var ad=r.isGunu+' iş günü'+(r.cts.length?' + '+r.cts.length+' Cumartesi (bağlama)':'');
+   h.push(r.toplam!=S.kul?'Kayıtlara göre '+r.toplam+' gün ('+ad+'), girilen '+S.kul+'. Kalan, Ayarlar › Kullanılan değerinden hesaplanır.':'Kayıtlara göre '+r.toplam+' gün ('+ad+'); girilen değerle aynı.');
+   if(r.cts.length)h.push(r.cts.map(function(c){return gunAd(c.k)+' (bağlama · '+c.neden+' izni)'}).join('; ')+'.')}
+  h.push('Cumartesi işveren iznidir, yıllık izinden düşmez. Yıllık izin hafta sonuna bitişikse (Cuma ya da Pazartesi, araya giren tam gün resmî tatil dahil; arife yarım iş günüdür, bağlamaz) o Cumartesi de 1 gün düşer; kalan izin yoksa düşülmez. Pazar ve resmî tatil düşmez.');
   return '<span class="oa-sub izc-not">'+h.join('<br>')+'</span>'}
- window.IZC={dusum:dusum,sonraDusum:sonraDusum,avansDusum:avansDusum,onizle:onizle,onizleMetin:onizleMetin,planMaliyet:planMaliyet,planlariGuncelle:planlariGuncelle,hakBas:hakBas,gunAd:gunAd,tatilVar:tatilVar,kartNot:kartNot};
+ window.IZC={dusum:dusum,kayitDusum:kayitDusum,onizle:onizle,onizleMetin:onizleMetin,planMaliyet:planMaliyet,planlariGuncelle:planlariGuncelle,gunAd:gunAd,tatilVar:tatilVar,kartNot:kartNot};
  planlariGuncelle();
 })();

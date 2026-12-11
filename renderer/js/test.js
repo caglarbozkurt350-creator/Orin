@@ -12,7 +12,7 @@ t('12.06 mazeret',typ('2026-6-12')=='mazeret');t('01.05 tatilde mesai',typ('2026
 if(window.GECMIS){var M=[['Mayıs',0,8230],['Haziran',1,11175],['Temmuz',2,6050],['Ağustos',3,7860]];M.forEach(function(m){var r=RG[m[1]];if(!r){t(m[0]+' toplamı',false,'aralık yok');return}var x=rangeStats(r[0],r[1]);t(m[0]+' toplamı '+m[2],x.s==m[2],'bulunan '+x.s)});}
 if(RG.length>=4){t('Ağustos mesaisi 645',function(){return rangeStats(RG[3][0],RG[3][1]).ot==645});t('Mayıs mesaisi 2505',function(){return rangeStats(RG[0][0],RG[0][1]).ot==2505})}t('Pazartesi kısaltması',short('2026-11-9')=='9 Kas Pzt',short('2026-11-9'));
 t('Yarım gün seçeneği yok',!SO.some(function(x){return /yar/i.test(x[0]+x[1])}));
-t('En iyi plan 6 gün → 18 gün tatil (0.9.52: Cumartesi bağlama dahil)',function(){var b=best(6);return ptot(b).c==6&&ptot(b).o==18},function(){var b=best(6);return JSON.stringify(ptot(b))});
+t('En iyi plan 6 gün → 18 gün tatil, 5 gün izin (0.9.52: Cumartesi bağlama dahil)',function(){var b=best(6);return ptot(b).c==5&&ptot(b).o==18},function(){var b=best(6);return JSON.stringify(ptot(b))});
 t('Yedekli plan 4 gün',ptot(best(4)).c<=4);
 // Günü doldur kuralı (geçici gün, sonra temizlenir)
 var k='2027-2-1',bk={E:E[k],OT:OT[k],D:D[k],onay:S.onay},msg='';

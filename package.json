@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.53",
+  "version": "0.9.54",
   "description": "Orvane · iş raporu ve yapay zekâ çalışanları masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
@@ -19,6 +19,7 @@
     "@anthropic-ai/sdk": "^1.8.0",
     "@tesseract.js-data/tur": "^1.0.0",
     "electron-updater": "^6.8.11",
+    "hash-wasm": "4.12.0",
     "pdfjs-dist": "^4.10.38",
     "pocketbase": "^0.29.0",
     "tesseract.js": "^5.1.1"
@@ -58,6 +59,7 @@
       "bulut.js",
       "pb.js",
       "surum.js",
+      "kasa.js",
       "onayli-surumler.json",
       "abonelik.js",
       "fikir-tasarim.js",

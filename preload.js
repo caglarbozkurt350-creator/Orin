@@ -35,6 +35,21 @@ contextBridge.exposeInMainWorld('api', {
     ayar: a => ipcRenderer.invoke('abonelik:ayar', a)
   },
   fikirTasarim: { hazirla: o => ipcRenderer.invoke('fikirTasarim:hazirla', o), durum: () => ipcRenderer.invoke('fikirTasarim:durum'), kopyala: ad => ipcRenderer.invoke('fikirTasarim:kopyala', ad), anaSekme: () => ipcRenderer.invoke('fikirTasarim:anaSekme') },
+  // 0.9.53 · Şifre kasası: dar köprü. Liste yalnız başlık bilgisi taşır; parola yalnız "göster/kopyala" ile tek kayıt için main süreçte çözülür.
+  kasa: {
+    durum: () => ipcRenderer.invoke('kasa:durum'), kur: p => ipcRenderer.invoke('kasa:kur', p), ac: p => ipcRenderer.invoke('kasa:ac', p),
+    kilitle: () => ipcRenderer.invoke('kasa:kilitle'), etkin: () => ipcRenderer.invoke('kasa:etkin'), sayfa: v => ipcRenderer.invoke('kasa:sayfa', v),
+    liste: () => ipcRenderer.invoke('kasa:liste'), kayit: id => ipcRenderer.invoke('kasa:kayit', id), goster: id => ipcRenderer.invoke('kasa:goster', id),
+    gecmis: o => ipcRenderer.invoke('kasa:gecmis', o), kaydet: o => ipcRenderer.invoke('kasa:kaydet', o), sil: id => ipcRenderer.invoke('kasa:sil', id),
+    geriAl: id => ipcRenderer.invoke('kasa:geriAl', id), uret: o => ipcRenderer.invoke('kasa:uret', o), kopyala: o => ipcRenderer.invoke('kasa:kopyala', o),
+    panoYaz: s => ipcRenderer.invoke('kasa:panoYaz', s), ayar: a => ipcRenderer.invoke('kasa:ayar', a), parolaDegistir: o => ipcRenderer.invoke('kasa:parolaDegistir', o),
+    csvSec: () => ipcRenderer.invoke('kasa:csvSec'), csvUygula: o => ipcRenderer.invoke('kasa:csvUygula', o), csvSil: () => ipcRenderer.invoke('kasa:csvSil'),
+    csvVazgec: () => ipcRenderer.invoke('kasa:csvVazgec'), klasorSec: () => ipcRenderer.invoke('kasa:klasorSec'), disaAktar: o => ipcRenderer.invoke('kasa:disaAktar', o),
+    kurtarmaAc: o => ipcRenderer.invoke('kasa:kurtarmaAc', o), kurtarmaYenile: p => ipcRenderer.invoke('kasa:kurtarmaYenile', p), cihazBag: o => ipcRenderer.invoke('kasa:cihazBag', o),
+    koruZorla: v => ipcRenderer.invoke('kasa:koruZorla', v), disaDurum: () => ipcRenderer.invoke('kasa:disaDurum'), disaSil: () => ipcRenderer.invoke('kasa:disaSil'),
+    yedekle: () => ipcRenderer.invoke('kasa:yedekle'), kasaSil: o => ipcRenderer.invoke('kasa:kasaSil', o), geriYukle: () => ipcRenderer.invoke('kasa:geriYukle'),
+    kilitlendi: fn => ipcRenderer.on('kasa:kilitlendi', () => fn())
+  },
   smoke: { boyut: (w, h) => ipcRenderer.invoke('smoke:boyut', { w, h }) },
   piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o), yilbasi: zorla => ipcRenderer.invoke('piyasa:yilbasi', zorla), hisseBul: q => ipcRenderer.invoke('piyasa:hissebul', q), hisseler: o => ipcRenderer.invoke('piyasa:hisseler', o), otomatik: () => ipcRenderer.invoke('piyasa:otomatik') },
   pencere: { bas: mod => ipcRenderer.send('pencere:bas', { mod }), bit: () => ipcRenderer.send('pencere:bit') },

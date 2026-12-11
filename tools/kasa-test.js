@@ -1,4 +1,4 @@
-// Orvane 0.9.53 · Şifre kasası testleri. `npm run smoke` içinde ana süreçte çalışır (ya da `node tools/kasa-test.js`).
+// Orvane 0.9.54 · Şifre kasası testleri. `npm run smoke` içinde ana süreçte çalışır (ya da `node tools/kasa-test.js`).
 // Yalnız os.tmpdir() altında geçici klasör kullanılır; gerçek veri klasörüne, panoya ya da çöp kutusuna dokunulmaz (sahteleri kullanılır); sonunda klasör silinir.
 // Deneme değerleri "IZ-" ile başlayan uydurma etiketlerdir; hiçbirinin loga, konsola, hata metnine ya da kasa dosyasına düz yazılmadığı denetlenir.
 'use strict';

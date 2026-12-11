@@ -1,4 +1,4 @@
-# Şifre kasası (0.9.53)
+# Şifre kasası (0.9.54)
 
 Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/artifact/A96tvgGtZuvLpp1DQZ45JS), ana sekme onayı 2026-12-11.
 

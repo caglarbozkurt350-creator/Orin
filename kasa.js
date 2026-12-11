@@ -1,4 +1,4 @@
-// Orvane 0.9.53 · Şifre kasası (yalnız masaüstü, yalnız bu bilgisayar)
+// Orvane 0.9.54 · Şifre kasası (yalnız masaüstü, yalnız bu bilgisayar)
 // Dosya: <veri klasörü>\kasa.orvk — durum.json'dan ayrı. Buluta, Supabase'e, eşe, telefona, yapay zekâya HİÇ gitmez:
 //   bu modül ağ modülü (http/https/net, bulut.js, pb.js, sheets.js, @anthropic-ai) yüklemez; o modüller de bunu yüklemez (smoke testi denetler).
 // Anahtar: ana paroladan Argon2id (hash-wasm, m=64 MiB, t=3, p=1); kitaplık yoksa PBKDF2-SHA256 600 000 tur. Ana parola ve anahtar diske yazılmaz.

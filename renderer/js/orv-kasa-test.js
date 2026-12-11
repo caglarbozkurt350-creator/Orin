@@ -1,4 +1,4 @@
-// Orvane 0.9.53 · Şifre kasası arayüz testleri (yalnız `electron . --smoke`, geçici veri klasöründe). Kasa kurulmaz; iz bırakmaz.
+// Orvane 0.9.54 · Şifre kasası arayüz testleri (yalnız `electron . --smoke`, geçici veri klasöründe). Kasa kurulmaz; iz bırakmaz.
 // Asıl kripto/dosya/CSV/log testleri ana süreçte: tools/kasa-test.js.
 window.__kasaTest=function(){var R=[];
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:'Kasa arayüz: '+n,ok:!!ok,m:ok?'':String(typeof m=='function'?m():m||'beklenmeyen sonuç')})}catch(e){R.push({n:'Kasa arayüz: '+n,ok:false,m:e.message})}}

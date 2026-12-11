@@ -1,4 +1,4 @@
-// Orvane 0.9.53 · Şifre kasası: parola gücü tahmini. Hem ana süreç (kasa.js, kayıt sağlığı) hem arayüz (canlı gösterge) aynı hesabı kullanır.
+// Orvane 0.9.54 · Şifre kasası: parola gücü tahmini. Hem ana süreç (kasa.js, kayıt sağlığı) hem arayüz (canlı gösterge) aynı hesabı kullanır.
 // Yalnız yerelde hesaplanır; parola hiçbir yere gönderilmez. Tahmin kabadır: karakter çeşidi × uzunluk, tekrar/dizi/yaygın parola cezası.
 (function (kok) {
   var YAYGIN = ['123456', '1234567', '12345678', '123456789', '1234567890', '111111', '000000', 'password', 'parola', 'sifre', 'şifre', 'qwerty', 'qwerty123', 'abc123',

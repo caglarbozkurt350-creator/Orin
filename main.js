@@ -79,7 +79,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
-  if (KASA) KASA.pencereBagla(win); // 0.9.53: pencere küçülünce şifre kasası kilitlenir (ayar açıksa)
+  if (KASA) KASA.pencereBagla(win); // 0.9.54: pencere küçülünce şifre kasası kilitlenir (ayar açıksa)
   if (SMOKE) smoke(win);
   if (SEED) win.webContents.on('did-finish-load', () => setTimeout(() => win.close(), 2500));
   return win;
@@ -281,6 +281,7 @@ async function pbTests() {
   await new Promise(r => sunucu.listen(0, '127.0.0.1', r));
   const adres = 'http://127.0.0.1:' + sunucu.address().port, ses = pbm._test.SES;
   const dene = async (n, fn) => { try { const m = await fn(); t(n, m === true, m); } catch (e) { t(n, false, e.message); } };
+  pbm._test.kapaliAyarla(false); // bağlantı kodu sunucu yeniden açılırsa diye test edilmeye devam eder
   try {
     await dene('PB: varsayılan adres veri.orinorvane.com', async () => { pbm._test.istemciKur(); return pbm.durum().url === 'https://veri.orinorvane.com' || pbm.durum().url; });
     await dene('PB: geçersiz adres reddedilir', async () => { try { pbm.setCfg({ url: 'http://kotu-adres.com' }); return 'kabul edildi'; } catch (e) { return /https/.test(e.message) || e.message; } });
@@ -306,13 +307,15 @@ async function pbTests() {
     await dene('PB: beni hatırla kapalı → dosya yazılmaz', async () => { const s2 = http.createServer((q, s) => { let b = ''; q.on('data', c => b += c); q.on('end', () => { s.writeHead(200, { 'Content-Type': 'application/json' }); s.end(JSON.stringify({ token: 'tkn-gecici', record: kayit })); }); }); await new Promise(r => s2.listen(0, '127.0.0.1', r)); try { pbm.setCfg({ url: 'http://127.0.0.1:' + s2.address().port }); const d = await pbm.giris({ eposta: 'caglar@test.local', sifre: 'x', hatirla: false }); return (d.girisli && !d.hatirla && !fs.existsSync(ses())) || JSON.stringify(d); } finally { await new Promise(r => s2.close(r)); } });
     await dene('PB: adres değişince eski oturum kapanır', async () => { const d = pbm.setCfg({ url: 'https://baska.orinorvane.com' }); return !d.girisli || JSON.stringify(d); });
     await dene('PB: çıkış oturumu ve dosyayı siler', async () => { const d = pbm.cikis(); return (!d.girisli && !fs.existsSync(ses())) || JSON.stringify(d); });
-  } finally { try { sunucu.close(); } catch (e) {} try { fs.unlinkSync(pbm._test.CFG()); } catch (e) {} pbm._test.istemciKur(); }
+    pbm._test.kapaliAyarla(true);
+    await dene('PB kapalı: durum kapalı, giriş/okuma/yazma reddedilir, yenileme istek atmaz', async () => { istekler = []; const d = pbm.durum(), y = await pbm.yenile(); let r1 = false, r2 = false, r3 = false; try { await pbm.giris({ eposta: 'a@b.c', sifre: 'x' }); } catch (e) { r1 = e.message === 'Sunucu kapatıldı'; } try { await pbm.liste({ k: 'gorevler' }); } catch (e) { r2 = true; } try { await pbm.yaz({ k: 'gorevler', id: 'abcde1234567890', veri: {} }); } catch (e) { r3 = true; } return (d.kapali && !d.girisli && y.kapali && r1 && r2 && r3 && !istekler.length && pbm.kapali()) || JSON.stringify({ d, r1, r2, r3, istekler }); });
+  } finally { try { sunucu.close(); } catch (e) {} try { fs.unlinkSync(pbm._test.CFG()); } catch (e) {} pbm._test.kapaliAyarla(true); pbm._test.istemciKur(); }
   return R;
 }
 // ---- IPC ----
 const ipcHandlers = {}; { const h = ipcMain.handle.bind(ipcMain); ipcMain.handle = (ch, fn) => { ipcHandlers[ch] = fn; return h(ch, fn); }; }
 const wrap = fn => async (e, a) => { try { return { ok: true, v: await fn(a, e) }; } catch (err) { return { ok: false, err: err.message }; } };
-// ---- 0.9.53 · Şifre kasası (kasa.js): yalnız bu bilgisayar; buluta/eşe/telefona/yapay zekâya gitmez ----
+// ---- 0.9.54 · Şifre kasası (kasa.js): yalnız bu bilgisayar; buluta/eşe/telefona/yapay zekâya gitmez ----
 const KASA_DOSYA = () => { const d = dataDir(); return d ? path.join(d, 'kasa.orvk') : null; };
 function kasaYedekAl(etiket, ts) {
   try {
@@ -406,7 +409,7 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
     if (mode !== 'use' && src && fs.existsSync(src)) {
       fs.copyFileSync(src, dst);
       fs.renameSync(src, src.replace(/\.json$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.json'));
-      kasaTasi(path.dirname(src), dir); // 0.9.53: şifre kasası da taşınır; hedefte kasa varsa önce yedeklenir
+      kasaTasi(path.dirname(src), dir); // 0.9.54: şifre kasası da taşınır; hedefte kasa varsa önce yedeklenir
     }
     if (path.resolve(dir) === path.resolve(DATA())) { try { fs.unlinkSync(LOC()); } catch (er) {} KONUM_OK = null; konumYedekYaz(null); } else { fs.writeFileSync(LOC(), JSON.stringify({ dir })); KONUM_OK = dir; }
     DWARN = null;
@@ -415,7 +418,7 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
 });
 // Yalnız smoke: yerleşim testleri pencere içerik genişliğini değiştirir (1024 / 1280 / 1440 px). Smoke dışında hiçbir şey yapmaz.
 ipcMain.handle('smoke:boyut', async (e, o) => { if (!SMOKE) return null; const w = BrowserWindow.fromWebContents(e.sender); const W = Math.round(+(o && o.w) || 0), H = Math.round(+(o && o.h) || 0); if (!w || W < 600 || H < 400) return null; w.setMinimumSize(600, 400); w.setContentSize(W, H); await new Promise(s => setTimeout(s, 350)); return w.getContentSize(); });
-ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents') }; });
+ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents'), pbKapali: !SMOKE && require('./pb').kapali() }; });
 
 ipcMain.handle('notes:list', (e, dir) => {
   if (!dir || !fs.existsSync(dir)) return { ok: false, items: [] };
@@ -471,7 +474,7 @@ ipcMain.handle('data:backup', () => {
     const d = new Date(), name = 'durum-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
     fs.copyFileSync(src, path.join(dir, name));
     fs.readdirSync(dir).filter(f => /^durum-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse().slice(8).forEach(f => fs.unlinkSync(path.join(dir, f)));
-    const kf = path.join(path.dirname(src), 'kasa.orvk'); // 0.9.53: şifre kasası şifreli hâliyle (kasa-YYYY-AA-GG.orvk, son 8)
+    const kf = path.join(path.dirname(src), 'kasa.orvk'); // 0.9.54: şifre kasası şifreli hâliyle (kasa-YYYY-AA-GG.orvk, son 8)
     if (fs.existsSync(kf)) { fs.copyFileSync(kf, path.join(dir, name.replace(/^durum-/, 'kasa-').replace(/\.json$/, '.orvk'))); fs.readdirSync(dir).filter(f => /^kasa-\d{4}-\d{2}-\d{2}\.orvk$/.test(f)).sort().reverse().slice(8).forEach(f => fs.unlinkSync(path.join(dir, f))); }
     return { ok: true, file: path.join(dir, name), dir };
   } catch (e) { return { ok: false, err: e.message }; }
@@ -509,7 +512,7 @@ function yedekAl(etiket) {
     const d = new Date(), p2 = n => String(n).padStart(2, '0'), ts = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + '-' + p2(d.getMinutes()) + '-' + p2(d.getSeconds());
     const file = path.join(dir, 'durum-' + String(etiket).replace(/[^\w.-]/g, '-') + '-' + ts + '.json');
     fs.copyFileSync(src, file);
-    kasaYedekAl(etiket, ts); // 0.9.53: şifre kasası da (şifreli hâliyle) aynı anda yedeklenir
+    kasaYedekAl(etiket, ts); // 0.9.54: şifre kasası da (şifreli hâliyle) aynı anda yedeklenir
     fs.readdirSync(dir).filter(f => /^durum-(guncelleme-oncesi|geri-donus-oncesi)-.*\.json$/.test(f)).map(f => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t).slice(10).forEach(x => fs.unlinkSync(path.join(dir, x.f)));
     return { ok: true, file };
   } catch (e) { return { ok: false, err: e.message }; }

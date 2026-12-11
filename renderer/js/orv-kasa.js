@@ -1,5 +1,5 @@
 // ========================================================================
-// Orvane 0.9.53 · Merkez › Şifre Kasası. Tasarım: Claude Design "Orvane şifre kasası — tasarım" (ana sekme onayı 2026-12-11).
+// Orvane 0.9.54 · Merkez › Şifre Kasası. Tasarım: Claude Design "Orvane şifre kasası — tasarım" (ana sekme onayı 2026-12-11).
 //  Yalnız bu bilgisayar: veri main süreçteki kasa.js'te, ayrı şifreli dosyada (Veriler\kasa.orvk). Bu dosya durum verisine (S) yazmaz.
 //  Arayüz kasanın tamamını hiç almaz: liste yalnız başlık bilgisi; parola yalnız "Göster" (süreli) ya da "Kopyala" (pano 30 sn) ile tek kayıt için gelir.
 //  Ekranlar: kurulum · kilit · liste · detay/düzenle · parola üretici · ayarlar · CSV içe aktarma (+ çakışma) · CSV dışa aktarma (Google biçimi).

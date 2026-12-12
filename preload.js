@@ -43,7 +43,7 @@ contextBridge.exposeInMainWorld('api', {
     gecmis: o => ipcRenderer.invoke('kasa:gecmis', o), kaydet: o => ipcRenderer.invoke('kasa:kaydet', o), sil: id => ipcRenderer.invoke('kasa:sil', id),
     geriAl: id => ipcRenderer.invoke('kasa:geriAl', id), uret: o => ipcRenderer.invoke('kasa:uret', o), kopyala: o => ipcRenderer.invoke('kasa:kopyala', o),
     panoYaz: s => ipcRenderer.invoke('kasa:panoYaz', s), ayar: a => ipcRenderer.invoke('kasa:ayar', a), parolaDegistir: o => ipcRenderer.invoke('kasa:parolaDegistir', o),
-    csvSec: () => ipcRenderer.invoke('kasa:csvSec'), csvUygula: o => ipcRenderer.invoke('kasa:csvUygula', o), csvSil: () => ipcRenderer.invoke('kasa:csvSil'),
+    csvSec: o => ipcRenderer.invoke('kasa:csvSec', o), csvUygula: o => ipcRenderer.invoke('kasa:csvUygula', o), csvSil: () => ipcRenderer.invoke('kasa:csvSil'),
     csvVazgec: () => ipcRenderer.invoke('kasa:csvVazgec'), klasorSec: () => ipcRenderer.invoke('kasa:klasorSec'), disaAktar: o => ipcRenderer.invoke('kasa:disaAktar', o),
     kurtarmaAc: o => ipcRenderer.invoke('kasa:kurtarmaAc', o), kurtarmaYenile: p => ipcRenderer.invoke('kasa:kurtarmaYenile', p), cihazBag: o => ipcRenderer.invoke('kasa:cihazBag', o),
     koruZorla: v => ipcRenderer.invoke('kasa:koruZorla', v), disaDurum: () => ipcRenderer.invoke('kasa:disaDurum'), disaSil: () => ipcRenderer.invoke('kasa:disaSil'),

@@ -8,7 +8,7 @@ module.exports = async function kasaTest() {
   const R = [], t = (n, ok, m) => R.push({ n: 'Kasa: ' + n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
   const kok = path.join(__dirname, '..'), kasa = require(path.join(kok, 'kasa.js'));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'orvk-test-'));
-  const IZ = { site: 'IZ-site-7c1e', kul: 'IZ-kullanici-52ab', parola: 'IZ-parola-9f3d-Xq!', not: 'IZ-not-e40c', csvParola: 'IZ-csvparola-11aa', csvKul: 'IZ-csvkul-77bd', ana: 'IZ-anaparola-uzun-1' };
+  const IZ = { site: 'IZ-site-7c1e', kul: 'IZ-kullanici-52ab', parola: 'IZ-parola-9f3d-Xq!', not: 'IZ-not-e40c', csvParola: 'IZ-csvparola-11aa', csvKul: 'IZ-csvkul-77bd', ana: 'IZ-anaparola-uzun-1', api: 'IZ-apideger-5e0f-sk' };
   const izler = Object.values(IZ);
   // konsol ve stdout/stderr yakalanır
   const yakalanan = [], eski = { log: console.log, error: console.error, warn: console.warn, info: console.info, out: process.stdout.write, err: process.stderr.write };
@@ -132,7 +132,7 @@ module.exports = async function kasaTest() {
     const ru = K.csvUygula({ secilen: [0, 1, 2, 3], cakisma: {} });
     t('Çakışmada varsayılan "atla": mevcut kayıt aynen kalır', ru.atlanan === 2 && ru.eklenen === 2 && K.parolaGoster(r1.id).parola === IZ.parola, JSON.stringify(ru));
     const yeniK = K.liste().find(x => x.site === 'IZ-yeni');
-    t('Tırnaklı/virgüllü/çok satırlı alanlar doğru okunur', yeniK && K.parolaGoster(yeniK.id).parola === IZ.csvParola + ',virgüllü"tırnaklı' && K.kayitAc(yeniK.id).not === 'çok\nsatırlı' && yeniK.kaynak === 'CSV');
+    t('Tırnaklı/virgüllü/çok satırlı alanlar doğru okunur', yeniK && K.parolaGoster(yeniK.id).parola === IZ.csvParola + ',virgüllü"tırnaklı' && K.kayitAc(yeniK.id).not === 'çok\nsatırlı' && yeniK.kaynak === 'Elle');
     await K.csvOku(csvF); const ry2 = K.csvUygula({ secilen: [0], cakisma: { 0: 'yaz' } });
     t('"Üzerine yaz": parola güncellenir, eski parola geçmişe gider, kayıt silinmez', ry2.guncellenen === 1 && K.parolaGoster(r1.id).parola === IZ.csvParola && K.kayitAc(r1.id).gecmisSay === 1 && K.liste().filter(x => x.id === r1.id).length === 1);
     await K.csvOku(csvF); const ri = K.csvUygula({ secilen: [0], cakisma: { 0: 'ikisi' } });
@@ -145,6 +145,35 @@ module.exports = async function kasaTest() {
     t('Güvenli sil yanıtı yol/parola taşımaz; ikinci çağrı reddedilir', JSON.stringify(rs).indexOf(tmp.replace(/\\/g, '\\\\')) < 0 && JSON.stringify(rs).indexOf('IZ-') < 0 && !!(await dene(() => K.csvSil())).hata);
     fs.writeFileSync(csvF, 'name,url,username,password\nIZ-x,https://x.invalid/,u,IZ-x-parola\n'); await K.csvOku(csvF); K.csvVazgec();
     t('Vazgeçilen CSV silinmez (dosyaya dokunulmaz)', fs.existsSync(csvF) && !!(await dene(() => K.csvSil())).hata);
+
+    // Kaynak (Google hesabı): farklı kaynaktan aynı site + kullanıcı → varsayılan ikisini tut; aynı kaynak → atla
+    const csvB = path.join(tmp, 'Indirilenler', 'hesapB.csv');
+    fs.writeFileSync(csvB, 'name,url,username,password,note\n' + IZ.site + ',https://ornek.invalid/,' + IZ.kul + ',IZ-hesapB-parola-1,\nIZ-sadeceB,https://b.invalid/,b,IZ-hesapB-parola-2,\n');
+    const onB = await K.csvOku(csvB, 'IZ-hesap-B');
+    t('İçe aktarma kaynağı dosya başına bir kez verilir; önizleme farklı kaynaktaki eşi gösterir (parolasız)', onB.kaynak === 'IZ-hesap-B' && onB.onizleme[0].durum === 'var' && onB.onizleme[0].ayniKaynak === false && onB.onizleme[0].mevcutKaynak === 'Elle' && JSON.stringify(onB).indexOf('IZ-hesapB-parola') < 0, JSON.stringify(onB.onizleme[0]));
+    const ruB = K.csvUygula({ secilen: [0, 1], cakisma: {} });
+    const ikiz = K.liste().filter(x => !x.silindi && x.site === IZ.site && x.kullanici === IZ.kul);
+    t('Farklı kaynak: varsayılan "ikisini tut"; ad değişmez, iki kayıt da durur ve rozetlenir', ruB.ayri === 1 && ruB.eklenen === 1 && ikiz.length === 2 && ikiz.every(x => x.ikiKaynak) && ikiz.some(x => x.kaynak === 'IZ-hesap-B') && K.parolaGoster(r1.id).parola === IZ.csvParola, JSON.stringify(ruB));
+    t('İçe aktarılan tüm kayıtlar seçilen kaynağı alır', K.liste().filter(x => x.kaynak === 'IZ-hesap-B').length === 2);
+    await K.csvOku(csvB, 'IZ-hesap-B'); const ruB2 = K.csvUygula({ secilen: [0, 1], cakisma: {} });
+    t('Aynı kaynaktan yeniden: varsayılan "atla"', ruB2.atlanan === 2 && ruB2.eklenen === 0 && ruB2.ayri === 0, JSON.stringify(ruB2));
+    await K.csvOku(csvB, 'IZ-hesap-B'); const ruB3 = K.csvUygula({ secilen: [1], cakisma: { 1: 'yaz' } });
+    t('"Üzerine yaz" her zaman seçilebilir', ruB3.guncellenen === 1);
+    const bKayit = K.liste().find(x => x.site === 'IZ-sadeceB');
+    K.kaydetKayit({ id: bKayit.id, site: 'IZ-sadeceB', kullanici: 'b', kategori: 'Diğer', kaynak: 'IZ-hesap-C' });
+    t('Kaynak kayıt düzenlerken değiştirilir; parola korunur', K.liste().find(x => x.id === bKayit.id).kaynak === 'IZ-hesap-C' && K.parolaGoster(bKayit.id).parola === 'IZ-hesapB-parola-2');
+    K.csvSil();
+
+    // API anahtarı
+    const sk = new Date(saat + 12 * 864e5).toISOString().slice(0, 10);
+    const ra = await dene(() => K.kaydetKayit({ tur: 'api', site: 'IZ-servis', kullanici: 'IZ-anahtar-adi', parola: IZ.api, ortam: 'test', anahtarTarih: '2026-12-01', sonKullanma: sk, not: 'IZ-api-not' }));
+    const la = K.liste().find(x => x.id === ra.id);
+    t('API anahtarı kaydı: tür, ortam, son kullanma; listede değer yok', ra.ok && la.tur === 'api' && la.ortam === 'test' && la.sonKullanma === sk && la.kalanGun === 12 && JSON.stringify(K.liste()).indexOf(IZ.api) < 0 && la.guc === null && !la.tekrar, JSON.stringify(la));
+    t('API anahtarı değeri şifreli; yalnız göster/kopyala ile tek kayıt', fs.readFileSync(f, 'utf8').indexOf(IZ.api) < 0 && K.parolaGoster(ra.id).parola === IZ.api && JSON.stringify(K.kayitAc(ra.id)).indexOf(IZ.api) < 0 && K.kayitAc(ra.id).anahtarTarih === '2026-12-01');
+    zamanli = []; K.kopyala(ra.id, 'parola'); t('API anahtarı kopyalanınca pano 30 sn sonra temizlenir', panoIc === IZ.api && zamanli[0].ms === 30000); zamanli[0].fn();
+    K.kaydetKayit({ id: ra.id, tur: 'parola', site: 'IZ-servis', kullanici: 'IZ-anahtar-adi', kategori: 'Diğer', sonKullanma: 'gecersiz' });
+    t('Kayıt türü sonradan değişmez; geçersiz tarih kaydedilmez', K.liste().find(x => x.id === ra.id).tur === 'api' && K.liste().find(x => x.id === ra.id).sonKullanma === '');
+    K.kaydetKayit({ id: ra.id, site: 'IZ-servis', kullanici: 'IZ-anahtar-adi', kategori: 'Diğer', sonKullanma: sk });
     fs.writeFileSync(csvF, 'baslik1,baslik2\n' + IZ.csvParola + ',x\n');
     const rc = await dene(() => K.csvOku(csvF));
     t('Tanınmayan CSV: hata metni içerik göstermez', rc.hata && rc.hata.indexOf(IZ.csvParola) < 0 && /sütun/.test(rc.hata));
@@ -157,7 +186,7 @@ module.exports = async function kasaTest() {
     t('Dışa aktarma: "şifresiz" onayı olmadan yazılmaz', !!(await dene(() => K.disaAktar({ parola: IZ.ana }))).hata && fs.readdirSync(dk).length === 0);
     const rd = await dene(() => K.disaAktar({ parola: IZ.ana, onay: true }));
     const cikti = rd.ok ? fs.readFileSync(rd.dosya, 'utf8') : '';
-    t('Dışa aktarma: name,url,username,password,note başlığı, seçilen klasöre, silinenler hariç', rd.ok && path.dirname(rd.dosya) === dk && cikti.split('\n')[0] === 'name,url,username,password,note' && rd.kayit === K.liste().filter(x => !x.silindi).length, JSON.stringify(rd));
+    t('Dışa aktarma: name,url,username,password,note başlığı, seçilen klasöre, silinenler hariç', rd.ok && path.dirname(rd.dosya) === dk && cikti.split('\n')[0] === 'name,url,username,password,note' && rd.kayit === K.liste().filter(x => !x.silindi && x.tur !== 'api').length && rd.apiHaric === 1 && cikti.indexOf(IZ.api) < 0, JSON.stringify(rd));
     const geri = kasa.csvSatirlari(cikti), gk = geri.find(x => x.site === 'IZ-yeni');
     t('Dışa aktarılan dosya geri okunduğunda aynı değerler (Google içe aktarma biçimi)', gk && gk.parola === IZ.csvParola + ',virgüllü"tırnaklı' && gk.not === 'çok\nsatırlı' && gk.kullanici === IZ.csvKul);
     t('Dışa aktarma sonrası klasör seçimi düşer (her seferinde yeniden seçilir)', !!(await dene(() => K.disaAktar({ parola: IZ.ana, onay: true }))).hata);
@@ -166,6 +195,10 @@ module.exports = async function kasaTest() {
     const disaBoy = fs.statSync(rd.dosya).size, bag2 = path.join(tmp, 'bag-disa.csv'); fs.linkSync(rd.dosya, bag2);
     const rds = await dene(() => K.disaSil()), bag2Ic = fs.readFileSync(bag2);
     t('Dışa aktarılan dosya güvenli silinir (üzerine yazma + kalıcı silme)', rds.ok && !fs.existsSync(rd.dosya) && bag2Ic.length === disaBoy && bag2Ic.toString('latin1').indexOf('IZ-') < 0 && K.disaDurum().yok === true, JSON.stringify(rds));
+    K._disaKlasorAyarla(dk); const rdk = await dene(() => K.disaAktar({ parola: IZ.ana, onay: true, kaynaklar: ['IZ-hesap-B'] }));
+    const ck = rdk.ok ? kasa.csvSatirlari(fs.readFileSync(rdk.dosya, 'utf8')) : [];
+    t('Dışa aktarmada kaynağa göre seçim', rdk.ok && ck.length === 1 && ck[0].parola === 'IZ-hesapB-parola-1', JSON.stringify(rdk));
+    if (rdk.ok) kasa.guvenliSil(rdk.dosya);
     t('Güvenli sil yalnız sıradan dosyada çalışır', (() => { try { kasa.guvenliSil(dk); return false; } catch (e) { return e instanceof kasa.KasaHata && fs.existsSync(dk); } })());
 
     // Ana parola değiştirme: yalnız DEK yeniden sarılır, kayıtlar yeniden şifrelenmez
@@ -213,6 +246,14 @@ module.exports = async function kasaTest() {
     t('Geri yükleme: önce mevcut kasa yedeklenir, sonra yedek yerine konur, kasa kilitlenir', rg.ok && fs.readFileSync(oncesi, 'utf8') === mevcutHam && fs.readFileSync(f, 'utf8') === fs.readFileSync(yedek, 'utf8') && !K.acikMi());
     fs.writeFileSync(path.join(tmp, 'gecersiz.orvk'), '{"x":1}');
     t('Geri yükleme: geçersiz dosya kabul edilmez, mevcut kasa değişmez', !!(await dene(() => K.geriYukle(path.join(tmp, 'gecersiz.orvk'), oncesi + '2'))).hata && fs.readFileSync(f, 'utf8') === fs.readFileSync(yedek, 'utf8'));
+
+    // Biçim yükseltmesi: 0.9.54 kasası (tür/kaynak yok, kaynak "CSV") veri kaybı olmadan açılır
+    const fE = path.join(tmp, 'eski', 'kasa.orvk'); fs.mkdirSync(path.dirname(fE)); fs.copyFileSync(path.join(kok, 'tools', 'fixtures', 'kasa-0.9.54.orvk'), fE);
+    const KE = yeniKasa(fE), re = await dene(() => KE.ac('IZ-eski-anaparola-1')), LE = re.ok ? KE.liste() : [];
+    t('Eski biçim kasası açılır: kayıtlar "Parola" türü ve "Elle" kaynağıyla, değerler yerinde', re.ok && LE.length === 2 && LE.every(x => x.tur === 'parola' && x.kaynak === 'Elle') && KE.parolaGoster(LE.find(x => x.site === 'IZ-eski-site').id).parola === 'IZ-eski-parola-Aa1!' && KE.kayitAc(LE.find(x => x.site === 'IZ-eski-site').id).not === 'IZ-eski-not', JSON.stringify(re));
+    KE.kilitle();
+    t('Eski biçim kasası kurtarma anahtarıyla da açılır', (await dene(() => KE.kurtarmaIleAc(fs.readFileSync(path.join(kok, 'tools', 'fixtures', 'kasa-0.9.54.orvk.kurtarma'), 'utf8'), 'IZ-eski-yeni-parola-1'))).ok === true && KE.liste().length === 2);
+    KE.kilitle();
 
     // Yalıtım: kasa ağ/bulut modülü yüklemez; bulut/eşitleme/yapay zekâ modülleri kasayı yüklemez
     const kaynak = fs.readFileSync(path.join(kok, 'kasa.js'), 'utf8');

@@ -81,6 +81,7 @@ const kok = path.join(__dirname, '..', 'mobil', 'src', 'kasa');
         KM.kilitle();
       } finally { try { fsx.rmSync(tmpx, { recursive: true, force: true }); } catch (e) { /* geçici klasör */ } }
     }
+    t('Siteyi aç: yalnız http/https; şema yoksa https eklenir; javascript:/file:/boşluklu/boş reddedilir', C.acilirUrl('example.invalid/giris') === 'https://example.invalid/giris' && C.acilirUrl('http://a.invalid') === 'http://a.invalid/' && C.acilirUrl('HTTPS://A.invalid/x?y=1') === 'https://a.invalid/x?y=1' && ['javascript:alert(1)', 'file:///etc/passwd', 'intent://x#Intent;end', 'a b.invalid', '', '   ', 'ftp://x.invalid'].every(x => C.acilirUrl(x) === null));
     // log
     console.log = eski.l; console.error = eski.e;
     t('Log/konsolda parola ya da CSV içeriği yok', konsol.join('\n').indexOf('IZ-') < 0);

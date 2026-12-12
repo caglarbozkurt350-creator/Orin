@@ -24,6 +24,12 @@ const gunTarih = (v: unknown) => (GUN.test(String(v || '')) && !isNaN(Date.parse
 const kaynakAd = (v: unknown) => { const k = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); return !k || k === 'CSV' ? 'Elle' : k; };
 export function host(u: string): string { try { return new URL(/^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } }
 export const eslesme = (site: string, url: string, kul: string) => (host(url) || String(site || '').trim().toLowerCase()) + '|' + String(kul || '').trim().toLowerCase();
+/** Yalnız http/https açılır; şema yoksa https eklenir. Geçersiz ya da başka şema (javascript:, file: …) → null. */
+export function acilirUrl(u: string): string | null {
+  const t = String(u || '').trim(); if (!t || /\s/.test(t)) return null;
+  const tam = /^[a-z][a-z0-9+.-]*:/i.test(t) ? (/^https?:\/\//i.test(t) ? t : '') : 'https://' + t.replace(/^\/+/, ''); if (!tam) return null;
+  try { const x = new URL(tam); return (x.protocol === 'http:' || x.protocol === 'https:') && x.hostname ? x.toString() : null; } catch { return null; }
+}
 const uuid = () => { const b = rastgele(16); b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80; const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); };
 
 export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: Partial<{ m: number; t: number; p: number }> }) {

@@ -7,11 +7,11 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ekran } from '@/bilesen/ortak';
 import { R } from '@/lib/tema';
 import { csvSatirlari, type CsvSatir } from './csv';
-import { kasaOlustur, type ListeSatir } from './cekirdek';
+import { acilirUrl, kasaOlustur, type ListeSatir } from './cekirdek';
 import { bioAcikMi, bioKaydet, bioOku, bioSil, bioVarMi, dosyaDepo, parolaIleAcildi } from './depo';
 import { esitle, qrCoz, type QrBilgi } from './lanEs';
 import { rastgele } from './kripto';
@@ -29,6 +29,11 @@ const Cip = ({ y, on, onPress }: { y: string; on?: boolean; onPress: () => void 
 const Lbl = ({ y }: { y: string }) => <Text style={ST.lbl}>{y}</Text>;
 const Bas = ({ y, geri, sag }: { y: string; geri?: () => void; sag?: React.ReactNode }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}>{geri ? <Pressable accessibilityLabel="Geri" onPress={geri} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)' }}><Text style={{ color: R.yazi, fontSize: 20 }}>‹</Text></Pressable> : null}<Text style={{ color: R.yazi, fontSize: 20, fontWeight: '700', flex: 1 }}>{y}</Text>{sag}</View>;
 
+/** Parola/anahtar panoya (30 sn sonra silinir), sonra yalnız http/https bağlantı tarayıcıda açılır. Parola URL'ye ya da loga yazılmaz. */
+async function siteAc(id: string, url: string, api: boolean, c: { kopyala: (d: string, ad: string) => Promise<void>; setMesaj: (m: string) => void }) {
+  const h = acilirUrl(url); if (!h) { c.setMesaj('Bu kaydın geçerli bir web adresi yok'); return; }
+  try { await c.kopyala(KASA.gizliDeger(id), api ? 'API anahtarı' : 'Parola'); await Linking.openURL(h); c.setMesaj((api ? 'API anahtarı' : 'Parola') + ' kopyalandı, giriş alanına yapıştır · ' + PANO_SN + ' sn sonra panodan silinecek'); } catch { c.setMesaj('Site açılamadı'); }
+}
 type Ctx = {
   ekr: Ekr; mesaj: string; ipucu: string; ipucuAcik: boolean; bekle: number; liste: ListeSatir[]; sec: string | null; ara: string; fKaynak: string; fTur: string; fKul: string; filtreAcik: boolean; bioVar: boolean; bioAcik: boolean; kurtarma: string;
   setEkr: (e: Ekr) => void; setMesaj: (m: string) => void; setIpucu: (m: string) => void; setBekle: (n: number) => void; setSec: (m: string | null) => void; setBioAcik: (b: boolean) => void; setKurtarma: (m: string) => void; setListe: (l: ListeSatir[]) => void;
@@ -103,6 +108,7 @@ function DetayEkran({ c }: { c: Ctx }) {
       {Alan({ l: "Kullanıcı adı / e-posta", v: k.kullanici, kop: k.kullanici ? () => void kopyala(k.kullanici, 'Kullanıcı adı') : undefined })}
       {Alan({ l: api ? 'API anahtarı' : 'Parola', v: gor && deger != null ? deger : '••••••••••••', gizli: true, kop: () => void kopyala(KASA.gizliDeger(k.id), api ? 'API anahtarı' : 'Parola') })}
     </View>
+    {acilirUrl(k.url) ? <Dug y={api ? 'Servisi aç' : 'Siteyi aç'} onPress={() => void siteAc(k.id, k.url, api, c)} /> : null}
     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.08)' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '600' }}>Kaynak: {k.kaynak}</Text></View>{api && k.sonKullanma ? <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(255,189,46,0.16)' }}><Text style={{ color: '#ffcf6b', fontSize: 12, fontWeight: '600' }}>Son kullanma: {k.sonKullanma}</Text></View> : null}</View>
     <View style={ST.kart}><Lbl y="Site / not" /><Text style={{ color: R.yazi, fontSize: 14 }}>{k.url || '—'}</Text><Text style={ST.alt}>{k.not || ''}</Text></View>
     {mesaj ? <View style={{ backgroundColor: 'rgba(62,207,90,0.12)', borderColor: 'rgba(62,207,90,0.3)', borderWidth: 1, borderRadius: 16, padding: 12 }}><Text style={{ color: R.yazi, fontSize: 13 }}>{mesaj}</Text></View> : null}
@@ -245,7 +251,8 @@ export function KasaSayfa() {
         : <View style={[ST.kart, { padding: 0, gap: 0, overflow: 'hidden' }]}>{gorunen.map(x => { const r = rozet(x); return <Pressable key={x.id} accessibilityRole="button" onPress={() => { setSec(x.id); setEkr('detay'); setMesaj(''); }} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}>
           <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,173,107,0.18)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#ffcf9e', fontWeight: '800' }}>{(x.site[0] || '?').toUpperCase()}</Text></View>
           <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }} numberOfLines={1}>{x.site}</Text><Text style={ST.alt} numberOfLines={1}>{x.kullanici || '—'} · {x.tur === 'api' ? 'API anahtarı' : 'Parola'}</Text></View>
-          {r ? <Text style={{ color: r.r, fontSize: 12, fontWeight: '700' }}>{r.y}</Text> : null}</Pressable>; })}</View>}
+          {r ? <Text style={{ color: r.r, fontSize: 12, fontWeight: '700' }}>{r.y}</Text> : null}
+          {acilirUrl(x.url) ? <Pressable accessibilityRole="button" accessibilityLabel={(x.tur === 'api' ? 'Servisi aç: ' : 'Siteyi aç: ') + x.site} onPress={() => void siteAc(x.id, x.url, x.tur === 'api', { kopyala, setMesaj })} style={{ minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Aç</Text></Pressable> : null}</Pressable>; })}</View>}
     </ScrollView>
     <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 0 }}><View style={{ flex: 1 }}><Dug y="Yeni kayıt" onPress={() => { setSec(null); setEkr('duzen'); }} /></View><View style={{ flex: 1 }}><Dug y="İçe aktar · Eşitle" tur="ikinci" onPress={() => setEkr('csv')} /></View></View>
   </View>;

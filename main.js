@@ -71,7 +71,7 @@ function createWindow() {
     backgroundColor: IS_WIN ? '#00000000' : '#181818',
     ...(IS_WIN ? { backgroundMaterial: 'acrylic', roundedCorners: true } : {}),
     title: 'Orvane', show: !SMOKE && !SEED,
-    icon: path.join(__dirname, 'assets', 'icon.png'),
+    icon: path.join(__dirname, 'assets', IS_WIN ? 'icon.ico' : 'icon.png'),
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#00000000', symbolColor: '#d6d6db', height: 58 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false }

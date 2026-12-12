@@ -25,7 +25,7 @@ function toastKisa(m){if(typeof toast=='function')toast(m)}
 // ========================================================================
 // GÖRSELLER
 // ========================================================================
-var ISEK=[['gunluk','Günlük'],['ozet','Özet'],['projeler','Projeler'],['gorseller','Görseller'],['izinler','İzinler']];
+var ISEK=[['gunluk','Günlük'],['ozet','Özet'],['projeler','Projeler'],['gorseller','Görseller'],['izinler','İzinler'],['emeklilik','Emeklilik']];
 // ---- Görseller: yerel klasör (Ayarlar), proje koduna göre eşleme, kodla arama ----
 OB.gq='';
 // 0.9.3: klasör ayarlanmadıysa varsayılan Belgeler\Orin\Görseller\Biten Projeler

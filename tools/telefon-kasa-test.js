@@ -95,6 +95,9 @@ const kok = path.join(__dirname, '..', 'mobil', 'src', 'kasa');
       saat += 1000; await K.dogrula(rg.id, true); const dis = K.esDisa(); saat += 1000; await K.dogrula(rg.id, false); const eliyleKalkti = !gl().dogrulandi;
       t('Telefon Güncel: işaretle, değişikliklerde korun/sıfırla, elle kaldır', !!t1 && korundu && parolaSifirla && kulSifirla && eliyleKalkti);
       const gec = dis.find(x => x.id === rg.id); t('Telefon Güncel: esDisa taşır; eski kayıt yeni işareti ezemez, yeni kayıt kazanır', !!gec.m.dogrulandi && (await K.esIce(dis)).guncel === 0 && !gl().dogrulandi && (saat += 1000, await K.dogrula(rg.id, true), (await K.esIce(dis.map(x => x.id === rg.id ? { ...x, m: { ...x.m, degisim: new Date(saat + 5000).toISOString() } } : x))).guncel === 1)); }
+    { const rp = await K.kaydetKayit({ site: 'IZ-yenipar', url: 'https://y.invalid', kullanici: 'u', parola: 'IZ-eski-p1', tur: 'web' }); saat += 1000; await K.dogrula(rp.id, true); saat += 1000;
+      await K.kaydetKayit({ id: rp.id, site: 'IZ-yenipar', kullanici: 'u', parola: 'IZ-yapistirilan-p2' }); K.kilitle(); await K.ac(P2);
+      t('Telefon regresyon: parola kaydet → kilitle → aç → YENİ parola; Güncel kalkar; boş alan eskiyi ezmez', K.gizliDeger(rp.id) === 'IZ-yapistirilan-p2' && !K.liste().find(x => x.id === rp.id).dogrulandi && (await K.kaydetKayit({ id: rp.id, site: 'IZ-yenipar', kullanici: 'u', parola: undefined }), K.gizliDeger(rp.id) === 'IZ-yapistirilan-p2')); }
     // log
     console.log = eski.l; console.error = eski.e;
     t('Log/konsolda parola ya da CSV içeriği yok', konsol.join('\n').indexOf('IZ-') < 0);

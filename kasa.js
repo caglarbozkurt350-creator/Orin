@@ -307,7 +307,8 @@ function olustur(secenek) {
       const yeni = !o.id, id = yeni ? crypto.randomUUID() : kimlikDenetle(o.id);
       if (!yeni && !META.has(id)) throw H('Kayıt bulunamadı');
       const eskiM = META.get(id) || {}, eskiS = yeni ? { parola: '', not: '', gecmis: [] } : gizliOku(id), tarih = new Date(sec.simdi()).toISOString();
-      const parola = o.parola == null ? eskiS.parola : metin(o.parola, 1000);
+      // 0.9.62 · düzenlemede boş parola "değiştirme" demektir (eski parolayı sessizce silmez)
+      const parola = o.parola == null || (!yeni && o.parola === '') ? eskiS.parola : metin(o.parola, 1000);
       if (yeni && !parola) throw H(o.tur === 'api' ? 'Anahtar değeri boş olamaz' : 'Parola boş olamaz');
       const gecmis = (eskiS.gecmis || []).slice();
       if (!yeni && o.parola != null && parola !== eskiS.parola && eskiS.parola) gecmis.unshift({ parola: eskiS.parola, tarih: eskiM.parolaDegisim || eskiM.olusturma || tarih });

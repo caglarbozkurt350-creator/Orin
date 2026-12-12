@@ -53,3 +53,7 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 - Meta alanı `dogrulandi` (ISO tarih), şifreli kayıt meta parçasında. `dogrula(id, acik)` işareti koyar/kaldırır ve `degisim`'i ilerletir; böylece LAN eşitlemesinde (yeni `degisim` kazanır) işaret de doğru yöne taşınır.
 - Parola ya da kullanıcı adı değişince `kaydetKayit` işareti düşürür; diğer alan değişimleri korur. `esIce` parolayı işaretten sonra değişmiş kaydın işaretini kabul etmez (`dogrulandi < parolaDegisim`).
 - Native modül yok; OTA, runtimeVersion 4.
+
+## 0.9.62 · Düzenleme ekranında parola hataları (2026-12-12)
+- Kural: parola alanı kirliyse (yapıştırılan/üretilen) "Göster" kasadan değer ÇEKMEZ, yalnız type password/text değişir. Üretici açılıp kapanınca form ve parola taslağı korunur.
+- Çekirdek: düzenlemede boş `parola` = değiştirme (eskisini silmez). Parola değişimi "Güncel" işaretini düşürür.

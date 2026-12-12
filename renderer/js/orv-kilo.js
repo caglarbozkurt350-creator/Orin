@@ -52,6 +52,8 @@ KB.hesap=function(kim){var a=KB.st(),L=KB.satirlar(kim),hd=(a.kiloHedef[kim]||{}
  var sat=L.map(function(x,i){var g=i?r2(x.kg-L[i-1].kg):null;return{k:x.k,kg:x.kg,g:g,t:r2(x.kg-bas.kg),kal:hedef==null?null:r2(x.kg-hedef),d:i==0?'b':g<0?'y':g>0?'k':'n'}});
  var son=sat[sat.length-1]||null,ilr=null;if(son&&hedef!=null&&bas.kg!=hedef)ilr=Math.max(0,Math.min(100,(bas.kg-son.kg)/(bas.kg-hedef)*100));
  return{sat:sat,son:son,bas:bas||null,hedef:hedef,ilr:ilr==null?null:Math.round(ilr*10)/10}};
+// 0.9.65 · tek ortak özet: iki temada da aynı sayılar. Tek tartıda "verilen" yok ("—"); eksi sıfır (−0,00) yazılmaz.
+KB.ozet=function(kim){var H=KB.hesap(kim),s=H.son,n=H.sat.length;return{H:H,n:n,guncel:s?s.kg:null,verilen:s&&n>1?(r2(-s.t)||0):null,kalan:s&&H.hedef!=null?(r2(s.kg-H.hedef)||0):null,ilr:H.ilr}};
 KB.seri=function(kim,bant){var b=bant||KB.st().bant,n=0;for(var o=0;o<400;o++){var x=b[gunK(o)+'|'+kim];if(x&&x.ok)n++;else if(o>0)break}return n};
 
 // ---------- Telefon özeti ----------
@@ -109,7 +111,7 @@ KB.sutun=function(kim){var a=KB.st(),H=KB.hesap(kim),s=H.son,kh=a.kiloHedef[kim]
   (kim=='cagla'?'<label class="kb-cb"><input type="checkbox" id="kbP_'+kim+'"'+(kh.paylas?' checked':'')+'> Eşim kilomu görsün</label>':'<span class="oa-sub kb-cb">'+(kh.paylas?'Kübra kilosunu paylaşıyor':'Kübra kilosunu paylaşmıyor (yalnız masaüstünde görünür)')+'</span>')+
   '<button type="button" class="kb-btn2" onclick="KB.hedefUi(\''+kim+'\')">Hedefi kaydet</button></div></section>'+
   '<div class="kb-oz"><section><span class="oa-sub">Güncel kilo</span><b>'+(s?f2(s.kg):'—')+'</b><span class="oa-sub">kg</span></section>'+
-  '<section><span class="oa-sub">Toplam verilen</span><b class="'+(s&&s.t<0?'kb-y':s&&s.t>0?'kb-k':'')+'">'+(s?f2(-s.t):'—')+'</b><span class="oa-sub">kg</span></section>'+
+  '<section><span class="oa-sub">Toplam verilen</span><b class="'+(s&&H.sat.length>1&&s.t<0?'kb-y':s&&H.sat.length>1&&s.t>0?'kb-k':'')+'">'+(KB.ozet(kim).verilen==null?'—':f2(KB.ozet(kim).verilen))+'</b><span class="oa-sub">kg</span></section>'+
   '<section><span class="oa-sub">Hedefe kalan</span><b>'+(kal==null?'—':f2(kal))+'</b><span class="oa-sub">kg</span></section>'+
   '<section><span class="oa-sub">Hedef ilerlemesi</span><b>'+(H.ilr==null?'—':'%'+H.ilr.toLocaleString('tr-TR'))+'</b><div class="kb-cub" role="progressbar" aria-label="Hedef ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(H.ilr||0)+'"><i style="width:'+(H.ilr||0)+'%"></i></div></section></div>'+
   '<section class="kb-kart"><div class="kb-kh"><h3>Kilo grafiği</h3><span class="oa-sub" style="margin-left:auto">yeşil azalış · kırmızı artış · kesikli hedef</span></div>'+KB.grafik(kim,H)+

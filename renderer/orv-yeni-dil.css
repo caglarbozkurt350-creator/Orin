@@ -194,3 +194,13 @@ html.yd .gs-gt .gs-ok{margin-left:auto;opacity:.5}
 html.yd .gs-gt .gs-bar{flex:0 0 56px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 html.yd .gs-gt .gs-bar i{display:block;height:100%;background:var(--acc,#4d8dff)}
 html.yd .gg-k.gs-mini,html.yd .yt-brk.gs-mini{min-height:0;padding:6px}
+
+/* ===== 0.9.73 · Kişi fotoğrafı: Açık temada bozulmasın (resim her zaman üstte, koyu sabit renkler açıkta uyarlanır) ===== */
+html.of-has-cagla .orv-ring .orv-mono,html.of-has-cagla .of-av.of-has.of-cagla{background-image:var(--of-cagla)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+html.of-has-kubra .of-av.of-has.of-kubra{background-image:var(--of-kubra)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+html.of-has-cagla .orv-ring .orv-mono::after{display:none!important}
+html.orv-acik .of-av{box-shadow:0 0 0 1.5px rgba(20,22,28,.14)}
+html.orv-acik .of-yigin .of-av{box-shadow:0 0 0 2px #fff}
+html.orv-acik .of-kart{border-color:rgba(20,22,28,.14)}
+html.orv-acik .of-kart:hover,html.orv-acik .of-kart:focus-visible{background:rgba(20,22,28,.05)}
+html.orv-acik .of-kart.on{background:rgba(77,141,255,.12)}

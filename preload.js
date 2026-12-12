@@ -1,5 +1,5 @@
 // Orin · arayüz ile ana süreç arasındaki güvenli köprü
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   info: () => ipcRenderer.sendSync('app:info'),
@@ -10,6 +10,17 @@ contextBridge.exposeInMainWorld('api', {
     list: dir => ipcRenderer.invoke('notes:list', dir),
     save: o => ipcRenderer.invoke('notes:save', o),
     del: o => ipcRenderer.invoke('notes:delete', o)
+  },
+  belge: {
+    liste: () => ipcRenderer.invoke('belge:liste'),
+    ekle: o => ipcRenderer.invoke('belge:ekle', o),
+    kopyala: o => ipcRenderer.invoke('belge:kopyala', o),
+    tasi: o => ipcRenderer.invoke('belge:tasi', o),
+    kaldir: o => ipcRenderer.invoke('belge:kaldir', o),
+    klasorEkle: o => ipcRenderer.invoke('belge:klasorEkle', o),
+    klasorAd: o => ipcRenderer.invoke('belge:klasorAd', o),
+    ac: o => ipcRenderer.invoke('belge:ac', o),
+    yol: f => { try { return webUtils.getPathForFile(f) || ''; } catch (e) { return ''; } }
   },
   foto: {
     sec: kim => ipcRenderer.invoke('foto:sec', kim),

@@ -21,3 +21,10 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 - Hiçbir log, hata mesajı ya da konsol çıktısı parola, kullanıcı adı veya CSV içeriği yazmaz; hata metinleri sabittir (test denetler).
 - Windows Hello ile hızlı açma sonraki sürüm, isteğe bağlı; ana parolanın yerine geçmez, 7 günde bir ana parola.
 - Tarayıcıda otomatik doldurma yok (eklenti gerekir, kapsam dışı).
+
+## 0.9.56 · Kaynak ve API anahtarı (ana sekme kararı 2026-12-12; tasarım panoları 11 ve 12)
+- Tek kasa, ayrı kasa dosyası yok. Her kayıtta `kaynak` (Google hesabı adı; elle eklenen "Elle"). İçe aktarmada dosya başına bir kez sorulur, tüm kayıtlara uygulanır; düzenlemede kayıt başına değişir. Listede kaynak filtresi + rozet.
+- Çakışma anahtarı site (host) + kullanıcı adı. Farklı kaynak → varsayılan "ikisini tut" (ad değişmez, "İki kaynakta" rozeti); aynı kaynak → varsayılan "atla". Üzerine yaz her zaman seçilebilir. Mevcut kayıt silinmez.
+- Dışa aktarmada kaynağa göre seçim. API anahtarları Google CSV'ye girmez.
+- Kayıt türü `tur`: parola | api. API anahtarı: servis (site), anahtar adı (kullanici), değer (parola alanında şifreli), ortam canlı/test, oluşturma + son kullanma (YYYY-AA-GG). Uyarı 30 gün sarı, 7 gün kırmızı. Tür kayıt oluşunca sabit. API anahtarları zayıf/tekrar/eski parola sayımına girmez.
+- Biçim yükseltmesi: 0.9.54 kayıtları (tür yok, kaynak yok ya da "CSV") açılışta bellekte "parola" + "Elle" sayılır; dosya kayıt düzenlenince yeni alanlarla yazılır. Test: `tools/fixtures/kasa-0.9.54.orvk` (uydurma IZ- değerleri) yeni kodla açılır.

@@ -26,7 +26,7 @@ window.__kasaTest=function(){var R=[];
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){return window.__kasaTest().then(function(y){return x.concat(y)})})}})();
 // Ekran görüntüleri (yalnız smoke): geçici veri klasöründe boş bir kasa kurulur, ekranlar gezilir, sonda kasa kaldırılır. Kayıt eklenmez (örnek veri yok).
 (function(){var sr=window.__smokeRoutes,sg=window.__smokeGo,PW='smoke-gecici-ana-parola-1';
- window.__smokeRoutes=function(){return sr().concat(['kurulum','kurtarma','kilit','unuttum','liste','detay','uretici','ayarlar','disa','son'].map(function(x){return ['ks',x,'']}))};
+ window.__smokeRoutes=function(){return sr().concat(['kurulum','kurtarma','kilit','unuttum','liste','detay','api','uretici','ayarlar','disa','son'].map(function(x){return ['ks',x,'']}))};
  var bekle=function(ms){return new Promise(function(s){setTimeout(s,ms)})},yeniden=function(){ORV.git0('kasa');return KS.yukle().then(function(){return bekle(400)}).then(function(){return {}})},dur=function(ms){return bekle(ms||400).then(function(){return {}})};
  window.__smokeGo=function(r){if(r[0]!='ks')return sg(r);try{var a=api.kasa;
   switch(r[1]){
@@ -36,6 +36,7 @@ window.__kasaTest=function(){var R=[];
    case 'unuttum':KS.unuttum();return dur();
    case 'liste':KS.unuttum(false);return a.ac(PW).then(yeniden);
    case 'detay':KS.yeni();return dur();
+   case 'api':KS.yeni('api');return dur();
    case 'uretici':KS.git('liste');KS.uretAc(null);return dur(700);
    case 'ayarlar':KS.uretKapat();KS.git('ayarlar');return dur();
    case 'disa':KS.disaAc();return dur();

@@ -141,6 +141,15 @@ function csvSatirlari(metin) {
 function host(u) { try { return new URL(/^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } }
 const eslesme = (site, url, kul) => (host(url) || String(site || '').trim().toLowerCase()) + '|' + String(kul || '').trim().toLowerCase();
 
+// ---------- kayıt türü / kaynak (0.9.56) ----------
+// Tür: 'parola' ya da 'api' (API anahtarı: servis=site, anahtar adı=kullanici, değer=parola alanında şifreli). Kaynak: hangi Google hesabından geldiği; elle eklenen "Elle".
+// Eski kasa (0.9.54) kayıtlarında tür/kaynak yoktur ya da kaynak "CSV"dir: açılırken "parola" + "Elle" sayılır (bellekte; dosya kayıt düzenlenince yeni biçimle yazılır), veri kaybı yok.
+const TUR = ['parola', 'api'], ORTAM = ['canli', 'test'];
+const GUN_TARIH = /^\d{4}-\d{2}-\d{2}$/;
+const kaynakAd = v => { const k = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); return !k || k === 'CSV' ? 'Elle' : k; };
+function metaYukselt(m) { if (!m || typeof m !== 'object') return m; if (TUR.indexOf(m.tur) < 0) m.tur = 'parola'; m.kaynak = kaynakAd(m.kaynak); return m; }
+const gunTarih = v => GUN_TARIH.test(String(v || '')) && !isNaN(Date.parse(v)) ? String(v) : '';
+
 // ---------- doğrulama ----------
 const metin = (v, en) => String(v == null ? '' : v).slice(0, en);
 const KIMLIK = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -189,7 +198,7 @@ function olustur(secenek) {
   function hataSay() { D.hata = { n: (D.hata && D.hata.n || 0) + 1, son: sec.simdi() }; kaydet(); return bekleSn(D); }
   function acilis(dek) { // DEK elde; meta parçaları çöz, eski silinenleri temizle
     A = dek; PH = hkdf(A, null, 'orvk-ph'); META = new Map();
-    for (const id of Object.keys(D.kayitlar)) { try { META.set(id, coz(A, aadM(id), D.kayitlar[id].m)); } catch (e) { K.kilitle(); throw H('Kasa dosyası bozuk ya da değiştirilmiş'); } }
+    for (const id of Object.keys(D.kayitlar)) { try { META.set(id, metaYukselt(coz(A, aadM(id), D.kayitlar[id].m))); } catch (e) { K.kilitle(); throw H('Kasa dosyası bozuk ya da değiştirilmiş'); } }
     const sinir = sec.simdi() - SILINEN_GUN * 864e5; let degisti = !!(D.hata && D.hata.n);
     for (const [id, m] of META) if (m.silindi && Date.parse(m.silindi) < sinir) { delete D.kayitlar[id]; META.delete(id); degisti = true; }
     D.hata = { n: 0, son: 0 }; if (degisti) kaydet();
@@ -201,6 +210,12 @@ function olustur(secenek) {
     panoH = null;
   }
 
+  // Aynı site + kullanıcı adı: önce aynı kaynaktaki kayıt; yoksa başka kaynaktaki (API anahtarları çakışmaya girmez)
+  function csvMevcut(kaynak) {
+    const harita = new Map();
+    for (const [id, m] of META) { if (m.silindi || m.tur === 'api') continue; const e = eslesme(m.site, m.url, m.kullanici), x = harita.get(e); if (!x || (!x.ayni && m.kaynak === kaynak)) harita.set(e, { id, ayni: m.kaynak === kaynak }); }
+    return e => harita.get(e) || null;
+  }
   const K = {
     KATEGORI, AYAR_SECENEK,
     acikMi,
@@ -253,11 +268,16 @@ function olustur(secenek) {
     denetle() { if (A && sec.simdi() - sonEtkin > ayar().kilitDk * 60000) { K.kilitle(); return true; } return false; },
     liste() {
       ister(); const say = {};
-      for (const m of META.values()) if (!m.silindi && m.ph) say[m.ph] = (say[m.ph] || 0) + 1;
-      const simdi = sec.simdi();
+      const kk = {}; // aynı site + kullanıcı adı kaç farklı kaynakta
+      for (const m of META.values()) { if (m.silindi || m.tur === 'api') continue; if (m.ph) say[m.ph] = (say[m.ph] || 0) + 1; const e = eslesme(m.site, m.url, m.kullanici); (kk[e] = kk[e] || new Set()).add(m.kaynak); }
+      const simdi = sec.simdi(), bugun = Date.parse(new Date(simdi).toISOString().slice(0, 10));
       return [...META.entries()].map(([id, m]) => ({ id, site: m.site, url: m.url, kullanici: m.kullanici, kategori: m.kategori, etiketler: m.etiketler || [], olusturma: m.olusturma, degisim: m.degisim,
-        parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.guc, tekrar: !m.silindi && !!m.ph && say[m.ph] > 1, eski: Date.parse(m.parolaDegisim || m.olusturma) < simdi - 365 * 864e5,
-        kaynak: m.kaynak || 'Elle', silindi: m.silindi || null }))
+        parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && say[m.ph] > 1,
+        eski: m.tur !== 'api' && Date.parse(m.parolaDegisim || m.olusturma) < simdi - 365 * 864e5,
+        ikiKaynak: m.tur !== 'api' && !m.silindi && (kk[eslesme(m.site, m.url, m.kullanici)] || new Set()).size > 1,
+        tur: m.tur, ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,
+        kalanGun: m.tur === 'api' && m.sonKullanma ? Math.round((Date.parse(m.sonKullanma) - bugun) / 864e5) : null,
+        kaynak: m.kaynak, silindi: m.silindi || null }))
         .sort((a, b) => String(a.site).localeCompare(String(b.site), 'tr'));
     },
     kayitAc(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '', gecmisSay: (s.gecmis || []).length }); },
@@ -273,13 +293,16 @@ function olustur(secenek) {
       if (!yeni && !META.has(id)) throw H('Kayıt bulunamadı');
       const eskiM = META.get(id) || {}, eskiS = yeni ? { parola: '', not: '', gecmis: [] } : gizliOku(id), tarih = new Date(sec.simdi()).toISOString();
       const parola = o.parola == null ? eskiS.parola : metin(o.parola, 1000);
-      if (yeni && !parola) throw H('Parola boş olamaz');
+      if (yeni && !parola) throw H(o.tur === 'api' ? 'Anahtar değeri boş olamaz' : 'Parola boş olamaz');
       const gecmis = (eskiS.gecmis || []).slice();
       if (!yeni && o.parola != null && parola !== eskiS.parola && eskiS.parola) gecmis.unshift({ parola: eskiS.parola, tarih: eskiM.parolaDegisim || eskiM.olusturma || tarih });
       const kat = KATEGORI.indexOf(o.kategori) >= 0 ? o.kategori : 'Diğer';
+      const tur = yeni ? (o.tur === 'api' ? 'api' : 'parola') : (eskiM.tur || 'parola'); // tür kayıt oluşunca sabit
+      const kaynak = o.kaynak != null ? kaynakAd(o.kaynak) : (eskiM.kaynak || 'Elle');
       const etiketler = (Array.isArray(o.etiketler) ? o.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20);
       const m = { site, url: metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: kat, etiketler, olusturma: eskiM.olusturma || tarih, degisim: tarih,
-        parolaDegisim: parola !== eskiS.parola || yeni ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), guc: KSG.hesap(parola).seviye, ph: phHesap(parola), kaynak: o.kaynak || eskiM.kaynak || 'Elle' };
+        parolaDegisim: parola !== eskiS.parola || yeni ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), guc: KSG.hesap(parola).seviye, ph: phHesap(parola), kaynak, tur };
+      if (tur === 'api') { m.ortam = ORTAM.indexOf(o.ortam) >= 0 ? o.ortam : (eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
       gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) });
       metaYaz(id, m); kaydet();
       return { ok: true, id };
@@ -343,8 +366,8 @@ function olustur(secenek) {
     },
     // --- CSV içe aktarma: dosya yalnız main süreçte okunur; önizlemeye parola girmez ---
     // Akış olarak okunur; hiçbir yere kopyalanmaz, geçici dosya yazılmaz; okunan Buffer'lar iş bitince sıfırlanır (fill(0)).
-    async csvOku(dosyaYolu) {
-      ister(); let st; try { st = fs.lstatSync(dosyaYolu); } catch (e) { throw H('CSV dosyası açılamadı'); }
+    async csvOku(dosyaYolu, kaynak) {
+      ister(); kaynak = kaynakAd(kaynak); let st; try { st = fs.lstatSync(dosyaYolu); } catch (e) { throw H('CSV dosyası açılamadı'); }
       if (!st.isFile() || st.size > CSV_EN_BUYUK) throw H('CSV dosyası çok büyük ya da geçersiz');
       const parca = [];
       try {
@@ -354,38 +377,38 @@ function olustur(secenek) {
       } catch (e) { parca.forEach(c => c.fill(0)); throw e instanceof KasaHata ? e : H('CSV dosyası açılamadı'); }
       const tam = Buffer.concat(parca); parca.forEach(c => c.fill(0));
       let satirlar; try { satirlar = csvSatirlari(tam.toString('utf8')); } finally { tam.fill(0); }
-      const var_ = new Map(); for (const [id, m] of META) if (!m.silindi) var_.set(eslesme(m.site, m.url, m.kullanici), id);
-      const gorulen = {};
+      const mevcutBul = csvMevcut(kaynak), gorulen = {};
       const onizleme = satirlar.map((r, i) => {
-        const e = eslesme(r.site, r.url, r.kullanici), durum = !r.parola ? 'bos' : var_.has(e) ? 'var' : gorulen[e] ? 'tekrar' : 'yeni'; gorulen[e] = 1;
-        return { i, site: r.site || host(r.url) || '(adsız)', url: r.url, kullanici: r.kullanici, durum, mevcut: durum === 'var' ? var_.get(e) : null };
+        const e = eslesme(r.site, r.url, r.kullanici), mv = mevcutBul(e), durum = !r.parola ? 'bos' : mv ? 'var' : gorulen[e] ? 'tekrar' : 'yeni'; gorulen[e] = 1;
+        return { i, site: r.site || host(r.url) || '(adsız)', url: r.url, kullanici: r.kullanici, durum, mevcut: mv ? mv.id : null, ayniKaynak: mv ? mv.ayni : null, mevcutKaynak: mv ? META.get(mv.id).kaynak : null };
       });
-      CSV = { yol: dosyaYolu, satirlar, uygulandi: false };
+      CSV = { yol: dosyaYolu, satirlar, kaynak, uygulandi: false };
       const say = d => onizleme.filter(x => x.durum === d).length;
-      return { ad: path.basename(dosyaYolu), satir: onizleme.length, onizleme, sayi: { yeni: say('yeni'), var: say('var'), bos: say('bos'), tekrar: say('tekrar') } };
+      return { ad: path.basename(dosyaYolu), kaynak, satir: onizleme.length, onizleme, sayi: { yeni: say('yeni'), var: say('var'), bos: say('bos'), tekrar: say('tekrar') } };
     },
     csvUygula(o) {
       ister(); if (!CSV || !CSV.satirlar) throw H('Önce bir CSV dosyası seç');
       o = o || {}; const secilen = new Set((Array.isArray(o.secilen) ? o.secilen : []).map(Number)), cak = o.cakisma || {};
-      const var_ = new Map(); for (const [id, m] of META) if (!m.silindi) var_.set(eslesme(m.site, m.url, m.kullanici), id);
+      const kaynak = CSV.kaynak || 'Elle'; let mevcutBul = csvMevcut(kaynak);
       const sonuc = { eklenen: 0, guncellenen: 0, atlanan: 0, ayri: 0 };
       CSV.satirlar.forEach((r, i) => {
         if (!secilen.has(i) || !r.parola) { sonuc.atlanan++; return; }
-        const e = eslesme(r.site, r.url, r.kullanici), mevcut = var_.get(e), karar = mevcut ? (['atla', 'yaz', 'ikisi'].indexOf(cak[i]) >= 0 ? cak[i] : 'atla') : 'yeni';
+        // Varsayılan: aynı kaynak → atla; farklı kaynak → ikisini tut. Üzerine yaz her zaman seçilebilir. Mevcut kayıt silinmez.
+        const e = eslesme(r.site, r.url, r.kullanici), mv = mevcutBul(e), mevcut = mv && mv.id, karar = mv ? (['atla', 'yaz', 'ikisi'].indexOf(cak[i]) >= 0 ? cak[i] : (mv.ayni ? 'atla' : 'ikisi')) : 'yeni';
         const site = r.site || host(r.url) || '(adsız)';
         if (karar === 'atla') { sonuc.atlanan++; return; }
         if (karar === 'yaz') {
           const m = META.get(mevcut), s = gizliOku(mevcut), tarih = new Date(sec.simdi()).toISOString(), gecmis = (s.gecmis || []).slice();
           if (s.parola && s.parola !== r.parola) gecmis.unshift({ parola: s.parola, not: s.not || '', tarih: m.parolaDegisim || m.olusturma || tarih });
           gizliYaz(mevcut, { parola: r.parola, not: r.not || s.not || '', gecmis: gecmis.slice(0, GECMIS_EN) });
-          metaYaz(mevcut, Object.assign({}, m, { url: r.url || m.url, degisim: tarih, parolaDegisim: s.parola !== r.parola ? tarih : m.parolaDegisim, guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak: 'CSV' }));
+          metaYaz(mevcut, Object.assign({}, m, { url: r.url || m.url, degisim: tarih, parolaDegisim: s.parola !== r.parola ? tarih : m.parolaDegisim, guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola) }));
           sonuc.guncellenen++; return;
         }
         const id = crypto.randomUUID(), tarih = new Date(sec.simdi()).toISOString();
         gizliYaz(id, { parola: r.parola, not: r.not || '', gecmis: [] });
-        metaYaz(id, { site: karar === 'ikisi' ? site + ' (içe aktarılan)' : site, url: r.url, kullanici: r.kullanici, kategori: 'Diğer', etiketler: [], olusturma: tarih, degisim: tarih, parolaDegisim: tarih,
-          guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak: 'CSV' });
-        if (karar === 'ikisi') sonuc.ayri++; else { sonuc.eklenen++; var_.set(e, id); }
+        metaYaz(id, { site: karar === 'ikisi' && mv.ayni ? site + ' (içe aktarılan)' : site, url: r.url, kullanici: r.kullanici, kategori: 'Diğer', etiketler: [], olusturma: tarih, degisim: tarih, parolaDegisim: tarih,
+          guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak, tur: 'parola' });
+        if (karar === 'ikisi') sonuc.ayri++; else { sonuc.eklenen++; mevcutBul = csvMevcut(kaynak); }
       });
       kaydet(); CSV.satirlar = null; CSV.uygulandi = true;
       return Object.assign({ ok: true }, sonuc);
@@ -405,14 +428,15 @@ function olustur(secenek) {
       if (!(await parolaDogru(o.parola))) return { hata: 'Ana parola yanlış' };
       if (o.onay !== true) throw H('Dosyanın şifresiz olduğunu onaylamalısın');
       const kat = Array.isArray(o.kategoriler) && o.kategoriler.length ? new Set(o.kategoriler) : null;
-      const satir = ['name,url,username,password,note'];
-      for (const [id, m] of META) { if (m.silindi || (kat && !kat.has(m.kategori))) continue; const s = gizliOku(id); satir.push([m.site, m.url, m.kullanici, s.parola, s.not].map(csvAlan).join(',')); }
+      const kay = Array.isArray(o.kaynaklar) && o.kaynaklar.length ? new Set(o.kaynaklar.map(kaynakAd)) : null;
+      const satir = ['name,url,username,password,note']; let apiHaric = 0;
+      for (const [id, m] of META) { if (m.silindi || (kat && !kat.has(m.kategori)) || (kay && !kay.has(m.kaynak))) continue; if (m.tur === 'api') { apiHaric++; continue; /* Google biçiminde API anahtarına yer yok */ } const s = gizliOku(id); satir.push([m.site, m.url, m.kullanici, s.parola, s.not].map(csvAlan).join(',')); }
       const d = new Date(sec.simdi()), p2 = n => String(n).padStart(2, '0'), ad = 'orvane-kasa-' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
       let f = path.join(disaKlasor, ad + '.csv');
       for (let i = 2; fs.existsSync(f) && i < 100; i++) f = path.join(disaKlasor, ad + '-' + i + '.csv');
       try { fs.writeFileSync(f, satir.join('\n') + '\n', { encoding: 'utf8', flag: 'wx' }); } catch (e) { throw H('Dosya yazılamadı; klasöre yazma izni yok olabilir'); }
       disaKlasor = null; D.sonDisa = sifrele(A, AAD_SD, { yol: f, tarih: new Date(sec.simdi()).toISOString() }); kaydet(); // yol kasada şifreli durur
-      return { ok: true, dosya: f, kayit: satir.length - 1 };
+      return { ok: true, dosya: f, kayit: satir.length - 1, apiHaric };
     },
     // Son dışa aktarılan dosya (Ayarlar'da "Güvenli sil" için). Yol arayüze gitmez; yalnız ad ve durum.
     disaDurum() {
@@ -481,11 +505,11 @@ function ipcBagla(o) {
   h('kurtarmaYenile', (e, p) => K.kurtarmaYenile(p));
   h('cihazBag', (e, x) => K.cihazBag(x && x.acik, x && x.parola));
   h('koruZorla', (e, v) => { zorKoru = !!v; koru(); return { ok: true }; }); // kurtarma anahtarı gösterilirken ekran görüntüsü koruması
-  h('csvSec', async e => {
+  h('csvSec', async (e, x) => {
     if (!K.acikMi()) return { hata: 'Kasa kilitli' };
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Google Şifre Yöneticisi / Chrome CSV dosyası', filters: [{ name: 'CSV', extensions: ['csv'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { iptal: true };
-    return await K.csvOku(r.filePaths[0]); // yol yalnız bu pencerenin sonucundan; arayüzden yol kabul edilmez
+    return await K.csvOku(r.filePaths[0], x && x.kaynak); // yol yalnız bu pencerenin sonucundan; arayüzden yol kabul edilmez
   });
   h('csvUygula', (e, x) => K.csvUygula(x));
   h('csvSil', () => K.csvSil());

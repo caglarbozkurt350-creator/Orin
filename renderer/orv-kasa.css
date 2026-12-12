@@ -145,7 +145,7 @@ html.orv-acik .ks-bos{border-color:rgba(20,22,28,.16)}
 /* 0.9.54 · kurtarma anahtarı, parolamı unuttum, cihaz bağı, güvenli silme */
 .ks-genis{width:min(620px,100%)}
 .ks-link{background:none;border:0;color:#ffb35b;font-size:14px;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:3px;align-self:center}
-.ks-mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.ks-mono{font-family:ui-monospace,Consolas,monospace}#ksKa{letter-spacing:.06em;text-transform:uppercase}
 .ks-yazdir{border:1px dashed rgba(255,179,91,.55);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .ks-yazdir-bas,.ks-yazdir-alt{font-size:12px;color:#a9a9b0}
 .ks-kurtarma{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -156,3 +156,10 @@ div.ks-sari{border:1px solid rgba(245,165,36,.4);border-radius:14px;padding:12px
 html.orv-acik .ks-link{color:#a8381c}html.orv-acik .ks-kurtarma code{background:rgba(20,22,28,.06);color:#14161c}html.orv-acik .ks-yazdir-bas,html.orv-acik .ks-yazdir-alt{color:#4a4d57}
 @media print{body *{visibility:hidden!important}.ks-yazdir,.ks-yazdir *{visibility:visible!important;color:#000!important;background:#fff!important}.ks-yazdir{position:fixed;left:0;top:0;width:100%;border-color:#000}}
 .ks-set .ks-nowrap{flex-wrap:nowrap;flex-shrink:0}.ks-set>.ks-chip{flex:0 0 auto}
+/* 0.9.56 · kaynak rozetleri, API anahtarı */
+.ks-rz{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.ks-kay0{background:rgba(255,255,255,.08);color:#d4d4d8}.ks-kay1{background:rgba(66,153,225,.16);color:#7cb8ff}.ks-kay2{background:rgba(167,139,250,.16);color:#c4b5fd}
+.ks-kay3{background:rgba(45,212,191,.14);color:#5eead4}.ks-kay4{background:rgba(244,114,182,.14);color:#f9a8d4}
+html.orv-acik .ks-kay0{background:rgba(20,22,28,.07);color:#2a2d36}html.orv-acik .ks-kay1{background:rgba(30,90,170,.12);color:#1d4f8f}html.orv-acik .ks-kay2{background:rgba(100,70,190,.12);color:#5434a8}
+html.orv-acik .ks-kay3{background:rgba(15,118,110,.12);color:#0f5f58}html.orv-acik .ks-kay4{background:rgba(180,40,110,.12);color:#9b1d5e}
+.ks-yanb .ks-rz{max-width:130px}

@@ -59,7 +59,8 @@ OA.cepIsteKaydet=function(k){var t=OA.okuTL(document.getElementById('oaCi').valu
 // Türk biçimi tutar: 24.440 · 24.440,50 · 24440.5
 OA.okuTL=function(x){if(typeof BR!='undefined'&&BR.oku){var v=BR.oku(x);return v==null||isNaN(v)?NaN:Math.round(v*100)/100}var s=String(x||'').trim().replace(/\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return Math.round((+s)*100)/100};
 // Aylık gelir/gider (Şirket hariç kayıtlardan) ve Aile Bütçesi üst sınırı: geçen aydan kalan (artıysa) + bu ayın geliri (bordro Net Ödenen + SGK vb.)
-OA.ayToplam=function(ay){var g=0,c=0;(typeof fnS=='function'?fnS().kayit:[]).forEach(function(k){if(k.kim=='sirket'||String(k.tarih||'').slice(0,7)!=ay)return;if(k.tur=='gelir')g+=+k.tutar||0;else c+=+k.tutar||0});return{gelir:Math.round(g*100)/100,gider:Math.round(c*100)/100,kalan:Math.round((g-c)*100)/100}};
+// 0.9.67: üç ayrı ay toplamı tek fonksiyona indi (BKD.ayToplam; kasa/şirket dışı kişisel kayıtlar). Sonuç eskisiyle aynı: gelir, gider, kalan=net.
+OA.ayToplam=function(ay){var t=BKD.ayToplam({finans:{kayit:typeof fnS=='function'?fnS().kayit:[]}},ay);return{gelir:t.gelir,gider:t.gider,kalan:t.net}};
 OA.ayOnce=function(ay){var y=+ay.slice(0,4),m=+ay.slice(5,7)-1;if(!m){y--;m=12}return y+'-'+String(m).padStart(2,'0')};
 OA.aileUst=function(){var ay=OA.bugunKey().slice(0,7),o=OA.ayToplam(OA.ayOnce(ay)),b=OA.ayToplam(ay);return Math.round((Math.max(0,o.kalan)+b.gelir)*100)/100};
 // Aylık rakam düzenleme: fark kadar 'Elle düzeltme' kaydı (eksiye inerken tutar eksi). Bakiyeye işlenmez (bakEk), yalnız ayın gelir/gider rakamını düzeltir.

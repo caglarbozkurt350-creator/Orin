@@ -1,5 +1,6 @@
 // Aylık PDF çıktıları (0.9.0): İş günü · İlaç takibi (+ şeker çizelgesi) · Bütçe. Tasarımdaki A4 örneklerinin gerçek veriyle hali.
 // HTML üretilir; expo-print PDF'e çevirir, expo-sharing paylaşır. Kaynak: masaüstünün yayınladığı özet (o.gun, o.aile).
+import { kayitDk } from './sure';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -77,7 +78,7 @@ export function isGunuHtml(o: Ozet, ay: Date) {
     if (g.D) { izin[g.D] = (izin[g.D] || 0) + 1; return `<tr><td>${tarih}</td><td colspan="4"><span class="et" style="background:#e2f6fa;color:#11717f">İzin</span> ${esc(IZIN_AD[g.D] || 'İzin')}${gelecek ? ' · planlı' : ''}</td><td class="n">${g.L || '—'}</td></tr>`; }
     const H = (g.L || 0) + (g.OT || 0); if (!gelecek) plan += H;
     if (!g.e.length) return `<tr class="soluk"><td>${tarih}</td><td colspan="4">${gelecek ? 'henüz gelmedi' : 'girilmedi'}</td><td class="n">${H ? '0 / ' + H : '—'}</td></tr>`;
-    const gt = g.e.reduce((a, r) => a + r[2], 0); top += gt; hDk += gt; calisilan++;
+    const gt = kayitDk(g.e); top += gt; hDk += gt; calisilan++;
     if (g.L && gt > g.L) { fm += gt - g.L; fmGun.push(d.getDate()); }
     g.e.forEach((r, i) => {
       proje[r[0]] = (proje[r[0]] || 0) + r[2]; const du = DUR[r[3] || ''];

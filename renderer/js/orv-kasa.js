@@ -4,6 +4,7 @@
 //  Arayüz kasanın tamamını hiç almaz: liste yalnız başlık bilgisi; parola yalnız "Göster" (süreli) ya da "Kopyala" (pano 30 sn) ile tek kayıt için gelir.
 //  Ekranlar: kurulum · kurtarma anahtarı · kilit · parolamı unuttum · liste · detay/düzenle · parola üretici · ayarlar · CSV içe aktarma (+ çakışma) · CSV dışa aktarma (Google biçimi).
 //  0.9.56: tek kasa, her kayda Kaynak (Google hesabı / Elle) ve tür (parola / API anahtarı); kaynak ve tür filtresi.
+//  0.9.57: kullanıcı adı / e-posta filtresi (KSK, orv-kasa-kullanici.js); kaynakla birlikte çalışır.
 //  Buluta, eşe, telefona, yapay zekâya gitmez. Tarayıcıda otomatik doldurma yok (kapsam dışı).
 // ========================================================================
 var KS=window.KS||{};
@@ -30,7 +31,7 @@ var ikon={
  uyari:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tamam:'<path d="M5 12l4 4 10-10"/>',yenile:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',anahtar:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'};
 var svg=function(k,b){return '<svg width="'+(b||18)+'" height="'+(b||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ikon[k]+'</svg>'};
 
-var st={ekran:null,durum:null,liste:[],ara:'',kat:'Tümü',filtre:'',tur:'',kaynak:'',form:null,goster:null,uret:null,csv:null,cakisma:{},secilen:{},icSonuc:null,disa:{klasor:null},pano:null,kurtarma:null,csvBekleyen:null,disaDurum:null,sonEtkin:0,sayfada:false,mesaj:''};
+var st={ekran:null,durum:null,liste:[],ara:'',kat:'Tümü',filtre:'',tur:'',kaynak:'',kul:null,kulAcik:false,kulAra:'',form:null,goster:null,uret:null,csv:null,cakisma:{},secilen:{},icSonuc:null,disa:{klasor:null},pano:null,kurtarma:null,csvBekleyen:null,disaDurum:null,sonEtkin:0,sayfada:false,mesaj:''};
 KS._st=st;
 var KAY_RENK=['ks-kay1','ks-kay2','ks-kay3','ks-kay4'];
 function kaynaklar(){var k={};st.liste.forEach(function(x){if(!x.silindi&&x.kaynak&&x.kaynak!='Elle')k[x.kaynak]=1});return Object.keys(k).sort(function(a,b){return a.localeCompare(b,'tr')})}
@@ -121,13 +122,13 @@ KS.ac=function(){var p=deger('ksAp'),b=el('ksAcBtn');if(!p)return;if(b){b.disabl
   if(r.hata){st.mesaj=r.hata;st.durum=Object.assign({},st.durum,{bekleSn:r.bekleSn||0});ciz();return}
   st.mesaj='';return cagir('durum').then(function(d){st.durum=d;return listeYukle('liste')})})};
 KS.kilitle=function(){cagir('kilitle').then(function(){kilitlendi()})};
-function kilitlendi(){hassasTemizle();st.liste=[];st.mesaj='';if(st.ekran&&st.ekran!='kurulum'&&st.ekran!='engel')st.ekran='kilit';cagir('durum').then(function(d){st.durum=d;ciz()})}
+function kilitlendi(){hassasTemizle();st.liste=[];st.kul=null;st.kulAcik=false;st.kulAra='';st.mesaj='';if(st.ekran&&st.ekran!='kurulum'&&st.ekran!='engel')st.ekran='kilit';cagir('durum').then(function(d){st.durum=d;ciz()})}
 
 // ---------- 3 · Liste ----------
 function filtreli(){var q=st.ara.trim().toLocaleLowerCase('tr');return st.liste.filter(function(x){
  if(st.filtre=='silinen')return !!x.silindi;if(x.silindi)return false;
  if(st.filtre=='zayif'&&!(x.tur!='api'&&x.guc<=1))return false;if(st.filtre=='yaklasan'&&!yaklasan(x))return false;
- if(st.tur&&(x.tur||'parola')!=st.tur)return false;if(st.kaynak&&(x.kaynak||'Elle')!=st.kaynak)return false;if(st.filtre=='tekrar'&&!x.tekrar)return false;if(st.filtre=='eski'&&!x.eski)return false;
+ if(st.tur&&(x.tur||'parola')!=st.tur)return false;if(st.kaynak&&(x.kaynak||'Elle')!=st.kaynak)return false;if(!KSK.eslesir(x,st.kul))return false;if(st.filtre=='tekrar'&&!x.tekrar)return false;if(st.filtre=='eski'&&!x.eski)return false;
  if(st.kat!='Tümü'&&x.kategori!=st.kat)return false;
  if(q&&[x.site,x.url,x.kullanici].concat(x.etiketler||[]).join(' ').toLocaleLowerCase('tr').indexOf(q)<0)return false;return true})}
 function satirHtml(x){var id=qid(x.id),api=x.tur=='api',g=x.guc==null?2:x.guc,uy=x.tekrar?['Tekrar','ks-sari']:g<=1?['Zayıf','ks-kirmizic']:['Güçlü','ks-yesil'];if(g==2&&!x.tekrar)uy=['Orta','ks-sari'];
@@ -148,17 +149,36 @@ function listeEkran(){var say=function(f){return st.liste.filter(f).length},canl
   [['','Tümü'],['parola','Parola'],['api','API anahtarı']].map(function(t){return yan(t[1],say(function(x){return canli(x)&&(!t[0]||(x.tur||'parola')==t[0])}),'',st.tur==t[0],"KS.turFiltre('"+t[0]+"')")}).join('')+
   '<div class="ks-lbl">Kaynak</div>'+yan('Tüm kaynaklar',say(canli),'',!st.kaynak,"KS.kayFiltre('')")+
   kaynaklar().concat(['Elle']).map(function(k,i){return yan(kayRozet(k),say(function(x){return canli(x)&&(x.kaynak||'Elle')==k}),'',st.kaynak==k,'KS.kayFiltre('+(k=='Elle'?-1:i)+')')}).join('')+
-  '<div class="ks-lbl">Kategoriler</div>'+kats+'<div class="ks-lbl">Parola sağlığı</div>'+
+  kulBolum()+'<div class="ks-lbl">Kategoriler</div>'+kats+'<div class="ks-lbl">Parola sağlığı</div>'+
   yan('Zayıf',say(function(x){return canli(x)&&x.tur!='api'&&x.guc<=1}),'ks-kirmizit',st.filtre=='zayif',"KS.filtre('zayif')")+yan('Tekrar kullanılan',say(function(x){return canli(x)&&x.tekrar}),'ks-sarit',st.filtre=='tekrar',"KS.filtre('tekrar')")+
   yan('1 yıldır değişmeyen',say(function(x){return canli(x)&&x.eski}),'',st.filtre=='eski',"KS.filtre('eski')")+yan('Süresi yaklaşan anahtar',say(function(x){return canli(x)&&yaklasan(x)}),'ks-sarit',st.filtre=='yaklasan',"KS.filtre('yaklasan')")+yan('Silinenler',say(function(x){return !!x.silindi}),'',st.filtre=='silinen',"KS.filtre('silinen')")+'</aside>'+
- '<section class="ks-liste" role="table" aria-label="Kayıtlar"><div class="ks-satir ks-bas" role="row"><span>Site / servis</span><span>Kullanıcı / anahtar adı</span><span>Parola / anahtar</span><span>Kaynak · kategori</span><span>Son değişiklik</span><span></span></div><div id="ksListe">'+listeIc()+'</div>'+
+ '<section class="ks-liste" role="table" aria-label="Kayıtlar">'+etkinFiltre()+'<div class="ks-satir ks-bas" role="row"><span>Site / servis</span><span>Kullanıcı / anahtar adı</span><span>Parola / anahtar</span><span>Kaynak · kategori</span><span>Son değişiklik</span><span></span></div><div id="ksListe">'+listeIc()+'</div>'+
  panoBant()+'<p class="ks-alt ks-ortala">Listede parola hiçbir zaman çözülmez. Kasa açıkken ekran görüntüsü ve ekran paylaşımında Orvane penceresi boş görünür (Ayarlar’dan kapatılabilir).'+(st.filtre=='silinen'?' Silinenler 30 gün sonra kalıcı silinir.':'')+'</p></section></div></div>'}
 function panoBant(){if(!st.pano)return '<div id="ksPano"></div>';var k=Math.max(0,Math.ceil((st.pano.bit-Date.now())/1000)),y=Math.round(k/st.pano.sn*100);
  return '<div id="ksPano" class="ks-panob" role="status">'+svg('tamam')+'<span>'+e_(st.pano.ne)+' panoya kopyalandı · '+st.pano.sn+' sn sonra silinecek</span><span class="ks-cubuk"><i style="width:'+y+'%"></i></span><b>'+k+' sn</b></div>'}
 KS.araYaz=function(v){st.ara=v;var x=el('ksListe');if(x)x.innerHTML=listeIc()};
 KS.kat=function(k){st.kat=k;st.filtre='';ciz()};
 KS.turFiltre=function(t){st.tur=t||'';ciz()};
-KS.kayFiltre=function(i){st.kaynak=i===''?'':i<0?'Elle':(kaynaklar()[i]||'');ciz()};
+KS.kayFiltre=function(i){st.kaynak=i===''?'':i<0?'Elle':(kaynaklar()[i]||'');st.kul=KSK.gecerli(st.liste,st.kaynak,st.kul);ciz()};
+// Kullanıcı adı / e-posta filtresi (pano 13). Ad listesi yalnız listedeki meta'dan; parola yok, yeni IPC yok.
+var KUL_L=[];
+function kulAd(o){return o.anahtar===''?'<i>(kullanıcı adı boş)</i>':e_(o.ad)}
+function kulSecenekler(){var L=KSK.ara(KUL_L,st.kulAra);
+ return '<button type="button" role="option" aria-selected="'+(st.kul==null)+'" class="ks-kulo'+(st.kul==null?' on':'')+'" onclick="KS.kulSec(-1)">Tüm kullanıcı adları<span>'+KUL_L.reduce(function(t,o){return t+o.sayi},0)+'</span></button>'+
+  L.map(function(o){var on=st.kul===o.anahtar;return '<button type="button" role="option" aria-selected="'+on+'" class="ks-kulo'+(on?' on':'')+'" onclick="KS.kulSec('+KUL_L.indexOf(o)+')"><span class="ks-kes">'+kulAd(o)+'</span><span>'+o.sayi+' kayıt</span></button>'}).join('')+
+  (L.length?'':'<span class="ks-alt">Eşleşen kullanıcı adı yok</span>')}
+function kulBolum(){KUL_L=KSK.liste(st.liste,st.kaynak);var sec=st.kul==null?null:KUL_L.filter(function(o){return o.anahtar===st.kul})[0];
+ return '<div class="ks-lbl">Kullanıcı adı / e-posta</div><div class="ks-kul"><button type="button" class="ks-kulb'+(sec?' on':'')+'" aria-haspopup="listbox" aria-expanded="'+st.kulAcik+'" aria-label="Kullanıcı adına göre filtrele" onclick="KS.kulAc(!KS._st.kulAcik)"><span class="ks-kes">'+(sec?kulAd(sec):'Tüm kullanıcı adları')+'</span><span aria-hidden="true">▾</span></button>'+
+  (st.kulAcik?'<div class="ks-kulp" role="listbox" aria-label="Kullanıcı adları"><label for="ksKulAra" class="ks-gizli">Kullanıcı adı ara</label><input id="ksKulAra" class="ks-in" placeholder="Kullanıcı adı ara…" value="'+e_(st.kulAra)+'" oninput="KS.kulAraYaz(this.value)" onkeydown="if(event.key==\'Escape\')KS.kulAc(false)"><div id="ksKulL" class="ks-kull">'+kulSecenekler()+'</div>'+
+   '<span class="ks-alt">Liste seçili kaynaktaki kayıtlardan çıkar. Büyük/küçük harf ve baştaki/sondaki boşluk birleştirilir.</span></div>':'')+'</div>'}
+function etkinFiltre(){if(!st.kaynak&&st.kul==null)return '';var sec=KUL_L.filter(function(o){return o.anahtar===st.kul})[0];
+ return '<div class="ks-sira ks-etkin"><span class="ks-alt">Etkin filtre:</span>'+(st.kaynak?'<span class="ks-fx">Kaynak: '+e_(st.kaynak)+'<button type="button" aria-label="Kaynak filtresini kaldır" onclick="KS.kayFiltre(\'\')">×</button></span>':'')+
+  (sec?'<span class="ks-fx">Kullanıcı: '+kulAd(sec)+'<button type="button" aria-label="Kullanıcı filtresini kaldır" onclick="KS.kulSec(-1)">×</button></span>':'')+
+  '<button type="button" class="ks-bag ks-sag" onclick="KS.filtreTemizle()">Filtreleri temizle</button></div>'}
+KS.kulAc=function(v){st.kulAcik=!!v;if(!v)st.kulAra='';ciz();if(v)setTimeout(function(){var x=el('ksKulAra');if(x)x.focus()},0)};
+KS.kulAraYaz=function(v){st.kulAra=v;var x=el('ksKulL');if(x)x.innerHTML=kulSecenekler()};
+KS.kulSec=function(i){st.kul=i<0?null:(KUL_L[i]?KUL_L[i].anahtar:null);st.kulAcik=false;st.kulAra='';ciz()};
+KS.filtreTemizle=function(){st.kaynak='';st.kul=null;st.kulAcik=false;st.kulAra='';ciz()};
 KS.filtre=function(f){st.filtre=st.filtre==f?'':f;ciz()};
 KS.kopyala=function(id,alan){if(!qid(id))return;cagir('kopyala',{id:id,alan:alan}).then(function(r){if(r.hata){tst(r.hata);return}st.pano={ne:alan=='kullanici'?'Kullanıcı adı':'Parola',sn:r.sn||30,bit:Date.now()+(r.sn||30)*1000};var p=el('ksPano');if(p)p.outerHTML=panoBant();else tst((alan=='kullanici'?'Kullanıcı adı':'Parola')+' kopyalandı · '+(r.sn||30)+' sn sonra panodan silinir')})};
 KS.geriAl=function(id){if(!qid(id))return;cagir('geriAl',id).then(function(r){if(r.hata){tst(r.hata);return}tst('Kayıt geri alındı');listeYukle()})};

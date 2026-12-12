@@ -42,3 +42,9 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 - Android cleartext: LAN'a düz HTTP gidebilsin diye `expo-build-properties` ile `usesCleartextTraffic` açıldı (uygulama genelinde; kasa verisi zaten uçtan uca şifreli). Yeni native modüller (runtimeVersion 3→4, eski APK OTA almaz): expo-secure-store, expo-camera, expo-clipboard, expo-document-picker, expo-screen-capture, expo-crypto, expo-build-properties → **yeni APK gerekir**.
 - **Parola ipucu** (masaüstü + telefon aynı): kilit ekranında hep görünmez, küçük sönük "?" simgesi; dokununca soluk küçük yazıyla açılır, tekrar dokununca gizlenir. Şifresiz saklanır (kilit açılmadan okunmalı); kayıt sırasında ana parola istenir, ipucu parolayı ya da 4+ karakterlik bir parçasını içeriyorsa kaydedilmez. Ekle/değiştir/sil yalnız kasa açıkken.
 - Testler: `node tools/kasa-test.js` (ipucu, esDisa/esIce, LAN sunucusu), `npm run test:telefon-kasa` (telefon çekirdeği + telefon↔masaüstü uçtan uca; Node 22.18+).
+
+## 0.9.60 · Kategoriler + Siteyi aç / Programı aç (2026-12-12)
+- Kayıt türü (`tur`) 10 değere genişledi: web, uygulama, eposta, banka, wifi, sunucu, veritabani, lisans, not, api. Tek tablo: `renderer/js/orv-kasa-tur.js` (masaüstü) ve `mobil/src/kasa/tur.ts` (telefon). Bilinmeyen/boş/eski "parola" → "web"; `api` özel kalır. Google CSV → "web".
+- Masaüstü `siteAc(id)` ana süreçtedir: parolayı kendisi panoya koyar (30 sn), sonra `shell.openExternal` (yalnız http/https) ya da Uygulama türünde `shell.openPath` (yalnız var olan, mutlak sürücü yolundaki .exe/.lnk; UNC, argüman, tırnak yok). Parola IPC ile arayüze gitmez.
+- Telefonda program yolu gösterilmez/düzenlenmez ama korunur (düzenlemede `url` verilmezse eskisi kalır). Yalnız http/https açılır.
+- Native modül eklenmedi: OTA ile gelir, runtimeVersion 4.

@@ -335,7 +335,7 @@ function kasaTasi(eskiDir, yeniDir) {
   } catch (e) {}
 }
 let KASA = null;
-try { KASA = require('./kasa').ipcBagla({ ipcMain, BrowserWindow, dialog, clipboard, powerMonitor, safeStorage: require('electron').safeStorage, dosya: KASA_DOSYA, yedekDizin: () => path.join(dataDir() || DATA(), 'Yedekler'), yedekAl: et => kasaYedekAl(et), esBagla: (K, h) => require('./kasa-lan').bagla(K, h) }); } catch (e) { KASA = null; }
+try { KASA = require('./kasa').ipcBagla({ ipcMain, BrowserWindow, dialog, clipboard, powerMonitor, safeStorage: require('electron').safeStorage, dosya: KASA_DOSYA, yedekDizin: () => path.join(dataDir() || DATA(), 'Yedekler'), yedekAl: et => kasaYedekAl(et), shell: require('electron').shell, esBagla: (K, h) => require('./kasa-lan').bagla(K, h) }); } catch (e) { KASA = null; }
 app.on('before-quit', () => { try { if (KASA) KASA.kilitle(); } catch (e) {} });
 // Yalnız smoke: kasa testleri geçici klasörde (os.tmpdir) çalışır; sonunda klasör silinir. Paketli kurulumda test dosyası yoktur.
 async function kasaTests() {

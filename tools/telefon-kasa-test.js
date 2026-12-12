@@ -4,7 +4,7 @@
 const path = require('path'), { pathToFileURL } = require('url');
 const kok = path.join(__dirname, '..', 'mobil', 'src', 'kasa');
 (async () => {
-  const [C, Kr, Cs] = await Promise.all(['cekirdek.ts', 'kripto.ts', 'csv.ts'].map(f => import(pathToFileURL(path.join(kok, f)).href)));
+  const [C, Kr, Cs, TR] = await Promise.all(['cekirdek.ts', 'kripto.ts', 'csv.ts', 'tur.ts'].map(f => import(pathToFileURL(path.join(kok, f)).href)));
   const R = []; const t = (n, ok, m) => R.push({ n: 'Telefon kasa: ' + n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
   const HIZLI = { m: 1024, t: 1, p: 1 }, ANA = 'IZ-anaparola-uzun-1';
   let ham = null; const depo = { oku: async () => ham, yaz: async s => { ham = s; } }; let saat = Date.parse('2026-12-12T10:00:00Z');
@@ -82,6 +82,11 @@ const kok = path.join(__dirname, '..', 'mobil', 'src', 'kasa');
       } finally { try { fsx.rmSync(tmpx, { recursive: true, force: true }); } catch (e) { /* geçici klasör */ } }
     }
     t('Siteyi aç: yalnız http/https; şema yoksa https eklenir; javascript:/file:/boşluklu/boş reddedilir', C.acilirUrl('example.invalid/giris') === 'https://example.invalid/giris' && C.acilirUrl('http://a.invalid') === 'http://a.invalid/' && C.acilirUrl('HTTPS://A.invalid/x?y=1') === 'https://a.invalid/x?y=1' && ['javascript:alert(1)', 'file:///etc/passwd', 'intent://x#Intent;end', 'a b.invalid', '', '   ', 'ftp://x.invalid'].every(x => C.acilirUrl(x) === null));
+    t('Türler: eski "parola"/bilinmeyen → web; 10 tür tablosu; CSV içe aktarma "web"', TR.turNorm('parola') === 'web' && TR.turNorm(undefined) === 'web' && TR.turNorm('zzz') === 'web' && TR.turNorm('wifi') === 'wifi' && TR.TURLER.length === 10 && TR.TURLER.every(x => x.yol && x.ad && x.ac));
+    { const rb = await K.kaydetKayit({ site: 'IZ-banka', url: 'https://banka.invalid', kullanici: 'u', parola: 'IZ-tur-1', tur: 'banka' }), ru = await K.kaydetKayit({ site: 'IZ-prog', url: 'C:\\IZ\\p.exe', kullanici: 'u', parola: 'IZ-tur-2', tur: 'uygulama' }), re = await K.kaydetKayit({ site: 'IZ-eski', parola: 'IZ-tur-3', tur: 'parola' });
+      await K.kaydetKayit({ id: ru.id, site: 'IZ-prog', kullanici: 'u2' });
+      const L = K.liste(), g = id => L.find(x => x.id === id);
+      t('Telefon: tür saklanır/normalize edilir; adres verilmeden düzenleyince program yolu korunur; telefonda açılmaz', g(rb.id).tur === 'banka' && g(re.id).tur === 'web' && g(ru.id).tur === 'uygulama' && K.kayitAc(ru.id).url === 'C:\\IZ\\p.exe' && C.acilirUrl(K.kayitAc(ru.id).url) === null); }
     // log
     console.log = eski.l; console.error = eski.e;
     t('Log/konsolda parola ya da CSV içeriği yok', konsol.join('\n').indexOf('IZ-') < 0);

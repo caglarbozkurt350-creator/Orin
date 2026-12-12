@@ -2,7 +2,7 @@
 // Orvane 0.9.0 · Telefonun yeni 5 sekmeli arayüzü için eşitleme eki.
 // Telefona giden özete `aile` bloğu eklenir: bu ay ve geçen ayın kişisel bütçesi (S.finans, Şirket hariç),
 // ilaç planı ve alındı işaretleri (S.orvA.ilac / ilacAl), sabah açlık şekeri (S.orvA.seker), TCMB kuru.
-// Telefondan gelen yeni olaylar: kayit_duzelt, kayit_sil, izin_sil, ilac_al, ilac_kaydet, ilac_sil, seker {k, v, s} (s: yazıldığı saat → S.orvA.sekerSaat), spor {k, kim, adim, dk, tur, tdk, s} (→ S.orvA.spor).
+// Telefondan gelen yeni olaylar: kayit_tasi {k, n, eski, hedef}, kayit_duzelt, kayit_sil, izin_sil, ilac_al, ilac_kaydet, ilac_sil, seker {k, v, s} (s: yazıldığı saat → S.orvA.sekerSaat), spor {k, kim, adim, dk, tur, tdk, s} (→ S.orvA.spor).
 // 0.9.4: Ailem kategorileri telefonda da çalışır: özete menu {"gün-ogle|aksam": yemek}, market [{id,ad,al}],
 // oneri [{id,ad,fiyat,alt,otto,karar,ts}], ev [{id,ad,kim,bitti}] eklenir. Yeni olaylar: menu_yaz {k, v}, market_ekle {id, ad},
 // market_tik {id, al}, market_temizle, oneri_ekle {id, ad, fiyat, alt}, oneri_karar {id, karar}, ev_ekle {id, ad, kim}, ev_tik {id, bitti}, ev_temizle.
@@ -44,6 +44,8 @@ var _ot9Bu=bulutUygula;bulutUygula=function(e){var v=e.veri||{},a=OA.st();
  if(e.tur=='kayit_duzelt'){var i=OT9.bul(v.k,v.eski,v.n);if(i<0)return;var en=E[v.k][i],y=v.yeni||{};
   if(y.kod)en.k=String(y.kod);if(y.is!=null)en.i=String(y.is);if(+y.dk>0)en.d=+y.dk;if(y.du&&OT9.DUR[y.du])en.du=y.du;else if(y.du==='')delete en.du;entryEdited(v.k,en);return}
  if(e.tur=='kayit_sil'){var j=OT9.bul(v.k,v.eski,v.n);if(j<0)return;var es=E[v.k].splice(j,1)[0];entryRemoved(es);if(!E[v.k].length)delete E[v.k];return}
+ // 0.9.73: telefondan 'kayit_tasi' {k,n,eski,hedef}: sil+yeniden yazma YOK; aynı kayıt nesnesi 0.9.71 takvimin TK.tasi'siyle (kilit, hafta sonu, limit, izin kuralları aynı) yerinde taşınır. Kural tutmazsa kayıt yerinde kalır.
+ if(e.tur=='kayit_tasi'){if(!v.hedef||v.hedef==v.k||!window.TK||!TK.tasi)return;var ti=OT9.bul(v.k,v.eski,v.n);if(ti<0)return;TK.tasi(v.k,ti,v.hedef);return}
  if(e.tur=='izin_sil'){if(!v.b)return;var d=pk(v.b),son=pk(v.s||v.b),n=0;if(isNaN(d)||isNaN(son))return;
   while(d<=son&&n<31){var gk=key(d);d.setDate(d.getDate()+1);n++;if(!D[gk]||(v.t&&D[gk]!=v.t&&!(v.t=='rapor13'&&D[gk]=='rapor4')))continue;delete D[gk];dayTypeChanged(gk)}return}
  if(e.tur=='ilac_al'){if(!v.k||!v.id)return;var ak=v.k+'|'+v.id;if(v.al)a.ilacAl[ak]=a.ilacAl[ak]||e.ts||Date.now();else delete a.ilacAl[ak];OA.kaydet();return}

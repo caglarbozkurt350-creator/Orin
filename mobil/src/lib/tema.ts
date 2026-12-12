@@ -106,17 +106,17 @@ export function saydam(hex: string, a: number) {
   return hex.length === 7 ? hex + h : hex;
 }
 
-type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa };
+type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa; /** 0.9.73 Gece arayüz teması (masaüstü Gece ile aynı palet); yalnız bu cihazda */ gece: boolean };
 /** menu49 (0.9.49): kayıtlı ayarda yoksa alt çubuk bir kez Masaüstü'ne geçer; sonra kullanıcının seçimi korunur */
 /** Açılış sayfası (0.9.48): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
 export type AcilisSayfa = 'ana' | 'son';
 export const ACILIS_SAYFA: Record<AcilisSayfa, string> = { ana: 'Anasayfa', son: 'Son açılan' };
 const ANAHTAR = 'orvane-gorunum-v1';
 function yukle(): Gorunum {
-  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana' }; // açık sıvı cam masaüstü gibi varsayılan kapalı
+  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana', gece: false }; // açık sıvı cam masaüstü gibi varsayılan kapalı
   try {
     const s = Storage.getItemSync(ANAHTAR);
-    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
+    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (typeof d.gece === 'boolean') v.gece = d.gece; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa; }
   } catch {}
   return v;
 }
@@ -130,14 +130,22 @@ export function siviRenkler(): [string, string, string, string] | null {
   if (!ACIK_MI) return null;
   const t = TEMALAR[G.tema]; return [t.acc, t.acc2, t.acc, t.acc2];
 }
+/** Gece paleti (masaüstü orv-yeni-dil.css ile aynı değerler): derin zemin, ince kenar, tek mavi vurgu. Açık sıvı cam açıkken uygulanmaz. */
+const GECE: Partial<typeof R> = {
+  zemin: '#08090a', panel: '#0e0f11', kenar: 'rgba(255,255,255,0.07)', kart: '#141518', kart2: '#1b1c20', giris: '#1b1c20', secili: '#26272c',
+  cizgi: 'rgba(255,255,255,0.07)', cam: 'rgba(255,255,255,0.04)', camKenar: 'rgba(255,255,255,0.07)', yesil: '#3ecf5a',
+};
+export const GECE_VURGU = '#4d8dff';
+export const geceMi = () => G.gece && !ACIK_MI;
 const dinleyenler = new Set<() => void>();
 const renkDinleyen = new Set<() => void>();
 /** R değişince (tema seçimi) sabit stilleri yeniden kurmak için: ortak.tsx › s */
 export function renkDegisince(f: () => void) { renkDinleyen.add(f); }
 export function uygulaTema(k: TemaAnahtari) {
   const t = TEMALAR[k], sivi = !!SIVI[k];
-  Object.assign(R, KOYU, sivi ? SIVI_KOYU : {}, ACIK_MI ? ACIK : {});
+  Object.assign(R, KOYU, sivi ? SIVI_KOYU : {}, ACIK_MI ? ACIK : {}, !ACIK_MI && G.gece ? GECE : {});
   if (ACIK_MI) { const a = okunur(t.acc); R.ana = a; R.ana2 = a; R.bilgi = a; }
+  else if (G.gece) { R.ana = GECE_VURGU; R.ana2 = GECE_VURGU; R.bilgi = GECE_VURGU; }
   else { R.ana = t.acc; R.ana2 = t.acc2; R.bilgi = t.acc2; }
   renkDinleyen.forEach((f) => f());
 }
@@ -154,6 +162,7 @@ export const acilisSayfaSec = (k: AcilisSayfa) => degistir({ acilisSayfa: k });
 export const acilisSayfaAl = () => G.acilisSayfa;
 export const cubukSec = (k: CubukAnahtari) => degistir({ cubuk: k });
 /** Açık sıvı cam: kaydedilir; uygulama yeniden başlayınca geçerli olur (Ayarlar yeniden başlatır). */
+export const geceSec = (b: boolean) => degistir({ gece: b });
 export const acikCamSec = (b: boolean) => degistir({ acikCam: b });
 export const gorunum = () => G;
 export function useGorunumAyari() { return useSyncExternalStore((cb) => { dinleyenler.add(cb); return () => { dinleyenler.delete(cb); }; }, () => G); }

@@ -2,7 +2,7 @@
 // Yalnız os.tmpdir() altında geçici klasör kullanılır; gerçek veri klasörüne, panoya ya da Windows şifreleme hizmetine dokunulmaz (sahteleri kullanılır); sonunda klasör silinir.
 // Deneme değerleri "IZ-" ile başlayan uydurma etiketlerdir; hiçbirinin loga, konsola, hata metnine ya da kasa dosyasına düz yazılmadığı denetlenir.
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os');
+const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 
 module.exports = async function kasaTest() {
   const R = [], t = (n, ok, m) => R.push({ n: 'Kasa: ' + n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
@@ -263,6 +263,57 @@ module.exports = async function kasaTest() {
     KE.kilitle();
     t('Eski biçim kasası kurtarma anahtarıyla da açılır', (await dene(() => KE.kurtarmaIleAc(fs.readFileSync(path.join(kok, 'tools', 'fixtures', 'kasa-0.9.54.orvk.kurtarma'), 'utf8'), 'IZ-eski-yeni-parola-1'))).ok === true && KE.liste().length === 2);
     KE.kilitle();
+
+    // 0.9.59 · Parola ipucu ve telefon eşitlemesi
+    {
+      const fH = path.join(tmp, 'ipucu', 'kasa.orvk'), KH = yeniKasa(fH); const rh = await dene(() => KH.kur(IZ.ana, HIZLI)); if (rh.kurtarma) izler.push(rh.kurtarma);
+      t('İpucu: yokken boş, kilitliyken de okunur', KH.durum().ipucu === '');
+      t('İpucu: parolayı içeren/aynı ipucu kaydedilmez', !!(await dene(() => KH.ipucuYaz(IZ.ana, IZ.ana))).hata && !!(await dene(() => KH.ipucuYaz('benim ' + IZ.ana.toUpperCase() + ' x', IZ.ana))).hata && !!(await dene(() => KH.ipucuYaz('parçası: ' + IZ.ana.slice(3, 9), IZ.ana))).hata && KH.durum().ipucu === '');
+      t('İpucu: yanlış ana parolayla kaydedilmez', !!(await dene(() => KH.ipucuYaz('IZ-gizli-degil', 'yanlis-parola-xyz'))).hata);
+      const ri = await dene(() => KH.ipucuYaz('mavi ev, ilk telefon', IZ.ana));
+      t('İpucu: kaydedilir; kilitliyken okunur; dosyada şifresiz; kayıt sürerken parola yok', ri.ok === true && fs.readFileSync(fH, 'utf8').indexOf('mavi ev, ilk telefon') >= 0 && (KH.kilitle(), KH.durum().ipucu === 'mavi ev, ilk telefon'));
+      t('İpucu: kilitliyken değiştirilemez', !!(await dene(() => KH.ipucuYaz('baska', IZ.ana))).hata);
+      await dene(() => KH.ac(IZ.ana)); await dene(() => KH.ipucuYaz('', ''));
+      t('İpucu: silinir', KH.durum().ipucu === '');
+      // eşitleme: esDisa / esIce
+      const fT = path.join(tmp, 'telefon', 'kasa.orvk'), KT = yeniKasa(fT); const rt = await dene(() => KT.kur(IZ.ana, HIZLI)); if (rt.kurtarma) izler.push(rt.kurtarma);
+      const a1 = await dene(() => KH.kaydetKayit({ site: 'IZ-es-a', url: 'https://es-a.invalid/', kullanici: 'IZ-es-ka', parola: 'IZ-es-pa-1', kaynak: 'Hesap1' }));
+      const a2 = await dene(() => KH.kaydetKayit({ site: 'IZ-es-b', kullanici: 'IZ-es-kb', parola: 'IZ-es-pb-1', tur: 'api' }));
+      const d1 = KH.esDisa();
+      t('Eşitleme: esDisa kayıtları meta+gizli verir (ph yok)', d1.length === 2 && d1.every(x => x.m.ph === undefined && typeof x.s.parola === 'string'));
+      const rs = KT.esIce(JSON.parse(JSON.stringify(d1)));
+      t('Eşitleme: boş kasaya ikisi de eklenir; parolalar aynen', rs.yeni === 2 && KT.parolaGoster(a1.id).parola === 'IZ-es-pa-1' && KT.parolaGoster(a2.id).parola === 'IZ-es-pb-1' && KT.liste().length === 2);
+      const rs2 = KT.esIce(JSON.parse(JSON.stringify(d1)));
+      t('Eşitleme: ikinci kez aynı veri → değişiklik yok', rs2.yeni === 0 && rs2.guncel === 0 && KT.liste().length === 2);
+      saat += 60000; await dene(() => KT.kaydetKayit({ id: a1.id, site: 'IZ-es-a', url: 'https://es-a.invalid/', kullanici: 'IZ-es-ka', parola: 'IZ-es-pa-2' })); KT.sil(a2.id);
+      const rs3 = KH.esIce(KT.esDisa());
+      t('Eşitleme: daha yeni değişiklik (parola, silme) karşı tarafa geçer', rs3.guncel === 2 && KH.parolaGoster(a1.id).parola === 'IZ-es-pa-2' && KH.liste().find(x => x.id === a2.id).silindi);
+      const rk0 = KH.liste().length;
+      const kopya = JSON.parse(JSON.stringify(KT.esDisa())); kopya.forEach(x => { x.id = crypto.randomUUID(); });
+      t('Eşitleme: farklı kimlikli ama aynı site+kullanıcı+kaynak+parola kayıt çoğaltılmaz', KH.esIce(kopya).yeni === 0 && KH.liste().length === rk0);
+      t('Eşitleme: geçersiz kayıt atlanır, kilitliyken reddedilir', KH.esIce([{ id: 'x', m: {}, s: {} }, null]).atla === 2 && (KH.kilitle(), !!(await dene(() => KH.esIce([]))).hata));
+      // LAN sunucusu: tek kullanımlık anahtar, şifreli, tek kullanım
+      const lan = require(path.join(kok, 'kasa-lan.js')), http = require('http'), cr = require('crypto');
+      await dene(() => KH.ac(IZ.ana));
+      const L = lan.olustur(KH, { ip: () => '127.0.0.1', omurSn: 30 }), b = await L.baslat();
+      t('LAN: başlar, QR içeriği orvk-es:1:IP:PORT:ANAHTAR, QR resmi var', b.ok && /^orvk-es:1:127\.0\.0\.1:\d+:[A-Za-z0-9_-]{43}$/.test(b.icerik) && /^data:image\/svg\+xml;base64,/.test(b.qr || ''));
+      const anahtar = Buffer.from(b.icerik.split(':')[4].replace(/-/g, '+').replace(/_/g, '/') + '=', 'base64');
+      const hk = bilgi => Buffer.from(cr.hkdfSync('sha256', anahtar, Buffer.alloc(0), bilgi, 32));
+      const sf = (k, aad, o) => { const iv = cr.randomBytes(12), c = cr.createCipheriv('aes-256-gcm', k, iv); c.setAAD(Buffer.from(aad)); const ct = Buffer.concat([c.update(Buffer.from(JSON.stringify(o))), c.final()]); return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64'); };
+      const cz = (k, aad, b64) => { const x = Buffer.from(b64, 'base64'), d = cr.createDecipheriv('aes-256-gcm', k, x.subarray(0, 12)); d.setAAD(Buffer.from(aad)); d.setAuthTag(x.subarray(12, 28)); return JSON.parse(Buffer.concat([d.update(x.subarray(28)), d.final()]).toString()); };
+      const ist = (govde, port) => new Promise(ok => { const q = http.request({ host: '127.0.0.1', port, path: '/es', method: 'POST', headers: { 'content-type': 'application/json' } }, r => { const p = []; r.on('data', c => p.push(c)); r.on('end', () => ok({ kod: r.statusCode, govde: Buffer.concat(p).toString() })); }); q.on('error', () => ok({ kod: 0, govde: '' })); q.end(govde); });
+      const kötü = await ist(JSON.stringify({ n: sf(cr.randomBytes(32), 'orvk-es-istek', { kayitlar: [] }) }), b.port);
+      t('LAN: yanlış anahtarla gelen istek reddedilir (401), veri verilmez', kötü.kod === 401 && kötü.govde.indexOf('IZ-es') < 0);
+      const iyi = await ist(JSON.stringify({ n: sf(hk('orvk-es-istek'), 'orvk-es-istek', { kayitlar: [] }) }), b.port);
+      const yan = iyi.kod === 200 ? cz(hk('orvk-es-yanit'), 'orvk-es-yanit', JSON.parse(iyi.govde).n) : null;
+      t('LAN: doğru anahtarla yanıt şifreli gelir ve kayıtları içerir; ağda düz parola yok', iyi.kod === 200 && iyi.govde.indexOf('IZ-es') < 0 && yan && yan.kayitlar.length === KH.esDisa().length);
+      await new Promise(r => setTimeout(r, 150));
+      t('LAN: tek kullanım — eşitlemeden sonra sunucu kapanır, durum sonucu bildirir', !L._ayrik() && L.durum().calisiyor === false && L.durum().sonuc && L.durum().sonuc.ok === true && (await ist('{}', b.port)).kod === 0);
+      KH.kilitle(); const Lk = lan.olustur(KH, { ip: () => '127.0.0.1' });
+      t('LAN: kasa kilitliyken başlamaz', !!(await Lk.baslat()).hata);
+      const kl = fs.readFileSync(path.join(kok, 'kasa-lan.js'), 'utf8');
+      t('LAN yalıtımı: kasa-lan.js kasa.js/bulut/Supabase/yapay zekâ yüklemez; kasa.js yine ağ yüklemez', !/require\(\s*['"](\.\/kasa|\.\/bulut|\.\/pb|\.\/sheets|@supabase[^'"]*|@anthropic-ai[^'"]*|https|net)['"]/.test(kl) && !/console\./.test(kl));
+    }
 
     // Yalıtım: kasa ağ/bulut modülü yüklemez; bulut/eşitleme/yapay zekâ modülleri kasayı yüklemez
     const kaynak = fs.readFileSync(path.join(kok, 'kasa.js'), 'utf8');

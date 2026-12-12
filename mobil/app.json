@@ -44,6 +44,22 @@
           "backgroundColor": "#19191b",
           "imageWidth": 100
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Masaüstü şifre kasasının QR kodunu okumak için kamera gerekir.",
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "experiments": {

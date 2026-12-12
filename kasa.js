@@ -92,6 +92,9 @@ function guvenliSil(f) {
   } catch (e) { throw H('Dosya güvenli silinemedi; elle silmelisin'); }
   return { ok: true, ad: path.basename(f) };
 }
+// İpucu parolayı ya da bir parçasını (4+ karakter) içeriyor mu? Büyük/küçük harf ve boşluk önemsiz.
+const ipucuNorm = x => String(x == null ? '' : x).normalize('NFC').toLocaleLowerCase('tr').replace(/\s+/g, '');
+function ipucuParolaIcerir(ipucu, parola) { const i = ipucuNorm(ipucu), p = ipucuNorm(parola); if (!p) return false; if (i.indexOf(p) >= 0) return true; for (let k = 0; k + 4 <= p.length; k++) if (i.indexOf(p.slice(k, k + 4)) >= 0) return true; return false; }
 const sha = s => crypto.createHash('sha256').update(String(s), 'utf8').digest('hex');
 function yeniKdf(ozel) {
   const tuz = crypto.randomBytes(16).toString('base64');
@@ -223,7 +226,7 @@ function olustur(secenek) {
       let f; try { f = sec.dosya(); } catch (e) { f = null; }
       if (!f) return { kurulu: false, engel: true, acik: false };
       if (!A) { try { D = dosyaOku(f); } catch (e) { return { kurulu: true, bozuk: true, hata: e instanceof KasaHata ? e.message : 'Kasa dosyası okunamadı', acik: false }; } }
-      return { kurulu: !!D, acik: acikMi(), ayar: ayar(), bekleSn: bekleSn(D), kdf: D ? D.kdf.ad : null, argon: !!argon2id, cihaz: !!(D && D.cihaz && D.cihaz.acik), cihazVar: cihazVar() };
+      return { kurulu: !!D, acik: acikMi(), ayar: ayar(), bekleSn: bekleSn(D), kdf: D ? D.kdf.ad : null, argon: !!argon2id, cihaz: !!(D && D.cihaz && D.cihaz.acik), cihazVar: cihazVar(), ipucu: (D && D.ipucu) || '' };
     },
     async kur(parola, ozelKdf) {
       const f = yol(); if (fs.existsSync(f)) throw H('Bu bilgisayarda zaten bir kasa var');
@@ -307,8 +310,45 @@ function olustur(secenek) {
       metaYaz(id, m); kaydet();
       return { ok: true, id };
     },
-    sil(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); metaYaz(id, Object.assign({}, m, { silindi: new Date(sec.simdi()).toISOString() })); kaydet(); return { ok: true }; },
-    geriAl(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const y = Object.assign({}, m); delete y.silindi; metaYaz(id, y); kaydet(); return { ok: true }; },
+    sil(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); metaYaz(id, Object.assign({}, m, { silindi: new Date(sec.simdi()).toISOString(), degisim: new Date(sec.simdi()).toISOString() })); kaydet(); return { ok: true }; },
+    geriAl(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const y = Object.assign({}, m, { degisim: new Date(sec.simdi()).toISOString() }); delete y.silindi; metaYaz(id, y); kaydet(); return { ok: true }; },
+    // 0.9.59 · Ana parola ipucu: kilit açılmadan okunabilmesi için ŞİFRESİZ saklanır (dosya başlığında). Parolayı ya da bir parçasını içeremez.
+    // Yazmak/silmek için kasa açık olmalı; yazarken ana parola yeniden sorulur ve ipucuyla karşılaştırılır (parola loga/hataya yazılmaz).
+    async ipucuYaz(metinGirdi, parola) {
+      ister(); const t = String(metinGirdi == null ? '' : metinGirdi).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
+      if (!t) { delete D.ipucu; kaydet(); return { ok: true, ipucu: '' }; }
+      if (!(await parolaDogru(parola))) return { hata: 'Ana parola yanlış' };
+      if (ipucuParolaIcerir(t, parola)) return { hata: 'İpucu parolanı ele veriyor. Başka bir şey yaz.' };
+      D.ipucu = t; kaydet(); return { ok: true, ipucu: t };
+    },
+    // 0.9.59 · Telefonla eşitleme (kasa-lan.js): kayıtlar yalnız açık kasadan, ana süreçte, uçtan uca şifreli kanala verilir. Parola dışında log yok.
+    esDisa() {
+      ister(); return [...META.entries()].map(([id, m]) => ({ id, m: Object.assign({}, m, { ph: undefined }), s: gizliOku(id) }));
+    },
+    // Gelen kayıtlar: kimlik+biçim denetlenir; aynı kimlikte daha yeni değişiklik kazanır; farklı kimlikli ama aynı site+kullanıcı+kaynak+tür+parola kayıt tekrar eklenmez.
+    esIce(liste) {
+      ister(); let yeni = 0, guncel = 0, atla = 0;
+      if (!Array.isArray(liste)) throw H('Eşitleme verisi geçersiz');
+      const parmak = (m, s) => eslesme(m.site, m.url, m.kullanici) + '|' + m.kaynak + '|' + m.tur + '|' + sha(String(s.parola || ''));
+      const var_ = new Map(); for (const [id, m] of META) { try { var_.set(parmak(m, gizliOku(id)), id); } catch (e) {} }
+      for (const r of liste.slice(0, 20000)) {
+        if (!r || !KIMLIK.test(String(r.id || '')) || !r.m || typeof r.m !== 'object' || !r.s || typeof r.s !== 'object') { atla++; continue; }
+        const m = metaYukselt({ site: metin(r.m.site, 200).trim(), url: metin(r.m.url, 2000).trim(), kullanici: metin(r.m.kullanici, 300).trim(), kategori: KATEGORI.indexOf(r.m.kategori) >= 0 ? r.m.kategori : 'Diğer',
+          etiketler: (Array.isArray(r.m.etiketler) ? r.m.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20), olusturma: metin(r.m.olusturma, 40), degisim: metin(r.m.degisim, 40),
+          parolaDegisim: metin(r.m.parolaDegisim, 40), kaynak: r.m.kaynak, tur: r.m.tur });
+        if (!m.site || isNaN(Date.parse(m.degisim))) { atla++; continue; }
+        if (m.tur === 'api') { m.ortam = ORTAM.indexOf(r.m.ortam) >= 0 ? r.m.ortam : 'canli'; m.anahtarTarih = gunTarih(r.m.anahtarTarih); m.sonKullanma = gunTarih(r.m.sonKullanma); }
+        if (r.m.silindi && !isNaN(Date.parse(r.m.silindi))) m.silindi = String(r.m.silindi);
+        const s = { parola: metin(r.s.parola, 1000), not: metin(r.s.not, 5000), gecmis: (Array.isArray(r.s.gecmis) ? r.s.gecmis : []).slice(0, GECMIS_EN).map(x => ({ parola: metin(x && x.parola, 1000), tarih: metin(x && x.tarih, 40) })) };
+        m.guc = m.tur === 'api' ? undefined : KSG.hesap(s.parola).seviye; m.ph = phHesap(s.parola);
+        const eski = META.get(r.id);
+        if (eski) { if (Date.parse(m.degisim) <= Date.parse(eski.degisim || 0)) { atla++; continue; } gizliYaz(r.id, s); metaYaz(r.id, m); guncel++; continue; }
+        const p = parmak(m, s); if (var_.has(p)) { atla++; continue; }
+        gizliYaz(r.id, s); metaYaz(r.id, m); var_.set(p, r.id); yeni++;
+      }
+      if (yeni || guncel) kaydet();
+      return { yeni, guncel, atla };
+    },
     uret(o) {
       o = o || {};
       if (o.mod === 'kelime') {
@@ -505,6 +545,8 @@ function ipcBagla(o) {
   h('kurtarmaYenile', (e, p) => K.kurtarmaYenile(p));
   h('cihazBag', (e, x) => K.cihazBag(x && x.acik, x && x.parola));
   h('koruZorla', (e, v) => { zorKoru = !!v; koru(); return { ok: true }; }); // kurtarma anahtarı gösterilirken ekran görüntüsü koruması
+  h('ipucu', (e, x) => K.ipucuYaz(x && x.metin, x && x.parola));
+  if (o.esBagla) o.esBagla(K, h);
   h('csvSec', async (e, x) => {
     if (!K.acikMi()) return { hata: 'Kasa kilitli' };
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Google Şifre Yöneticisi / Chrome CSV dosyası', filters: [{ name: 'CSV', extensions: ['csv'] }], properties: ['openFile'] });
@@ -539,4 +581,4 @@ function ipcBagla(o) {
 }
 function damga(d) { d = d || new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds()); }
 
-module.exports = { olustur, ipcBagla, KasaHata, guvenliSil, kurtarmaNorm, csvAyristir, csvSatirlari, csvAlan, damga, KATEGORI, AYAR_VARSAYILAN, KDF_VARSAYILAN, _argon: () => !!argon2id };
+module.exports = { ipucuParolaIcerir, olustur, ipcBagla, KasaHata, guvenliSil, kurtarmaNorm, csvAyristir, csvSatirlari, csvAlan, damga, KATEGORI, AYAR_VARSAYILAN, KDF_VARSAYILAN, _argon: () => !!argon2id };

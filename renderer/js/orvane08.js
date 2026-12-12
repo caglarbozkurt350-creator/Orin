@@ -97,7 +97,7 @@ ORV.IKON={bordro:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8
  mikrofon:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'
 };
 // Düz çizgi simge (SVG metni)
-ORV.svg=function(ad,boyut,kalinlik){boyut=boyut||20;return '<svg width="'+boyut+'" height="'+boyut+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(kalinlik||2.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ORV.IKON[ad]||'')+'</svg>'};
+ORV.svg=function(ad,boyut,kalinlik){boyut=boyut||20;return '<svg'+(ORV.IKON[ad]?' data-ik="'+ad+'"':'')+' width="'+boyut+'" height="'+boyut+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(kalinlik||2.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ORV.IKON[ad]||'')+'</svg>'};
 // Squircle simge kutucuğu. o: {boyut:34, renk:['#a','#b'] (verilmezse tema rengi), sinif:'ic-ev', yuvarlak:true}
 ORV.ikon=function(ad,o){o=o||{};var r=o.renk,st=(o.boyut?'--bs:'+o.boyut+'px;':'')+(r?'--a:'+r[0]+';--b:'+r[1]+';':''),
  c='orv-sq'+(r?'':' tema')+(o.yuvarlak?' yuvarlak':'')+(o.sinif?' '+o.sinif:'');

@@ -1,0 +1,19 @@
+// Orvane 0.9.55 · Hareket dili testleri (yalnız `electron . --smoke`, geçici veri klasöründe). S.hareket sonunda eski hâline döner; iz bırakmaz.
+window.__ohTest=function(){var R=[];
+ function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:'Hareket dili: '+n,ok:!!ok,m:ok?'':String(typeof m=='function'?m():m||'beklenmeyen sonuç')})}catch(e){R.push({n:'Hareket dili: '+n,ok:false,m:e.message})}}
+ var had='hareket' in S,bk=had?JSON.parse(JSON.stringify(S.hareket)):undefined,kf={},kural='';
+ [].forEach.call(document.styleSheets,function(sh){try{[].forEach.call(sh.cssRules,function(x){if(x.type==7)kf[x.name]=1;else if(x.selectorText)kural+=x.selectorText+'{'+x.style.cssText+'}\n'})}catch(e){}});
+ try{
+  t('Önayar listesi: kimlikler tekil, her keyframe CSS’te var',function(){var g={},ok=true;OH.ONAYAR.forEach(function(p){if(g[p.id]||(p.kf&&!kf[p.kf])||(p.kf&&!OH.EGRI[p.egri]))ok=false;g[p.id]=1});return ok&&OH.ONAYAR.length>=17&&g.ozgun&&g.yok},function(){return OH.ONAYAR.filter(function(p){return p.kf&&!kf[p.kf]}).map(function(p){return p.id}).join(',')});
+  t('Süre sınırı 40–1500 ms; geçersiz değer varsayılana döner',function(){var g=OH.sureGecerli;return g(30,120)==120&&g(2000,120)==120&&g('abc',120)==120&&g('',120)==120&&g(250,120)==250&&g('40',1)==40&&g(1500,1)==1500});
+  t('Elle süre: geçersiz → varsayılan, geçerli → kaydedilir, --t-kisa değişir',function(){OH.sureAyarla('kisa','10');var a=OH.ayar().sure.kisa;OH.sureAyarla('kisa','250');var b=OH.ayar().sure.kisa,v=document.documentElement.style.getPropertyValue('--t-kisa');return a==120&&b==250&&S.hareket.sure.kisa==250&&/250ms/.test(v)},function(){return JSON.stringify(S.hareket)});
+  t('Genel hız süreleri çarpar',function(){OH.hizSec('hizli');var v=document.documentElement.style.getPropertyValue('--t-simge');OH.hizSec('normal');return v.trim()=='560ms'});
+  t('Hareketi azalt: Açık → html.oh-az, önizleme oynamaz; Kapalı → kalkar',function(){OH.azaltSec('acik');var a=document.documentElement.classList.contains('oh-az'),d=document.createElement('span');OH.oyna(d);var b=!d.classList.contains('oh-oyna');OH.azaltSec('kapali');var c=!document.documentElement.classList.contains('oh-az');OH.oyna(d);return a&&b&&c&&d.classList.contains('oh-oyna')});
+  t('Simgeler tek sefer: duruşta animasyon yok, .oh-oyna ile bir kez oynar',function(){return document.documentElement.classList.contains('oh-tek')&&/html\.oh-tek \[class\*="ia-"\]\{animation-name: none/.test(kural)&&/\.oh-oyna \[class\*="ia-"\]\{[^}]*animation-iteration-count: 1/.test(kural)});
+  t('Menü simgesi svg’si data-ik taşır',function(){return /data-ik="evA"/.test(ORV.svg('evA'))&&!/data-ik/.test(ORV.svg('yok-boyle-simge'))});
+  t('Önayar atama: kural üretilir, Özgün’e dönünce silinir',function(){OH.sec('evA');OH.ata('pop');var c=(document.getElementById('ohDinamik')||{}).textContent||'',a=/svg\[data-ik="evA"\]\{animation:ohPop/.test(c)&&S.hareket.simge.evA=='pop';OH.ozgune();c=document.getElementById('ohDinamik').textContent;return a&&!/data-ik="evA"\]\{/.test(c)&&!(S.hareket.simge||{}).evA});
+  t('Ayarlar › Hareket dili sayfası: simge listesi menüden, tüm önayar kartları',function(){var h=P.hareket(),d=document.createElement('div');d.innerHTML=h;return !!d.querySelector('#ohKok')&&d.querySelectorAll('.oh-sat').length==OH.simgeler().length&&OH.simgeler().length>=10&&d.querySelectorAll('.oh-kart').length==OH.ONAYAR.length&&d.querySelectorAll('.oh-sure input').length==6});
+  t('Görünüm sayfasında Hareket dili geçişi var',function(){return /nav\('set','hareket'/.test(P.tema())});
+ }finally{if(had)S.hareket=bk;else delete S.hareket;try{OH.uygula(true);save()}catch(e){}}
+ return R};
+(function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__ohTest()}catch(e){y=[{n:'Hareket dili: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})();

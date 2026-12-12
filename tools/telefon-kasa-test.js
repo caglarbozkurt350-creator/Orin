@@ -87,6 +87,14 @@ const kok = path.join(__dirname, '..', 'mobil', 'src', 'kasa');
       await K.kaydetKayit({ id: ru.id, site: 'IZ-prog', kullanici: 'u2' });
       const L = K.liste(), g = id => L.find(x => x.id === id);
       t('Telefon: tür saklanır/normalize edilir; adres verilmeden düzenleyince program yolu korunur; telefonda açılmaz', g(rb.id).tur === 'banka' && g(re.id).tur === 'web' && g(ru.id).tur === 'uygulama' && K.kayitAc(ru.id).url === 'C:\\IZ\\p.exe' && C.acilirUrl(K.kayitAc(ru.id).url) === null); }
+    { const rg = await K.kaydetKayit({ site: 'IZ-guncel', url: 'https://g.invalid', kullanici: 'u', parola: 'IZ-g-1', tur: 'web' }); const gl = () => K.liste().find(x => x.id === rg.id);
+      saat += 1000; await K.dogrula(rg.id, true); const t1 = gl().dogrulandi;
+      saat += 1000; await K.kaydetKayit({ id: rg.id, site: 'IZ-guncel', kullanici: 'u', not: 'n' }); const korundu = gl().dogrulandi === t1;
+      saat += 1000; await K.kaydetKayit({ id: rg.id, site: 'IZ-guncel', kullanici: 'u', parola: 'IZ-g-2' }); const parolaSifirla = !gl().dogrulandi;
+      saat += 1000; await K.dogrula(rg.id, true); saat += 1000; await K.kaydetKayit({ id: rg.id, site: 'IZ-guncel', kullanici: 'baska' }); const kulSifirla = !gl().dogrulandi;
+      saat += 1000; await K.dogrula(rg.id, true); const dis = K.esDisa(); saat += 1000; await K.dogrula(rg.id, false); const eliyleKalkti = !gl().dogrulandi;
+      t('Telefon Güncel: işaretle, değişikliklerde korun/sıfırla, elle kaldır', !!t1 && korundu && parolaSifirla && kulSifirla && eliyleKalkti);
+      const gec = dis.find(x => x.id === rg.id); t('Telefon Güncel: esDisa taşır; eski kayıt yeni işareti ezemez, yeni kayıt kazanır', !!gec.m.dogrulandi && (await K.esIce(dis)).guncel === 0 && !gl().dogrulandi && (saat += 1000, await K.dogrula(rg.id, true), (await K.esIce(dis.map(x => x.id === rg.id ? { ...x, m: { ...x.m, degisim: new Date(saat + 5000).toISOString() } } : x))).guncel === 1)); }
     // log
     console.log = eski.l; console.error = eski.e;
     t('Log/konsolda parola ya da CSV içeriği yok', konsol.join('\n').indexOf('IZ-') < 0);

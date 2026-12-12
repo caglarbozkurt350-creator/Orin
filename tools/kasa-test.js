@@ -209,6 +209,26 @@ module.exports = async function kasaTest() {
       t('Web türünde yerel yol açılmaz; geçersiz adres/yok kayıt reddedilir; pano ve açma tetiklenmez', !!sx.hata && !!sk.hata && !!sy.hata && acilan.length === n && panoIc === 'onceki');
       KB.kilitle(); t('Kilitliyken siteAc reddedilir', !!(await dene(() => KB.siteAc(rw.id))).hata && acilan.length === n);
       await KB.ac(IZ.ana); const sg = KB.sil ? 1 : 0; void sg;
+      // 0.9.61 · "Güncel" işareti
+      saat += 1000; const d1 = await dene(() => KB.dogrula(rw.id, true)); const gl = () => KB.liste().find(x => x.id === rw.id);
+      t('Güncel: işaretlenince tarih yazılır, liste ve ayrıntıda görünür; diğer kayıt işaretsiz', d1.ok === true && !!gl().dogrulandi && KB.kayitAc(rw.id).dogrulandi === gl().dogrulandi && !KB.liste().find(x => x.id === rp.id).dogrulandi);
+      saat += 1000; KB.kaydetKayit({ id: rw.id, site: 'IZ-web', url: 'example.com', kullanici: 'u', not: 'yeni not' });
+      t('Güncel: not/adres değişince korunur', !!gl().dogrulandi);
+      saat += 1000; KB.kaydetKayit({ id: rw.id, site: 'IZ-web', url: 'example.com', kullanici: 'u', parola: 'IZ-ac-parola-YENI' });
+      t('Güncel: parola değişince kendiliğinden kalkar', !gl().dogrulandi);
+      saat += 1000; await KB.dogrula(rw.id, true); saat += 1000; KB.kaydetKayit({ id: rw.id, site: 'IZ-web', url: 'example.com', kullanici: 'baska' });
+      t('Güncel: kullanıcı adı değişince kendiliğinden kalkar', !gl().dogrulandi);
+      saat += 1000; await KB.dogrula(rw.id, true); saat += 1000; await KB.dogrula(rw.id, false);
+      t('Güncel: elle kaldırılabilir', !gl().dogrulandi && (await dene(() => KB.dogrula('00000000-0000-4000-8000-000000000000', true))).hata !== undefined);
+      // eşitleme: dogrulandi taşınır, yeni tarih kazanır
+      saat += 1000; await KB.dogrula(rw.id, true); const dis = KB.esDisa(); const dr = dis.find(x => x.id === rw.id);
+      t('Eşitleme: esDisa dogrulandi alanını taşır', !!dr.m.dogrulandi);
+      const KC = yeniKasa(path.join(tmp, 'es2.orvk'), makine('A')); await KC.kur(IZ.ana, HIZLI);
+      const si = KC.esIce(dis); t('Eşitleme: esIce dogrulandi alır', si.yeni >= 1 && !!KC.liste().find(x => x.id === rw.id).dogrulandi);
+      saat += 1000; await KB.dogrula(rw.id, false); const si2 = KC.esIce(KB.esDisa());
+      t('Eşitleme: daha yeni değişiklik (işaret kaldırma) kazanır', si2.guncel >= 1 && !KC.liste().find(x => x.id === rw.id).dogrulandi);
+      const eskiTar = KB.esDisa().map(x => x.id === rw.id ? { ...x, m: { ...x.m, degisim: '2000-01-01T00:00:00.000Z', dogrulandi: '1999-01-01T00:00:00.000Z' } } : x); const si3 = KC.esIce(eskiTar);
+      t('Eşitleme: daha eski kayıt işareti geri getiremez', !KC.liste().find(x => x.id === rw.id).dogrulandi && si3.guncel === 0);
     }
     K.kaydetKayit({ id: ra.id, site: 'IZ-servis', kullanici: 'IZ-anahtar-adi', kategori: 'Diğer', sonKullanma: sk });
     fs.writeFileSync(csvF, 'baslik1,baslik2\n' + IZ.csvParola + ',x\n');

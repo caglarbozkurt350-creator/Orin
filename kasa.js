@@ -290,7 +290,7 @@ function olustur(secenek) {
         parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && say[m.ph] > 1,
         eski: m.tur !== 'api' && Date.parse(m.parolaDegisim || m.olusturma) < simdi - 365 * 864e5,
         ikiKaynak: m.tur !== 'api' && !m.silindi && (kk[eslesme(m.site, m.url, m.kullanici)] || new Set()).size > 1,
-        tur: m.tur, ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,
+        tur: m.tur, dogrulandi: m.dogrulandi || '', ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,
         kalanGun: m.tur === 'api' && m.sonKullanma ? Math.round((Date.parse(m.sonKullanma) - bugun) / 864e5) : null,
         kaynak: m.kaynak, silindi: m.silindi || null }))
         .sort((a, b) => String(a.site).localeCompare(String(b.site), 'tr'));
@@ -317,10 +317,18 @@ function olustur(secenek) {
       const etiketler = (Array.isArray(o.etiketler) ? o.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20);
       const m = { site, url: o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: kat, etiketler, olusturma: eskiM.olusturma || tarih, degisim: tarih,
         parolaDegisim: parola !== eskiS.parola || yeni ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), guc: KSG.hesap(parola).seviye, ph: phHesap(parola), kaynak, tur };
+      // 0.9.61 · "Güncel" işareti: parola ya da kullanıcı adı değişince kendiliğinden kalkar
+      if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = ORTAM.indexOf(o.ortam) >= 0 ? o.ortam : (eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
       gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) });
       metaYaz(id, m); kaydet();
       return { ok: true, id };
+    },
+    // 0.9.61 · "✓ Çalışıyor / Güncel": doğrulama tarihi şifreli kayıt meta verisinde; açık=false işareti kaldırır. degisim ilerler ki eşitlemede kazansın.
+    dogrula(id, acik) {
+      ister(); kimlikDenetle(id); const m = META.get(id); if (!m || m.silindi) throw H('Kayıt bulunamadı');
+      const t = new Date(sec.simdi()).toISOString(), y = Object.assign({}, m, { degisim: t }); if (acik === false) delete y.dogrulandi; else y.dogrulandi = t;
+      metaYaz(id, y); kaydet(); return { ok: true, dogrulandi: y.dogrulandi || '' };
     },
     sil(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); metaYaz(id, Object.assign({}, m, { silindi: new Date(sec.simdi()).toISOString(), degisim: new Date(sec.simdi()).toISOString() })); kaydet(); return { ok: true }; },
     geriAl(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const y = Object.assign({}, m, { degisim: new Date(sec.simdi()).toISOString() }); delete y.silindi; metaYaz(id, y); kaydet(); return { ok: true }; },
@@ -348,6 +356,7 @@ function olustur(secenek) {
         const m = metaYukselt({ site: metin(r.m.site, 200).trim(), url: metin(r.m.url, 2000).trim(), kullanici: metin(r.m.kullanici, 300).trim(), kategori: KATEGORI.indexOf(r.m.kategori) >= 0 ? r.m.kategori : 'Diğer',
           etiketler: (Array.isArray(r.m.etiketler) ? r.m.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20), olusturma: metin(r.m.olusturma, 40), degisim: metin(r.m.degisim, 40),
           parolaDegisim: metin(r.m.parolaDegisim, 40), kaynak: r.m.kaynak, tur: r.m.tur });
+        if (r.m.dogrulandi && !isNaN(Date.parse(r.m.dogrulandi)) && !(Date.parse(r.m.dogrulandi) < Date.parse(m.parolaDegisim || 0))) m.dogrulandi = String(r.m.dogrulandi).slice(0, 40);
         if (!m.site || isNaN(Date.parse(m.degisim))) { atla++; continue; }
         if (m.tur === 'api') { m.ortam = ORTAM.indexOf(r.m.ortam) >= 0 ? r.m.ortam : 'canli'; m.anahtarTarih = gunTarih(r.m.anahtarTarih); m.sonKullanma = gunTarih(r.m.sonKullanma); }
         if (r.m.silindi && !isNaN(Date.parse(r.m.silindi))) m.silindi = String(r.m.silindi);
@@ -570,6 +579,7 @@ function ipcBagla(o) {
   h('ipucu', (e, x) => K.ipucuYaz(x && x.metin, x && x.parola));
   if (o.esBagla) o.esBagla(K, h);
   h('siteAc', (e, id) => K.siteAc(id));
+  h('dogrula', (e, x) => K.dogrula(x && x.id, !x || x.acik !== false));
   h('programSec', async e => {
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Program seç (.exe / .lnk)', filters: [{ name: 'Program', extensions: ['exe', 'lnk'] }], properties: ['openFile'] });
     return r.canceled || !r.filePaths[0] ? { iptal: true } : { yol: r.filePaths[0] };

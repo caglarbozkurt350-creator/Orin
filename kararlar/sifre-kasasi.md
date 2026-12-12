@@ -48,3 +48,8 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 - Masaüstü `siteAc(id)` ana süreçtedir: parolayı kendisi panoya koyar (30 sn), sonra `shell.openExternal` (yalnız http/https) ya da Uygulama türünde `shell.openPath` (yalnız var olan, mutlak sürücü yolundaki .exe/.lnk; UNC, argüman, tırnak yok). Parola IPC ile arayüze gitmez.
 - Telefonda program yolu gösterilmez/düzenlenmez ama korunur (düzenlemede `url` verilmezse eskisi kalır). Yalnız http/https açılır.
 - Native modül eklenmedi: OTA ile gelir, runtimeVersion 4.
+
+## 0.9.61 · "Güncel" işareti (2026-12-12)
+- Meta alanı `dogrulandi` (ISO tarih), şifreli kayıt meta parçasında. `dogrula(id, acik)` işareti koyar/kaldırır ve `degisim`'i ilerletir; böylece LAN eşitlemesinde (yeni `degisim` kazanır) işaret de doğru yöne taşınır.
+- Parola ya da kullanıcı adı değişince `kaydetKayit` işareti düşürür; diğer alan değişimleri korur. `esIce` parolayı işaretten sonra değişmiş kaydın işaretini kabul etmez (`dogrulandi < parolaDegisim`).
+- Native modül yok; OTA, runtimeVersion 4.

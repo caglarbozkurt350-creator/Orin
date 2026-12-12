@@ -1,72 +1,37 @@
 // Masaüstü menüsünün telefondaki aynısı (0.9.49 · Ayarlar › Alt çubuk › Masaüstü): altta 5 ana sekmeli cam dock
 // (Anasayfa · Ailem · Finans · İş Günleri · Merkez; degradeli kare simge + ad, İş Günleri'nde takvim yaprağı),
 // hemen üstünde seçili ana sekmenin alt sekmeleri (hap). Simgeler masaüstüyle aynı SVG (menuIkon.ts).
-// Hareket: masaüstünde üzerine gelince/seçiliyken oynayan simge, telefonda seçiliyken oynar ve dokununca bir kez oynar.
-// İşletim sisteminde "hareketi azalt" açıksa simgeler durur, seçim kayması olmadan değişir.
+// Hareket (0.9.55): simge dokununca ve seçilince bir kez oynar (Ayarlar › Hareket dili önayarı ya da özgün hareket).
+// "Hareketi azalt" (sistem ya da Ayarlar) açıksa simgeler durur, seçim kayması olmadan değişir.
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 import { Ikon } from '@/bilesen/ortak';
 import { Hareket, MENU_IKON } from '@/bilesen/menuIkon';
 import { useGezinti } from '@/lib/gezinti';
 import { aktifOge, altGor, katBul, katGit, MENU, MenuKat, MenuOge, ogeGit } from '@/lib/menu';
+import { OnayarId, oynat, simgeHareketi, tekDonusum, useAzalt, useHareketAyari } from '@/lib/hareket';
 import { acikMi, R, saydam, rk } from '@/lib/tema';
 
-/** "Hareketi azalt" (Android: animasyonları kaldır / güç tasarrufu, iOS: Hareketi Azalt) */
-export function useHareketAzalt() {
-  const [az, setAz] = useState(false);
-  useEffect(() => {
-    let canli = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((b) => { if (canli) setAz(b); }).catch(() => {});
-    const s = AccessibilityInfo.addEventListener('reduceMotionChanged', setAz);
-    return () => { canli = false; s.remove(); };
-  }, []);
-  return az;
-}
+/** "Hareketi azalt": işletim sistemi + Ayarlar › Hareket dili (0.9.55, lib/hareket.ts) */
+export const useHareketAzalt = useAzalt;
 
-/** Web önizlemede yerli sürücü yok; döngü (Animated.loop) yerli sürücü varsayınca webde hiç ilerlemez */
-const YERLI = Platform.OS !== 'web';
-/** Masaüstü @keyframes ia-* karşılıkları: süre ve tüm simgeye uygulanan dönüşüm */
-const SURE: Record<Hareket, number> = { '': 0, roof: 3200, beat: 2800, coin: 2600, spin: 9000, draw: 2400, roll: 1400, bob: 1800, sweep: 1600, grow: 1800, write: 1600, lid: 2600, sway: 2400, swing: 3400, tick: 4000, slide: 1800, scan: 2200, flip: 4000 };
-function donusum(h: Hareket, v: Animated.Value): any[] {
-  const i = (r: number[], o: (number | string)[]) => v.interpolate({ inputRange: r, outputRange: o as any });
-  switch (h) {
-    case 'roof': return [{ translateY: i([0, 0.6, 0.7, 0.82, 1], [0, 0, -3, 1, 0]) }, { scale: i([0, 0.6, 0.7, 0.82, 1], [1, 1, 1.08, 0.97, 1]) }];
-    case 'beat': return [{ scale: i([0, 0.15, 0.3, 0.45, 0.6, 1], [1, 1.18, 0.96, 1.1, 1, 1]) }];
-    case 'coin': return [{ translateY: i([0, 0.5, 0.8, 1], [-3, -3, 0, 0]) }];
-    case 'spin': case 'tick': return [{ rotate: i([0, 1], ['0deg', '360deg']) }];
-    case 'roll': case 'slide': case 'write': case 'scan': return [{ translateX: i([0, 0.5, 1], [-2, 2, -2]) }];
-    case 'sweep': return [{ rotate: i([0, 0.5, 1], ['-12deg', '10deg', '-12deg']) }];
-    case 'sway': return [{ rotate: i([0, 0.5, 1], ['-8deg', '8deg', '-8deg']) }];
-    case 'swing': return [{ rotate: i([0, 0.7, 0.74, 0.8, 0.86, 0.92, 1], ['0deg', '0deg', '16deg', '-12deg', '7deg', '-3deg', '0deg']) }];
-    case 'flip': return [{ perspective: 200 }, { rotateX: i([0, 0.75, 0.87, 1], ['0deg', '0deg', '70deg', '0deg']) }];
-    case 'grow': return [{ scaleY: i([0, 0.5, 1], [0.85, 1, 0.85]) }];
-    case 'lid': return [{ translateY: i([0, 0.6, 0.75, 1], [0, 0, -2, 0]) }]; // masaüstünde kapak eğilir; telefonda yerli sürücü skew desteklemediği için hafif kalkar
-    case 'bob': case 'draw': return [{ translateY: i([0, 0.5, 1], [0, -3, 0]) }];
-    default: return [];
-  }
-}
-
-/** Masaüstü simgesi: seçiliyken sürekli, dokununca (tetik değişince) bir kez oynar */
-export function MenuIkon({ ad, boy = 20, renk = '#fff', oyna = false, tetik = 0, kalin = 2.2 }: { ad: string; boy?: number; renk?: string; oyna?: boolean; tetik?: number; kalin?: number }) {
-  const az = useHareketAzalt(), v = useRef(new Animated.Value(0)).current, x = MENU_IKON[ad];
-  const h: Hareket = x ? x[1] : '', sure = ad === 'esitleA' ? 3000 : SURE[h];
+/**
+ * Masaüstü simgesi (0.9.55): sürekli döngü yok. Dokununca (tetik değişince) ve seçili olunca BİR KEZ oynar.
+ * Hareket: Ayarlar › Hareket dili'nde seçilen önayar, yoksa simgenin özgün hareketi (menuIkon.ts › Hareket).
+ */
+export function MenuIkon({ ad, boy = 20, renk = '#fff', oyna = false, tetik = 0, kalin = 2.2, onayar }: { ad: string; boy?: number; renk?: string; oyna?: boolean; tetik?: number; kalin?: number; onayar?: OnayarId }) {
+  const az = useAzalt(), ayar = useHareketAyari(), v = useRef(new Animated.Value(0)).current, x = MENU_IKON[ad];
+  const ozgun: Hareket = x ? x[1] : '';
+  const hk = onayar ? simgeHareketi(ad, ozgun, { ...ayar, simge: { ...ayar.simge, [ad]: onayar } }) : simgeHareketi(ad, ozgun, ayar);
   useEffect(() => {
-    if (az || !h || !oyna) { v.stopAnimation(); v.setValue(0); return; }
-    const dogrusal = h === 'spin' || h === 'tick';
-    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: sure, easing: dogrusal ? Easing.linear : Easing.inOut(Easing.ease), useNativeDriver: YERLI }));
-    v.setValue(0); a.start();
-    return () => a.stop();
-  }, [az, h, oyna, sure, v]);
-  useEffect(() => {
-    if (!tetik || az || !h || oyna) return;
-    v.setValue(0);
-    Animated.timing(v, { toValue: 1, duration: Math.min(sure, 1400), easing: Easing.out(Easing.cubic), useNativeDriver: YERLI }).start();
-  }, [tetik]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (az || !hk.h || (!tetik && !oyna)) { v.stopAnimation(); v.setValue(0); return; }
+    oynat(v, hk.ms, hk.egri);
+  }, [tetik, oyna]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!x) return <Ikon ad={ad} boy={boy} renk={renk} kalin={kalin - 0.2} />; // telefona özgü öğe (Bana Özel): telefon simgesi
   const xml = `<svg viewBox="0 0 24 24" fill="none" stroke="${renk}" stroke-width="${kalin}" stroke-linecap="round" stroke-linejoin="round">${x[0].replace(/ class="[^"]*"/g, '')}</svg>`;
-  return <Animated.View style={{ width: boy, height: boy, transform: donusum(h, v) }}><SvgXml xml={xml} width={boy} height={boy} /></Animated.View>;
+  return <Animated.View style={{ width: boy, height: boy, transform: az ? [] : tekDonusum(hk.h, v) }}><SvgXml xml={xml} width={boy} height={boy} /></Animated.View>;
 }
 
 /** Ana sekme kutucuğu: degradeli kare (köşe %30) içinde beyaz simge; İş Günleri'nde takvim yaprağı (GÜN / sayı) */

@@ -184,3 +184,13 @@ html.yd .tk-kart span{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-sp
 html.yd .tk-kart i{font-style:normal;opacity:.6;font-size:11px}
 html.yd .tk-rz{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize;background:linear-gradient(transparent,rgba(255,255,255,.12))}
 html.oh-az .tk-kart,html.oh-az .tk-g{transition:none}
+
+/* ===== 0.9.72 · Gece: tekrar eden kartlar küçük gösterge (tıklayınca asıl sayfa) ===== */
+html.yd .gs-gt .gs-c{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;border-radius:12px}
+html.yd .gs-gt .gs-c:hover,html.yd .gs-gt:focus-visible .gs-c{background:rgba(255,255,255,.05)}
+html.yd .gs-gt .gs-ad{opacity:.7;font-size:12px}
+html.yd .gs-gt .gs-b{font-size:15px}
+html.yd .gs-gt .gs-ok{margin-left:auto;opacity:.5}
+html.yd .gs-gt .gs-bar{flex:0 0 56px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+html.yd .gs-gt .gs-bar i{display:block;height:100%;background:var(--acc,#4d8dff)}
+html.yd .gg-k.gs-mini,html.yd .yt-brk.gs-mini{min-height:0;padding:6px}

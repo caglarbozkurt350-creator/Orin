@@ -225,6 +225,8 @@ function detayEkran(){var f=st.form||{},yeni=!f.id,id=qid(f.id),api=f.tur=='api'
  (yeni?'':'<span class="ks-alt">Silme onay ister; kayıt 30 gün “Silinenler”de şifreli durur, sonra kalıcı silinir.</span>')+'</div></aside></div>'+(st.uret?uretModal():'')+'</div>'}
 KS.goster=function(){var f=st.form;if(!f||!qid(f.id))return;var i=el('ksF_par');if(!i)return;
  if(st.goster){gizle();return}
+ // 0.9.62 · Alan kirliyse (yapıştırılan/üretilen değer) kasadan eski değer ÇEKİLMEZ; yalnız görünüm (password/text) değişir. Eski değer yeni değeri ezip kaydedilmesin.
+ if(i.value){var yerel=i.type=='password';i.type=yerel?'text':'password';var bb=el('ksGoster');if(bb)bb.innerHTML=yerel?'Gizle':svg('goz',16)+'Göster '+ayar().gosterSn+' sn';return}
  cagir('goster',f.id).then(function(r){if(r.hata){tst(r.hata);return}var i2=el('ksF_par');if(!i2)return;i2.type='text';i2.value=r.parola;KS.olc('ksF_par','ksOlcF');
   st.goster={deger:r.parola,bit:Date.now()+(r.sn||15)*1000,t:setTimeout(gizle,(r.sn||15)*1000)};r.parola=null;var b=el('ksGoster');if(b)b.textContent='Gizle'})};
 function gizle(){var g=st.goster;st.goster=null;if(g&&g.t)clearTimeout(g.t);var i=el('ksF_par');if(i){if(g&&i.value===g.deger)i.value='';i.type='password';KS.olc('ksF_par','ksOlcF')}var b=el('ksGoster');if(b)b.innerHTML=svg('goz',16)+'Göster '+ayar().gosterSn+' sn'}
@@ -242,8 +244,10 @@ KS.gecmisAc=function(){var f=st.form,p=deger('ksGp');if(!f||!p)return;cagir('gec
  OA.dlg('<h3>Parola geçmişi</h3>'+h+'<div class="acts"><button type="button" class="oa-btn" onclick="OA.dlgKapat()">Kapat</button></div>');var kapat=setTimeout(function(){try{if(document.querySelector('.ks-gsat'))OA.dlgKapat()}catch(e){}},ayar().gosterSn*1000);void kapat})};
 
 // ---------- 5 · Parola üretici ----------
-KS.uretAc=function(hedef){st.uret=Object.assign({mod:'rastgele',uzunluk:20,buyuk:true,kucuk:true,rakam:true,sembol:true,benzersiz:false,kelime:6},st.uret||{},{hedef:hedef,sonuc:null});ciz();KS.uretYenile()};
-KS.uretKapat=function(){if(st.uret)st.uret.sonuc=null;st.uret=null;ciz()};
+function parTaslak(){var i=el('ksF_par');return i?i.value:''}
+function parGeri(v){var i=el('ksF_par');if(i&&v){i.value=v;i.type='password';KS.olc('ksF_par','ksOlcF')}}
+KS.uretAc=function(hedef){var p0=hedef=='detay'?parTaslak():'';if(hedef=='detay'){formOku();if(st.goster)gizle()}st.parTaslak=p0;st.uret=Object.assign({mod:'rastgele',uzunluk:20,buyuk:true,kucuk:true,rakam:true,sembol:true,benzersiz:false,kelime:6},st.uret||{},{hedef:hedef,sonuc:null});ciz();parGeri(st.parTaslak);KS.uretYenile()};
+KS.uretKapat=function(){if(st.uret)st.uret.sonuc=null;st.uret=null;ciz();parGeri(st.parTaslak)};
 KS.uretAyar=function(k,v){if(!st.uret)return;st.uret[k]=v;KS.uretYenile()};
 KS.uretYenile=function(){var u=st.uret;if(!u)return;cagir('uret',{mod:u.mod,uzunluk:u.uzunluk,buyuk:u.buyuk,kucuk:u.kucuk,rakam:u.rakam,sembol:u.sembol,benzersiz:u.benzersiz,kelime:u.kelime}).then(function(r){if(!st.uret)return;if(r.hata){tst(r.hata);return}st.uret.sonuc=r;var m=el('ksUret');if(m)m.outerHTML=uretModal()})};
 function tog(k,ad){var u=st.uret,on=!!u[k];return '<div class="ks-set"><span>'+ad+'</span><button type="button" class="ks-tog'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+ad+'" onclick="KS.uretAyar(\''+k+'\','+(!on)+')"></button></div>'}
@@ -256,7 +260,7 @@ function uretModal(){var u=st.uret,r=u.sonuc,kel=u.mod=='kelime';
  '<p class="ks-alt">Üretim yerelde, kriptografik rastgele sayı üreteciyle yapılır. Türkçe karakter kullanılmaz (her sitede çalışsın diye).</p>'+
  '<div class="ks-sira ks-sona"><button type="button" class="ks-btn2" onclick="KS.uretKapat()">Kapat</button>'+(u.hedef=='detay'?'<button type="button" class="ks-btn" onclick="KS.uretKullan()">Bu kayda kullan</button>':'')+'</div></div></div>'}
 KS.uretKopyala=function(){var r=st.uret&&st.uret.sonuc;if(!r)return;cagir('panoYaz',r.parola).then(function(x){if(x.hata){tst(x.hata);return}tst('Kopyalandı · '+(x.sn||30)+' sn sonra panodan silinir')})};
-KS.uretKullan=function(){var r=st.uret&&st.uret.sonuc;if(!r)return;var p=r.parola;KS.uretKapat();var i=el('ksF_par');if(i){i.value=p;i.type='password';KS.olc('ksF_par','ksOlcF')}tst('Üretilen parola alana yazıldı; kaydetmeyi unutma')};
+KS.uretKullan=function(){var r=st.uret&&st.uret.sonuc;if(!r)return;var p=r.parola;st.parTaslak=p;KS.uretKapat();var i=el('ksF_par');if(i){i.value=p;i.type='password';KS.olc('ksF_par','ksOlcF')}tst('Üretilen parola alana yazıldı; kaydetmeyi unutma')};
 
 // ---------- 6 · Ayarlar ----------
 function secim(id,k,ops,ek){var a=ayar();return '<label for="'+id+'" class="ks-gizli">'+e_(ek)+'</label><select id="'+id+'" class="ks-in ks-dar" onchange="KS.ayarYaz(\''+k+'\',+this.value)">'+ops.map(function(o){return '<option value="'+o+'"'+(a[k]==o?' selected':'')+'>'+o+(k=='kilitDk'?' dk':' sn')+'</option>'}).join('')+'</select>'}

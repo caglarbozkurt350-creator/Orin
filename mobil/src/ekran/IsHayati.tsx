@@ -11,6 +11,7 @@ import { IZIN_AD, IzinAraligi, IzinGirisi } from '@/ekran/IzinGirisi';
 import { Kalem, olayEkle, useDurum } from '@/lib/depo';
 import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { etiketOku } from '@/lib/etiket';
+import { birak } from '@/lib/birak';
 import { AD, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam, rk } from '@/lib/tema';
@@ -98,12 +99,22 @@ function IsHayatiBen() {
   const [duz, setDuz] = useState<{ n: number; eski: Kalem } | null>(null);
   const [hata, setHata] = useState(''), [ok, setOk] = useState(''), [pen, setPen] = useState<'' | 'ay' | 'ara'>(''), [ara, setAra] = useState('');
   const [izinDuz, setIzinDuz] = useState<IzinAraligi | null>(null), [izinKey, setIzinKey] = useState(0);
+  /** 0.9.73 uzun bas → taşı: kaydı tutup bir güne bırak (mevcut kayit_sil + kayit olayları; veri biçimi aynı) */
+  const [tasi, setTasi] = useState<{ k: string; n: number; x: Kalem } | null>(null);
   const hafta = useMemo(() => { const b = gunEkle(haftaBasi(), hof * 7); return [0, 1, 2, 3, 4].map((i) => gunEkle(b, i)); }, [hof]);
   const g = o.gun[sec], L = g?.L ?? null, H = (L || 0) + (g?.OT || 0), T = g?.T || 0;
   const bekleyen = new Set(olaylar.filter((e) => e.tur === 'kayit' && !e.gitti && e.veri.k === sec).map((e) => e.veri.kod + '|' + e.veri.is + '|' + e.veri.dk));
   const renk = (k: string) => { const x = o.gun[k]; if (!x) return rk('#4a4a50'); if (x.D) return IZIN_RENK; if (!x.L) return x.T ? R.ana : rk('#4a4a50'); return x.T >= x.L + (x.OT || 0) ? R.yesil : x.T ? R.turuncu : tarihOf(k) < tarihOf(bugunK) ? R.kirmizi : rk('#4a4a50'); };
   const temizle = () => { setDuz(null); setDk(''); setIs(''); setHata(''); };
-  const gunSec = (k: string) => { setSec(k); temizle(); setOk(''); };
+  const gunSec = (k: string) => { if (tasi) { birakKayit(k); return; } setSec(k); temizle(); setOk(''); };
+  const birakKayit = (hedef: string) => {
+    const t = tasi; setTasi(null); if (!t) return;
+    if (hedef === t.k) { birak('Aynı gün: değişmedi'); return; }
+    if (o.gun[hedef]?.D) { birak('İzinli güne kayıt taşınmaz'); return; }
+    const n2 = (o.gun[hedef]?.e || []).length, ev = { kod: t.x[0], is: t.x[1], dk: t.x[2], du: t.x[3] === 'bitti' ? 'bitti' : t.x[3] === 'beklemede' ? 'beklemede' : 'devam' };
+    olayEkle('kayit_sil', { k: t.k, n: t.n, eski: t.x.slice(0, 3) }); olayEkle('kayit', { k: hedef, ...ev }); esitleSonra();
+    birak(t.x[0] + ' · ' + kisaTarih(hedef) + ' gününe taşındı', () => { olayEkle('kayit_sil', { k: hedef, n: n2, eski: t.x.slice(0, 3) }); olayEkle('kayit', { k: t.k, ...ev }); esitleSonra(); });
+  };
   const haftaGit = (n: number) => { const y = Math.max(-3, Math.min(0, hof + n)); setHof(y); const b = gunEkle(haftaBasi(), y * 7); gunSec(y === 0 ? bugunK : gunAnahtari(b)); };
 
   const kaydet = (dakika?: number) => {
@@ -176,14 +187,15 @@ function IsHayatiBen() {
         {!!L && !g?.D && <View style={{ height: 8, borderRadius: 99, backgroundColor: R.giris, overflow: 'hidden' }}><View style={{ width: Math.min(100, (T / (H || 1)) * 100) + '%', height: '100%', backgroundColor: T >= H ? R.yesil : R.ana, borderRadius: 99 }} /></View>}
         {!o.ts && <Bos yazi="Masaüstü Orvane ile eşitlenince geçmiş kayıtların burada görünür. Telefondan girdiğin kayıtlar sırada bekler." ikon="gun" />}
         {(g?.e || []).map((x, n) => { const bek = bekleyen.has(x[0] + '|' + x[1] + '|' + x[2]), sd = duz?.n === n; return (
-          <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: sd ? R.ana : 'transparent' }}>
+          <Pressable key={n} delayLongPress={350} onLongPress={() => { if (bek) { birak('Sıradaki kayıt henüz eşitlenmedi'); return; } setTasi({ k: sec, n, x }); birak('Taşımak için bir güne dokun'); }} accessibilityHint="Uzun bas, sonra taşımak istediğin güne dokun" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: sd || tasi?.n === n && tasi.k === sec ? R.ana : 'transparent', opacity: tasi?.n === n && tasi.k === sec ? 0.7 : 1 }}>
             <View style={{ flex: 1, gap: 2 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{x[0]}</Text><Text numberOfLines={2} style={{ color: R.soluk, fontSize: 12.5 }}>{x[1]}{bek ? ' · sırada' : ''}</Text></View>
             <Etiket du={x[3]} />
             <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{x[2]} dk</Text>
             <Pressable onPress={() => duzenle(x, n)} accessibilityRole="button" accessibilityLabel={x[0] + ' kaydını düzelt'} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.07)') }}>
               <Ikon ad="kalem" boy={15} renk={R.yazi} kalin={2.1} />
             </Pressable>
-          </View>); })}
+          </Pressable>); })}
+        {!!tasi && <Pressable onPress={() => setTasi(null)} accessibilityRole="button"><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600' }}>Taşımayı bırak</Text></Pressable>}
         {g?.D && (() => { const ar = izinler.find((z) => tarihOf(z.b) <= tarihOf(sec) && tarihOf(sec) <= tarihOf(z.s)); return ar ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: saydam(IZIN_RENK, 0.1) }}>
             <Ikon ad="izin" boy={18} renk={IZIN_RENK} kalin={2} />

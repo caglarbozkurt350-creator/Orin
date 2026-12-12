@@ -4,6 +4,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BirakHap } from '@/bilesen/BirakHap';
 import { Ikon } from '@/bilesen/ortak';
 import { apkIndir, useGuncelleme, yenidenBaslat } from '@/lib/guncelle';
 import { esitle, onde } from '@/lib/senk';
@@ -45,6 +46,7 @@ export default function KokDuzen() {
       <View style={{ flex: 1, backgroundColor: R.zemin }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: R.zemin }, animation: 'fade' }} />
         <GuncellemeSeridi />
+        <BirakHap />
       </View>
     </ThemeProvider>
   );

@@ -13,7 +13,8 @@ import { aileSec, useGezinti } from '@/lib/gezinti';
 import type { Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { useYeni } from '@/lib/yeni';
-import { R, saydam, rk } from '@/lib/tema';
+import { Gosterge } from '@/bilesen/Gosterge';
+import { geceMi, R, saydam, rk, useGorunumAyari } from '@/lib/tema';
 
 const KAT: [string, string, string, string, string][] = [
   ['butce', 'Bütçe', 'Gelir-gider kaydı; iki kişinin bakiyesi ayrı tutulur, aradaki transfer gelir/gider sayılmaz.', 'kart', '#ffb3d9'],
@@ -38,6 +39,8 @@ function YeniEtiket({ id }: { id: string }) {
 
 export function Ailem() {
   const kat = useGezinti((d) => d.aile.kat), sec = KAT.find((k) => k[0] === (kat || 'butce')) || KAT[0], g = useGorunum();
+  useGorunumAyari(); // Gece açılıp kapanınca kutucuklar yeniden çizilsin
+  const gece = geceMi();
   return (
     <View style={{ gap: 14 }}>
       <SayfaBasligi ust="Bütçe, sağlık, menü, takvim" baslik="Ailem" sag={<View style={{ marginBottom: 4 }}><PdfDugme tur="butce" yazi="Bütçe PDF" /></View>} />
@@ -45,6 +48,8 @@ export function Ailem() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {KAT.map(([id, ad, alt, simge, renk]) => {
           const on = sec[0] === id, gec = id === 'fuzulev' && fuzulevGecikti(g.aile?.fuzulev);
+          // 0.9.73 Gece: tam sayfa açılan kutucuklar küçük gösterge; dokununca ayrıntı, "Aç ›" ile asıl sayfa
+          if (gece && VARLIK[id]) { const v = VARLIK[id](g); return <Gosterge key={id} baslik={ad} deger={v[0]} renk={v[1]} ayrinti={<Text style={s.sub}>{alt}</Text>} git={() => katAc(id, () => aileSec(id))} stil={{ width: '48%', flexGrow: 1 }} />; }
           return (
             <Pressable key={id} onPress={() => katAc(id, () => aileSec(id))} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={ad}
               style={({ pressed }) => ({ width: '48%', flexGrow: 1, minHeight: 112, borderRadius: 20, padding: 14, gap: 8, borderWidth: 1, borderColor: on ? saydam(R.ana, 0.7) : gec ? 'rgba(255,107,90,0.55)' : rk('rgba(255,255,255,0.10)'), backgroundColor: on ? saydam(R.ana, 0.12) : rk('rgba(255,255,255,0.04)'), transform: [{ scale: pressed ? 0.97 : 1 }] })}>

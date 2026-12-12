@@ -14,6 +14,10 @@ import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
 import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
 import { cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
+import { Avatar } from '@/bilesen/Gosterge';
+import { birak } from '@/lib/birak';
+import { fotoAyarla, fotoKaldir, fotoSec } from '@/lib/foto';
+import { geceSec } from '@/lib/tema';
 import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
 
@@ -82,9 +86,11 @@ export function AyarlarSayfasi() {
       <SayfaBasligi ust="Profil · görünüm · eşitleme" baslik="Ayarlar" />
       <KartK ad="profil" baslik="PROFİL" ozet={(es ? AD.kubra : AD.cagla) + (es ? ' · aile profili' : ' · ana profil')}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: es ? '#f472b6' : '#4ade80', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#1c1c1e', fontSize: 19, fontWeight: '800' }}>{es ? 'K' : 'Ç'}</Text></View>
+          <Pressable onPress={() => fotoSec(es ? 'kubra' : 'cagla').then((r) => { if (r.ok) { const k = es ? 'kubra' : 'cagla', once = r.onceki; birak('Fotoğraf değişti', () => fotoAyarla(k, once)); } else if (!r.iptal) birak(r.hata || 'Fotoğraf seçilemedi'); })} accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç"><Avatar kim={es ? 'kubra' : 'cagla'} boy={46} /></Pressable>
           <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{es ? AD.kubra : AD.cagla}</Text><Text style={s.sub}>{es ? AD.cagla + '’ın aile verilerine bağlı' : 'Masaüstü Orvane hesabı'}</Text></View>
         </View>
+        <Text style={[s.sub, { fontSize: 11.5 }]}>Fotoğrafa dokun: galeriden seç. Yalnız bu telefonda saklanır; eşitlemeye, buluta ve eşine gitmez.</Text>
+        <Pressable onPress={() => { const k = es ? 'kubra' : 'cagla', once = fotoKaldir(k); if (once) birak('Fotoğraf kaldırıldı', () => fotoAyarla(k, once)); }} accessibilityRole="button"><Text style={{ color: R.soluk, fontSize: 12.5, fontWeight: '600' }}>Fotoğrafı kaldır</Text></Pressable>
         {YETKI.map(([y, ok]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ikon ad={ok ? 'kalem' : 'goz'} boy={14} renk={ok ? R.yesil : R.yazi2} kalin={2} /><Text style={[s.sub, { flex: 1, fontSize: 12.5, color: ok ? R.yazi : R.yazi2 }]}>{y}</Text></View>)}
         <Text style={[s.sub, { fontSize: 11 }]}>{es ? 'Profil hesabından kendiliğinden bulunur. Herkes yalnız kendi eklediğini düzeltir ya da siler.' : 'Eşinin telefonu için: masaüstünde Ayarlar › Telefon › Aile paylaşımı’na onun e-postasını yaz.'}</Text>
       </KartK>
@@ -97,6 +103,13 @@ export function AyarlarSayfasi() {
         <Text style={[s.sub, { fontSize: 11.5 }]}>Seçim hemen uygulanır; yalnız bu telefonda saklanır.</Text>
       </KartK>
       <KartK ad="ayar" baslik="TEMA VE GEÇİŞ" ozet={TEMALAR[g.tema].ad + ' · ' + GECISLER[g.gecis]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Gece görünümü</Text>
+            <Text style={s.sub}>Masaüstü Gece ile aynı koyu palet, küçük kartlar. Açık sıvı camla birlikte kullanılmaz.</Text>
+          </View>
+          <Switch value={g.gece} disabled={g.acikCam} onValueChange={(b) => geceSec(b)} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.gece ? R.ana : rk('#c9c9cf')} accessibilityLabel="Gece görünümü" />
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Açık sıvı cam</Text><Hap yazi="Deneysel" /></View>

@@ -14,6 +14,8 @@ ORV.ydSec=function(v){if(!ORV.TEMALAR.some(function(t){return t[0]==v}))return;O
   return e.apply(this,arguments)+'<p class="h" style="margin-top:14px">Arayüz teması</p><div class="card"><div class="kr"><div>Arayüz teması<div class="hn">Mevcut: şu anki görünüm. Gece: sade koyu dil, küçük göstergeler, birleşik sayfalar. Anında değişir; hareket azaltma ayarına uyar.</div></div><div>'+b+'</div></div></div>'};
  try{ORV.ydUygula()}catch(x){}})();
 ORV.gs=function(kapali,detay,sinif){return '<div class="gs'+(sinif?' '+sinif:'')+'" tabindex="0" role="group" aria-expanded="false"><div class="gs-c">'+kapali+'</div><div class="gs-d" role="status">'+(detay||'')+'</div></div>'};
+// 0.9.72: git = onclick ifadesi (ör. "ORV.git('birikim')"). Kapalı yüzü tıklayınca asıl sayfaya gider; ayrıntı üzerine gelince/odakta açılır.
+ORV.gsGit=function(kapali,detay,sinif,git,ad){return '<div class="gs gs-gt'+(sinif?' '+sinif:'')+'" tabindex="0" role="group" aria-expanded="false" data-git="1"><div class="gs-c" role="link" onclick="'+git+'" title="'+(ad||'Asıl sayfaya git')+'">'+kapali+'</div><div class="gs-d" role="status">'+(detay||'')+'</div></div>'};
 ORV.gsSatir=function(ad,deger){return '<div class="gs-sa"><span>'+ad+'</span><b>'+deger+'</b></div>'};
 // mini çizgi grafik: değerler dizisi (sayı), en az 2 nokta; yoksa boş
 ORV.gsSpark=function(v){v=(v||[]).filter(function(x){return typeof x=='number'&&isFinite(x)});if(v.length<2)return '';
@@ -24,6 +26,7 @@ ORV.gsKapat=kapat;
 document.addEventListener('click',function(e){var g=e.target&&e.target.closest?e.target.closest('.gs'):null;
  if(!g){kapat(null);return}
  if(e.target.closest('.gs-d'))return; // ayrıntının içine dokunmak kapatmaz
+ if(g.hasAttribute('data-git')&&e.target.closest('.gs-c')){kapat(null);return} // git'li gösterge: kapalı yüze tıklamak sayfaya gider (onclick), ayrıntı hover/odakta
  var ac=!g.classList.contains('acik');kapat(g);g.classList.toggle('acik',ac);g.setAttribute('aria-expanded',ac?'true':'false')});
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&document.querySelector('.gs.acik')){kapat(null)}
  else if((e.key=='Enter'||e.key==' ')&&e.target&&e.target.classList&&e.target.classList.contains('gs')){e.preventDefault();e.target.click()}});

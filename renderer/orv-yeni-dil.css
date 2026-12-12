@@ -1,0 +1,78 @@
+/* ========================================================================
+   Orvane 0.9.64 · Yeni arayüz dili (koyu, sade, tek vurgu). Tasarım: Claude Design "Orvane – Yeni arayüz dili" (ana sekme onayı 2026-12-12).
+   Yeni TEMA "Gece": html.yd yalnız Ayarlar › Görünüm › Arayüz teması = Gece iken vardır (varsayılan Mevcut: bu dosya hiçbir şeyi değiştirmez). Koyu görünüm html.orv.yd:not(.orv-acik); açık tema (orv-acik) ve vurgu temaları (--acc) değişmez.
+   Hareket süreleri orv-hareket.css'teki --t-* değişkenlerinden gelir: Ayarlar › Hareket dili süre ölçeği ve "hareketi azalt" (html.oh-az) burada da geçerlidir.
+   Yeni hareketler = çarpan × --t-uzun (320 ms = T). Çarpanlar 7. pano: hover 0.55 T, gösterge 1.0 T.
+   ======================================================================== */
+:root{
+  --yd-zemin:#08090a;--yd-y1:#0e0f11;--yd-y2:#141518;--yd-y3:#1b1c20;
+  --yd-kenar:rgba(255,255,255,.07);--yd-kenar2:rgba(255,255,255,.14);
+  --yd-metin:#ececee;--yd-metin2:#9a9ca3;--yd-metin3:#80828a;
+  --yd-r-s:8px;--yd-r-d:10px;--yd-r-k:20px;--yd-r-p:28px;
+  --yd-t-hover:calc(var(--t-uzun) * .55);--yd-t-gos:var(--t-uzun);
+  --yd-egri:cubic-bezier(.16,1,.3,1);--yd-egri-hover:cubic-bezier(.2,.8,.2,1);
+}
+
+/* ---------- Belirteçler: koyu temada zemin, yüzey, kenar ---------- */
+html.orv.yd:not(.orv-acik){--zemin:var(--yd-zemin);--yazi:var(--yd-metin);--yazi2:var(--yd-metin2);--yazi3:var(--yd-metin3);
+  --cam:var(--yd-y1);--cam-kenar:var(--yd-kenar);--cam-koyu:#0a0b0c;--cam-bulanik:0px;--cam-golge:none;
+  --r-kart:var(--yd-r-k);--r-panel:var(--yd-r-p)}
+html.orv.yd:not(.orv-acik) .w{background:var(--yd-zemin)!important}
+/* cam bulanıklığı yok: derinlik yüzey tonundan gelir */
+html.orv.yd:not(.orv-acik) .pn,html.orv.yd:not(.orv-acik) .mb,html.orv.yd:not(.orv-acik) .orv-nav,html.orv.yd:not(.orv-acik) .orv-pop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html.orv.yd:not(.orv-acik) .card,html.orv.yd:not(.orv-acik) .kpi div,html.orv.yd:not(.orv-acik) .bx{background:var(--yd-y1);border:1px solid var(--yd-kenar);border-radius:var(--yd-r-k);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html.orv.yd:not(.orv-acik) .bx{background:var(--yd-y2);border-radius:14px}
+
+/* ---------- Kabuk: kenar çubuğu ---------- */
+html.orv.yd:not(.orv-acik) .orv-nav{background:#0a0b0c;border:1px solid var(--yd-kenar);border-radius:var(--yd-r-p)}
+html.orv.yd:not(.orv-acik) .orv-it{height:40px;border-radius:var(--yd-r-d);font-size:13px;font-weight:500;color:var(--yd-metin2);transition:background var(--yd-t-hover) var(--yd-egri),color var(--yd-t-hover) var(--yd-egri),transform var(--yd-t-hover) var(--yd-egri)}
+html.orv.yd:not(.orv-acik) .orv-nav.dock .orv-it{height:46px}
+html.orv.yd:not(.orv-acik) .orv-nav.open .orv-it:hover{background:rgba(255,255,255,.04);color:var(--yd-metin)}
+html.orv.yd:not(.orv-acik) .orv-nav.open .orv-it.act{background:rgba(255,255,255,.07);color:#fff}
+html.orv.yd:not(.orv-acik) .orv-it.act::before{display:none}
+html.orv.yd:not(.orv-acik) .orv-sec{font-size:10px;letter-spacing:.14em;font-weight:600;color:var(--yd-metin3);text-transform:uppercase}
+html.orv.yd:not(.orv-acik) .orv-it .orv-meta{font-size:11px;color:var(--yd-metin3)}
+html.orv.yd:not(.orv-acik) .orv-srch{border-radius:var(--yd-r-d);background:transparent;border-color:var(--yd-kenar)}
+html.orv.yd:not(.orv-acik) .orv-sub{border-radius:var(--yd-r-d);color:var(--yd-metin2)}
+/* ---------- Kabuk: üst çubuk ---------- */
+html.orv.yd:not(.orv-acik) .mb{height:56px;border-radius:var(--yd-r-k);background:var(--yd-y1);border:1px solid var(--yd-kenar)}
+html.orv.yd:not(.orv-acik) .orv-yol{font-size:13px;color:var(--yd-metin2)}
+html.orv.yd:not(.orv-acik) .orv-ara{border-radius:var(--yd-r-d);height:36px;background:transparent;border:1px solid var(--yd-kenar);color:var(--yd-metin3);font-size:12px}
+html.orv.yd:not(.orv-acik) .orv-pop{background:var(--yd-y2)!important;border:1px solid var(--yd-kenar2);border-radius:var(--yd-r-k)}
+html.orv.yd:not(.orv-acik) .pill{border:1px solid var(--yd-kenar)}
+
+/* ---------- Kart üzerine gelince hafif kalkma (0.55 T) ---------- */
+html.orv.yd:not(.orv-acik) .kpi div,html.orv.yd:not(.orv-acik) .card{transition:transform var(--yd-t-hover) var(--yd-egri-hover),border-color var(--yd-t-hover) ease-out}
+html.orv.yd:not(.orv-acik) .kpi div:hover{transform:translateY(-2px);border-color:var(--yd-kenar2)}
+html.oh-az.yd .kpi div:hover{transform:none}
+
+/* ---------- Nokta-matris rakam (yalnız büyük özet değerleri; yedek: tek aralıklı yazı) ---------- */
+.yd-dot{font-family:'Doto',ui-monospace,'Cascadia Mono',Consolas,monospace;font-weight:500;letter-spacing:.05em;line-height:1;font-variant-numeric:tabular-nums}
+
+/* ---------- Ortak küçük gösterge (.gs) ----------
+   Kapalıyken küçük ve sade; üzerine gelince, odaklanınca ya da dokununca %4 büyür, ayrıntı ÜST KATMANDA açılır (yerleşimi kaydırmaz).
+   Süre ve eğri: 1.0 T, cubic-bezier(.16,1,.3,1). Hareket azaltma: büyüme ve kayma yok, ayrıntı yalnız görünür (1 ms). */
+.gs{position:relative;display:block;outline:0}
+.gs-c{display:flex;align-items:center;gap:14px;padding:12px 16px;box-sizing:border-box;background:var(--yd-y1);border:1px solid var(--yd-kenar);border-radius:var(--yd-r-k);
+  transition:transform var(--yd-t-gos) var(--yd-egri),border-color var(--yd-t-gos) ease-out;transform-origin:50% 50%}
+.gs-c .gs-ad{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--yd-metin3)}
+.gs-c .gs-de{margin-left:auto;font-size:18px;font-weight:500;color:var(--yd-metin)}
+.gs-d{position:absolute;left:-8px;right:-8px;top:calc(100% - 6px);z-index:40;box-sizing:border-box;padding:14px 16px;font-size:12px;line-height:1.7;color:var(--yd-metin2);
+  background:var(--yd-y2);border:1px solid var(--yd-kenar2);border-radius:var(--yd-r-k);
+  opacity:0;visibility:hidden;transform:translateY(6px);pointer-events:none;
+  transition:opacity var(--yd-t-gos) var(--yd-egri),transform var(--yd-t-gos) var(--yd-egri),visibility 0s linear var(--yd-t-gos)}
+.gs-d .gs-sa{display:flex;justify-content:space-between;gap:12px}
+.gs-d .gs-sa b{color:var(--yd-metin);font-weight:500}
+.gs-d svg.gs-sp{display:block;width:100%;height:28px;margin:4px 0}
+.gs:hover>.gs-c,.gs:focus-within>.gs-c,.gs.acik>.gs-c{transform:scale(1.04);border-color:var(--yd-kenar2)}
+.gs:hover>.gs-d,.gs:focus-within>.gs-d,.gs.acik>.gs-d{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+.gs:focus-visible>.gs-c{outline:2px solid var(--acc,#4d8dff);outline-offset:2px}
+html.oh-az .gs:hover>.gs-c,html.oh-az .gs:focus-within>.gs-c,html.oh-az .gs.acik>.gs-c{transform:none}
+html.oh-az .gs-d{transform:none;transition-duration:1ms}
+html.oh-az .gs-c{transition-duration:1ms}
+/* gün çubuğu göstergesi (Anasayfa): çubuk kendi yerinde kalır, ayrıntı üstte açılır */
+.gs.gs-bar>.gs-c{padding:0;border:0;background:none;border-radius:9px;display:block}
+.gs.gs-bar>.gs-c .bar{margin-bottom:0!important}
+.gs.gs-bar{margin-bottom:12px}
+html.orv-acik .gs-c,html.orv-acik .gs-d{background:#fff;border-color:rgba(20,22,28,.12);color:#454955}
+html.orv-acik .gs.gs-bar>.gs-c{background:none;border:0}

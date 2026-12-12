@@ -78,7 +78,8 @@ GG.hedef=function(){var a=OA.st();return +a.giderHedef>0?+a.giderHedef:0};
 GG.veri=function(ay){var K=GG.kayitlar(),onc=GG.ayKay(ay,-1),bu=GG.buAy();
  var ayR=K.filter(function(k){return String(k.tarih||'').slice(0,7)==ay}),oR=K.filter(function(k){return String(k.tarih||'').slice(0,7)==onc});
  var top=function(L,tr){return L.filter(function(r){return r.tur==tr}).reduce(function(n,r){return n+(+r.tutar||0)},0)};
- var v={ay:ay,onc:onc,ayR:ayR,gl:top(ayR,'gelir'),gd:top(ayR,'gider'),og:top(oR,'gelir'),od:top(oR,'gider')};
+ var st0={finans:{kayit:K}},t1=BKD.ayToplam(st0,ay),t0=BKD.ayToplam(st0,onc); // 0.9.67: toplamlar ortak BKD.ayToplam'dan
+ var v={ay:ay,onc:onc,ayR:ayR,gl:t1.gelir,gd:t1.gider,og:t0.gelir,od:t0.gider};
  v.kd=ayR.filter(GG.kd).reduce(function(n,r){return n+(+r.tutar||0)},0);
  v.gunSay=new Date(+ay.slice(0,4),+ay.slice(5,7),0).getDate();
  v.sonG=ay==bu?new Date().getDate():ay<bu?v.gunSay:0;

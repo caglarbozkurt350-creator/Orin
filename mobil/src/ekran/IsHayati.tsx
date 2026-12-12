@@ -1,6 +1,7 @@
 // İş Hayatı (0.9.0 · alt menü ortadaki +): 4 haftaya kadar geriye kayıtlar, kalemle düzelt/sil, durum etiketi
 // (Başlanacak · Devam · Bitti · Beklemede), Günü doldur, Dünü tekrarla, ay takvimi, proje koduna göre arama, aylık PDF,
 // İzin girişi ve kayıtlı izinleri düzeltme/kaldırma. Olaylar: kayit, kayit_duzelt, kayit_sil, izin, izin_sil (masaüstü bulut.js + orv-telefon.js).
+import { kayitDk } from '../lib/sure';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
@@ -278,7 +279,7 @@ function IsHayatiBen() {
               <Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '700' }}>{x[2]} dk</Text>
             </Pressable>
           ))}
-          <Text style={s.sub}>{ara.trim() ? sonuc.length + ' kayıt · toplam ' + sonuc.reduce((a, [, x]) => a + x[2], 0).toLocaleString('tr-TR') + ' dk (son 45 gün)' : 'Son 45 günün kayıtlarında arar.'}</Text>
+          <Text style={s.sub}>{ara.trim() ? sonuc.length + ' kayıt · toplam ' + kayitDk(sonuc.map(([, x]) => x)).toLocaleString('tr-TR') + ' dk (son 45 gün)' : 'Son 45 günün kayıtlarında arar.'}</Text>
         </View>
       </AltPencere>
     </View>

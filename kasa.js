@@ -13,7 +13,7 @@
 // Kurtarma anahtarı da kaybolur ve parola unutulursa kurtarma yok. Hata mesajları sabit metindir: parola, kullanıcı adı ya da CSV içeriği hiçbir loga/hataya yazılmaz.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const KSG = require('./renderer/js/orv-kasa-guc.js');
+const KSG = require('./renderer/js/orv-kasa-guc.js'), KST = require('./renderer/js/orv-kasa-tur.js');
 let argon2id = null; try { argon2id = require('hash-wasm').argon2id; } catch (e) { argon2id = null; }
 
 const KDF_VARSAYILAN = { ad: 'argon2id', m: 65536, t: 3, p: 1 };
@@ -35,6 +35,18 @@ const KELIMELER = ('ada agac akil alan altin anahtar armut aslan ayna bahce bali
 const SETLER = { buyuk: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', kucuk: 'abcdefghijklmnopqrstuvwxyz', rakam: '0123456789', sembol: '!@#$%^&*()-_=+[]{};:,.?/~' };
 const BENZER = /[O0oIl1|]/g;
 
+// 0.9.60 · Adres açma. Yalnız http/https ya da (Uygulama türünde) var olan yerel .exe/.lnk dosyası; ağ yolu, komut satırı argümanı, başka şema yok.
+function acilirAdres(u) {
+  const t = String(u || '').trim(); if (!t || /[\u0000-\u001f"<>|]/.test(t)) return null;
+  const tam = /^[a-z][a-z0-9+.-]*:/i.test(t) && !/^[a-z]:[\\/]/i.test(t) ? (/^https?:\/\//i.test(t) ? t : '') : (/^[a-z]:[\\/]/i.test(t) || t.startsWith('\\\\') ? '' : 'https://' + t.replace(/^\/+/, ''));
+  if (!tam || /\s/.test(tam)) return null;
+  try { const x = new URL(tam); return (x.protocol === 'http:' || x.protocol === 'https:') && x.hostname ? x.toString() : null; } catch (e) { return null; }
+}
+function programYolu(u) { // C:\... mutlak yerel yol, .exe/.lnk, var olan dosya; UNC/ağ yolu ve argüman yok
+  const t = String(u || '').trim(); if (!/^[a-z]:[\\/]/i.test(t) || /[\u0000-\u001f"<>|*?]/.test(t)) return null;
+  const p = path.normalize(t); if (!/\.(exe|lnk)$/i.test(p)) return null;
+  try { return fs.statSync(p).isFile() ? p : null; } catch (e) { return null; }
+}
 class KasaHata extends Error {}
 const H = m => new KasaHata(m);
 
@@ -147,10 +159,10 @@ const eslesme = (site, url, kul) => (host(url) || String(site || '').trim().toLo
 // ---------- kayıt türü / kaynak (0.9.56) ----------
 // Tür: 'parola' ya da 'api' (API anahtarı: servis=site, anahtar adı=kullanici, değer=parola alanında şifreli). Kaynak: hangi Google hesabından geldiği; elle eklenen "Elle".
 // Eski kasa (0.9.54) kayıtlarında tür/kaynak yoktur ya da kaynak "CSV"dir: açılırken "parola" + "Elle" sayılır (bellekte; dosya kayıt düzenlenince yeni biçimle yazılır), veri kaybı yok.
-const TUR = ['parola', 'api'], ORTAM = ['canli', 'test'];
+const TUR = KST.IDS, ORTAM = ['canli', 'test'];
 const GUN_TARIH = /^\d{4}-\d{2}-\d{2}$/;
 const kaynakAd = v => { const k = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); return !k || k === 'CSV' ? 'Elle' : k; };
-function metaYukselt(m) { if (!m || typeof m !== 'object') return m; if (TUR.indexOf(m.tur) < 0) m.tur = 'parola'; m.kaynak = kaynakAd(m.kaynak); return m; }
+function metaYukselt(m) { if (!m || typeof m !== 'object') return m; m.tur = KST.norm(m.tur); m.kaynak = kaynakAd(m.kaynak); return m; }
 const gunTarih = v => GUN_TARIH.test(String(v || '')) && !isNaN(Date.parse(v)) ? String(v) : '';
 
 // ---------- doğrulama ----------
@@ -300,10 +312,10 @@ function olustur(secenek) {
       const gecmis = (eskiS.gecmis || []).slice();
       if (!yeni && o.parola != null && parola !== eskiS.parola && eskiS.parola) gecmis.unshift({ parola: eskiS.parola, tarih: eskiM.parolaDegisim || eskiM.olusturma || tarih });
       const kat = KATEGORI.indexOf(o.kategori) >= 0 ? o.kategori : 'Diğer';
-      const tur = yeni ? (o.tur === 'api' ? 'api' : 'parola') : (eskiM.tur || 'parola'); // tür kayıt oluşunca sabit
+      const tur = yeni ? KST.norm(o.tur) : KST.norm(eskiM.tur); // tür kayıt oluşunca sabit
       const kaynak = o.kaynak != null ? kaynakAd(o.kaynak) : (eskiM.kaynak || 'Elle');
       const etiketler = (Array.isArray(o.etiketler) ? o.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20);
-      const m = { site, url: metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: kat, etiketler, olusturma: eskiM.olusturma || tarih, degisim: tarih,
+      const m = { site, url: o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: kat, etiketler, olusturma: eskiM.olusturma || tarih, degisim: tarih,
         parolaDegisim: parola !== eskiS.parola || yeni ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), guc: KSG.hesap(parola).seviye, ph: phHesap(parola), kaynak, tur };
       if (tur === 'api') { m.ortam = ORTAM.indexOf(o.ortam) >= 0 ? o.ortam : (eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
       gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) });
@@ -375,6 +387,16 @@ function olustur(secenek) {
       return { ok: true, sn };
     },
     kopyala(id, alan) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); return K._panoya(alan === 'kullanici' ? (m.kullanici || '') : (gizliOku(id).parola || '')); },
+    // "Siteyi aç / Programı aç": önce parola ana süreçte panoya (30 sn sonra temizlenir), sonra adres/program açılır. Parola arayüze, adrese ve loga gitmez.
+    async siteAc(id) {
+      ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); if (m.silindi) throw H('Kayıt silinmiş');
+      const prog = m.tur === 'uygulama' ? programYolu(m.url) : null, web = prog ? null : acilirAdres(m.url);
+      if (!prog && !web) throw H(m.tur === 'uygulama' ? 'Program yolu bulunamadı ya da geçerli değil (yalnız var olan yerel .exe/.lnk)' : 'Bu kaydın geçerli bir web adresi yok (yalnız http/https)');
+      if (!sec.ac) throw H('Açma bu ortamda kullanılamıyor');
+      K._panoya(gizliOku(id).parola || '');
+      if (prog) { const hata = await sec.ac.yol(prog); if (hata) throw H('Program açılamadı'); } else await sec.ac.url(web);
+      return { ok: true, tur: prog ? 'program' : 'adres' };
+    },
     panoYaz(deger) { ister(); return K._panoya(metin(deger, 1000)); },
     ayarYaz(a) {
       ister(); a = a || {}; const y = ayar();
@@ -447,7 +469,7 @@ function olustur(secenek) {
         const id = crypto.randomUUID(), tarih = new Date(sec.simdi()).toISOString();
         gizliYaz(id, { parola: r.parola, not: r.not || '', gecmis: [] });
         metaYaz(id, { site: karar === 'ikisi' && mv.ayni ? site + ' (içe aktarılan)' : site, url: r.url, kullanici: r.kullanici, kategori: 'Diğer', etiketler: [], olusturma: tarih, degisim: tarih, parolaDegisim: tarih,
-          guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak, tur: 'parola' });
+          guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak, tur: 'web' });
         if (karar === 'ikisi') sonuc.ayri++; else { sonuc.eklenen++; mevcutBul = csvMevcut(kaynak); }
       });
       kaydet(); CSV.satirlar = null; CSV.uygulandi = true;
@@ -520,7 +542,7 @@ function ipcBagla(o) {
   const koru = () => { const a = (K.acikMi() && sayfada && K.durum().ayar && K.durum().ayar.ekranKoru) || zorKoru; pencereler().forEach(w => { try { w.setContentProtection(!!a); } catch (e) {} }); };
   // Cihaz bağı sırrı Windows safeStorage (DPAPI) ile korunur: yalnız bu Windows hesabı çözebilir.
   const cihaz = safeStorage ? { var: () => safeStorage.isEncryptionAvailable(), sifrele: b => safeStorage.encryptString(b.toString('base64')).toString('base64'), coz: m => Buffer.from(safeStorage.decryptString(Buffer.from(m, 'base64')), 'base64') } : null;
-  const K = olustur({ dosya: o.dosya, pano: { yaz: s => clipboard.writeText(s), oku: () => clipboard.readText() }, cihaz,
+  const K = olustur({ ac: o.shell ? { url: u => o.shell.openExternal(u), yol: p => o.shell.openPath(p) } : null, dosya: o.dosya, pano: { yaz: s => clipboard.writeText(s), oku: () => clipboard.readText() }, cihaz,
     kilitlendi: () => { pencereler().forEach(w => { try { w.setContentProtection(false); w.webContents.send('kasa:kilitlendi'); } catch (e) {} }); } });
   const h = (ad, fn) => ipcMain.handle('kasa:' + ad, guvenli(fn));
   h('durum', () => K.durum());
@@ -547,6 +569,11 @@ function ipcBagla(o) {
   h('koruZorla', (e, v) => { zorKoru = !!v; koru(); return { ok: true }; }); // kurtarma anahtarı gösterilirken ekran görüntüsü koruması
   h('ipucu', (e, x) => K.ipucuYaz(x && x.metin, x && x.parola));
   if (o.esBagla) o.esBagla(K, h);
+  h('siteAc', (e, id) => K.siteAc(id));
+  h('programSec', async e => {
+    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Program seç (.exe / .lnk)', filters: [{ name: 'Program', extensions: ['exe', 'lnk'] }], properties: ['openFile'] });
+    return r.canceled || !r.filePaths[0] ? { iptal: true } : { yol: r.filePaths[0] };
+  });
   h('csvSec', async (e, x) => {
     if (!K.acikMi()) return { hata: 'Kasa kilitli' };
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Google Şifre Yöneticisi / Chrome CSV dosyası', filters: [{ name: 'CSV', extensions: ['csv'] }], properties: ['openFile'] });
@@ -581,4 +608,4 @@ function ipcBagla(o) {
 }
 function damga(d) { d = d || new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds()); }
 
-module.exports = { ipucuParolaIcerir, olustur, ipcBagla, KasaHata, guvenliSil, kurtarmaNorm, csvAyristir, csvSatirlari, csvAlan, damga, KATEGORI, AYAR_VARSAYILAN, KDF_VARSAYILAN, _argon: () => !!argon2id };
+module.exports = { acilirAdres, programYolu, ipucuParolaIcerir, olustur, ipcBagla, KasaHata, guvenliSil, kurtarmaNorm, csvAyristir, csvSatirlari, csvAlan, damga, KATEGORI, AYAR_VARSAYILAN, KDF_VARSAYILAN, _argon: () => !!argon2id };

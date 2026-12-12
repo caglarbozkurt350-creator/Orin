@@ -11,7 +11,9 @@ import { AppState, Linking, Pressable, ScrollView, Text, TextInput, View } from 
 import { Ekran } from '@/bilesen/ortak';
 import { R } from '@/lib/tema';
 import { csvSatirlari, type CsvSatir } from './csv';
+import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { acilirUrl, kasaOlustur, type ListeSatir } from './cekirdek';
+import { TURLER, turBul, turNorm, type TurId } from './tur';
 import { bioAcikMi, bioKaydet, bioOku, bioSil, bioVarMi, dosyaDepo, parolaIleAcildi } from './depo';
 import { esitle, qrCoz, type QrBilgi } from './lanEs';
 import { rastgele } from './kripto';
@@ -21,6 +23,12 @@ const PANO_SN = 30, GOSTER_SN = 15, ARKA_PLAN_SN = 60;
 type Ekr = 'yukleniyor' | 'kurulum' | 'kurtarma' | 'kilit' | 'parola' | 'unuttum' | 'liste' | 'detay' | 'duzen' | 'csv' | 'es' | 'ayar';
 const ST = { kart: { backgroundColor: R.kart, borderRadius: 20, padding: 16, gap: 8, borderWidth: 1, borderColor: R.cizgi } as const, in: { backgroundColor: R.giris, borderRadius: 14, color: R.yazi, paddingHorizontal: 14, height: 50, fontSize: 16 } as const, lbl: { color: R.yazi2, fontSize: 12, fontWeight: '600' as const, letterSpacing: 0.5, textTransform: 'uppercase' as const }, alt: { color: R.yazi2, fontSize: 12.5, lineHeight: 18 } };
 
+/** Tür simgesi (tür tablosundaki çizgi yolları; yeni yerel modül yok, react-native-svg zaten var). */
+function TurSimge({ t, b = 20, r = '#ffcf9e' }: { t: unknown; b?: number; r?: string }) {
+  const ogeler: Record<string, any> = { path: Path, circle: Circle, rect: Rect, ellipse: Ellipse };
+  const el = Array.from(turBul(t).yol.matchAll(/<(\w+)([^>]*?)\/>/g)).map((m, i) => { const a: Record<string, string> = {}; for (const q of m[2].matchAll(/([\w-]+)="([^"]*)"/g)) a[q[1]] = q[2]; const P = ogeler[m[1]]; return P ? <P key={i} {...a} fill="none" stroke={r} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /> : null; });
+  return <Svg width={b} height={b} viewBox="0 0 24 24">{el}</Svg>;
+}
 function Dug({ y, onPress, tur = 'ana', kapali }: { y: string; onPress: () => void; tur?: 'ana' | 'ikinci' | 'tehlike'; kapali?: boolean }) {
   const ana = tur === 'ana';
   return <Pressable accessibilityRole="button" disabled={kapali} onPress={onPress} style={{ minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, opacity: kapali ? 0.5 : 1, backgroundColor: ana ? R.ana : 'transparent', borderWidth: ana ? 0 : 1, borderColor: tur === 'tehlike' ? R.kirmizi : R.cizgi }}><Text style={{ color: ana ? '#fff' : tur === 'tehlike' ? R.acil : R.yazi, fontWeight: '700', fontSize: 15 }}>{y}</Text></Pressable>;
@@ -98,7 +106,7 @@ function DetayEkran({ c }: { c: Ctx }) {
   const [gor, setGor] = useState(false), [deger, setDeger] = useState<string | null>(null), z = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (z.current) clearTimeout(z.current); }, []);
   const k = sec ? KASA.kayitAc(sec) : null; if (!k) return null;
-  const api = k.tur === 'api';
+  const api = k.tur === 'api', tb = turBul(k.tur), progYol = k.tur === 'uygulama' && !!k.url && !acilirUrl(k.url);
   const goster = () => { if (gor) { setGor(false); setDeger(null); return; } setDeger(KASA.gizliDeger(k.id)); setGor(true); if (z.current) clearTimeout(z.current); z.current = setTimeout(() => { setGor(false); setDeger(null); }, GOSTER_SN * 1000); };
   const Alan = ({ l, v, kop, gizli }: { l: string; v: string; kop?: () => void; gizli?: boolean }) => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}><View style={{ flex: 1 }}><Lbl y={l} /><Text selectable={false} style={{ color: R.yazi, fontSize: 15, fontFamily: gizli ? 'monospace' : undefined }} numberOfLines={1}>{v || '—'}</Text></View>
     {gizli ? <Pressable accessibilityLabel="Göster veya gizle" onPress={goster} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.07)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi }}>{gor ? '🙈' : '👁'}</Text></Pressable> : null}
@@ -108,9 +116,9 @@ function DetayEkran({ c }: { c: Ctx }) {
       {Alan({ l: "Kullanıcı adı / e-posta", v: k.kullanici, kop: k.kullanici ? () => void kopyala(k.kullanici, 'Kullanıcı adı') : undefined })}
       {Alan({ l: api ? 'API anahtarı' : 'Parola', v: gor && deger != null ? deger : '••••••••••••', gizli: true, kop: () => void kopyala(KASA.gizliDeger(k.id), api ? 'API anahtarı' : 'Parola') })}
     </View>
-    {acilirUrl(k.url) ? <Dug y={api ? 'Servisi aç' : 'Siteyi aç'} onPress={() => void siteAc(k.id, k.url, api, c)} /> : null}
+    {acilirUrl(k.url) ? <Dug y={api ? 'Servisi aç' : tb.ac} onPress={() => void siteAc(k.id, k.url, api, c)} /> : null}
     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.08)' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '600' }}>Kaynak: {k.kaynak}</Text></View>{api && k.sonKullanma ? <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(255,189,46,0.16)' }}><Text style={{ color: '#ffcf6b', fontSize: 12, fontWeight: '600' }}>Son kullanma: {k.sonKullanma}</Text></View> : null}</View>
-    <View style={ST.kart}><Lbl y="Site / not" /><Text style={{ color: R.yazi, fontSize: 14 }}>{k.url || '—'}</Text><Text style={ST.alt}>{k.not || ''}</Text></View>
+    <View style={ST.kart}><Lbl y={'Adres / not · ' + tb.ad} /><Text style={{ color: R.yazi, fontSize: 14 }}>{progYol ? 'Program yolu yalnız masaüstünde görünür' : (k.url || '—')}</Text><Text style={ST.alt}>{k.not || ''}</Text></View>
     {mesaj ? <View style={{ backgroundColor: 'rgba(62,207,90,0.12)', borderColor: 'rgba(62,207,90,0.3)', borderWidth: 1, borderRadius: 16, padding: 12 }}><Text style={{ color: R.yazi, fontSize: 13 }}>{mesaj}</Text></View> : null}
     <Text style={ST.alt}>Dokun: kopyala. Göz: göster, {GOSTER_SN} sn sonra kendiliğinden gizlenir. Bu ekranda ekran görüntüsü kapalıdır.</Text>
     <Dug y="Kaydı sil…" tur="tehlike" onPress={async () => { await KASA.sil(k.id); listeYenile(); setSec(null); setEkr('liste'); setMesaj('Kayıt silindi (30 gün içinde geri alınabilir)'); }} /></ScrollView>;
@@ -119,15 +127,15 @@ function DetayEkran({ c }: { c: Ctx }) {
 function DuzenEkran({ c }: { c: Ctx }) {
   const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
   const k = sec ? KASA.kayitAc(sec) : null;
-  const [site, setSite] = useState(k ? k.site : ''), [url, setUrl] = useState(k ? k.url : ''), [kul, setKul] = useState(k ? k.kullanici : ''), [par, setPar] = useState(''), [not, setNot] = useState(k ? k.not : ''), [tur, setTur] = useState<'parola' | 'api'>(k ? k.tur : 'parola'), [kay, setKay] = useState(k ? k.kaynak : 'Elle'), [son, setSon] = useState(k && k.sonKullanma ? k.sonKullanma : ''), [hata, setHata] = useState('');
+  const [site, setSite] = useState(k ? k.site : ''), [url, setUrl] = useState(k ? k.url : ''), [kul, setKul] = useState(k ? k.kullanici : ''), [par, setPar] = useState(''), [not, setNot] = useState(k ? k.not : ''), [tur, setTur] = useState<TurId>(k ? turNorm(k.tur) : 'web'), [kay, setKay] = useState(k ? k.kaynak : 'Elle'), [son, setSon] = useState(k && k.sonKullanma ? k.sonKullanma : ''), [hata, setHata] = useState(''); const urlGizli = tur === 'uygulama' && !!url && !acilirUrl(url);
   const In = (l: string, v: string, f: (s: string) => void, o?: { gizli?: boolean; ph?: string }) => <><Lbl y={l} /><TextInput accessibilityLabel={l} value={v} onChangeText={f} secureTextEntry={o && o.gizli} autoCapitalize="none" autoCorrect={false} style={ST.in} placeholder={o && o.ph} placeholderTextColor={R.soluk} /></>;
   return <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled"><Bas y={k ? 'Kaydı düzenle' : 'Yeni kayıt'} geri={() => setEkr(k ? 'detay' : 'liste')} />
-    {!k ? <View style={{ flexDirection: 'row', gap: 8 }}><Cip y="Parola" on={tur === 'parola'} onPress={() => setTur('parola')} /><Cip y="API anahtarı" on={tur === 'api'} onPress={() => setTur('api')} /></View> : null}
-    {In(tur === 'api' ? 'Servis' : 'Site adı', site, setSite)}{In('Adres', url, setUrl)}{In(tur === 'api' ? 'Anahtar adı' : 'Kullanıcı adı / e-posta', kul, setKul)}
+    {!k ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{TURLER.map(t => <Cip key={t.id} y={t.ad} on={tur === t.id} onPress={() => setTur(t.id)} />)}</View> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><TurSimge t={tur} /><Text style={ST.alt}>{turBul(tur).ad}</Text></View>}
+    {In(tur === 'api' ? 'Servis' : 'Site adı', site, setSite)}{urlGizli ? <Text style={ST.alt}>Program yolu yalnız masaüstünde görünür ve düzenlenir; burada korunur.</Text> : In(tur === 'uygulama' ? 'Web adresi (program yolu masaüstünde)' : turBul(tur).adres, url, setUrl)}{In(tur === 'api' ? 'Anahtar adı' : 'Kullanıcı adı / e-posta', kul, setKul)}
     {In(tur === 'api' ? 'Anahtar değeri' : 'Parola', par, setPar, { gizli: true, ph: k ? 'Değiştirmeyecekse boş bırak' : '' })}
     {tur === 'api' ? In('Son kullanma (YYYY-AA-GG)', son, setSon) : null}{In('Kaynak (Google hesabı)', kay, setKay)}{In('Not', not, setNot)}
     {hata ? <Text style={{ color: R.acil }}>{hata}</Text> : null}
-    <Dug y="Kaydet" onPress={async () => { try { const r = await KASA.kaydetKayit({ id: k ? k.id : undefined, site, url, kullanici: kul, parola: par || undefined, not, tur, kaynak: kay, sonKullanma: son }); listeYenile(); setSec(r.id); setEkr('detay'); setMesaj(''); } catch (e) { setHata(e instanceof Error ? e.message : 'Kaydedilemedi'); } }} /></ScrollView>;
+    <Dug y="Kaydet" onPress={async () => { try { const r = await KASA.kaydetKayit({ id: k ? k.id : undefined, site, url: urlGizli ? undefined : url, kullanici: kul, parola: par || undefined, not, tur, kaynak: kay, sonKullanma: son }); listeYenile(); setSec(r.id); setEkr('detay'); setMesaj(''); } catch (e) { setHata(e instanceof Error ? e.message : 'Kaydedilemedi'); } }} /></ScrollView>;
 }
 
 function CsvEkran({ c }: { c: Ctx }) {
@@ -239,20 +247,20 @@ export function KasaSayfa() {
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
       <Bas y="Şifre kasası" sag={<><View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(62,207,90,0.14)' }}><Text style={{ color: '#6ee38a', fontSize: 11.5, fontWeight: '600' }}>Yalnız bu telefon</Text></View><Pressable accessibilityLabel="Kasa ayarları" onPress={() => setEkr('ayar')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 20 }}>⚙</Text></Pressable><Pressable accessibilityLabel="Kilitle" onPress={() => void kilitle()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18 }}>🔒</Text></Pressable></>} />
       <TextInput accessibilityLabel="Ara" value={ara} onChangeText={setAra} placeholder="Ara: site, kullanıcı adı…" placeholderTextColor={R.soluk} style={ST.in} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}><Cip y={'Kaynak: ' + (fKaynak || 'Tümü') + ' ▾'} on={!!fKaynak || filtreAcik} onPress={() => setFiltreAcik(!filtreAcik)} /><Cip y={'Tür: ' + (fTur === 'parola' ? 'Parola' : fTur === 'api' ? 'API anahtarı' : fTur === 'yaklasan' ? 'Süresi yaklaşan' : 'Tümü') + ' ▾'} on={!!fTur} onPress={() => setFiltreAcik(!filtreAcik)} /><Cip y={'Kullanıcı adı' + (fKul ? ': ' + fKul : '') + ' ▾'} on={!!fKul} onPress={() => setFiltreAcik(!filtreAcik)} /></ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}><Cip y={'Kaynak: ' + (fKaynak || 'Tümü') + ' ▾'} on={!!fKaynak || filtreAcik} onPress={() => setFiltreAcik(!filtreAcik)} /><Cip y={'Tür: ' + (fTur === 'yaklasan' ? 'Süresi yaklaşan' : fTur ? turBul(fTur).ad : 'Tümü') + ' ▾'} on={!!fTur} onPress={() => setFiltreAcik(!filtreAcik)} /><Cip y={'Kullanıcı adı' + (fKul ? ': ' + fKul : '') + ' ▾'} on={!!fKul} onPress={() => setFiltreAcik(!filtreAcik)} /></ScrollView>
       {filtreAcik ? <View style={[ST.kart, { backgroundColor: '#2a2a2f' }]}>
         <Lbl y="Kaynak" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Cip y="Tümü" on={!fKaynak} onPress={() => { setFKaynak(''); setFKul(''); }} />{kaynaklar.map(k => <Cip key={k} y={k} on={fKaynak === k} onPress={() => { setFKaynak(k); setFKul(''); }} />)}</View>
-        <Lbl y="Tür" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{([['', 'Tümü'], ['parola', 'Parola'], ['api', 'API anahtarı'], ['yaklasan', 'Süresi yaklaşan']] as const).map(([k, y]) => <Cip key={k} y={y} on={fTur === k} onPress={() => setFTur(k)} />)}</View>
+        <Lbl y="Tür" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{([['', 'Tümü'], ...TURLER.map(t => [t.id, t.ad] as const), ['yaklasan', 'Süresi yaklaşan']] as const).map(([k, y]) => <Cip key={k} y={y} on={fTur === k} onPress={() => setFTur(k)} />)}</View>
         <Lbl y="Kullanıcı adı / e-posta" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Cip y="Tümü" on={!fKul} onPress={() => setFKul('')} />{kullanicilar.slice(0, 40).map(k => <Cip key={k} y={k} on={fKul === k} onPress={() => setFKul(k)} />)}</View>
         <Dug y={gorunen.length + ' kaydı göster'} onPress={() => setFiltreAcik(false)} /></View> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 }}><Text style={ST.alt}>{gorunen.length} kayıt</Text></View>
       {mesaj ? <Text style={{ color: '#6ee38a', fontSize: 12.5 }}>{mesaj}</Text> : null}
       {liste.filter(x => !x.silindi).length === 0 ? <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Henüz kayıt yok.</Text><Text style={ST.alt}>Google CSV içe aktar ya da yeni kayıt ekle.</Text><Dug y="Google CSV içe aktar" tur="ikinci" onPress={() => setEkr('csv')} /></View>
         : <View style={[ST.kart, { padding: 0, gap: 0, overflow: 'hidden' }]}>{gorunen.map(x => { const r = rozet(x); return <Pressable key={x.id} accessibilityRole="button" onPress={() => { setSec(x.id); setEkr('detay'); setMesaj(''); }} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}>
-          <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,173,107,0.18)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#ffcf9e', fontWeight: '800' }}>{(x.site[0] || '?').toUpperCase()}</Text></View>
-          <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }} numberOfLines={1}>{x.site}</Text><Text style={ST.alt} numberOfLines={1}>{x.kullanici || '—'} · {x.tur === 'api' ? 'API anahtarı' : 'Parola'}</Text></View>
+          <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,173,107,0.18)', alignItems: 'center', justifyContent: 'center' }}><TurSimge t={x.tur} /></View>
+          <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }} numberOfLines={1}>{x.site}</Text><Text style={ST.alt} numberOfLines={1}>{x.kullanici || '—'} · {turBul(x.tur).ad}</Text></View>
           {r ? <Text style={{ color: r.r, fontSize: 12, fontWeight: '700' }}>{r.y}</Text> : null}
-          {acilirUrl(x.url) ? <Pressable accessibilityRole="button" accessibilityLabel={(x.tur === 'api' ? 'Servisi aç: ' : 'Siteyi aç: ') + x.site} onPress={() => void siteAc(x.id, x.url, x.tur === 'api', { kopyala, setMesaj })} style={{ minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Aç</Text></Pressable> : null}</Pressable>; })}</View>}
+          {acilirUrl(x.url) ? <Pressable accessibilityRole="button" accessibilityLabel={(x.tur === 'api' ? 'Servisi aç: ' : turBul(x.tur).ac + ': ') + x.site} onPress={() => void siteAc(x.id, x.url, x.tur === 'api', { kopyala, setMesaj })} style={{ minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Aç</Text></Pressable> : null}</Pressable>; })}</View>}
     </ScrollView>
     <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 0 }}><View style={{ flex: 1 }}><Dug y="Yeni kayıt" onPress={() => { setSec(null); setEkr('duzen'); }} /></View><View style={{ flex: 1 }}><Dug y="İçe aktar · Eşitle" tur="ikinci" onPress={() => setEkr('csv')} /></View></View>
   </View>;

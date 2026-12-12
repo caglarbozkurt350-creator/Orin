@@ -21,7 +21,7 @@ module.exports = async function kasaTest() {
   let saat = Date.parse('2026-12-11T12:00:00Z'), panoIc = '', zamanli = [], kilitBildirim = 0;
   // Sahte cihaz sırrı koruması (safeStorage/DPAPI yerine): yalnız aynı "makine" çözebilir
   const makine = ad => ({ var: () => true, sifrele: b => ad + ':' + Buffer.from(b).toString('hex'), coz: m => { const [a, h] = String(m).split(':'); if (a !== ad) throw new Error('baska makine'); return Buffer.from(h, 'hex'); } });
-  const yeniKasa = (f, cihaz) => kasa.olustur({ cihaz: cihaz === undefined ? makine('A') : cihaz, dosya: () => f, simdi: () => saat, pano: { yaz: s => { panoIc = s; }, oku: () => panoIc }, zamanla: (fn, ms) => zamanli.push({ fn, ms }),
+  const yeniKasa = (f, cihaz, ek) => kasa.olustur({ ...(ek || {}), cihaz: cihaz === undefined ? makine('A') : cihaz, dosya: () => f, simdi: () => saat, pano: { yaz: s => { panoIc = s; }, oku: () => panoIc }, zamanla: (fn, ms) => zamanli.push({ fn, ms }),
     kilitlendi: () => kilitBildirim++ });
   const dene = async fn => { try { return kayit(await fn()); } catch (e) { return kayit({ hata: e instanceof kasa.KasaHata ? e.message : 'Beklenmeyen hata', istisna: !(e instanceof kasa.KasaHata) }); } };
   try {
@@ -182,6 +182,34 @@ module.exports = async function kasaTest() {
     zamanli = []; K.kopyala(ra.id, 'parola'); t('API anahtarı kopyalanınca pano 30 sn sonra temizlenir', panoIc === IZ.api && zamanli[0].ms === 30000); zamanli[0].fn();
     K.kaydetKayit({ id: ra.id, tur: 'parola', site: 'IZ-servis', kullanici: 'IZ-anahtar-adi', kategori: 'Diğer', sonKullanma: 'gecersiz' });
     t('Kayıt türü sonradan değişmez; geçersiz tarih kaydedilmez', K.liste().find(x => x.id === ra.id).tur === 'api' && K.liste().find(x => x.id === ra.id).sonKullanma === '');
+    // 0.9.60 · kategoriler + "Siteyi aç / Programı aç"
+    {
+      const KT = require('../renderer/js/orv-kasa-tur.js');
+      t('Türler: eski "parola"/boş/bilinmeyen → web; yeni türler korunur', KT.norm('parola') === 'web' && KT.norm('') === 'web' && KT.norm(undefined) === 'web' && KT.norm('xyz') === 'web' && KT.norm('wifi') === 'wifi' && KT.norm('api') === 'api' && KT.LISTE.length === 10 && KT.LISTE.every(x => x.yol && x.ad && x.adres && x.ac));
+      t('Adres: yalnız http/https; şema yoksa https; javascript:/file:/UNC/sürücü yolu/boşluk reddedilir',
+        kasa.acilirAdres('example.com/a') === 'https://example.com/a' && kasa.acilirAdres('http://a.com') === 'http://a.com/' && ['javascript:alert(1)', 'file:///c:/a', '\\\\sunucu\\paylas', 'C:\\a.exe', 'a b.com', '', 'ftp://x.com'].every(u => kasa.acilirAdres(u) === null));
+      const exe = path.join(tmp, 'IZ-program.exe'); fs.writeFileSync(exe, 'x'); const lnk = path.join(tmp, 'IZ-kisayol.lnk'); fs.writeFileSync(lnk, 'x');
+      t('Program yolu: var olan .exe/.lnk kabul; yok/argümanlı/UNC/uzantısız/klasör reddedilir',
+        kasa.programYolu(exe) === exe && kasa.programYolu(lnk) === lnk && kasa.programYolu(path.join(tmp, 'yok.exe')) === null && kasa.programYolu('"' + exe + '" -x') === null && kasa.programYolu(exe + ' --a') === null && kasa.programYolu('\\\\sunucu\\p\\a.exe') === null && kasa.programYolu(tmp) === null && kasa.programYolu('a.exe') === null);
+      const acilan = []; let panoAcarken = null;
+      const KB = yeniKasa(path.join(tmp, 'ac.orvk'), makine('A'), { ac: { url: u => { panoAcarken = panoIc; acilan.push(['url', u]); }, yol: p => { panoAcarken = panoIc; acilan.push(['yol', p]); return ''; } } });
+      await KB.kur(IZ.ana, HIZLI);
+      const rw = KB.kaydetKayit({ site: 'IZ-web', url: 'example.com', kullanici: 'u', parola: 'IZ-ac-parola-1', tur: 'web' });
+      const rp = KB.kaydetKayit({ site: 'IZ-prog', url: exe, kullanici: 'u', parola: 'IZ-ac-parola-2', tur: 'uygulama' });
+      const rx = KB.kaydetKayit({ site: 'IZ-yol-web', url: exe, kullanici: 'u', parola: 'IZ-ac-parola-3', tur: 'web' });
+      const rk = KB.kaydetKayit({ site: 'IZ-kotu', url: 'javascript:alert(1)', kullanici: 'u', parola: 'IZ-ac-parola-4', tur: 'web' });
+      t('Kayıt türü verilir ve normalize edilir (eski "parola" → web)', KB.liste().find(x => x.id === rw.id).tur === 'web' && KB.kaydetKayit({ site: 'IZ-w2', parola: 'IZ-ac-parola-5', tur: 'parola' }) && KB.liste().find(x => x.site === 'IZ-w2').tur === 'web' && KB.kaydetKayit({ site: 'IZ-w3', parola: 'IZ-ac-parola-6', tur: 'banka' }) && KB.liste().find(x => x.site === 'IZ-w3').tur === 'banka');
+      zamanli = []; const sw = await dene(() => KB.siteAc(rw.id));
+      t('Siteyi aç: parola ana süreçte panoya kopyalanır, SONRA adres açılır; sonuçta parola yok; 30 sn sonra pano silinir',
+        sw.ok === true && acilan.length === 1 && acilan[0][0] === 'url' && acilan[0][1] === 'https://example.com/' && panoAcarken === 'IZ-ac-parola-1' && JSON.stringify(sw).indexOf('IZ-ac-parola') < 0 && zamanli.length >= 1 && zamanli[zamanli.length - 1].ms === 30000 && (zamanli[zamanli.length - 1].fn(), panoIc === ''));
+      zamanli = []; const sp = await dene(() => KB.siteAc(rp.id));
+      t('Programı aç: yalnız "Uygulama" türü + var olan yol; parola önce kopyalanır', sp.ok === true && acilan[1][0] === 'yol' && acilan[1][1] === exe && panoAcarken === 'IZ-ac-parola-2' && JSON.stringify(sp).indexOf('IZ-ac-parola') < 0);
+      const n = acilan.length; panoIc = 'onceki';
+      const sx = await dene(() => KB.siteAc(rx.id)), sk = await dene(() => KB.siteAc(rk.id)), sy = await dene(() => KB.siteAc('00000000-0000-4000-8000-000000000000'));
+      t('Web türünde yerel yol açılmaz; geçersiz adres/yok kayıt reddedilir; pano ve açma tetiklenmez', !!sx.hata && !!sk.hata && !!sy.hata && acilan.length === n && panoIc === 'onceki');
+      KB.kilitle(); t('Kilitliyken siteAc reddedilir', !!(await dene(() => KB.siteAc(rw.id))).hata && acilan.length === n);
+      await KB.ac(IZ.ana); const sg = KB.sil ? 1 : 0; void sg;
+    }
     K.kaydetKayit({ id: ra.id, site: 'IZ-servis', kullanici: 'IZ-anahtar-adi', kategori: 'Diğer', sonKullanma: sk });
     fs.writeFileSync(csvF, 'baslik1,baslik2\n' + IZ.csvParola + ',x\n');
     const rc = await dene(() => K.csvOku(csvF));
@@ -259,7 +287,7 @@ module.exports = async function kasaTest() {
     // Biçim yükseltmesi: 0.9.54 kasası (tür/kaynak yok, kaynak "CSV") veri kaybı olmadan açılır
     const fE = path.join(tmp, 'eski', 'kasa.orvk'); fs.mkdirSync(path.dirname(fE)); fs.copyFileSync(path.join(kok, 'tools', 'fixtures', 'kasa-0.9.54.orvk'), fE);
     const KE = yeniKasa(fE), re = await dene(() => KE.ac('IZ-eski-anaparola-1')), LE = re.ok ? KE.liste() : [];
-    t('Eski biçim kasası açılır: kayıtlar "Parola" türü ve "Elle" kaynağıyla, değerler yerinde', re.ok && LE.length === 2 && LE.every(x => x.tur === 'parola' && x.kaynak === 'Elle') && KE.parolaGoster(LE.find(x => x.site === 'IZ-eski-site').id).parola === 'IZ-eski-parola-Aa1!' && KE.kayitAc(LE.find(x => x.site === 'IZ-eski-site').id).not === 'IZ-eski-not', JSON.stringify(re));
+    t('Eski biçim kasası açılır: kayıtlar "Web sitesi" türü ve "Elle" kaynağıyla, değerler yerinde', re.ok && LE.length === 2 && LE.every(x => x.tur === 'web' && x.kaynak === 'Elle') && KE.parolaGoster(LE.find(x => x.site === 'IZ-eski-site').id).parola === 'IZ-eski-parola-Aa1!' && KE.kayitAc(LE.find(x => x.site === 'IZ-eski-site').id).not === 'IZ-eski-not', JSON.stringify(re));
     KE.kilitle();
     t('Eski biçim kasası kurtarma anahtarıyla da açılır', (await dene(() => KE.kurtarmaIleAc(fs.readFileSync(path.join(kok, 'tools', 'fixtures', 'kasa-0.9.54.orvk.kurtarma'), 'utf8'), 'IZ-eski-yeni-parola-1'))).ok === true && KE.liste().length === 2);
     KE.kilitle();

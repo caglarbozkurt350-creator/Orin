@@ -36,7 +36,15 @@
           "microphonePermission": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-bos.png",
+          "backgroundColor": "#19191b",
+          "imageWidth": 100
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

@@ -383,6 +383,35 @@ ipcMain.handle('dokum:sec', async (e, yol) => {
   catch (x) { return { ad: path.basename(f), klasor: path.dirname(f), hata: x.message }; }
 });
 ipcMain.handle('dokum:veri', async (e, o) => { const ad = String(o && o.ad || ''); try { return Object.assign({ ad }, await dokumOku(ad, o.veri)); } catch (x) { return { ad, hata: x.message }; } });
+// 0.9.66 · Kişi fotoğrafı: yalnız yerelde. Küçültülmüş 256 px JPEG kopya Veriler\Fotograflar altında; durum.json'a yalnız dosya adı yazılır (renderer S.foto). Buluta gitmez.
+const FOTO_KISI = ['cagla', 'kubra'], FOTO_AD = /^(cagla|kubra)-\d{10,14}\.jpg$/;
+const FOTO_DIR = () => { const d = dataDir(); return d ? path.join(d, 'Fotograflar') : null; };
+function fotoKucult(buf, kim) {
+  const { nativeImage } = require('electron');
+  if (FOTO_KISI.indexOf(kim) < 0) return { ok: false, err: 'Bilinmeyen kişi' };
+  let img = nativeImage.createFromBuffer(buf); if (!img || img.isEmpty()) return { ok: false, err: 'Resim okunamadı' };
+  const s = img.getSize(), k = Math.min(s.width, s.height);
+  img = img.crop({ x: Math.floor((s.width - k) / 2), y: Math.floor((s.height - k) / 2), width: k, height: k });
+  if (k > 256) img = img.resize({ width: 256, height: 256, quality: 'best' });
+  const dir = FOTO_DIR(); if (!dir) return { ok: false, err: BLOCK_MSG() };
+  fs.mkdirSync(dir, { recursive: true });
+  const ad = kim + '-' + Date.now() + '.jpg', jpg = img.toJPEG(85);
+  fs.writeFileSync(path.join(dir, ad), jpg);
+  return { ok: true, ad, veri: 'data:image/jpeg;base64,' + jpg.toString('base64') };
+}
+ipcMain.handle('foto:sec', async (e, kim) => {
+  if (SMOKE) return { ok: false, err: 'smoke' };
+  try {
+    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Fotoğraf seç', defaultPath: app.getPath('pictures'), filters: [{ name: 'Resim', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp'] }], properties: ['openFile'] });
+    if (r.canceled || !r.filePaths[0]) return { ok: false, iptal: true };
+    return fotoKucult(fs.readFileSync(r.filePaths[0]), String(kim));
+  } catch (x) { return { ok: false, err: x.message }; }
+});
+// Test ve sürükle-bırak için: baytlar ana sürece verilir (yalnız geçici veri klasöründe denenir)
+ipcMain.handle('foto:kaydet', (e, o) => { try { return fotoKucult(Buffer.from(String(o && o.b64 || ''), 'base64'), String(o && o.kim)); } catch (x) { return { ok: false, err: x.message }; } });
+ipcMain.handle('foto:oku', (e, ad) => { try { ad = String(ad || ''); if (!FOTO_AD.test(ad)) return null; const d = FOTO_DIR(); const f = d && path.join(d, ad); return f && fs.existsSync(f) ? 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64') : null; } catch (x) { return null; } });
+// Kaldırma yalnız programın ürettiği küçük kopyayı siler (özgün dosyaya dokunulmaz)
+ipcMain.handle('foto:sil', (e, ad) => { try { ad = String(ad || ''); if (!FOTO_AD.test(ad)) return false; const d = FOTO_DIR(); const f = d && path.join(d, ad); if (f && fs.existsSync(f)) fs.unlinkSync(f); return true; } catch (x) { return false; } });
 // Kayıtlar yazılmadan önce Veriler\Yedekler'e yedek (durum-dokum-oncesi-<zaman>.json; silinmez)
 ipcMain.handle('dokum:yedek', () => yedekAl('dokum-oncesi'));
 ipcMain.handle('bordro:oku', () => { if (SMOKE) return null; try { const p = path.join(app.getPath('documents'), 'Orin', 'Bordro-gecici', 'bordro.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; } catch (e) { return null; } });

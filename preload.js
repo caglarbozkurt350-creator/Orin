@@ -11,6 +11,12 @@ contextBridge.exposeInMainWorld('api', {
     save: o => ipcRenderer.invoke('notes:save', o),
     del: o => ipcRenderer.invoke('notes:delete', o)
   },
+  foto: {
+    sec: kim => ipcRenderer.invoke('foto:sec', kim),
+    kaydet: o => ipcRenderer.invoke('foto:kaydet', o),
+    oku: ad => ipcRenderer.invoke('foto:oku', ad),
+    sil: ad => ipcRenderer.invoke('foto:sil', ad)
+  },
   images: dir => ipcRenderer.invoke('images:list', dir),
   data: {
     info: () => ipcRenderer.invoke('data:info'),

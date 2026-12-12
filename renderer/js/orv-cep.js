@@ -148,7 +148,7 @@ function yenile(){try{ORV.yenile()}catch(e){}}
 function ayListe(){var a=OC.st(),ay=buAy(),S={};S[ay]=1;OC.kayitlar('c').concat(OC.kayitlar('e')).forEach(function(r){if(r.tarih)S[ayK(r.tarih)]=1});for(var i=1;i<6;i++)S[ayEk(ay,-i)]=1;return Object.keys(S).sort().reverse().slice(0,24)}
 OC.ac=function(k,ay){OC.ui.k=BK[k]?k:OC.ui.k;OC.ui.ay=ay||OC.ui.ay||buAy();OC.panel()};
 OC.panel=function(){var k=OC.ui.k,ay=OC.ui.ay||buAy(),a=OC.st(),B=a.bak&&a.bak[BK[k]],L=OC.liste(k,ay),har=OC.kayitlar(k,buAy()).filter(function(r){return r.tur=='gider'}).reduce(function(s,r){return s+(+r.tutar||0)},0);
- var sekme=['c','e'].map(function(x){return '<button type="button" role="tab" aria-selected="'+(x==k)+'" class="oa-btn'+(x==k?'':' ghost')+' sm" onclick="OC.ac(\''+x+'\')">'+AD[x]+'</button>'}).join('');
+ var sekme=['c','e'].map(function(x){return '<button type="button" role="tab" aria-selected="'+(x==k)+'" class="oa-btn'+(x==k?'':' ghost')+' sm" onclick="OC.ac(\''+x+'\')">'+(window.ORV&&ORV.avatar?ORV.avatar(x=='c'?'cagla':'kubra',20):'')+AD[x]+'</button>'}).join('');
  var t0=OC.aylik(k,buAy()),gecerli=a.cep.aylik[k].filter(function(x){return x.ay<=buAy()}).slice(-1)[0],tg=a.cep.aylik[k].slice().reverse().slice(0,5);
  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><span class="oa-sub">Ailem › Bütçe › Cep harçlığı</span><h3 style="font-size:20px;margin-top:2px">Cep Harçlığı · '+AD[k]+'</h3></div><div role="tablist" aria-label="Kişi" style="display:flex;gap:6px">'+sekme+'</div></div>';
  if(OC.kapali(k))h+='<div class="oa-uy"><span>Kübra’nın cep harçlığı kapalı (%0): harcamaları Aile Bütçesinden düşer, aylık tutar uygulanmaz.</span></div>';

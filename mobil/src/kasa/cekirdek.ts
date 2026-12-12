@@ -110,7 +110,7 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       ister(); o = o || {}; const site = metin(o.site, 200).trim(); if (!site) throw H('Site adı boş olamaz');
       const yeni = !o.id, id = yeni ? uuid() : kimlik(o.id); if (!yeni && !META.has(id)) throw H('Kayıt bulunamadı');
       const eskiM = (META.get(id) || {}) as Partial<Meta>, eskiS: Gizli = yeni ? { parola: '', not: '', gecmis: [] } : gizliOku(id), tarih = iso();
-      const parola = o.parola == null ? eskiS.parola : metin(o.parola, 1000); if (yeni && !parola) throw H(o.tur === 'api' ? 'Anahtar değeri boş olamaz' : 'Parola boş olamaz');
+      const parola = o.parola == null || (!yeni && o.parola === '') ? eskiS.parola : metin(o.parola, 1000); if (yeni && !parola) throw H(o.tur === 'api' ? 'Anahtar değeri boş olamaz' : 'Parola boş olamaz');
       const gecmis = (eskiS.gecmis || []).slice(); if (!yeni && o.parola != null && parola !== eskiS.parola && eskiS.parola) gecmis.unshift({ parola: eskiS.parola, tarih: eskiM.parolaDegisim || eskiM.olusturma || tarih });
       const tur: TurId = yeni ? turNorm(o.tur) : turNorm(eskiM.tur);
       const m: Meta = { site, url: o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: eskiM.kategori || 'Diğer', etiketler: eskiM.etiketler || [], olusturma: eskiM.olusturma || tarih, degisim: tarih,

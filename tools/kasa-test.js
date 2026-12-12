@@ -220,6 +220,12 @@ module.exports = async function kasaTest() {
       t('Güncel: kullanıcı adı değişince kendiliğinden kalkar', !gl().dogrulandi);
       saat += 1000; await KB.dogrula(rw.id, true); saat += 1000; await KB.dogrula(rw.id, false);
       t('Güncel: elle kaldırılabilir', !gl().dogrulandi && (await dene(() => KB.dogrula('00000000-0000-4000-8000-000000000000', true))).hata !== undefined);
+      // 0.9.62 · regresyon: üretilen/yapıştırılan parola kaydedilir, kilitle→aç→yeniden açınca YENİ parola gelir; Güncel kalkar
+      saat += 1000; await KB.dogrula(rw.id, true); saat += 1000;
+      KB.kaydetKayit({ id: rw.id, site: 'IZ-web', url: 'example.com', kullanici: 'u', parola: 'IZ-uretilen-YENI-77' }); KB.kilitle(); await KB.ac(IZ.ana);
+      t('Parola: kaydet → kilitle → aç → ayrıntı/Göster YENİ parolayı verir; Güncel işareti kalkar', KB.parolaGoster(rw.id).parola === 'IZ-uretilen-YENI-77' && !KB.liste().find(x => x.id === rw.id).dogrulandi);
+      saat += 1000; KB.kaydetKayit({ id: rw.id, site: 'IZ-web', url: 'example.com', kullanici: 'u', parola: '' }); KB.kilitle(); await KB.ac(IZ.ana);
+      t('Parola: alan boş gelirse eski parola korunur (boş değer ezmez)', KB.parolaGoster(rw.id).parola === 'IZ-uretilen-YENI-77'); await KB.dogrula(rw.id, true);
       // 0.9.63 · Platform
       { const KT2 = require('../renderer/js/orv-kasa-tur.js');
         t('Platform: android://…@paket → android + paket; okunur ad; exe/lnk → masaüstü; http → web; uygulama türü → masaüstü',
@@ -388,6 +394,10 @@ module.exports = async function kasaTest() {
       .filter(x => { try { return /kasa\.orvk|require\(['"]\.\/kasa['"]|api\.kasa\b|['"]kasa:/.test(fs.readFileSync(path.join(kok, x), 'utf8')); } catch (e) { return false; } });
     t('Yalıtım: bulut/eşitleme/eş/telefon/yapay zekâ dosyaları kasaya dokunmaz', yasak.length === 0, yasak.join(','));
     const rk = fs.readFileSync(path.join(kok, 'renderer', 'js', 'orv-kasa.js'), 'utf8');
+    { const gs = rk.indexOf('KS.goster=function'), ge = rk.indexOf('function gizle()'), gb = rk.slice(gs, ge);
+      t('Arayüz: Göster, alan kirliyse (yapıştırılan/üretilen) kasadan eski değeri çekmez; yalnız type değişir', gb.indexOf('if(i.value){') > 0 && gb.indexOf('if(i.value){') < gb.indexOf("cagir('goster'"));
+      const us = rk.indexOf('KS.uretAc=function'), ue = rk.indexOf('KS.uretAyar='), ub = rk.slice(us, ue);
+      t('Arayüz: parola üreticiyi açıp kapatmak yazılmış parola alanını ve formu kaybettirmez; "Bunu kullan" taslağı günceller', ub.indexOf('formOku()') > 0 && ub.indexOf('parTaslak') > 0 && rk.indexOf('st.parTaslak=p;KS.uretKapat()') > 0); }
     t('Yalıtım: kasa arayüzü durum verisine (S) yazmaz, konsola yazmaz', !/\bS\.\w+\s*=|OA\.kaydet|api\.save|console\.(log|error|warn|info)/.test(rk));
   } catch (e) {
     t('Beklenmeyen istisna', false, e instanceof kasa.KasaHata ? e.message : (e && e.stack || '').split('\n').slice(0, 3).join(' | ').replace(/IZ-[\w!-]+/g, '[iz]'));

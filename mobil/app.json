@@ -44,6 +44,22 @@
           "backgroundColor": "#19191b",
           "imageWidth": 100
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Masaüstü şifre kasasının QR kodunu okumak için kamera gerekir.",
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "experiments": {
@@ -63,6 +79,6 @@
     "updates": {
       "url": "https://u.expo.dev/6d799722-ce59-4713-a7b2-1b1e663ab274"
     },
-    "runtimeVersion": "3"
+    "runtimeVersion": "4"
   }
 }

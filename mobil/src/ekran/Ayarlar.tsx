@@ -1,6 +1,7 @@
 // Ayarlar (0.9.0 · üstteki “Ç” profil düğmesi): alt çubuk stili, tema, sekme geçişi, açılış ekranı,
 // masaüstüyle eşitleme, uygulama güncellemesi ve sürüm. Önceki Merkez sekmesinin ayar ve eşitleme bölümleri buraya taşındı.
 import * as Updates from 'expo-updates';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -87,6 +88,10 @@ export function AyarlarSayfasi() {
         {YETKI.map(([y, ok]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ikon ad={ok ? 'kalem' : 'goz'} boy={14} renk={ok ? R.yesil : R.yazi2} kalin={2} /><Text style={[s.sub, { flex: 1, fontSize: 12.5, color: ok ? R.yazi : R.yazi2 }]}>{y}</Text></View>)}
         <Text style={[s.sub, { fontSize: 11 }]}>{es ? 'Profil hesabından kendiliğinden bulunur. Herkes yalnız kendi eklediğini düzeltir ya da siler.' : 'Eşinin telefonu için: masaüstünde Ayarlar › Telefon › Aile paylaşımı’na onun e-postasını yaz.'}</Text>
       </KartK>
+      {!es && <KartK ad="kasa" baslik="ŞİFRE KASASI" ozet="Bu telefonda, şifreli" kapali>
+        <Text style={[s.sub, { fontSize: 12.5 }]}>Telefonun kendi şifreli kasası: parmak izi ile açılır, Google CSV’den içe aktarılır, masaüstüyle yalnız ev ağında eşitlenir. Buluta, eşe ve yapay zekâya gitmez.</Text>
+        <Dugme yazi="Şifre kasasını aç" onPress={() => router.push('/kasa' as never)} />
+      </KartK>}
       <KartK ad="cubuk" baslik="ALT ÇUBUK" ozet={CUBUKLAR[g.cubuk][0]}>
         <CubukSecimi />
         <Text style={[s.sub, { fontSize: 11.5 }]}>Seçim hemen uygulanır; yalnız bu telefonda saklanır.</Text>

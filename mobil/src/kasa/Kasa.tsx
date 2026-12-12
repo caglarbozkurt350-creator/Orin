@@ -1,0 +1,283 @@
+// Orvane telefon şifre kasası (0.9.59) · ekranlar. Tasarım: Claude Design "Orvane telefon şifre kasası — tasarım" (ana sekme onayı 2026-12-12).
+// Kilit (parmak izi ana yol, ana parola ikincil, ipucu simgesi) · liste + filtre · ayrıntı (tek dokunuşla kopyala) · Google CSV · masaüstü eşitleme (QR, ev ağı) · ipucu/ayarlar.
+// Gerçek dışı veri yok: boş durum ve yer tutucular. Parola/CSV içeriği loga yazılmaz. Pano 30 sn sonra temizlenir; uygulama arka planda 1 dk kalınca kasa kilitlenir.
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Clipboard from 'expo-clipboard';
+import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
+import { usePreventScreenCapture } from 'expo-screen-capture';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Ekran } from '@/bilesen/ortak';
+import { R } from '@/lib/tema';
+import { csvSatirlari, type CsvSatir } from './csv';
+import { acilirUrl, kasaOlustur, type ListeSatir } from './cekirdek';
+import { bioAcikMi, bioKaydet, bioOku, bioSil, bioVarMi, dosyaDepo, parolaIleAcildi } from './depo';
+import { esitle, qrCoz, type QrBilgi } from './lanEs';
+import { rastgele } from './kripto';
+
+const KASA = kasaOlustur(dosyaDepo);
+const PANO_SN = 30, GOSTER_SN = 15, ARKA_PLAN_SN = 60;
+type Ekr = 'yukleniyor' | 'kurulum' | 'kurtarma' | 'kilit' | 'parola' | 'unuttum' | 'liste' | 'detay' | 'duzen' | 'csv' | 'es' | 'ayar';
+const ST = { kart: { backgroundColor: R.kart, borderRadius: 20, padding: 16, gap: 8, borderWidth: 1, borderColor: R.cizgi } as const, in: { backgroundColor: R.giris, borderRadius: 14, color: R.yazi, paddingHorizontal: 14, height: 50, fontSize: 16 } as const, lbl: { color: R.yazi2, fontSize: 12, fontWeight: '600' as const, letterSpacing: 0.5, textTransform: 'uppercase' as const }, alt: { color: R.yazi2, fontSize: 12.5, lineHeight: 18 } };
+
+function Dug({ y, onPress, tur = 'ana', kapali }: { y: string; onPress: () => void; tur?: 'ana' | 'ikinci' | 'tehlike'; kapali?: boolean }) {
+  const ana = tur === 'ana';
+  return <Pressable accessibilityRole="button" disabled={kapali} onPress={onPress} style={{ minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, opacity: kapali ? 0.5 : 1, backgroundColor: ana ? R.ana : 'transparent', borderWidth: ana ? 0 : 1, borderColor: tur === 'tehlike' ? R.kirmizi : R.cizgi }}><Text style={{ color: ana ? '#fff' : tur === 'tehlike' ? R.acil : R.yazi, fontWeight: '700', fontSize: 15 }}>{y}</Text></Pressable>;
+}
+const Cip = ({ y, on, onPress }: { y: string; on?: boolean; onPress: () => void }) => <Pressable accessibilityRole="button" onPress={onPress} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', backgroundColor: on ? R.ana : 'rgba(255,255,255,0.08)' }}><Text style={{ color: on ? '#fff' : R.yazi, fontSize: 13, fontWeight: on ? '700' : '600' }}>{y}</Text></Pressable>;
+const Lbl = ({ y }: { y: string }) => <Text style={ST.lbl}>{y}</Text>;
+const Bas = ({ y, geri, sag }: { y: string; geri?: () => void; sag?: React.ReactNode }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52 }}>{geri ? <Pressable accessibilityLabel="Geri" onPress={geri} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.07)' }}><Text style={{ color: R.yazi, fontSize: 20 }}>‹</Text></Pressable> : null}<Text style={{ color: R.yazi, fontSize: 20, fontWeight: '700', flex: 1 }}>{y}</Text>{sag}</View>;
+
+/** Parola/anahtar panoya (30 sn sonra silinir), sonra yalnız http/https bağlantı tarayıcıda açılır. Parola URL'ye ya da loga yazılmaz. */
+async function siteAc(id: string, url: string, api: boolean, c: { kopyala: (d: string, ad: string) => Promise<void>; setMesaj: (m: string) => void }) {
+  const h = acilirUrl(url); if (!h) { c.setMesaj('Bu kaydın geçerli bir web adresi yok'); return; }
+  try { await c.kopyala(KASA.gizliDeger(id), api ? 'API anahtarı' : 'Parola'); await Linking.openURL(h); c.setMesaj((api ? 'API anahtarı' : 'Parola') + ' kopyalandı, giriş alanına yapıştır · ' + PANO_SN + ' sn sonra panodan silinecek'); } catch { c.setMesaj('Site açılamadı'); }
+}
+type Ctx = {
+  ekr: Ekr; mesaj: string; ipucu: string; ipucuAcik: boolean; bekle: number; liste: ListeSatir[]; sec: string | null; ara: string; fKaynak: string; fTur: string; fKul: string; filtreAcik: boolean; bioVar: boolean; bioAcik: boolean; kurtarma: string;
+  setEkr: (e: Ekr) => void; setMesaj: (m: string) => void; setIpucu: (m: string) => void; setBekle: (n: number) => void; setSec: (m: string | null) => void; setBioAcik: (b: boolean) => void; setKurtarma: (m: string) => void; setListe: (l: ListeSatir[]) => void;
+  durumYukle: () => Promise<unknown>; listeYenile: () => void; ac: () => void; kopyala: (d: string, ad: string) => Promise<void>; kilitle: () => Promise<void>; bioDene: () => Promise<boolean>; IpucuSimge: () => React.ReactElement | null;
+};
+function KurulumEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [p, setP] = useState(''), [p2, setP2] = useState(''), [yaz, setYaz] = useState(false), [mu, setMu] = useState(false), [hata, setHata] = useState('');
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <Bas y="Kasayı kur" geri={() => { if (KASA.acikMi()) setEkr('liste'); else setEkr('kilit'); }} />
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Bu telefonun kendi şifreli kasası</Text><Text style={ST.alt}>Buluta, eşe ve yapay zekâya gitmez. Masaüstüyle yalnız sen başlatınca, ev ağında, şifreli eşitlenir.</Text></View>
+    <Lbl y="Ana parola (en az 12 karakter)" /><TextInput accessibilityLabel="Ana parola" secureTextEntry autoCapitalize="none" autoCorrect={false} value={p} onChangeText={setP} style={ST.in} placeholder="••••••••••••" placeholderTextColor={R.soluk} />
+    <Lbl y="Ana parola (tekrar)" /><TextInput accessibilityLabel="Ana parola tekrar" secureTextEntry autoCapitalize="none" autoCorrect={false} value={p2} onChangeText={setP2} style={ST.in} placeholder="••••••••••••" placeholderTextColor={R.soluk} />
+    <View style={[ST.kart, { borderColor: 'rgba(255,189,46,0.35)' }]}><Text style={{ color: '#ffcf6b', fontWeight: '700' }}>Kurtarma yok uyarısı</Text><Text style={ST.alt}>Ana parolayı ve kurtarma anahtarını kaybedersen kasa açılamaz; kurtarma yoktur.</Text>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: mu }} onPress={() => setMu(!mu)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ width: 24, height: 24, borderRadius: 7, backgroundColor: mu ? '#ffb547' : 'transparent', borderWidth: 1.5, borderColor: '#ffb547' }} /><Text style={{ color: R.yazi, flex: 1, fontSize: 13 }}>Anladım</Text></Pressable></View>
+    {hata ? <Text style={{ color: R.acil }}>{hata}</Text> : null}
+    <Dug y={yaz ? 'Kuruluyor…' : 'Kasayı kur'} kapali={yaz || !mu} onPress={async () => {
+      if (p !== p2) { setHata('Parolalar aynı değil'); return; } setYaz(true); setHata('');
+      try { const r = await KASA.kur(p); await parolaIleAcildi(); setKurtarma(r.kurtarma); setEkr('kurtarma'); } catch (e) { setHata(e instanceof Error ? e.message : 'Kurulamadı'); setYaz(false); }
+    }} />
+  </ScrollView>;
+}
+
+function KurtarmaEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [yazdim, setYazdim] = useState(false);
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}><Bas y="Kurtarma anahtarı" />
+    <View style={[ST.kart, { borderColor: 'rgba(255,189,46,0.35)' }]}><Text style={{ color: '#ffcf6b', fontWeight: '700' }}>Bir kez gösterilir</Text><Text style={ST.alt}>Kâğıda yaz, güvenli bir yerde sakla. Ekran görüntüsü kapalıdır. Ana parolanı unutursan kasayı yalnız bu anahtar açar.</Text></View>
+    <View style={[ST.kart, { alignItems: 'center' }]}><Text selectable={false} style={{ color: R.yazi, fontSize: 20, fontWeight: '700', letterSpacing: 1, textAlign: 'center' }}>{kurtarma}</Text></View>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: yazdim }} onPress={() => setYazdim(!yazdim)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ width: 24, height: 24, borderRadius: 7, backgroundColor: yazdim ? '#ffb547' : 'transparent', borderWidth: 1.5, borderColor: '#ffb547' }} /><Text style={{ color: R.yazi, flex: 1, fontSize: 13 }}>Kâğıda yazdım</Text></Pressable>
+    <Dug y="Devam" kapali={!yazdim} onPress={async () => { setKurtarma(''); await durumYukle(); ac(); if (bioVar) setEkr('ayar'); }} /></ScrollView>;
+}
+
+function ParolaEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [p, setP] = useState(''), [gor, setGor] = useState(false), [mes, setMes] = useState(''), [mesgul, setMesgul] = useState(false);
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
+    <Text style={{ color: R.yazi, fontSize: 24, fontWeight: '800', textAlign: 'center' }}>Ana parola</Text>
+    <Lbl y="Ana parola" /><View><TextInput accessibilityLabel="Ana parola" autoFocus secureTextEntry={!gor} autoCapitalize="none" autoCorrect={false} value={p} onChangeText={setP} style={[ST.in, { paddingRight: 56 }]} placeholder="••••••••••••" placeholderTextColor={R.soluk} onSubmitEditing={() => void gir()} />
+      <Pressable accessibilityLabel="Parolayı göster" onPress={() => setGor(!gor)} style={{ position: 'absolute', right: 4, top: 3, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi2 }}>{gor ? '🙈' : '👁'}</Text></Pressable></View>
+    <Text style={ST.alt}>{mes || (bekle ? 'Çok fazla hatalı deneme: ' + bekle + ' sn bekle.' : 'Yanlış denemelerden sonra bekleme süresi artar.')}</Text>
+    <IpucuSimge />
+    <Dug y={mesgul ? 'Açılıyor…' : 'Kasayı aç'} kapali={mesgul || !p} onPress={() => void gir()} />
+    {bioAcik ? <Pressable onPress={() => setEkr('kilit')} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#ffb547', fontWeight: '600', textDecorationLine: 'underline' }}>Parmak izi ile aç</Text></Pressable> : null}
+    <Pressable onPress={() => setEkr('unuttum')} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi2, textDecorationLine: 'underline', fontSize: 13 }}>Parolamı unuttum · kurtarma anahtarıyla aç</Text></Pressable>
+  </ScrollView>;
+  async function gir() { if (!p || mesgul) return; setMesgul(true); setMes(''); try { const r = await KASA.ac(p); if ('hata' in r) { setMes(r.hata ?? ''); setBekle(r.bekleSn ?? 0); setMesgul(false); return; } setP(''); await parolaIleAcildi(); if (bioVar && !bioAcik) { try { await bioKaydet(KASA.dekAl()); setBioAcik(true); } catch { /* biyometri kullanılamadı */ } } ac(); } catch (e) { setMes(e instanceof Error ? e.message : 'Açılamadı'); setMesgul(false); } }
+}
+
+function UnuttumEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [a, setA] = useState(''), [y, setY] = useState(''), [mes, setMes] = useState(''), [m, setM] = useState(false);
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled"><Bas y="Kurtarma anahtarıyla aç" geri={() => setEkr('parola')} />
+    <Lbl y="Kurtarma anahtarı" /><TextInput accessibilityLabel="Kurtarma anahtarı" autoCapitalize="characters" autoCorrect={false} value={a} onChangeText={setA} style={ST.in} placeholder="XXXXX-XXXXX-…" placeholderTextColor={R.soluk} />
+    <Lbl y="Yeni ana parola (en az 12 karakter)" /><TextInput accessibilityLabel="Yeni ana parola" secureTextEntry autoCapitalize="none" autoCorrect={false} value={y} onChangeText={setY} style={ST.in} placeholder="••••••••••••" placeholderTextColor={R.soluk} />
+    {mes ? <Text style={{ color: R.acil }}>{mes}</Text> : null}
+    <Dug y={m ? 'Açılıyor…' : 'Aç ve parolayı değiştir'} kapali={m || !a || !y} onPress={async () => { setM(true); setMes(''); try { const r = await KASA.kurtarmaIleAc(a, y); if ('hata' in r) { setMes(r.hata ?? ''); setM(false); return; } await parolaIleAcildi(); await bioSil(); setBioAcik(false); ac(); } catch (e) { setMes(e instanceof Error ? e.message : 'Açılamadı'); setM(false); } }} /></ScrollView>;
+}
+
+function DetayEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [gor, setGor] = useState(false), [deger, setDeger] = useState<string | null>(null), z = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (z.current) clearTimeout(z.current); }, []);
+  const k = sec ? KASA.kayitAc(sec) : null; if (!k) return null;
+  const api = k.tur === 'api';
+  const goster = () => { if (gor) { setGor(false); setDeger(null); return; } setDeger(KASA.gizliDeger(k.id)); setGor(true); if (z.current) clearTimeout(z.current); z.current = setTimeout(() => { setGor(false); setDeger(null); }, GOSTER_SN * 1000); };
+  const Alan = ({ l, v, kop, gizli }: { l: string; v: string; kop?: () => void; gizli?: boolean }) => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}><View style={{ flex: 1 }}><Lbl y={l} /><Text selectable={false} style={{ color: R.yazi, fontSize: 15, fontFamily: gizli ? 'monospace' : undefined }} numberOfLines={1}>{v || '—'}</Text></View>
+    {gizli ? <Pressable accessibilityLabel="Göster veya gizle" onPress={goster} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.07)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi }}>{gor ? '🙈' : '👁'}</Text></Pressable> : null}
+    {kop ? <Pressable accessibilityLabel={l + ' kopyala'} onPress={kop} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: R.ana, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '800' }}>⧉</Text></Pressable> : null}</View>;
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}><Bas y={k.site} geri={() => { setMesaj(''); setEkr('liste'); }} sag={<Pressable accessibilityRole="button" onPress={() => setEkr('duzen')} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.07)', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontWeight: '600', fontSize: 13 }}>Düzenle</Text></Pressable>} />
+    <View style={[ST.kart, { padding: 0, gap: 0, overflow: 'hidden' }]}>
+      {Alan({ l: "Kullanıcı adı / e-posta", v: k.kullanici, kop: k.kullanici ? () => void kopyala(k.kullanici, 'Kullanıcı adı') : undefined })}
+      {Alan({ l: api ? 'API anahtarı' : 'Parola', v: gor && deger != null ? deger : '••••••••••••', gizli: true, kop: () => void kopyala(KASA.gizliDeger(k.id), api ? 'API anahtarı' : 'Parola') })}
+    </View>
+    {acilirUrl(k.url) ? <Dug y={api ? 'Servisi aç' : 'Siteyi aç'} onPress={() => void siteAc(k.id, k.url, api, c)} /> : null}
+    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}><View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.08)' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '600' }}>Kaynak: {k.kaynak}</Text></View>{api && k.sonKullanma ? <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(255,189,46,0.16)' }}><Text style={{ color: '#ffcf6b', fontSize: 12, fontWeight: '600' }}>Son kullanma: {k.sonKullanma}</Text></View> : null}</View>
+    <View style={ST.kart}><Lbl y="Site / not" /><Text style={{ color: R.yazi, fontSize: 14 }}>{k.url || '—'}</Text><Text style={ST.alt}>{k.not || ''}</Text></View>
+    {mesaj ? <View style={{ backgroundColor: 'rgba(62,207,90,0.12)', borderColor: 'rgba(62,207,90,0.3)', borderWidth: 1, borderRadius: 16, padding: 12 }}><Text style={{ color: R.yazi, fontSize: 13 }}>{mesaj}</Text></View> : null}
+    <Text style={ST.alt}>Dokun: kopyala. Göz: göster, {GOSTER_SN} sn sonra kendiliğinden gizlenir. Bu ekranda ekran görüntüsü kapalıdır.</Text>
+    <Dug y="Kaydı sil…" tur="tehlike" onPress={async () => { await KASA.sil(k.id); listeYenile(); setSec(null); setEkr('liste'); setMesaj('Kayıt silindi (30 gün içinde geri alınabilir)'); }} /></ScrollView>;
+}
+
+function DuzenEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const k = sec ? KASA.kayitAc(sec) : null;
+  const [site, setSite] = useState(k ? k.site : ''), [url, setUrl] = useState(k ? k.url : ''), [kul, setKul] = useState(k ? k.kullanici : ''), [par, setPar] = useState(''), [not, setNot] = useState(k ? k.not : ''), [tur, setTur] = useState<'parola' | 'api'>(k ? k.tur : 'parola'), [kay, setKay] = useState(k ? k.kaynak : 'Elle'), [son, setSon] = useState(k && k.sonKullanma ? k.sonKullanma : ''), [hata, setHata] = useState('');
+  const In = (l: string, v: string, f: (s: string) => void, o?: { gizli?: boolean; ph?: string }) => <><Lbl y={l} /><TextInput accessibilityLabel={l} value={v} onChangeText={f} secureTextEntry={o && o.gizli} autoCapitalize="none" autoCorrect={false} style={ST.in} placeholder={o && o.ph} placeholderTextColor={R.soluk} /></>;
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }} keyboardShouldPersistTaps="handled"><Bas y={k ? 'Kaydı düzenle' : 'Yeni kayıt'} geri={() => setEkr(k ? 'detay' : 'liste')} />
+    {!k ? <View style={{ flexDirection: 'row', gap: 8 }}><Cip y="Parola" on={tur === 'parola'} onPress={() => setTur('parola')} /><Cip y="API anahtarı" on={tur === 'api'} onPress={() => setTur('api')} /></View> : null}
+    {In(tur === 'api' ? 'Servis' : 'Site adı', site, setSite)}{In('Adres', url, setUrl)}{In(tur === 'api' ? 'Anahtar adı' : 'Kullanıcı adı / e-posta', kul, setKul)}
+    {In(tur === 'api' ? 'Anahtar değeri' : 'Parola', par, setPar, { gizli: true, ph: k ? 'Değiştirmeyecekse boş bırak' : '' })}
+    {tur === 'api' ? In('Son kullanma (YYYY-AA-GG)', son, setSon) : null}{In('Kaynak (Google hesabı)', kay, setKay)}{In('Not', not, setNot)}
+    {hata ? <Text style={{ color: R.acil }}>{hata}</Text> : null}
+    <Dug y="Kaydet" onPress={async () => { try { const r = await KASA.kaydetKayit({ id: k ? k.id : undefined, site, url, kullanici: kul, parola: par || undefined, not, tur, kaynak: kay, sonKullanma: son }); listeYenile(); setSec(r.id); setEkr('detay'); setMesaj(''); } catch (e) { setHata(e instanceof Error ? e.message : 'Kaydedilemedi'); } }} /></ScrollView>;
+}
+
+function CsvEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [satir, setSatir] = useState<CsvSatir[] | null>(null), [kaynak, setKaynak] = useState(''), [onizle, setOnizle] = useState<{ yeni: number; atla: number; ikisi: number; toplam: number } | null>(null), [bitti, setBitti] = useState(''), [hata, setHata] = useState(''), [uri, setUri] = useState(''), [sil, setSil] = useState(true);
+  const sec_ = async () => {
+    setHata(''); setBitti('');
+    try { const r = await DocumentPicker.getDocumentAsync({ type: ['text/csv', 'text/comma-separated-values', 'application/vnd.ms-excel', 'text/plain', '*/*'], copyToCacheDirectory: true }); if (r.canceled || !r.assets[0]) return;
+      const f = new File(r.assets[0].uri), s = csvSatirlari(await f.text()); setUri(r.assets[0].uri); setSatir(s); setOnizle(KASA.csvOnizle(s, kaynak || 'Elle')); } catch (e) { setHata(e instanceof Error ? e.message : 'Dosya okunamadı'); }
+  };
+  const guvenliSil = async (u: string) => { try { const f = new File(u); const boy = f.size || 0; if (boy > 0) f.write(rastgele(Math.min(boy, 8 * 1024 * 1024))); f.delete(); return true; } catch { return false; } };
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled"><Bas y="Google CSV içe aktar" geri={() => setEkr('liste')} />
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>1 · Dosyayı seç</Text><Text style={ST.alt}>Google Şifre Yöneticisi’nden indirdiğin CSV (name, url, username, password, note). Dosya yalnız bu telefonda okunur, hiçbir yere gönderilmez.</Text><Dug y="Dosya seç…" tur="ikinci" onPress={() => void sec_()} />{satir ? <Text style={ST.alt}>{satir.length} satır okundu</Text> : null}</View>
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>2 · Kaynak (bir kez sorulur)</Text><TextInput accessibilityLabel="Kaynak" value={kaynak} onChangeText={v => { setKaynak(v); if (satir) setOnizle(KASA.csvOnizle(satir, v || 'Elle')); }} placeholder="Hangi Google hesabından? [hesap adı]" placeholderTextColor={R.soluk} style={ST.in} /><Text style={ST.alt}>Bu dosyadaki tüm kayıtlara bu kaynak yazılır.</Text></View>
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>3 · Çakışma kuralı</Text><Text style={ST.alt}>Aynı kaynak: aynı site + kullanıcı adı <Text style={{ color: R.yazi, fontWeight: '700' }}>atlanır</Text>. Farklı kaynak: <Text style={{ color: R.yazi, fontWeight: '700' }}>ikisi de tutulur</Text>. Hiçbir kayıt silinmez.</Text></View>
+    {onizle ? <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Önizleme</Text><Text style={ST.alt}>Yeni: {onizle.yeni} · Atlanacak: {onizle.atla} · İkisi de tutulacak: {onizle.ikisi}</Text><Text style={ST.alt}>Parolalar önizlemede de gösterilmez.</Text></View> : null}
+    <View style={[ST.kart, { borderColor: 'rgba(255,189,46,0.35)' }]}><Text style={{ color: '#ffcf6b', fontWeight: '700' }}>CSV dosyası şifresizdir</Text><Text style={ST.alt}>İçe aktarma bitince dosyanın üzerine yazılıp silinir. Telefonun İndirilenler klasöründeki asıl dosyayı Dosyalar uygulamasından senin silmen gerekebilir. Google’daki kayıtları silip silmemek senin kararındır.</Text>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: sil }} onPress={() => setSil(!sil)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ width: 24, height: 24, borderRadius: 7, backgroundColor: sil ? '#ffb547' : 'transparent', borderWidth: 1.5, borderColor: '#ffb547' }} /><Text style={{ color: R.yazi, flex: 1, fontSize: 13 }}>İçe aktarınca CSV’yi güvenli sil</Text></Pressable></View>
+    {hata ? <Text style={{ color: R.acil }}>{hata}</Text> : null}{bitti ? <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Bitti</Text><Text style={ST.alt}>{bitti}</Text></View> : null}
+    <Dug y={'İçe aktar' + (onizle ? ' (' + (onizle.yeni + onizle.ikisi) + ')' : '')} kapali={!satir || !(onizle && onizle.yeni + onizle.ikisi > 0)} onPress={async () => { if (!satir) return; try { const r = await KASA.csvUygula(satir, kaynak || 'Elle'); listeYenile(); let s = r.eklendi + ' kayıt eklendi · ' + r.atla + ' atlandı · ' + r.ikisi + ' iki kopya tutuldu.'; if (sil && uri) s += (await guvenliSil(uri)) ? ' CSV kopyası güvenli silindi.' : ' CSV silinemedi; elle sil.'; setBitti(s); setSatir(null); setOnizle(null); setUri(''); } catch (e) { setHata(e instanceof Error ? e.message : 'İçe aktarılamadı'); } }} />
+    <Dug y="Masaüstü ile eşitle" tur="ikinci" onPress={() => setEkr('es')} /></ScrollView>;
+}
+
+function EsEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [izin, izinIste] = useCameraPermissions(), [tara, setTara] = useState(false), [mes, setMes] = useState(''), [mesgul, setMesgul] = useState(false), islendi = useRef(false);
+  const oku = async (veri: string) => {
+    if (islendi.current) return; islendi.current = true; setTara(false);
+    const qr: QrBilgi | null = qrCoz(veri); if (!qr) { setMes('Bu QR Orvane kasa eşitlemesi için değil ya da ev ağı dışında.'); islendi.current = false; return; }
+    setMesgul(true); setMes('Eşitleniyor…');
+    try { const y = await esitle(qr, KASA.esDisa()), s = await KASA.esIce(y.kayitlar); listeYenile(); setMes('Eşitlendi: ' + s.yeni + ' yeni, ' + s.guncel + ' güncellendi.'); } catch (e) { setMes(e instanceof Error ? e.message : 'Eşitlenemedi'); } finally { setMesgul(false); islendi.current = false; }
+  };
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}><Bas y="Masaüstü ile eşitle" geri={() => setEkr('liste')} />
+    <View style={ST.kart}><View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(62,207,90,0.14)' }}><Text style={{ color: '#6ee38a', fontSize: 11.5, fontWeight: '600' }}>Yalnız ev ağı (Wi-Fi)</Text></View><Text style={ST.alt}>Kasa internetten ya da buluttan geçmez. İki cihaz aynı Wi-Fi’de olmalı. Aktarım QR’daki tek kullanımlık anahtarla uçtan uca şifrelenir.</Text></View>
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Nasıl?</Text><Text style={ST.alt}>1 · Masaüstünde Şifre kasası › Ayarlar › Telefonla eşitle: QR görünür (2 dk geçerli).{'\n'}2 · Burada “QR’ı tara”.{'\n'}Her eşitlemede yeni QR gerekir.</Text></View>
+    {tara && izin && izin.granted ? <View style={{ height: 280, borderRadius: 20, overflow: 'hidden' }}><CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={e => void oku(e.data)} /></View> : null}
+    {mes ? <View style={ST.kart}><Text style={{ color: R.yazi }}>{mes}</Text></View> : null}
+    <Dug y={tara ? 'Taramayı durdur' : 'QR’ı tara'} kapali={mesgul} onPress={async () => { if (tara) { setTara(false); return; } if (!izin || !izin.granted) { const r = await izinIste(); if (!r.granted) { setMes('Kamera izni gerekli.'); return; } } setMes(''); islendi.current = false; setTara(true); }} />
+    <Text style={ST.alt}>Aynı kayıt iki yerde değişmişse son değişiklik kazanır; silinen kayıt iki tarafta da silinir (30 gün içinde geri alınabilir).</Text></ScrollView>;
+}
+
+function AyarEkran({ c }: { c: Ctx }) {
+  const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
+  const [ip, setIp] = useState(ipucu), [par, setPar] = useState(''), [mes, setMes] = useState('');
+  return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled"><Bas y="Kasa ayarları" geri={() => setEkr('liste')} />
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Parmak izi ile aç</Text><Text style={ST.alt}>{bioVar ? 'Açıkken kasa parmak izi/yüzle açılır; ana parola yalnız ilk kurulumda, başarısızlıkta ve 7 günde bir sorulur. Anahtar telefonun güvenli deposunda durur.' : 'Bu telefonda parmak izi/yüz tanımlı değil; ana parola kullanılır.'}</Text>
+      {bioVar ? <Dug y={bioAcik ? 'Kapat' : 'Aç'} tur={bioAcik ? 'ikinci' : 'ana'} onPress={async () => { if (bioAcik) { await bioSil(); setBioAcik(false); } else { try { await bioKaydet(KASA.dekAl()); await parolaIleAcildi(); setBioAcik(true); } catch { setMes('Biyometrik açma etkinleştirilemedi'); } } }} /> : null}</View>
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Parola ipucu</Text><Text style={ST.alt}>Kilit ekranında küçük bir simgeyle açılır. Kilit açılmadan okunabilsin diye şifresiz saklanır.</Text>
+      <View style={{ backgroundColor: 'rgba(255,189,46,0.12)', borderRadius: 14, padding: 12 }}><Text style={{ color: '#ffcf6b', fontWeight: '700', fontSize: 13 }}>Parolanın kendisini ya da bir parçasını yazma</Text></View>
+      <TextInput accessibilityLabel="İpucu" value={ip} onChangeText={setIp} maxLength={120} placeholder="Yalnız sana bir şey hatırlatan kısa not" placeholderTextColor={R.soluk} style={ST.in} />
+      <TextInput accessibilityLabel="Ana parola" secureTextEntry autoCapitalize="none" value={par} onChangeText={setPar} placeholder="Ana parola (kaydetmek için)" placeholderTextColor={R.soluk} style={ST.in} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>{ipucu ? <View style={{ flex: 1 }}><Dug y="Sil" tur="ikinci" onPress={async () => { await KASA.ipucuYaz('', ''); setIpucu(''); setIp(''); setMes('İpucu silindi'); }} /></View> : null}<View style={{ flex: 1 }}><Dug y="Kaydet" onPress={async () => { const r = await KASA.ipucuYaz(ip, par); if ('hata' in r) { setMes(r.hata ?? ''); return; } setIpucu(r.ipucu); setPar(''); setMes(r.ipucu ? 'İpucu kaydedildi' : 'İpucu silindi'); }} /></View></View></View>
+    {mes ? <Text style={{ color: R.yazi }}>{mes}</Text> : null}
+    <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Bu kasa nereye gider?</Text><Text style={ST.alt}>Yalnız bu telefonda şifreli durur. Buluta, Supabase’e, eşe ve yapay zekâya gitmez. Masaüstüyle yalnız sen başlatınca, ev ağında, şifreli eşitlenir.</Text><Dug y="Masaüstü ile eşitle" tur="ikinci" onPress={() => setEkr('es')} /></View></ScrollView>;
+}
+
+export function KasaSayfa() {
+  const [ekr, setEkr] = useState<Ekr>('yukleniyor'), [mesaj, setMesaj] = useState(''), [ipucu, setIpucu] = useState(''), [ipucuAcik, setIpucuAcik] = useState(false), [bekle, setBekle] = useState(0);
+  const [liste, setListe] = useState<ListeSatir[]>([]), [sec, setSec] = useState<string | null>(null), [ara, setAra] = useState(''), [fKaynak, setFKaynak] = useState(''), [fTur, setFTur] = useState(''), [fKul, setFKul] = useState(''), [filtreAcik, setFiltreAcik] = useState(false);
+  const [bioVar, setBioVar] = useState(false), [bioAcik, setBioAcik] = useState(false), [kurtarma, setKurtarma] = useState('');
+  const arkaPlan = useRef(0), panoDeger = useRef<string | null>(null), panoZ = useRef<ReturnType<typeof setTimeout> | null>(null);
+  usePreventScreenCapture();
+
+  const durumYukle = useCallback(async () => {
+    try { const d = await KASA.durum(); setIpucu(d.ipucu); setBekle(d.bekleSn); setBioVar(await bioVarMi()); setBioAcik(await bioAcikMi()); return d; } catch { setMesaj('Kasa dosyası okunamadı'); return null; }
+  }, []);
+  const panoTemizle = useCallback(async () => { if (panoZ.current) clearTimeout(panoZ.current); panoZ.current = null; const d = panoDeger.current; panoDeger.current = null; if (d == null) return; try { if ((await Clipboard.getStringAsync()) === d) await Clipboard.setStringAsync(''); } catch { /* pano erişimi yok */ } }, []);
+  const kilitle = useCallback(async () => { KASA.kilitle(); await panoTemizle(); setListe([]); setSec(null); setAra(''); setFKaynak(''); setFTur(''); setFKul(''); setMesaj(''); setIpucuAcik(false); const d = await durumYukle(); setEkr(d && d.kurulu ? 'kilit' : 'kurulum'); }, [durumYukle, panoTemizle]);
+  const listeYenile = useCallback(() => setListe(KASA.liste()), []);
+  const ac = useCallback((d?: unknown) => { void d; listeYenile(); setEkr('liste'); setMesaj(''); }, [listeYenile]);
+  const bioDene = useCallback(async () => { const dek = await bioOku(); if (!dek) return false; const r = await KASA.acDek(dek); if ('hata' in r) { await bioSil(); setBioAcik(false); return false; } ac(); return true; }, [ac]);
+
+  useEffect(() => { void (async () => { const d = await durumYukle(); if (!d) { setEkr('kilit'); return; } if (!d.kurulu) { setEkr('kurulum'); return; } setEkr('kilit'); if (await bioAcikMi()) void bioDene(); })(); return () => { KASA.kilitle(); void panoTemizle(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const a = AppState.addEventListener('change', s => {
+      if (s === 'background' || s === 'inactive') { if (!arkaPlan.current) arkaPlan.current = Date.now(); }
+      else if (s === 'active') { const t = arkaPlan.current; arkaPlan.current = 0; if (t && KASA.acikMi() && Date.now() - t > ARKA_PLAN_SN * 1000) void kilitle(); }
+    });
+    return () => a.remove();
+  }, [kilitle]);
+
+  const kopyala = async (deger: string, ad: string) => { await Clipboard.setStringAsync(deger); panoDeger.current = deger; if (panoZ.current) clearTimeout(panoZ.current); panoZ.current = setTimeout(() => { void panoTemizle(); }, PANO_SN * 1000); setMesaj(ad + ' kopyalandı · ' + PANO_SN + ' sn sonra panodan silinecek'); };
+
+  // ---------- 0 · Kurulum ----------
+
+
+
+  // ---------- 1 · Kilit ----------
+  const KilitEkran = () => <View style={{ flex: 1, padding: 16, justifyContent: 'center', alignItems: 'center', gap: 14 }}>
+    <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: R.ana2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 34 }}>🔒</Text></View>
+    <Text style={{ color: R.yazi, fontSize: 26, fontWeight: '800' }}>Kasa kilitli</Text>
+    <Text style={[ST.alt, { textAlign: 'center', maxWidth: 290 }]}>{bioAcik ? 'Parmak izini okut. Ana parola ilk kurulumda, parmak izi olmayınca ya da başarısız olunca sorulur.' : 'Açmak için ana parolanı gir. Ana parola hiçbir yerde saklanmaz.'}</Text>
+    {bioAcik ? <><Pressable accessibilityRole="button" accessibilityLabel="Parmak izi ile aç" onPress={async () => { if (!(await bioDene())) setMesaj('Parmak izi olmadı; ana parolayla aç'); }} style={{ width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: R.ana, backgroundColor: 'rgba(255,91,55,0.14)', alignItems: 'center', justifyContent: 'center', marginTop: 8 }}><Text style={{ fontSize: 52 }}>☝</Text></Pressable><Text style={{ color: R.yazi, fontWeight: '600' }}>Parmak izi ile aç</Text>
+      <Pressable accessibilityRole="button" onPress={() => { setMesaj(''); setEkr('parola'); }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 18 }}><Text style={{ color: '#ffb547', fontWeight: '600', textDecorationLine: 'underline' }}>Ana parolayla aç</Text></Pressable></>
+      : <View style={{ width: '100%' }}><Dug y="Ana parolayla aç" onPress={() => { setMesaj(''); setEkr('parola'); }} /></View>}
+    {mesaj ? <Text style={{ color: R.acil, textAlign: 'center' }}>{mesaj}</Text> : null}
+    <IpucuSimge />
+  </View>;
+  const IpucuSimge = () => ipucu ? <View style={{ alignItems: 'center', minHeight: 70 }}><Pressable accessibilityRole="button" accessibilityLabel="Parola ipucunu göster veya gizle" onPress={() => setIpucuAcik(!ipucuAcik)} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.soluk, fontSize: 18, opacity: 0.6 }}>?</Text></Pressable>{ipucuAcik ? <Text style={{ color: R.soluk, fontSize: 12, opacity: 0.8, textAlign: 'center', maxWidth: 280 }}>İpucu: {ipucu}</Text> : null}</View> : null;
+
+
+
+  // ---------- 2 · Liste + filtre ----------
+  const kaynaklar = useMemo(() => Array.from(new Set(liste.filter(x => !x.silindi).map(x => x.kaynak))).sort((a, b) => a.localeCompare(b, 'tr')), [liste]);
+  const kullanicilar = useMemo(() => Array.from(new Set(liste.filter(x => !x.silindi && x.kullanici && (!fKaynak || x.kaynak === fKaynak)).map(x => x.kullanici.trim().toLowerCase()))).sort((a, b) => a.localeCompare(b, 'tr')), [liste, fKaynak]);
+  const gorunen = useMemo(() => { const q = ara.trim().toLowerCase(); return liste.filter(x => !x.silindi && (!fKaynak || x.kaynak === fKaynak) && (!fTur || (fTur === 'yaklasan' ? x.tur === 'api' && x.kalanGun != null && x.kalanGun <= 30 : x.tur === fTur)) && (!fKul || x.kullanici.trim().toLowerCase() === fKul) && (!q || (x.site + ' ' + x.kullanici + ' ' + x.url).toLowerCase().includes(q))); }, [liste, ara, fKaynak, fTur, fKul]);
+  const rozet = (x: ListeSatir) => x.tur === 'api' && x.kalanGun != null && x.kalanGun <= 30 ? { y: x.kalanGun < 0 ? 'süresi doldu' : x.kalanGun + ' gün', r: x.kalanGun <= 7 ? '#ff8a80' : '#ffcf6b' } : null;
+  const ListeEkran = () => <View style={{ flex: 1 }}>
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+      <Bas y="Şifre kasası" sag={<><View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(62,207,90,0.14)' }}><Text style={{ color: '#6ee38a', fontSize: 11.5, fontWeight: '600' }}>Yalnız bu telefon</Text></View><Pressable accessibilityLabel="Kasa ayarları" onPress={() => setEkr('ayar')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 20 }}>⚙</Text></Pressable><Pressable accessibilityLabel="Kilitle" onPress={() => void kilitle()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18 }}>🔒</Text></Pressable></>} />
+      <TextInput accessibilityLabel="Ara" value={ara} onChangeText={setAra} placeholder="Ara: site, kullanıcı adı…" placeholderTextColor={R.soluk} style={ST.in} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}><Cip y={'Kaynak: ' + (fKaynak || 'Tümü') + ' ▾'} on={!!fKaynak || filtreAcik} onPress={() => setFiltreAcik(!filtreAcik)} /><Cip y={'Tür: ' + (fTur === 'parola' ? 'Parola' : fTur === 'api' ? 'API anahtarı' : fTur === 'yaklasan' ? 'Süresi yaklaşan' : 'Tümü') + ' ▾'} on={!!fTur} onPress={() => setFiltreAcik(!filtreAcik)} /><Cip y={'Kullanıcı adı' + (fKul ? ': ' + fKul : '') + ' ▾'} on={!!fKul} onPress={() => setFiltreAcik(!filtreAcik)} /></ScrollView>
+      {filtreAcik ? <View style={[ST.kart, { backgroundColor: '#2a2a2f' }]}>
+        <Lbl y="Kaynak" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Cip y="Tümü" on={!fKaynak} onPress={() => { setFKaynak(''); setFKul(''); }} />{kaynaklar.map(k => <Cip key={k} y={k} on={fKaynak === k} onPress={() => { setFKaynak(k); setFKul(''); }} />)}</View>
+        <Lbl y="Tür" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{([['', 'Tümü'], ['parola', 'Parola'], ['api', 'API anahtarı'], ['yaklasan', 'Süresi yaklaşan']] as const).map(([k, y]) => <Cip key={k} y={y} on={fTur === k} onPress={() => setFTur(k)} />)}</View>
+        <Lbl y="Kullanıcı adı / e-posta" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}><Cip y="Tümü" on={!fKul} onPress={() => setFKul('')} />{kullanicilar.slice(0, 40).map(k => <Cip key={k} y={k} on={fKul === k} onPress={() => setFKul(k)} />)}</View>
+        <Dug y={gorunen.length + ' kaydı göster'} onPress={() => setFiltreAcik(false)} /></View> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 }}><Text style={ST.alt}>{gorunen.length} kayıt</Text></View>
+      {mesaj ? <Text style={{ color: '#6ee38a', fontSize: 12.5 }}>{mesaj}</Text> : null}
+      {liste.filter(x => !x.silindi).length === 0 ? <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Henüz kayıt yok.</Text><Text style={ST.alt}>Google CSV içe aktar ya da yeni kayıt ekle.</Text><Dug y="Google CSV içe aktar" tur="ikinci" onPress={() => setEkr('csv')} /></View>
+        : <View style={[ST.kart, { padding: 0, gap: 0, overflow: 'hidden' }]}>{gorunen.map(x => { const r = rozet(x); return <Pressable key={x.id} accessibilityRole="button" onPress={() => { setSec(x.id); setEkr('detay'); setMesaj(''); }} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}>
+          <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,173,107,0.18)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#ffcf9e', fontWeight: '800' }}>{(x.site[0] || '?').toUpperCase()}</Text></View>
+          <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }} numberOfLines={1}>{x.site}</Text><Text style={ST.alt} numberOfLines={1}>{x.kullanici || '—'} · {x.tur === 'api' ? 'API anahtarı' : 'Parola'}</Text></View>
+          {r ? <Text style={{ color: r.r, fontSize: 12, fontWeight: '700' }}>{r.y}</Text> : null}
+          {acilirUrl(x.url) ? <Pressable accessibilityRole="button" accessibilityLabel={(x.tur === 'api' ? 'Servisi aç: ' : 'Siteyi aç: ') + x.site} onPress={() => void siteAc(x.id, x.url, x.tur === 'api', { kopyala, setMesaj })} style={{ minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Aç</Text></Pressable> : null}</Pressable>; })}</View>}
+    </ScrollView>
+    <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 0 }}><View style={{ flex: 1 }}><Dug y="Yeni kayıt" onPress={() => { setSec(null); setEkr('duzen'); }} /></View><View style={{ flex: 1 }}><Dug y="İçe aktar · Eşitle" tur="ikinci" onPress={() => setEkr('csv')} /></View></View>
+  </View>;
+
+  // ---------- 3 · Ayrıntı ----------
+
+
+
+  // ---------- 4 · Google CSV ----------
+
+
+  // ---------- 5 · Eşitleme ----------
+
+
+  // ---------- 6 · Ayarlar / ipucu ----------
+
+
+  const ctx: Ctx = { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, setListe, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge };
+  return (
+    <Ekran>
+      <View style={{ flex: 1, paddingTop: 36 }}>
+        {ekr === 'yukleniyor' ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi2 }}>Kasa açılıyor…</Text></View> : null}
+        {ekr === 'kurulum' ? <KurulumEkran c={ctx} /> : null}{ekr === 'kurtarma' ? <KurtarmaEkran c={ctx} /> : null}{ekr === 'kilit' ? KilitEkran() : null}{ekr === 'parola' ? <ParolaEkran c={ctx} /> : null}{ekr === 'unuttum' ? <UnuttumEkran c={ctx} /> : null}
+        {ekr === 'liste' ? ListeEkran() : null}{ekr === 'detay' ? <DetayEkran c={ctx} /> : null}{ekr === 'duzen' ? <DuzenEkran c={ctx} /> : null}{ekr === 'csv' ? <CsvEkran c={ctx} /> : null}{ekr === 'es' ? <EsEkran c={ctx} /> : null}{ekr === 'ayar' ? <AyarEkran c={ctx} /> : null}
+      </View>
+    </Ekran>
+  );
+}

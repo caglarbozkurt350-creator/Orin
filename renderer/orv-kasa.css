@@ -163,3 +163,20 @@ html.orv-acik .ks-link{color:#a8381c}html.orv-acik .ks-kurtarma code{background:
 html.orv-acik .ks-kay0{background:rgba(20,22,28,.07);color:#2a2d36}html.orv-acik .ks-kay1{background:rgba(30,90,170,.12);color:#1d4f8f}html.orv-acik .ks-kay2{background:rgba(100,70,190,.12);color:#5434a8}
 html.orv-acik .ks-kay3{background:rgba(15,118,110,.12);color:#0f5f58}html.orv-acik .ks-kay4{background:rgba(180,40,110,.12);color:#9b1d5e}
 .ks-yanb .ks-rz{max-width:130px}
+/* 0.9.57 · kullanıcı adı / e-posta filtresi */
+.ks-kul{position:relative;margin-bottom:4px}
+.ks-kulb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.2);color:#d4d4d8;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.ks-kulb.on{border-color:rgba(255,91,55,.55);background:rgba(255,91,55,.10);color:#ffb39f;font-weight:600}
+.ks-kulp{position:absolute;left:0;top:46px;width:300px;max-width:80vw;z-index:20;padding:12px;display:flex;flex-direction:column;gap:6px;border-radius:16px;background:#232327;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.ks-kull{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}
+.ks-kulo{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:10px;border:0;background:none;color:#d4d4d8;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.ks-kulo:hover{background:rgba(255,255,255,.06)}.ks-kulo.on{background:rgba(255,91,55,.16);color:#ff8a6b}
+.ks-kulo span:last-child{color:#8e8e95;font-size:12px;white-space:nowrap}.ks-kulo i,.ks-kulb i{color:#8e8e95}
+.ks-etkin{gap:8px;margin-bottom:8px}
+.ks-fx{display:inline-flex;align-items:center;gap:6px;padding:4px 5px 4px 10px;border-radius:999px;background:rgba(255,91,55,.14);color:#ffb39f;font-size:12px;font-weight:600;max-width:280px}
+.ks-fx button{width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;cursor:pointer;font-size:12px;line-height:1}
+.ks-bag{background:none;border:0;color:#ffb020;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}.ks-bag:hover{color:#ffc24a}
+html.orv-acik .ks-kulb{background:rgba(255,255,255,.7);border-color:rgba(20,22,28,.14);color:#2a2d36}
+html.orv-acik .ks-kulb.on,html.orv-acik .ks-fx{background:rgba(220,70,40,.10);color:#a8321a}
+html.orv-acik .ks-kulp{background:#fbfbfc;border-color:rgba(20,22,28,.12);box-shadow:0 18px 40px rgba(20,22,28,.18)}
+html.orv-acik .ks-kulo{color:#2a2d36}html.orv-acik .ks-kulo.on{background:rgba(220,70,40,.10);color:#a8321a}html.orv-acik .ks-bag{color:#a8321a}

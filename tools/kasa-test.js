@@ -162,6 +162,15 @@ module.exports = async function kasaTest() {
     const bKayit = K.liste().find(x => x.site === 'IZ-sadeceB');
     K.kaydetKayit({ id: bKayit.id, site: 'IZ-sadeceB', kullanici: 'b', kategori: 'Diğer', kaynak: 'IZ-hesap-C' });
     t('Kaynak kayıt düzenlerken değiştirilir; parola korunur', K.liste().find(x => x.id === bKayit.id).kaynak === 'IZ-hesap-C' && K.parolaGoster(bKayit.id).parola === 'IZ-hesapB-parola-2');
+    // 0.9.57 · kullanıcı adı filtresi (yalnız listedeki meta; geçici kasa)
+    const KU = require('../renderer/js/orv-kasa-kullanici.js'), LK = K.liste();
+    const kulTum = KU.liste(LK, ''), kulB = KU.liste(LK, 'IZ-hesap-B'), anIZ = KU.anahtar(IZ.kul);
+    const izTum = kulTum.find(o => o.anahtar === anIZ), izB = kulB.find(o => o.anahtar === anIZ);
+    t('Kullanıcı adı listesi: her ad bir kez, kayıt sayısıyla; silinenler hariç', !!izTum && kulTum.filter(o => o.anahtar === anIZ).length === 1 && izTum.sayi === LK.filter(x => !x.silindi && KU.anahtar(x.kullanici) === anIZ).length && izTum.sayi >= 2, JSON.stringify(izTum));
+    t('Kullanıcı adı filtresi kaynakla birlikte çalışır', !!izB && izB.sayi === LK.filter(x => !x.silindi && x.kaynak === 'IZ-hesap-B' && KU.eslesir(x, anIZ)).length && izB.sayi < izTum.sayi && kulB.every(o => LK.some(x => x.kaynak === 'IZ-hesap-B' && KU.anahtar(x.kullanici) === o.anahtar)));
+    t('Kullanıcı adı: büyük/küçük harf ve boşluk birleşir; arama süzer; seçim yoksa hepsi eşleşir', KU.anahtar('  ' + IZ.kul.toUpperCase() + ' ') === anIZ && KU.ara(kulTum, IZ.kul.slice(0, 4).toUpperCase()).some(o => o.anahtar === anIZ) && KU.ara(kulTum, 'IZ-yok-boyle-ad').length === 0 && LK.every(x => KU.eslesir(x, null)));
+    t('Kaynak değişince o kaynakta olmayan ad filtresi kalkar', KU.gecerli(LK, 'IZ-hesap-B', anIZ) === anIZ && KU.gecerli(LK, 'IZ-kaynak-yok', anIZ) === null && KU.gecerli(LK, 'IZ-kaynak-yok', null) === null);
+    t('Kullanıcı adı listesinde parola yok', [IZ.parola, IZ.csvParola, 'IZ-hesapB-parola'].every(p => JSON.stringify(kulTum).indexOf(p) < 0));
     K.csvSil();
 
     // API anahtarı

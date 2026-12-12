@@ -28,3 +28,8 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 - Dışa aktarmada kaynağa göre seçim. API anahtarları Google CSV'ye girmez.
 - Kayıt türü `tur`: parola | api. API anahtarı: servis (site), anahtar adı (kullanici), değer (parola alanında şifreli), ortam canlı/test, oluşturma + son kullanma (YYYY-AA-GG). Uyarı 30 gün sarı, 7 gün kırmızı. Tür kayıt oluşunca sabit. API anahtarları zayıf/tekrar/eski parola sayımına girmez.
 - Biçim yükseltmesi: 0.9.54 kayıtları (tür yok, kaynak yok ya da "CSV") açılışta bellekte "parola" + "Elle" sayılır; dosya kayıt düzenlenince yeni alanlarla yazılır. Test: `tools/fixtures/kasa-0.9.54.orvk` (uydurma IZ- değerleri) yeni kodla açılır.
+
+## 0.9.57 · Kullanıcı adı filtresi (pano 13, ana sekme onayı 2026-12-12)
+- Kenar çubuğunda Kaynak'ın altında açılır liste + arama; kaynak/tür/kategori/sağlık/aramayla birlikte (VE). Anahtar: trim + küçük harf (Türkçe I→ı dönüşümü yok; e-posta/kullanıcı adı ASCII ağırlıklı). Boş ad ayrı seçenek.
+- Kaynak değişince seçili ad o kaynakta yoksa filtre kalkar. Kilitte sıfırlanır.
+- Hesap `renderer/js/orv-kasa-kullanici.js` (arayüz + `tools/kasa-test.js` ortak). Yalnız `liste()` meta'sı; yeni IPC yok.

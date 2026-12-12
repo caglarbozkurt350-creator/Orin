@@ -9,7 +9,7 @@ export { KasaHata };
 export type Depo = { oku(): Promise<string | null>; yaz(s: string): Promise<void> };
 export type Meta = {
   site: string; url: string; kullanici: string; kategori: string; etiketler: string[]; olusturma: string; degisim: string; parolaDegisim: string;
-  kaynak: string; tur: TurId; ortam?: 'canli' | 'test'; anahtarTarih?: string; sonKullanma?: string; silindi?: string; ph?: string;
+  kaynak: string; tur: TurId; ortam?: 'canli' | 'test'; anahtarTarih?: string; sonKullanma?: string; silindi?: string; ph?: string; dogrulandi?: string;
 };
 export type Gizli = { parola: string; not: string; gecmis: { parola: string; tarih: string }[] };
 export type ListeSatir = Meta & { id: string; kalanGun: number | null };
@@ -113,8 +113,16 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       const tur: TurId = yeni ? turNorm(o.tur) : turNorm(eskiM.tur);
       const m: Meta = { site, url: o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: eskiM.kategori || 'Diğer', etiketler: eskiM.etiketler || [], olusturma: eskiM.olusturma || tarih, degisim: tarih,
         parolaDegisim: yeni || parola !== eskiS.parola ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), kaynak: o.kaynak != null ? kaynakAd(o.kaynak) : (eskiM.kaynak || 'Elle'), tur };
+      // 0.9.61 · "Güncel" işareti: parola ya da kullanıcı adı değişince kendiliğinden kalkar
+      if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = o.ortam === 'test' ? 'test' : (o.ortam === 'canli' ? 'canli' : eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
       gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) }); metaYaz(id, m); if (yaz) await kaydet(); return { ok: true as const, id };
+    },
+    /** "✓ Çalışıyor / Güncel": doğrulama tarihi şifreli kayıt meta verisinde; acik=false işareti kaldırır. degisim ilerler ki eşitlemede kazansın. */
+    async dogrula(id: string, acik = true) {
+      ister(); kimlik(id); const m = META.get(id); if (!m || m.silindi) throw H('Kayıt bulunamadı');
+      const t = iso(), y: Meta = Object.assign({}, m, { degisim: t }); if (acik === false) delete y.dogrulandi; else y.dogrulandi = t;
+      metaYaz(id, y); await kaydet(); return { ok: true as const, dogrulandi: y.dogrulandi || '' };
     },
     async sil(id: string) { ister(); kimlik(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); metaYaz(id, Object.assign({}, m, { silindi: iso(), degisim: iso() })); await kaydet(); return { ok: true as const }; },
     async geriAl(id: string) { ister(); kimlik(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const y: Meta = Object.assign({}, m, { degisim: iso() }); delete y.silindi; metaYaz(id, y); await kaydet(); return { ok: true as const }; },
@@ -156,6 +164,7 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
         if (!m.site || isNaN(Date.parse(m.degisim))) { atla++; continue; }
         if (m.tur === 'api') { m.ortam = r.m.ortam === 'test' ? 'test' : 'canli'; m.anahtarTarih = gunTarih(r.m.anahtarTarih); m.sonKullanma = gunTarih(r.m.sonKullanma); }
         if (r.m.silindi && !isNaN(Date.parse(r.m.silindi))) m.silindi = String(r.m.silindi);
+        if (r.m.dogrulandi && !isNaN(Date.parse(r.m.dogrulandi)) && !(Date.parse(r.m.dogrulandi) < Date.parse(m.parolaDegisim || '0'))) m.dogrulandi = String(r.m.dogrulandi).slice(0, 40);
         const s: Gizli = { parola: metin(r.s.parola, 1000), not: metin(r.s.not, 5000), gecmis: (Array.isArray(r.s.gecmis) ? r.s.gecmis : []).slice(0, GECMIS_EN).map((x: any) => ({ parola: metin(x && x.parola, 1000), tarih: metin(x && x.tarih, 40) })) };
         const eski = META.get(r.id);
         if (eski) { if (Date.parse(m.degisim) <= Date.parse(eski.degisim || '0')) { atla++; continue; } gizliYaz(r.id, s); metaYaz(r.id, m); guncel++; continue; }

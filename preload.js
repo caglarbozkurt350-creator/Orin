@@ -37,7 +37,7 @@ contextBridge.exposeInMainWorld('api', {
   fikirTasarim: { hazirla: o => ipcRenderer.invoke('fikirTasarim:hazirla', o), durum: () => ipcRenderer.invoke('fikirTasarim:durum'), kopyala: ad => ipcRenderer.invoke('fikirTasarim:kopyala', ad), anaSekme: () => ipcRenderer.invoke('fikirTasarim:anaSekme') },
   // 0.9.53 · Şifre kasası: dar köprü. Liste yalnız başlık bilgisi taşır; parola yalnız "göster/kopyala" ile tek kayıt için main süreçte çözülür.
   kasa: {
-    siteAc: id => ipcRenderer.invoke('kasa:siteAc', id), programSec: () => ipcRenderer.invoke('kasa:programSec'), ipucu: o => ipcRenderer.invoke('kasa:ipucu', o), esBaslat: () => ipcRenderer.invoke('kasa:esBaslat'), esDur: () => ipcRenderer.invoke('kasa:esDur'), esDurum: () => ipcRenderer.invoke('kasa:esDurum'),
+    dogrula: x => ipcRenderer.invoke('kasa:dogrula', x), siteAc: id => ipcRenderer.invoke('kasa:siteAc', id), programSec: () => ipcRenderer.invoke('kasa:programSec'), ipucu: o => ipcRenderer.invoke('kasa:ipucu', o), esBaslat: () => ipcRenderer.invoke('kasa:esBaslat'), esDur: () => ipcRenderer.invoke('kasa:esDur'), esDurum: () => ipcRenderer.invoke('kasa:esDurum'),
     durum: () => ipcRenderer.invoke('kasa:durum'), kur: p => ipcRenderer.invoke('kasa:kur', p), ac: p => ipcRenderer.invoke('kasa:ac', p),
     kilitle: () => ipcRenderer.invoke('kasa:kilitle'), etkin: () => ipcRenderer.invoke('kasa:etkin'), sayfa: v => ipcRenderer.invoke('kasa:sayfa', v),
     liste: () => ipcRenderer.invoke('kasa:liste'), kayit: id => ipcRenderer.invoke('kasa:kayit', id), goster: id => ipcRenderer.invoke('kasa:goster', id),

@@ -48,6 +48,13 @@ export function uygula(o: Ozet, e: Olay) {
     const y = v.yeni || {}, du = y.du === '' ? undefined : y.du || x[3];
     const n: any[] = [y.kod || x[0], y.is != null ? y.is : x[1], +y.dk > 0 ? +y.dk : x[2]]; if (du) n.push(du);
     d.e[i] = n as any; d.T += +n[2];
+  } else if (e.tur === 'kayit_tasi') {
+    // iyimser: masaüstü kuralları (kilit, hafta sonu, limit, izin) orada denetlenir; reddederse bir sonraki özet kaydı yerinde gösterir
+    const d = o.gun[v.k]; if (!d || !v.eski || !v.hedef || v.hedef === v.k) return;
+    const es = (x: any[]) => x && x[0] === v.eski[0] && x[1] === v.eski[1] && +x[2] === +v.eski[2];
+    const i = v.n != null && es(d.e[v.n]) ? v.n : d.e.findIndex(es); if (i < 0) return;
+    const x = d.e.splice(i, 1)[0]; d.T -= +x[2] || 0;
+    const h = (o.gun[v.hedef] = o.gun[v.hedef] || { L: null, T: 0, OT: 0, e: [] }); h.e.push(x); h.T += +x[2] || 0;
   } else if (e.tur === 'izin_sil') {
     const pa = (k: string) => { const a = k.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
     const son = pa(v.s || v.b);

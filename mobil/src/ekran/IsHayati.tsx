@@ -111,9 +111,10 @@ function IsHayatiBen() {
     const t = tasi; setTasi(null); if (!t) return;
     if (hedef === t.k) { birak('Aynı gün: değişmedi'); return; }
     if (o.gun[hedef]?.D) { birak('İzinli güne kayıt taşınmaz'); return; }
-    const n2 = (o.gun[hedef]?.e || []).length, ev = { kod: t.x[0], is: t.x[1], dk: t.x[2], du: t.x[3] === 'bitti' ? 'bitti' : t.x[3] === 'beklemede' ? 'beklemede' : 'devam' };
-    olayEkle('kayit_sil', { k: t.k, n: t.n, eski: t.x.slice(0, 3) }); olayEkle('kayit', { k: hedef, ...ev }); esitleSonra();
-    birak(t.x[0] + ' · ' + kisaTarih(hedef) + ' gününe taşındı', () => { olayEkle('kayit_sil', { k: hedef, n: n2, eski: t.x.slice(0, 3) }); olayEkle('kayit', { k: t.k, ...ev }); esitleSonra(); });
+    // Silip yeniden yazmak yerine tek 'kayit_tasi' olayı: masaüstü aynı kaydı yerinde taşır (kilit/hafta sonu/limit/izin kuralları orada denetlenir); kural tutmazsa kayıt yerinde kalır.
+    const n2 = (o.gun[hedef]?.e || []).length, eski = t.x.slice(0, 3);
+    olayEkle('kayit_tasi', { k: t.k, n: t.n, eski, hedef }); esitleSonra();
+    birak(t.x[0] + ' · ' + kisaTarih(hedef) + ' gününe taşıma istendi · masaüstü kuralına uymazsa kayıt yerinde kalır', () => { olayEkle('kayit_tasi', { k: hedef, n: n2, eski, hedef: t.k }); esitleSonra(); });
   };
   const haftaGit = (n: number) => { const y = Math.max(-3, Math.min(0, hof + n)); setHof(y); const b = gunEkle(haftaBasi(), y * 7); gunSec(y === 0 ? bugunK : gunAnahtari(b)); };
 

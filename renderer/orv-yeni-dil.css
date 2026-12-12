@@ -96,3 +96,26 @@ html.orv-acik .gs.gs-bar>.gs-c{background:none;border:0}
 .yg-gec>summary{cursor:pointer;height:40px;display:flex;align-items:center}
 .yg-gec table{width:100%;border-collapse:collapse;margin:0 0 10px}.yg-gec th,.yg-gec td{text-align:left;padding:6px 4px;border-top:1px solid var(--yd-kenar)}
 .yg-eski{margin-bottom:16px}.yg-eski .kb-iki{padding-bottom:14px}
+
+/* ===== 0.9.66 · Kişi fotoğrafı ve kişi atamaları (iki temada). Resim html'deki --of-<kişi> değişkeninden gelir; fotoğraf yoksa baş harfli daire. ===== */
+.of-av{--px:28px;position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--px);height:var(--px);border-radius:50%;background:color-mix(in srgb,var(--p,#4d8dff) 22%,#141518);color:#fff;font-size:calc(var(--px)*.42);font-weight:700;line-height:1;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.1);vertical-align:middle}
+.of-av i{font-style:normal}
+.of-av.of-has i{display:none}
+html.of-has-cagla .of-av.of-has.of-cagla,html.of-has-cagla .orv-ring .orv-mono{background-image:var(--of-cagla);background-size:cover;background-position:center}
+html.of-has-kubra .of-av.of-has.of-kubra{background-image:var(--of-kubra);background-size:cover;background-position:center}
+html.of-has-cagla .orv-ring .orv-mono i,html.of-has-cagla .orv-ring .orv-mono::after{display:none}
+.of-ad{margin-left:6px;font-size:12px;opacity:.7}
+.of-yigin{display:inline-flex;align-items:center}
+.of-yigin .of-av+.of-av{margin-left:calc(var(--px)*-.3)}
+.of-yigin .of-av{box-shadow:0 0 0 2px #0e0f11}
+.of-sec,.of-suz{display:flex;gap:8px;flex-wrap:wrap}
+.of-kart{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:transparent;color:inherit;font:inherit;cursor:pointer;transition:background calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1),border-color calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1)}
+.of-kart.sm{padding:4px}
+.of-kart:hover,.of-kart:focus-visible{background:rgba(255,255,255,.06)}
+.of-kart.on{border-color:#4d8dff;background:rgba(77,141,255,.14)}
+.of-hap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:#1b1c20;color:#fff;border:1px solid rgba(255,255,255,.1);font-size:13px;animation:of-hap-gir calc(var(--t-uzun,320ms)*1.1) cubic-bezier(.16,1,.3,1)}
+.of-hap button{background:transparent;border:0;color:#4d8dff;font:inherit;cursor:pointer;padding:2px 6px}
+@keyframes of-hap-gir{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+html.oh-az .of-hap{animation:none}
+html.oh-az .of-kart{transition:none}
+.kb-chip .of-av{margin-right:6px}

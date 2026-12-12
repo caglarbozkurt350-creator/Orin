@@ -106,7 +106,7 @@ KB.sutun=function(kim){var a=KB.st(),H=KB.hesap(kim),s=H.son,kh=a.kiloHedef[kim]
  var hafta=[6,5,4,3,2,1,0].map(function(o){var k=gunK(o),x=a.bant[k+'|'+kim],d=new Date(k+'T12:00');return '<div class="'+(o==0?'bg':'')+'"><i class="'+(x&&x.ok?'ok':'')+'" title="'+gunAd(k)+'"></i>'+['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][d.getDay()]+'</div>'}).join('');
  var hm=[bh.dk?bh.dk+' dk':'',bh.km?f2(bh.km)+' km':'',bh.adim?(+bh.adim).toLocaleString('tr-TR')+' adım':''].filter(Boolean).join(' · ')||'hedef yok';
  return '<div class="kb-sut" style="--p:'+RENK[kim]+';--pk:'+KOYU[kim]+'">'+
-  '<section class="kb-kart"><div class="kb-kh"><span class="kb-chip">'+AD[kim]+'</span><span class="kb-hd">Hedef: '+(H.hedef!=null?f2(H.hedef)+' kg':'—')+'</span></div>'+
+  '<section class="kb-kart"><div class="kb-kh"><span class="kb-chip">'+(window.ORV&&ORV.avatar?ORV.avatar(kim,22):'')+AD[kim]+'</span><span class="kb-hd">Hedef: '+(H.hedef!=null?f2(H.hedef)+' kg':'—')+'</span></div>'+
   '<div class="kb-form"><label class="oa-zl">Hedef kilo<input class="oa-in" id="kbH_'+kim+'" inputmode="decimal" placeholder="kg" value="'+(H.hedef!=null?String(H.hedef).replace('.',','):'')+'"></label>'+
   (kim=='cagla'?'<label class="kb-cb"><input type="checkbox" id="kbP_'+kim+'"'+(kh.paylas?' checked':'')+'> Eşim kilomu görsün</label>':'<span class="oa-sub kb-cb">'+(kh.paylas?'Kübra kilosunu paylaşıyor':'Kübra kilosunu paylaşmıyor (yalnız masaüstünde görünür)')+'</span>')+
   '<button type="button" class="kb-btn2" onclick="KB.hedefUi(\''+kim+'\')">Hedefi kaydet</button></div></section>'+

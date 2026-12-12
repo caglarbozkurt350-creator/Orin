@@ -76,3 +76,23 @@ html.oh-az .gs-c{transition-duration:1ms}
 .gs.gs-bar{margin-bottom:12px}
 html.orv-acik .gs-c,html.orv-acik .gs-d{background:#fff;border-color:rgba(20,22,28,.12);color:#454955}
 html.orv-acik .gs.gs-bar>.gs-c{background:none;border:0}
+
+/* ---------- 0.9.65 · Gece: Kilo ve Bant (küçük grafik, tek özet satırı, kapalı geçmiş) ---------- */
+.yg-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media (max-width:1100px){.yg-iki{grid-template-columns:1fr}}
+.yg-kisi{background:var(--yd-y1);border:1px solid var(--yd-kenar);border-radius:var(--yd-r-k);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.yg-bas{display:flex;align-items:center;gap:10px}.yg-bas b{font-size:15px;font-weight:500}
+.yg-rz{height:28px;padding:0 12px;border-radius:999px;border:1px solid rgba(77,141,255,.4);background:transparent;color:#4d8dff;font-size:12px;cursor:pointer}
+.yg-hd{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.yg-hd .oa-in{width:90px}
+.yg-cb{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--yd-metin2)}
+.yg-oz{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--yd-metin2);padding:10px 14px;border:1px solid var(--yd-kenar);border-radius:14px;background:#0b0c0e}
+.yg-oz b{color:var(--yd-metin);font-weight:500;margin-left:4px}.yg-oz b.yd-dot{font-size:20px}.yg-oz .yg-sag{margin-left:auto}
+.yg-ar{display:flex;gap:6px;align-items:center}.yg-ar .pill{height:26px}.yg-lg{margin-left:auto;font-size:10px;color:var(--yd-metin3)}
+.yg-gs>.gs-c{display:block;padding:8px 10px}
+.yg-svg{display:block;width:100%}
+.yg-bos{display:grid;place-items:center;height:120px;color:var(--yd-metin2);font-size:12px}
+.yg-yaz{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--yd-metin2)}.yg-yaz span{margin-right:4px}.yg-yaz .oa-in{width:130px}.yg-yaz input:nth-of-type(2){width:80px}
+.yg-gec{border:1px solid var(--yd-kenar);border-radius:14px;padding:0 14px;background:#0b0c0e;font-size:12px;color:var(--yd-metin2)}
+.yg-gec>summary{cursor:pointer;height:40px;display:flex;align-items:center}
+.yg-gec table{width:100%;border-collapse:collapse;margin:0 0 10px}.yg-gec th,.yg-gec td{text-align:left;padding:6px 4px;border-top:1px solid var(--yd-kenar)}
+.yg-eski{margin-bottom:16px}.yg-eski .kb-iki{padding-bottom:14px}

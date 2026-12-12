@@ -57,3 +57,8 @@ Tasarım: Claude Design "Orvane şifre kasası — tasarım" (https://claude.ai/
 ## 0.9.62 · Düzenleme ekranında parola hataları (2026-12-12)
 - Kural: parola alanı kirliyse (yapıştırılan/üretilen) "Göster" kasadan değer ÇEKMEZ, yalnız type password/text değişir. Üretici açılıp kapanınca form ve parola taslağı korunur.
 - Çekirdek: düzenlemede boş `parola` = değiştirme (eskisini silmez). Parola değişimi "Güncel" işaretini düşürür.
+## 0.9.63 · Platform alanı (2026-12-12)
+- `platform` (web | android | masaustu) türden ayrı meta alanı; yalnız web/uygulama/eposta/banka/api türlerinde gösterilir. Tablo: `renderer/js/orv-kasa-tur.js` (PLAT) ve `mobil/src/kasa/tur.ts` (PLATFORMLAR). Renkler: web #5aa9ff, android #ffb020, masaüstü #b18cff; yeşil "Güncel"e ayrılmıştır.
+- Sınıflama: elle seçilen > kayıttaki > adresten tahmin (android:// → android, .exe/.lnk/sürücü yolu → masaüstü, http → web, tür "uygulama" → masaüstü).
+- Masaüstü Android kaydını açmaz. Telefon Android'de önce parolayı panoya alır, sonra `intent:` ile paketi açmayı dener, olmazsa `market://`, sonra Play web adresi (native modül yok).
+- Cihazda doğrulanmadı: `intent:` ile paket açma Linking üzerinden bazı cihazlarda doğrudan Play Store'a düşebilir.

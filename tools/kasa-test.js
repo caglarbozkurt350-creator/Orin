@@ -220,6 +220,24 @@ module.exports = async function kasaTest() {
       t('Güncel: kullanıcı adı değişince kendiliğinden kalkar', !gl().dogrulandi);
       saat += 1000; await KB.dogrula(rw.id, true); saat += 1000; await KB.dogrula(rw.id, false);
       t('Güncel: elle kaldırılabilir', !gl().dogrulandi && (await dene(() => KB.dogrula('00000000-0000-4000-8000-000000000000', true))).hata !== undefined);
+      // 0.9.63 · Platform
+      { const KT2 = require('../renderer/js/orv-kasa-tur.js');
+        t('Platform: android://…@paket → android + paket; okunur ad; exe/lnk → masaüstü; http → web; uygulama türü → masaüstü',
+          KT2.platTahmin('android://abc==@com.instagram.android/', 'web') === 'android' && KT2.androidPaket('android://abc==@com.instagram.android/') === 'com.instagram.android' && KT2.androidAd('com.instagram.android') === 'Instagram' && KT2.androidAd('com.whatsapp') === 'Whatsapp' && KT2.platTahmin('C:\\a\\b.exe', 'web') === 'masaustu' && KT2.platTahmin('https://x.com', 'web') === 'web' && KT2.platTahmin('', 'uygulama') === 'masaustu' && KT2.PLAT.length === 3 && new Set(KT2.PLAT.map(p => p.renk)).size === 3 && !KT2.PLAT.some(p => p.renk === '#3ecf5a' || p.renk === '#6ee38a'));
+        const pa = KB.kaydetKayit({ site: 'IZ-andr', url: 'android://h==@com.iz.deneme/', kullanici: 'u', parola: 'IZ-and-1' }), pw = KB.kaydetKayit({ site: 'IZ-pw', url: 'https://iz.invalid', kullanici: 'u', parola: 'IZ-and-2' }), pm = KB.kaydetKayit({ site: 'IZ-pm', url: exe, kullanici: 'u', parola: 'IZ-and-3', tur: 'uygulama' });
+        const L2 = KB.liste(), g2 = id => L2.find(x => x.id === id);
+        t('Platform: kayıtta otomatik sınıflanır; liste paket adını verir', g2(pa.id).platform === 'android' && g2(pa.id).paket === 'com.iz.deneme' && g2(pw.id).platform === 'web' && g2(pm.id).platform === 'masaustu' && KB.kayitAc(pa.id).platform === 'android');
+        KB.kaydetKayit({ id: pw.id, site: 'IZ-pw', url: 'https://iz.invalid', kullanici: 'u', platform: 'masaustu' }); const elle = KB.liste().find(x => x.id === pw.id).platform === 'masaustu';
+        KB.kaydetKayit({ id: pw.id, site: 'IZ-pw', url: 'https://iz.invalid/yeni', kullanici: 'u' });
+        t('Platform: elle değiştirilir ve sonraki düzenlemede korunur', elle && KB.liste().find(x => x.id === pw.id).platform === 'masaustu');
+        const nAc = acilan.length; zamanli = []; panoIc = 'onceki'; const sa = await dene(() => KB.siteAc(pa.id));
+        t('Android kaydı masaüstünde açılmaz; pano ve açma tetiklenmez', !!sa.hata && acilan.length === nAc && panoIc === 'onceki');
+        const csvA = path.join(tmp, 'android.csv'); fs.writeFileSync(csvA, ['name,url,username,password,note', 'com.iz.sohbet,android://H1==@com.iz.sohbet/,a@iz.invalid,IZ-csv-and-p,', 'Site,https://site.invalid/,b,IZ-csv-web-p,'].join('\r\n') + '\r\n');
+        await KB.csvOku(csvA); KB.csvUygula({ secilen: [0, 1], cakisma: {} }); const LA = KB.liste();
+        const ca = LA.find(x => x.url.startsWith('android://H1')), cw = LA.find(x => x.url === 'https://site.invalid/');
+        t('CSV: android:// satırı Android platformu + okunur ad (Sohbet); http satırı İnternet', ca && ca.platform === 'android' && ca.site === 'Sohbet' && ca.paket === 'com.iz.sohbet' && cw && cw.platform === 'web' && cw.site === 'Site');
+        const esd = KB.esDisa(), KC2 = yeniKasa(path.join(tmp, 'es3.orvk'), makine('A')); await KC2.kur(IZ.ana, HIZLI); KC2.esIce(esd);
+        t('Eşitleme: platform taşınır; platformsuz eski kayıt adresten sınıflanır', KC2.liste().find(x => x.id === pa.id).platform === 'android' && KC2.liste().find(x => x.id === pm.id).platform === 'masaustu' && (() => { const eski = esd.filter(x => x.id === pa.id).map(x => { const m = { ...x.m }; delete m.platform; return { ...x, s: { ...x.s, parola: 'IZ-farkli-p' }, id: '11111111-1111-4111-8111-111111111111', m: { ...m, site: 'IZ-eski-p' } }; }); KC2.esIce(eski); return KC2.liste().find(x => x.id === '11111111-1111-4111-8111-111111111111').platform === 'android'; })()); }
       // eşitleme: dogrulandi taşınır, yeni tarih kazanır
       saat += 1000; await KB.dogrula(rw.id, true); const dis = KB.esDisa(); const dr = dis.find(x => x.id === rw.id);
       t('Eşitleme: esDisa dogrulandi alanını taşır', !!dr.m.dogrulandi);

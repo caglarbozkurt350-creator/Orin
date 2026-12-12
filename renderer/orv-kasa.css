@@ -188,3 +188,7 @@ html.orv-acik .ks-kulo{color:#2a2d36}html.orv-acik .ks-kulo.on{background:rgba(2
 .ks-sor{align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(62,207,90,.10);border:1px solid rgba(62,207,90,.4);font-size:13px}
 html.orv-acik .ks-satir.ks-guncel{background:rgba(26,107,46,.08);border-color:rgba(26,107,46,.5)}
 html.orv-acik .ks-btn-yesil{color:#1a6b2e!important;border-color:rgba(26,107,46,.6)!important}
+
+/* 0.9.63 · Platform */
+.ks-grup{display:flex;align-items:center;gap:8px;padding:10px 6px 2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ks-plat{font-weight:700}

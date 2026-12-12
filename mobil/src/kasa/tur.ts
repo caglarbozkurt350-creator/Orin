@@ -15,3 +15,31 @@ export const TURLER: TurBilgi[] = [
 ];
 export function turNorm(t: unknown): TurId { const b = TURLER.find((x) => x.id === t); return b ? b.id : 'web'; }
 export function turBul(t: unknown): TurBilgi { const i = turNorm(t); return TURLER.find((x) => x.id === i) as TurBilgi; }
+
+// 0.9.63 · Platform (türden ayrı). Android amber: "Güncel" yeşiliyle karışmasın. Masaüstü ile aynı tablo.
+export type PlatId = 'web' | 'android' | 'masaustu';
+export type PlatBilgi = { id: PlatId; ad: string; renk: string; ac: string; yol: string };
+export const PLATFORMLAR: PlatBilgi[] = [
+  { id: 'web', ad: 'İnternet', renk: '#5aa9ff', ac: 'Siteyi aç', yol: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' },
+  { id: 'android', ad: 'Android uygulaması', renk: '#ffb020', ac: 'Uygulamayı aç', yol: '<path d="M5 17V11a7 7 0 0114 0v6a1 1 0 01-1 1H6a1 1 0 01-1-1zM8 5L6.5 3M16 5l1.5-2M9.5 11h.01M14.5 11h.01"/>' },
+  { id: 'masaustu', ad: 'Masaüstü uygulaması', renk: '#b18cff', ac: 'Programı aç', yol: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
+];
+const PLATLI: string[] = ['web', 'uygulama', 'eposta', 'banka', 'api'];
+export const platVar = (tur: unknown): boolean => PLATLI.includes(turNorm(tur));
+export const platNorm = (p: unknown): PlatId | '' => (p === 'android' || p === 'masaustu' || p === 'web' ? p : '');
+export function platBul(p: unknown): PlatBilgi { const i = platNorm(p) || 'web'; return PLATFORMLAR.find((x) => x.id === i) as PlatBilgi; }
+export function androidPaket(u: unknown): string { const m = /^android:\/\/[^@\s]*@([A-Za-z0-9._]+)\/?$/i.exec(String(u || '').trim()); return m ? m[1] : ''; }
+export function androidAd(paket: unknown): string {
+  let p = String(paket || '').split('.').filter(Boolean); if (!p.length) return '';
+  if (p.length > 1 && /^(com|org|net|io|app|de|tr|co|me|uk|ru|fr)$/i.test(p[0])) p = p.slice(1);
+  while (p.length > 1 && /^(android|app|apps|mobile|mobil|client|free|lite|prod)$/i.test(p[p.length - 1])) p.pop();
+  const s = p[p.length - 1] || ''; if (s.length < 2) return String(paket);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+export function platTahmin(url: unknown, tur?: unknown): PlatId {
+  const u = String(url || '').trim();
+  if (androidPaket(u) || /^android:\/\//i.test(u)) return 'android';
+  if (/^[A-Za-z]:[\\/]/.test(u) || /\.(exe|lnk)$/i.test(u)) return 'masaustu';
+  if (/^https?:\/\//i.test(u)) return 'web';
+  return turNorm(tur) === 'uygulama' ? 'masaustu' : 'web';
+}

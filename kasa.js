@@ -162,7 +162,7 @@ const eslesme = (site, url, kul) => (host(url) || String(site || '').trim().toLo
 const TUR = KST.IDS, ORTAM = ['canli', 'test'];
 const GUN_TARIH = /^\d{4}-\d{2}-\d{2}$/;
 const kaynakAd = v => { const k = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); return !k || k === 'CSV' ? 'Elle' : k; };
-function metaYukselt(m) { if (!m || typeof m !== 'object') return m; m.tur = KST.norm(m.tur); m.kaynak = kaynakAd(m.kaynak); return m; }
+function metaYukselt(m) { if (!m || typeof m !== 'object') return m; m.tur = KST.norm(m.tur); m.platform = KST.platNorm(m.platform) || KST.platTahmin(m.url, m.tur); m.kaynak = kaynakAd(m.kaynak); return m; }
 const gunTarih = v => GUN_TARIH.test(String(v || '')) && !isNaN(Date.parse(v)) ? String(v) : '';
 
 // ---------- doğrulama ----------
@@ -290,7 +290,7 @@ function olustur(secenek) {
         parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && say[m.ph] > 1,
         eski: m.tur !== 'api' && Date.parse(m.parolaDegisim || m.olusturma) < simdi - 365 * 864e5,
         ikiKaynak: m.tur !== 'api' && !m.silindi && (kk[eslesme(m.site, m.url, m.kullanici)] || new Set()).size > 1,
-        tur: m.tur, dogrulandi: m.dogrulandi || '', ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,
+        tur: m.tur, platform: KST.platNorm(m.platform) || KST.platTahmin(m.url, m.tur), paket: KST.androidPaket(m.url), dogrulandi: m.dogrulandi || '', ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,
         kalanGun: m.tur === 'api' && m.sonKullanma ? Math.round((Date.parse(m.sonKullanma) - bugun) / 864e5) : null,
         kaynak: m.kaynak, silindi: m.silindi || null }))
         .sort((a, b) => String(a.site).localeCompare(String(b.site), 'tr'));
@@ -314,9 +314,11 @@ function olustur(secenek) {
       const kat = KATEGORI.indexOf(o.kategori) >= 0 ? o.kategori : 'Diğer';
       const tur = yeni ? KST.norm(o.tur) : KST.norm(eskiM.tur); // tür kayıt oluşunca sabit
       const kaynak = o.kaynak != null ? kaynakAd(o.kaynak) : (eskiM.kaynak || 'Elle');
+      const urlSon = o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(); // 0.9.63 · platform: elle seçilen > kayıttaki > adresten tahmin
+      const platform = KST.platNorm(o.platform) || (yeni ? KST.platTahmin(urlSon, tur) : (KST.platNorm(eskiM.platform) || KST.platTahmin(urlSon, tur)));
       const etiketler = (Array.isArray(o.etiketler) ? o.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20);
       const m = { site, url: o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: kat, etiketler, olusturma: eskiM.olusturma || tarih, degisim: tarih,
-        parolaDegisim: parola !== eskiS.parola || yeni ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), guc: KSG.hesap(parola).seviye, ph: phHesap(parola), kaynak, tur };
+        parolaDegisim: parola !== eskiS.parola || yeni ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), guc: KSG.hesap(parola).seviye, ph: phHesap(parola), kaynak, tur, platform };
       // 0.9.61 · "Güncel" işareti: parola ya da kullanıcı adı değişince kendiliğinden kalkar
       if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = ORTAM.indexOf(o.ortam) >= 0 ? o.ortam : (eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
@@ -355,7 +357,7 @@ function olustur(secenek) {
         if (!r || !KIMLIK.test(String(r.id || '')) || !r.m || typeof r.m !== 'object' || !r.s || typeof r.s !== 'object') { atla++; continue; }
         const m = metaYukselt({ site: metin(r.m.site, 200).trim(), url: metin(r.m.url, 2000).trim(), kullanici: metin(r.m.kullanici, 300).trim(), kategori: KATEGORI.indexOf(r.m.kategori) >= 0 ? r.m.kategori : 'Diğer',
           etiketler: (Array.isArray(r.m.etiketler) ? r.m.etiketler : []).map(x => metin(x, 40).trim()).filter(Boolean).slice(0, 20), olusturma: metin(r.m.olusturma, 40), degisim: metin(r.m.degisim, 40),
-          parolaDegisim: metin(r.m.parolaDegisim, 40), kaynak: r.m.kaynak, tur: r.m.tur });
+          parolaDegisim: metin(r.m.parolaDegisim, 40), kaynak: r.m.kaynak, tur: r.m.tur, platform: r.m.platform });
         if (r.m.dogrulandi && !isNaN(Date.parse(r.m.dogrulandi)) && !(Date.parse(r.m.dogrulandi) < Date.parse(m.parolaDegisim || 0))) m.dogrulandi = String(r.m.dogrulandi).slice(0, 40);
         if (!m.site || isNaN(Date.parse(m.degisim))) { atla++; continue; }
         if (m.tur === 'api') { m.ortam = ORTAM.indexOf(r.m.ortam) >= 0 ? r.m.ortam : 'canli'; m.anahtarTarih = gunTarih(r.m.anahtarTarih); m.sonKullanma = gunTarih(r.m.sonKullanma); }
@@ -399,6 +401,7 @@ function olustur(secenek) {
     // "Siteyi aç / Programı aç": önce parola ana süreçte panoya (30 sn sonra temizlenir), sonra adres/program açılır. Parola arayüze, adrese ve loga gitmez.
     async siteAc(id) {
       ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); if (m.silindi) throw H('Kayıt silinmiş');
+      if (KST.platNorm(m.platform) === 'android' || KST.androidPaket(m.url)) throw H('Android uygulaması masaüstünde açılmaz; telefondan aç');
       const prog = m.tur === 'uygulama' ? programYolu(m.url) : null, web = prog ? null : acilirAdres(m.url);
       if (!prog && !web) throw H(m.tur === 'uygulama' ? 'Program yolu bulunamadı ya da geçerli değil (yalnız var olan yerel .exe/.lnk)' : 'Bu kaydın geçerli bir web adresi yok (yalnız http/https)');
       if (!sec.ac) throw H('Açma bu ortamda kullanılamıyor');
@@ -466,7 +469,7 @@ function olustur(secenek) {
         if (!secilen.has(i) || !r.parola) { sonuc.atlanan++; return; }
         // Varsayılan: aynı kaynak → atla; farklı kaynak → ikisini tut. Üzerine yaz her zaman seçilebilir. Mevcut kayıt silinmez.
         const e = eslesme(r.site, r.url, r.kullanici), mv = mevcutBul(e), mevcut = mv && mv.id, karar = mv ? (['atla', 'yaz', 'ikisi'].indexOf(cak[i]) >= 0 ? cak[i] : (mv.ayni ? 'atla' : 'ikisi')) : 'yeni';
-        const site = r.site || host(r.url) || '(adsız)';
+        const androidPk = KST.androidPaket(r.url), site = androidPk && (!r.site || /^[A-Za-z0-9._]+$/.test(r.site) && r.site.indexOf('.') > 0) ? KST.androidAd(androidPk) : (r.site || host(r.url) || '(adsız)');
         if (karar === 'atla') { sonuc.atlanan++; return; }
         if (karar === 'yaz') {
           const m = META.get(mevcut), s = gizliOku(mevcut), tarih = new Date(sec.simdi()).toISOString(), gecmis = (s.gecmis || []).slice();
@@ -478,7 +481,7 @@ function olustur(secenek) {
         const id = crypto.randomUUID(), tarih = new Date(sec.simdi()).toISOString();
         gizliYaz(id, { parola: r.parola, not: r.not || '', gecmis: [] });
         metaYaz(id, { site: karar === 'ikisi' && mv.ayni ? site + ' (içe aktarılan)' : site, url: r.url, kullanici: r.kullanici, kategori: 'Diğer', etiketler: [], olusturma: tarih, degisim: tarih, parolaDegisim: tarih,
-          guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak, tur: 'web' });
+          guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak, tur: 'web', platform: KST.platTahmin(r.url, 'web') });
         if (karar === 'ikisi') sonuc.ayri++; else { sonuc.eklenen++; mevcutBul = csvMevcut(kaynak); }
       });
       kaydet(); CSV.satirlar = null; CSV.uygulandi = true;

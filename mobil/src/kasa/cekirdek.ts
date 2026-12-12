@@ -9,10 +9,10 @@ export { KasaHata };
 export type Depo = { oku(): Promise<string | null>; yaz(s: string): Promise<void> };
 export type Meta = {
   site: string; url: string; kullanici: string; kategori: string; etiketler: string[]; olusturma: string; degisim: string; parolaDegisim: string;
-  kaynak: string; tur: TurId; ortam?: 'canli' | 'test'; anahtarTarih?: string; sonKullanma?: string; silindi?: string; ph?: string; dogrulandi?: string;
+  kaynak: string; tur: TurId; ortam?: 'canli' | 'test'; anahtarTarih?: string; sonKullanma?: string; silindi?: string; ph?: string; dogrulandi?: string; platform?: PlatId;
 };
 export type Gizli = { parola: string; not: string; gecmis: { parola: string; tarih: string }[] };
-export type ListeSatir = Meta & { id: string; kalanGun: number | null };
+export type ListeSatir = Meta & { id: string; kalanGun: number | null; paket: string };
 export type EsKayit = { id: string; m: Meta; s: Gizli };
 
 const AAD_P = 'orvk-parola', AAD_K = 'orvk-kurtarma', EN_AZ_PAROLA = 12, SILINEN_GUN = 30, GECMIS_EN = 5;
@@ -25,7 +25,9 @@ const kaynakAd = (v: unknown) => { const k = String(v == null ? '' : v).replace(
 export function host(u: string): string { try { return new URL(/^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } }
 export const eslesme = (site: string, url: string, kul: string) => (host(url) || String(site || '').trim().toLowerCase()) + '|' + String(kul || '').trim().toLowerCase();
 /** Yalnız http/https açılır; şema yoksa https eklenir. Geçersiz ya da başka şema (javascript:, file: …) → null. */
-import { type TurId, turNorm } from './tur.ts';
+import { type TurId, type PlatId, turNorm, platNorm, platTahmin, androidPaket, androidAd } from './tur.ts';
+/** Google CSV android://HASH@paket/ satırında ad paket adı gibiyse okunur ada çevrilir */
+export function androidAdUret(site: string, url: string): string { const pk = androidPaket(url); return pk && (!site || (/^[A-Za-z0-9._]+$/.test(site) && site.includes('.'))) ? androidAd(pk) : site; }
 export function acilirUrl(u: string): string | null {
   const t = String(u || '').trim(); if (!t || /\s/.test(t)) return null;
   const tam = /^[a-z][a-z0-9+.-]*:/i.test(t) ? (/^https?:\/\//i.test(t) ? t : '') : 'https://' + t.replace(/^\/+/, ''); if (!tam) return null;
@@ -98,10 +100,10 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
     kilitle() { if (A) A.fill(0); A = null; META = new Map(); return { ok: true as const }; },
     liste(): ListeSatir[] {
       ister(); const bugun = Date.parse(new Date(simdi()).toISOString().slice(0, 10));
-      return [...META.entries()].map(([id, m]) => Object.assign({}, m, { ph: undefined, id, kalanGun: m.tur === 'api' && m.sonKullanma ? Math.round((Date.parse(m.sonKullanma) - bugun) / 864e5) : null }))
+      return [...META.entries()].map(([id, m]) => Object.assign({}, m, { ph: undefined, id, paket: androidPaket(m.url), platform: platNorm(m.platform) || platTahmin(m.url, m.tur), kalanGun: m.tur === 'api' && m.sonKullanma ? Math.round((Date.parse(m.sonKullanma) - bugun) / 864e5) : null }))
         .sort((a, b) => a.site.localeCompare(b.site, 'tr'));
     },
-    kayitAc(id: string) { ister(); kimlik(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '' }); },
+    kayitAc(id: string) { ister(); kimlik(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '', paket: androidPaket(m.url), platform: platNorm(m.platform) || platTahmin(m.url, m.tur) }); },
     /** Parola / API anahtarı değeri: yalnız tek kayıt için, kopyala ya da göster anında çözülür */
     gizliDeger(id: string): string { ister(); kimlik(id); return gizliOku(id).parola || ''; },
     async kaydetKayit(o: any, yaz = true) {
@@ -113,6 +115,8 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       const tur: TurId = yeni ? turNorm(o.tur) : turNorm(eskiM.tur);
       const m: Meta = { site, url: o.url == null ? (eskiM.url || '') : metin(o.url, 2000).trim(), kullanici: metin(o.kullanici, 300).trim(), kategori: eskiM.kategori || 'Diğer', etiketler: eskiM.etiketler || [], olusturma: eskiM.olusturma || tarih, degisim: tarih,
         parolaDegisim: yeni || parola !== eskiS.parola ? tarih : (eskiM.parolaDegisim || eskiM.olusturma || tarih), kaynak: o.kaynak != null ? kaynakAd(o.kaynak) : (eskiM.kaynak || 'Elle'), tur };
+      // 0.9.63 · platform: elle seçilen > kayıttaki > adresten tahmin
+      m.platform = platNorm(o.platform) || (yeni ? platTahmin(m.url, tur) : (platNorm(eskiM.platform) || platTahmin(m.url, tur)));
       // 0.9.61 · "Güncel" işareti: parola ya da kullanıcı adı değişince kendiliğinden kalkar
       if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = o.ortam === 'test' ? 'test' : (o.ortam === 'canli' ? 'canli' : eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
@@ -146,7 +150,7 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       ister(); const o = K.csvOnizle(satirlar, kaynak); kaynak = kaynakAd(kaynak); const ayni = new Set<string>();
       for (const m of META.values()) if (!m.silindi && m.tur !== 'api' && m.kaynak === kaynak) ayni.add(eslesme(m.site, m.url, m.kullanici));
       let eklendi = 0;
-      for (const r of satirlar) { const e = eslesme(r.site, r.url, r.kullanici); if (ayni.has(e)) continue; ayni.add(e); await K.kaydetKayit({ site: r.site, url: r.url, kullanici: r.kullanici, parola: r.parola, not: r.not, kaynak }, false); eklendi++; }
+      for (const r of satirlar) { const e = eslesme(r.site, r.url, r.kullanici); if (ayni.has(e)) continue; ayni.add(e); await K.kaydetKayit({ site: androidAdUret(r.site, r.url), url: r.url, kullanici: r.kullanici, parola: r.parola, not: r.not, kaynak }, false); eklendi++; }
       if (eklendi) await kaydet();
       return Object.assign({ eklendi }, o);
     },
@@ -160,7 +164,8 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
         if (!r || !KIMLIK.test(String(r.id || '')) || !r.m || typeof r.m !== 'object' || !r.s || typeof r.s !== 'object') { atla++; continue; }
         const m: Meta = { site: metin(r.m.site, 200).trim(), url: metin(r.m.url, 2000).trim(), kullanici: metin(r.m.kullanici, 300).trim(), kategori: metin(r.m.kategori, 40) || 'Diğer',
           etiketler: (Array.isArray(r.m.etiketler) ? r.m.etiketler : []).map((x: unknown) => metin(x, 40).trim()).filter(Boolean).slice(0, 20), olusturma: metin(r.m.olusturma, 40), degisim: metin(r.m.degisim, 40),
-          parolaDegisim: metin(r.m.parolaDegisim, 40), kaynak: kaynakAd(r.m.kaynak), tur: turNorm(r.m.tur) };
+          parolaDegisim: metin(r.m.parolaDegisim, 40), kaynak: kaynakAd(r.m.kaynak), tur: turNorm(r.m.tur), platform: platNorm(r.m.platform) || undefined };
+        if (!m.platform) m.platform = platTahmin(m.url, m.tur);
         if (!m.site || isNaN(Date.parse(m.degisim))) { atla++; continue; }
         if (m.tur === 'api') { m.ortam = r.m.ortam === 'test' ? 'test' : 'canli'; m.anahtarTarih = gunTarih(r.m.anahtarTarih); m.sonKullanma = gunTarih(r.m.sonKullanma); }
         if (r.m.silindi && !isNaN(Date.parse(r.m.silindi))) m.silindi = String(r.m.silindi);

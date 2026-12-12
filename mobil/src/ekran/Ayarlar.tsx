@@ -4,7 +4,9 @@ import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { HareketAyar } from '@/bilesen/HareketAyar';
 import { Dugme, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
+import { useHareketAyari } from '@/lib/hareket';
 import { guncelle, useDurum } from '@/lib/depo';
 import { gecisOnizle } from '@/lib/gezinti';
 import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
@@ -14,6 +16,7 @@ import { cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from 
 import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
 
+const HAREKET_OZET = { sistem: 'Sistemi izler', acik: 'Azaltılmış', kapali: 'Tam hareket' } as const;
 /** Alt çubuk stilinin küçük çizimi (Ayarlar kartı) */
 const ORNEK: Record<CubukAnahtari, string> = {
   masaustu: 'M6 4 H114 a6 6 0 0 1 0 12 H6 a6 6 0 0 1 0 -12 Z M20 19 h14 v6 h-14 Z M43 19 h14 v6 h-14 Z M66 19 h14 v6 h-14 Z M89 19 h14 v6 h-14 Z',
@@ -68,6 +71,7 @@ function TemaSirasi({ l }: { l: TemaAnahtari[] }) {
 }
 
 export function AyarlarSayfasi() {
+  const hk = useHareketAyari();
   const g = useGorunumAyari(), { o } = useVeri(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es';
   const YETKI: [string, boolean][] = es
     ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, şekerin, sporun, randevuların, özel günlerin', true], ['Menü, market, satın alma ve ev işleri', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], [AD.cagla + '’ın izin günleri (yalnız görüntüleme)', false], [AD.cagla + '’ın günlük adım sayısı (yalnız görüntüleme)', false], ['İş kayıtları ve iş raporu', false]]
@@ -132,6 +136,9 @@ export function AyarlarSayfasi() {
           </View>
         </View>
         <Text style={[s.sub, { fontSize: 11.5 }]}>Tema ve geçiş yalnız bu telefonda saklanır; masaüstüyle eşitlenmez.</Text>
+      </KartK>
+      <KartK ad="hareket" baslik="HAREKET DİLİ" ozet={HAREKET_OZET[hk.azalt] + ' · ' + (hk.hiz === 'normal' ? 'normal hız' : hk.hiz === 'yavas' ? 'yavaş' : 'hızlı')} kapali>
+        <HareketAyar />
       </KartK>
       <KartK ad="esit" baslik="EŞİTLEME VE GÜNCELLEMELER" ozet={senk.hata ? 'Bağlantı yok' : senk.son ? 'Eşitlendi' : o.ts ? 'Bağlı' : 'Giriş gerekli'}>
         <Esitleme />

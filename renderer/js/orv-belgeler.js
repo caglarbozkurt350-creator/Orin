@@ -10,25 +10,32 @@ function ja(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 BEL.yukle=function(sonra){var a=A();if(!a){BEL.ui.hata='Belgeler yalnız masaüstü uygulamasında çalışır.';BEL.ui.yuk=false;return Promise.resolve()}BEL.ui.yuk=true;
  return a.liste().then(function(r){BEL.ui.yuk=false;if(!r||!r.ok){BEL.ui.hata=(r&&r.err)||'Belgeler okunamadı';return}BEL.ui.hata='';BEL.ui.veri=r;if(sonra)sonra()}).catch(function(e){BEL.ui.yuk=false;BEL.ui.hata=e.message})};
 BEL.say=function(k){var v=BEL.ui.veri;var x=v&&v.klasorler.filter(function(y){return y.ad==k})[0];return x?x.say:0};
-function yenile(sonra){return BEL.yukle(function(){try{ORV.yenile()}catch(e){}if(sonra)sonra()})}
+function icYukle(){var a=A(),k=BEL.ui.sec;if(!a||!k||!a.icerik){BEL.ui.ic=null;return Promise.resolve()}return a.icerik({klasor:k}).then(function(r){BEL.ui.ic=r&&r.ok?r:null}).catch(function(){BEL.ui.ic=null})}
+function yenile(sonra){return BEL.yukle(function(){icYukle().then(function(){try{ORV.yenile()}catch(e){}if(sonra)sonra()})})}
 function kart(k){var on=BEL.ui.sec==k.ad;return '<div class="bl-k'+(on?' on':'')+(k.cop?' cop':'')+'" data-k="'+esc(k.ad)+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+esc(k.ad)+', '+k.say+' dosya" onclick="BEL.sec(\''+ja(k.ad)+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();BEL.sec(\''+ja(k.ad)+'\')}">'+
  '<span class="bl-kap" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>'+
  '<b>'+esc(k.ad)+'</b><span class="bl-s"><span class="bl-say">'+k.say+'</span> dosya</span></div>'}
 function sat(x,kl){return '<div class="bl-r" draggable="true" data-k="'+esc(x.klasor)+'" data-ad="'+esc(x.ad)+'"><button type="button" class="bl-ac" onclick="BEL.ac(\''+ja(x.klasor)+'\',\''+ja(x.ad)+'\')" title="Aç"><b>'+esc(x.ad)+'</b><span>'+esc(x.klasor)+' · '+boyut(x.boyut)+' · '+tarih(x.ts)+'</span></button>'+
  '<label class="bl-tn"><span class="gg-gz">Taşı</span><select aria-label="'+esc(x.ad)+' dosyasını taşı" onchange="if(this.value){BEL.tasi(\''+ja(x.klasor)+'\',\''+ja(x.ad)+'\',this.value)}"><option value="">Taşı…</option>'+kl.filter(function(k){return k.ad!=x.klasor}).map(function(k){return '<option value="'+esc(k.ad)+'">'+esc(k.ad)+'</option>'}).join('')+'</select></label>'+
  '<button type="button" class="bl-x" aria-label="'+esc(x.ad)+' dosyasını kaldır (Çöp Kutusu)" onclick="BEL.kaldir(\''+ja(x.klasor)+'\',\''+ja(x.ad)+'\')">Kaldır</button></div>'}
+// Klasör içeriği satırı: ad, tam yol, Aç / Klasörde göster / Yeniden adlandır / (Çöp: Geri yükle | diğer: Taşı + Kaldır)
+function satK(x,klasor,cop,kl){var K=ja(klasor),A_=ja(x.ad);return '<div class="bl-r bl-r2"'+(cop?'':' draggable="true" data-k="'+esc(klasor)+'" data-ad="'+esc(x.ad)+'"')+'><div class="bl-ac2"><b>'+esc(x.ad)+'</b><span>'+boyut(x.boyut)+' · '+tarih(x.ts)+(cop&&x.eski?' · eski klasör: '+esc(x.eski):'')+'</span><code class="bl-yol">'+esc(x.yol)+'</code></div>'+
+ '<button type="button" class="oa-btn ghost sm" onclick="BEL.ac(\''+K+'\',\''+A_+'\')">Aç</button><button type="button" class="oa-btn ghost sm" onclick="BEL.goster(\''+K+'\',\''+A_+'\')">Klasörde göster</button>'+
+ '<button type="button" class="oa-btn ghost sm" onclick="BEL.adAl(\''+K+'\',\''+A_+'\')">Yeniden adlandır</button>'+
+ (cop?'<button type="button" class="oa-btn sm" onclick="BEL.geriYukle(\''+A_+'\')">Geri yükle</button>':'<label class="bl-tn"><span class="gg-gz">Taşı</span><select aria-label="'+esc(x.ad)+' dosyasını taşı" onchange="if(this.value){BEL.tasi(\''+K+'\',\''+A_+'\',this.value)}"><option value="">Taşı…</option>'+kl.filter(function(k){return k.ad!=klasor}).map(function(k){return '<option value="'+esc(k.ad)+'">'+esc(k.ad)+'</option>'}).join('')+'</select></label><button type="button" class="bl-x" aria-label="'+esc(x.ad)+' dosyasını kaldır (Çöp Kutusu)" onclick="BEL.kaldir(\''+K+'\',\''+A_+'\')">Kaldır</button>')+'</div>'}
 BEL.ciz=function(){var u=BEL.ui;if(!ORV.yd()){return '<section class="bl"><h1>Belgeler</h1><p class="oa-sub">Belgeler yeni arayüz temasında (Gece) açılır: Ayarlar › Görünüm › Arayüz teması.</p></section>'}
  if(!u.veri&&!u.yuk&&!u.hata)BEL.yukle(function(){try{ORV.yenile()}catch(e){}});
- var h='<section class="bl" aria-label="Belgeler"><header class="bl-bas"><div><div class="gn-yol">Merkez › Belgeler</div><h1>Belgeler</h1><p class="oa-sub">Bu bilgisayarda tutulur · buluta, telefona ve eşe gitmez · eklenen dosya kopyalanır, özgün dosyaya dokunulmaz</p></div><div class="bl-ar"><button type="button" class="oa-btn sm" onclick="BEL.klasorEkle()">+ Klasör</button></div></header>';
+ var h='<section class="bl" aria-label="Belgeler"><header class="bl-bas"><div><div class="gn-yol">Merkez › Belgeler</div><h1>Belgeler</h1><p class="oa-sub">Bu bilgisayarda tutulur · buluta, telefona ve eşe gitmez · eklenen dosya kopyalanır, özgün dosyaya dokunulmaz</p>'+(u.veri&&u.veri.kok?'<p class="bl-kok">Belgeler klasörü: <code>'+esc(u.veri.kok)+'</code></p>':'')+'</div><div class="bl-ar"><button type="button" class="oa-btn sm" onclick="BEL.klasorEkle()">+ Klasör</button></div></header>';
  if(u.hata)return h+'<p class="oa-sub" role="alert">'+esc(u.hata)+'</p></section>';
  if(!u.veri)return h+'<p class="oa-sub">Yükleniyor…</p></section>';
  var kl=u.veri.klasorler,sec=u.sec&&kl.some(function(k){return k.ad==u.sec})?u.sec:null;
  h+='<div class="bl-izg">'+kl.map(kart).join('')+'</div>';
- if(sec){var c=sec==kl.filter(function(k){return k.cop})[0].ad;h+='<div class="bl-sb"><b>'+esc(sec)+'</b>'+(c?'':'<button type="button" class="oa-btn sm" onclick="BEL.ekle(\''+ja(sec)+'\')">Ekle</button><button type="button" class="oa-btn ghost sm" onclick="BEL.adDegis(\''+ja(sec)+'\')">Yeniden adlandır</button>')+'<button type="button" class="oa-btn ghost sm" onclick="BEL.sec(null)">Kapat</button></div>'}
+ if(sec){var c=sec==kl.filter(function(k){return k.cop})[0].ad;h+='<div class="bl-sb"><b>'+esc(sec)+'</b>'+(c?'':'<button type="button" class="oa-btn sm" onclick="BEL.ekle(\''+ja(sec)+'\')">Ekle</button><button type="button" class="oa-btn ghost sm" onclick="BEL.adDegis(\''+ja(sec)+'\')">Yeniden adlandır</button><button type="button" class="oa-btn ghost sm" onclick="BEL.notEkle(\''+ja(sec)+'\')">+ Yeni not (.txt)</button>')+'<button type="button" class="oa-btn ghost sm" onclick="BEL.sec(null)">Kapat</button></div>'}
+ if(sec){var ic=u.ic&&u.ic.klasor==sec?u.ic:null;h+='<h2 class="bl-h">'+esc(sec)+(c?' · Çöp Kutusu':'')+'</h2>'+(ic?'<p class="oa-sub">Klasör yolu: <code>'+esc(ic.yol)+'</code>'+(c?' · Kalıcı silme yok: dosyayı "Geri yükle" ile eski klasörüne götürürsün.':'')+'</p>'+(ic.dosyalar.length?'<div class="bl-l">'+ic.dosyalar.map(function(x){return satK(x,sec,c,kl)}).join('')+'</div>':'<p class="oa-sub">Bu klasörde dosya yok.</p>'):'<p class="oa-sub">Yükleniyor…</p>')}
  var L=u.veri.son;h+='<h2 class="bl-h">Son yüklenenler</h2><p class="oa-sub">Taşımak için dosyayı bir klasöre sürükle; ya da "Taşı…" listesini kullan. Dışarıdan dosyayı klasöre bırakırsan kopyalanır.</p>'+
   (L.length?'<div class="bl-l">'+L.map(function(x){return sat(x,kl)}).join('')+'</div>':'<p class="oa-sub">Henüz belge yok. Bir klasör seçip "Ekle"ye bas ya da dosyayı klasöre bırak.</p>');
  return h+'</section>'};
-BEL.sec=function(k){BEL.ui.sec=BEL.ui.sec==k?null:k;ORV.yenile()};
+BEL.sec=function(k){BEL.ui.sec=BEL.ui.sec==k?null:k;BEL.ui.ic=null;icYukle().then(function(){ORV.yenile()})};
 function onc(k){return BEL.say(k)}
 // Geri al: dosyayı eski klasöre ve eski adına döndürür (silme yok)
 function hapla(r,nereye,say0,metin){var a=A();
@@ -46,6 +53,15 @@ BEL.ekle=function(klasor){var a=A();if(!a)return;var s0=onc(klasor);return a.ekl
 BEL.klasorEkle=function(){var a=A();if(!a)return;var ad=window.prompt('Yeni klasör adı');if(ad==null)return;a.klasorEkle({ad:ad}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Eklenemedi');return}toast(r.ad+' klasörü eklendi');yenile()})};
 BEL.adDegis=function(k){var a=A();if(!a)return;var y=window.prompt('Klasörün yeni adı',k);if(y==null||y==k)return;a.klasorAd({eski:k,yeni:y}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Değişmedi');return}BEL.ui.sec=r.ad;toast('Klasör yeniden adlandırıldı · içindeki dosyalar aynen duruyor');yenile()})};
 BEL.ac=function(k,ad){var a=A();if(a)a.ac({klasor:k,ad:ad})};
+BEL.goster=function(k,ad){var a=A();if(a&&a.goster)a.goster({klasor:k,ad:ad})};
+// Yeniden adlandır: uzantı korunur, çakışmada (2); Geri al eski ada döner
+BEL.adAl=function(k,ad){var a=A();if(!a)return;var i=ad.lastIndexOf('.'),taban=i>0?ad.slice(0,i):ad,y=window.prompt('Yeni ad (uzantı korunur)',taban);if(y==null||!y.trim()||y.trim()==taban)return;
+ a.adDegis({klasor:k,ad:ad,yeniAd:y.trim()}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Adı değişmedi');return}if(r.ayni)return;yenile(function(){if(ORV.hap)ORV.hap('Yeniden adlandırıldı: '+r.ad,function(){a.adDegis({klasor:k,ad:r.ad,yeniAd:r.eski}).then(function(){yenile()})})})})};
+// Yeni not (.txt): boş dosya; Geri al = Çöp Kutusu'na taşı (silme yok)
+BEL.notEkle=function(k){var a=A();if(!a)return;var y=window.prompt('Yeni not dosyasının adı (.txt)','Yeni not');if(y==null)return;
+ a.notEkle({klasor:k,ad:y}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Eklenemedi');return}yenile(function(){if(ORV.hap)ORV.hap(r.ad+' oluşturuldu',function(){a.kaldir({klasor:r.klasor,ad:r.ad}).then(function(){yenile()})})})})};
+// Çöp Kutusu'ndan eski klasörüne geri yükle; Geri al = tekrar Çöp Kutusu'na
+BEL.geriYukle=function(ad){var a=A();if(!a)return;a.geriYukle({ad:ad}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Geri yüklenemedi');return}yenile(function(){if(ORV.hap)ORV.hap(r.ad+' → '+r.eskiKlasor+' klasörüne geri yüklendi',function(){a.kaldir({klasor:r.eskiKlasor,ad:r.ad}).then(function(){yenile()})})})})};
 // ---- Sürükle-bırak
 var tut=null;
 function kartOf(e){return e.target.closest&&e.target.closest('.bl-k')}

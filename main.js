@@ -149,6 +149,33 @@ function belgeTests() {
     const e = ipcHandlers['belge:klasorEkle'], ra = ipcHandlers['belge:klasorAd'];
     t('IPC kanalları kayıtlı', ['belge:liste', 'belge:kopyala', 'belge:tasi', 'belge:kaldir', 'belge:klasorEkle', 'belge:klasorAd', 'belge:ac', 'belge:ekle'].every(x => typeof ipcHandlers[x] === 'function'));
     t('Klasör ekle ve yeniden adlandır', e(null, { ad: 'Tapu' }).ok && ra(null, { eski: 'Tapu', yeni: 'Tapular' }).ok && fs.existsSync(path.join(BEL_KOK(), 'Tapular')) && !ra(null, { eski: BEL_COP, yeni: 'Baska' }).ok && !e(null, { ad: BEL_COP }).ok);
+    // 0.9.78: yeniden adlandırma, yeni not, Çöp meta ve geri yükleme, yol kaçırma
+    const k2 = path.join(kay, 'b.pdf'); fs.writeFileSync(k2, 'x'); belKopyala('Fatura', [k2]); belKopyala('Fatura', [k2]);
+    const a1 = belAdDegis({ klasor: 'Fatura', ad: 'b.pdf', yeniAd: 'yeni' });
+    t('Yeniden adlandır: uzantı korunur', a1.ok && a1.ad === 'yeni.pdf' && fs.existsSync(path.join(BEL_KOK(), 'Fatura', 'yeni.pdf')) && !fs.existsSync(path.join(BEL_KOK(), 'Fatura', 'b.pdf')), JSON.stringify(a1));
+    const a2 = belAdDegis({ klasor: 'Fatura', ad: 'b (2).pdf', yeniAd: 'yeni.pdf' });
+    t('Yeniden adlandır: çakışmada (2), üstüne yazılmaz', a2.ad === 'yeni (2).pdf' && fs.existsSync(path.join(BEL_KOK(), 'Fatura', 'yeni.pdf')) && fs.readFileSync(path.join(BEL_KOK(), 'Fatura', 'yeni.pdf'), 'utf8') === 'x', JSON.stringify(a2));
+    const a3 = belAdDegis({ klasor: 'Fatura', ad: a1.ad, yeniAd: a1.eski });
+    t('Yeniden adlandır: Geri al eski ada döner', a3.ad === 'b.pdf' && fs.existsSync(path.join(BEL_KOK(), 'Fatura', 'b.pdf')), JSON.stringify(a3));
+    let h2 = 0; [['../x', 'b.pdf'], ['b.pdf', '../x'], ['b.pdf', 'a/b'], ['..', 'x'], ['b.pdf', 'a\\b'], ['b.pdf', 'x:y']].forEach(([ad, y]) => { try { belAdDegis({ klasor: 'Fatura', ad, yeniAd: y }); } catch (x) { h2++; } });
+    t('Yeniden adlandırma: yol kaçırma ve geçersiz ad reddedilir', h2 === 6, h2);
+    const n1 = belNotEkle({ klasor: 'Fatura', ad: 'Not' }), n2 = belNotEkle({ klasor: 'Fatura', ad: 'Not.txt' });
+    t('Yeni not: .txt, boş dosya, çakışmada (2)', n1.ad === 'Not.txt' && n2.ad === 'Not (2).txt' && fs.readFileSync(path.join(BEL_KOK(), 'Fatura', 'Not.txt'), 'utf8') === '');
+    let h3 = 0; ['../x', 'a/b'].forEach(ad => { try { belNotEkle({ klasor: 'Fatura', ad }); } catch (x) { h3++; } }); try { belNotEkle({ klasor: BEL_COP, ad: 'x' }); } catch (x) { h3++; } try { belNotEkle({ klasor: '..', ad: 'x' }); } catch (x) { h3++; }
+    t('Yeni not: yol kaçırma ve Çöp\'e ekleme reddedilir', h3 === 4, h3);
+    const kc = belSar(o => belTasi({ kaynak: o.klasor, hedef: BEL_COP, ad: o.ad }))(null, { klasor: 'Fatura', ad: 'Not.txt' });
+    const ic = belIcerik({ klasor: BEL_COP });
+    t('Çöp: dosya listelenir, eski klasör meta ile bilinir, meta dosyası listede yok', ic.dosyalar.some(x => x.ad === kc.ad && x.eski === 'Fatura') && !ic.dosyalar.some(x => x.ad === BEL_META) && belListe().klasorler.filter(x => x.cop)[0].say === ic.dosyalar.length, JSON.stringify(ic.dosyalar.map(x => [x.ad, x.eski])));
+    const gy = belGeriYukle({ ad: kc.ad });
+    t('Geri yükle: eski klasöre ve özgün ada döner, çöpte kalmaz, meta temizlenir', gy.ok && gy.eskiKlasor === 'Fatura' && fs.existsSync(path.join(BEL_KOK(), 'Fatura', 'Not.txt')) && !fs.existsSync(path.join(BEL_KOK(), BEL_COP, kc.ad)) && !belMetaOku(path.join(BEL_KOK(), BEL_COP))[kc.ad], JSON.stringify(gy));
+    belTasi({ kaynak: 'Fatura', hedef: 'Garanti', ad: 'Not (2).txt' }); fs.rmSync(path.join(BEL_KOK(), 'Fatura'), { recursive: true, force: true });
+    const kc2 = belTasi({ kaynak: 'Garanti', hedef: BEL_COP, ad: 'Not (2).txt' }); fs.rmSync(path.join(BEL_KOK(), 'Garanti'), { recursive: true, force: true });
+    const gy2 = belGeriYukle({ ad: kc2.ad });
+    t('Geri yükle: eski klasör silinmişse yeniden oluşturulur', gy2.ok && gy2.eskiKlasor === 'Garanti' && fs.existsSync(path.join(BEL_KOK(), 'Garanti', 'Not (2).txt')), JSON.stringify(gy2));
+    let h4 = 0; ['../x', 'a/b', '..', ''].forEach(ad => { try { belGeriYukle({ ad }); } catch (x) { h4++; } });
+    t('Geri yükleme: yol kaçırma reddedilir', h4 === 4, h4);
+    t('Kalıcı silme kanalı yok; yeni kanallar kayıtlı', ['belge:adDegis', 'belge:notEkle', 'belge:geriYukle', 'belge:icerik', 'belge:goster'].every(x => typeof ipcHandlers[x] === 'function') && !ipcHandlers['belge:sil'] && !ipcHandlers['belge:kalici']);
+    t('İçerik: tam yol kök içinde', belIcerik({ klasor: 'Garanti' }).dosyalar.every(x => x.yol.indexOf(BEL_KOK()) === 0));
   } catch (x) { t('çöktü', false, x.message); }
   try { fs.rmSync(kay, { recursive: true, force: true }); fs.rmSync(BEL_KOK(), { recursive: true, force: true }); } catch (x) {}
   return R;
@@ -443,6 +470,7 @@ ipcMain.handle('foto:oku', (e, ad) => { try { ad = String(ad || ''); if (!FOTO_A
 ipcMain.handle('foto:sil', (e, ad) => { try { ad = String(ad || ''); if (!FOTO_AD.test(ad)) return false; const d = FOTO_DIR(); const f = d && path.join(d, ad); if (f && fs.existsSync(f)) fs.unlinkSync(f); return true; } catch (x) { return false; } });
 // 0.9.70 · Belgeler: Veriler\Belgeler\<klasör>\<dosya>. Asıl kaynak klasörün kendisidir; durum.json'a yazılmaz. Buluta, telefona ve eşe gitmez.
 // Ekleme İÇERİ KOPYALAR (özgün dosyaya dokunulmaz). Taşıma yalnız bu ağaçta (aynı birimde rename, çakışmada yeniden adlandırma). Hiçbir dosya silinmez: "Kaldır" Çöp Kutusu klasörüne taşır.
+const BEL_META = '.orvane-cop-meta.json'; // Çöp Kutusu içinde: dosya adı → {klasor: eski klasör, ad: özgün ad, ts}. Listelenmez, dosya sayılmaz.
 const BEL_COP = 'Çöp Kutusu', BEL_ILK = ['Sağlık', 'Fatura', 'Garanti', 'Kimlik', 'Diğer'];
 const BEL_KOK = () => { const d = SMOKE ? DATA() : dataDir(); return d ? path.join(d, 'Belgeler') : null; }; // smoke: konum testleri dataDir()'i bozabilir, geçici DATA() kullanılır
 const belKlasorAd = s => { s = String(s == null ? '' : s).trim().replace(/[\x00-\x1f]/g, ''); return (!s || s.length > 60 || /[<>:"/\\|?*]/.test(s) || /^\.+$/.test(s) || /[. ]$/.test(s)) ? null : s; };
@@ -458,13 +486,13 @@ function belKlasor(k, ad) { const a = belKlasorAd(ad); if (!a) throw new Error('
 function belListe() {
   const k = belKok(), klasorler = [], son = [];
   fs.readdirSync(k, { withFileTypes: true }).filter(x => x.isDirectory()).forEach(x => {
-    const dosyalar = fs.readdirSync(path.join(k, x.name), { withFileTypes: true }).filter(f => f.isFile());
+    const dosyalar = fs.readdirSync(path.join(k, x.name), { withFileTypes: true }).filter(f => f.isFile() && f.name !== BEL_META);
     klasorler.push({ ad: x.name, say: dosyalar.length, cop: x.name === BEL_COP });
     if (x.name !== BEL_COP) dosyalar.forEach(f => { const st = fs.statSync(path.join(k, x.name, f.name)); son.push({ klasor: x.name, ad: f.name, boyut: st.size, ts: Math.round(st.mtimeMs) }); });
   });
   klasorler.sort((a, b) => (a.cop - b.cop) || (BEL_ILK.indexOf(a.ad) < 0 ? 99 : BEL_ILK.indexOf(a.ad)) - (BEL_ILK.indexOf(b.ad) < 0 ? 99 : BEL_ILK.indexOf(b.ad)) || a.ad.localeCompare(b.ad, 'tr'));
   son.sort((a, b) => b.ts - a.ts);
-  return { ok: true, klasorler, son: son.slice(0, 20) };
+  return { ok: true, kok: k, klasorler, son: son.slice(0, 20) };
 }
 function belKopyala(klasor, yollar) {
   const k = belKok(), h = belKlasor(k, klasor), eklenen = []; let atlanan = 0;
@@ -480,7 +508,43 @@ function belTasi(o) {
   if (a.ad === b.ad) return { ok: true, ad, kaynak: a.ad, hedef: b.ad, ayni: true };
   const yeni = belBenzersiz(b.yol, belDosyaAd(o.yeniAd) || ad);
   fs.renameSync(path.join(a.yol, ad), path.join(b.yol, yeni));
+  if (b.ad === BEL_COP) belMetaYaz(b.yol, yeni, { klasor: a.ad, ad, ts: Date.now() }); else if (a.ad === BEL_COP) belMetaYaz(a.yol, ad, null);
   return { ok: true, ad: yeni, eski: ad, kaynak: a.ad, hedef: b.ad };
+}
+function belMetaOku(copYol) { try { const j = JSON.parse(fs.readFileSync(path.join(copYol, BEL_META), 'utf8')); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } }
+function belMetaYaz(copYol, ad, v) { const j = belMetaOku(copYol); if (v) j[ad] = v; else delete j[ad]; fs.writeFileSync(path.join(copYol, BEL_META), JSON.stringify(j)); }
+// Uzantıyı korur: yeni ad eski uzantıyla bitmiyorsa eklenir. Çakışmada "(2)". Dosya silinmez, yalnız adı değişir.
+function belAdDegis(o) {
+  const k = belKok(), a = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad), ham = belDosyaAd(String(o.yeniAd == null ? '' : o.yeniAd).trim());
+  if (!ad || !ham || !fs.existsSync(path.join(a.yol, ad)) || !fs.statSync(path.join(a.yol, ad)).isFile()) throw new Error('Dosya bulunamadı');
+  if (ad === BEL_META || ham === BEL_META) throw new Error('Geçersiz dosya adı');
+  const e = path.extname(ad); let yeni = (e && !ham.toLowerCase().endsWith(e.toLowerCase())) ? ham + e : ham;
+  if (belDosyaAd(yeni) === null || /[<>:"|?*]/.test(yeni) || /[. ]$/.test(yeni)) throw new Error('Geçersiz dosya adı');
+  if (yeni === ad) return { ok: true, ad, eski: ad, ayni: true };
+  if (yeni.toLowerCase() !== ad.toLowerCase()) yeni = belBenzersiz(a.yol, yeni);
+  fs.renameSync(path.join(a.yol, ad), path.join(a.yol, yeni));
+  if (a.ad === BEL_COP) { const m = belMetaOku(a.yol)[ad]; if (m) { belMetaYaz(a.yol, ad, null); belMetaYaz(a.yol, yeni, m); } }
+  return { ok: true, ad: yeni, eski: ad, klasor: a.ad };
+}
+function belNotEkle(o) {
+  const k = belKok(), a = belKlasor(k, o.klasor); if (a.ad === BEL_COP) throw new Error('Çöp Kutusu\'na dosya eklenmez');
+  const ham = String(o.ad == null ? '' : o.ad).trim(); let ad = ham ? belDosyaAd(ham) : 'Yeni not'; if (!ad) throw new Error('Geçersiz dosya adı'); if (ad === BEL_META) throw new Error('Geçersiz dosya adı'); if (/[<>:"|?*]/.test(ad) || /[. ]$/.test(ad)) throw new Error('Geçersiz dosya adı');
+  if (!/\.txt$/i.test(ad)) ad += '.txt'; ad = belBenzersiz(a.yol, ad);
+  fs.writeFileSync(path.join(a.yol, ad), '', { flag: 'wx' }); return { ok: true, klasor: a.ad, ad };
+}
+// Çöp'ten geri yükleme: eski klasörüne, özgün adına (çakışırsa "(2)"). Eski klasör yoksa yeniden oluşturulur; meta yoksa "Diğer".
+function belGeriYukle(o) {
+  const k = belKok(), c = belKlasor(k, BEL_COP), ad = belDosyaAd(o.ad); if (!ad || ad === BEL_META) throw new Error('Dosya bulunamadı');
+  const m = belMetaOku(c.yol)[ad] || {}, hk = belKlasorAd(m.klasor) && belKlasorAd(m.klasor).toLocaleLowerCase('tr') !== BEL_COP.toLocaleLowerCase('tr') ? belKlasorAd(m.klasor) : 'Diğer';
+  fs.mkdirSync(path.join(k, hk), { recursive: true });
+  const r = belTasi({ kaynak: BEL_COP, hedef: hk, ad, yeniAd: belDosyaAd(m.ad) || ad });
+  return Object.assign({ eskiKlasor: hk }, r);
+}
+function belIcerik(o) {
+  const k = belKok(), a = belKlasor(k, o.klasor), meta = a.ad === BEL_COP ? belMetaOku(a.yol) : {};
+  const dosyalar = fs.readdirSync(a.yol, { withFileTypes: true }).filter(f => f.isFile() && f.name !== BEL_META).map(f => { const yol = path.join(a.yol, f.name), st = fs.statSync(yol); return { ad: f.name, yol, boyut: st.size, ts: Math.round(st.mtimeMs), eski: meta[f.name] ? meta[f.name].klasor : undefined }; });
+  dosyalar.sort((x, y) => y.ts - x.ts);
+  return { ok: true, klasor: a.ad, yol: a.yol, kok: k, dosyalar };
 }
 const belSar = fn => (e, o) => { try { return fn(o || {}, e); } catch (x) { return { ok: false, err: x.message }; } };
 ipcMain.handle('belge:liste', belSar(() => belListe()));
@@ -490,6 +554,11 @@ ipcMain.handle('belge:tasi', belSar(o => belTasi(o)));
 ipcMain.handle('belge:kaldir', belSar(o => belTasi({ kaynak: o.klasor, hedef: BEL_COP, ad: o.ad })));
 ipcMain.handle('belge:klasorEkle', belSar(o => { const k = belKok(), a = belKlasorAd(o.ad); if (!a) return { ok: false, err: 'Geçersiz klasör adı' }; const p = path.join(k, a); if (fs.existsSync(p) || a.toLocaleLowerCase('tr') === BEL_COP.toLocaleLowerCase('tr')) return { ok: false, err: 'Bu adda klasör var' }; fs.mkdirSync(p); return { ok: true, ad: a }; }));
 ipcMain.handle('belge:klasorAd', belSar(o => { const k = belKok(), e1 = belKlasor(k, o.eski), a = belKlasorAd(o.yeni); if (e1.ad === BEL_COP) return { ok: false, err: 'Çöp Kutusu yeniden adlandırılamaz' }; if (!a || a.toLocaleLowerCase('tr') === BEL_COP.toLocaleLowerCase('tr')) return { ok: false, err: 'Geçersiz klasör adı' }; const p = path.join(k, a); if (a !== e1.ad && fs.existsSync(p) && a.toLocaleLowerCase('tr') !== e1.ad.toLocaleLowerCase('tr')) return { ok: false, err: 'Bu adda klasör var' }; fs.renameSync(e1.yol, p); return { ok: true, ad: a }; }));
+ipcMain.handle('belge:adDegis', belSar(o => belAdDegis(o)));
+ipcMain.handle('belge:notEkle', belSar(o => belNotEkle(o)));
+ipcMain.handle('belge:geriYukle', belSar(o => belGeriYukle(o)));
+ipcMain.handle('belge:icerik', belSar(o => belIcerik(o)));
+ipcMain.handle('belge:goster', belSar(o => { const k = belKok(), h = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad); if (!ad || !fs.existsSync(path.join(h.yol, ad))) return { ok: false, err: 'Dosya bulunamadı' }; if (!SMOKE) shell.showItemInFolder(path.join(h.yol, ad)); return { ok: true }; }));
 ipcMain.handle('belge:ac', belSar(o => { const k = belKok(), h = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad); if (!ad || !fs.existsSync(path.join(h.yol, ad))) return { ok: false, err: 'Dosya bulunamadı' }; if (!SMOKE) shell.openPath(path.join(h.yol, ad)); return { ok: true }; }));
 // Kayıtlar yazılmadan önce Veriler\Yedekler'e yedek (durum-dokum-oncesi-<zaman>.json; silinmez)
 ipcMain.handle('dokum:yedek', () => yedekAl('dokum-oncesi'));

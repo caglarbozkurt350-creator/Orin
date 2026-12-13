@@ -32,13 +32,17 @@ EMK.hesap=function(v,bugun,dep){v=v||{};dep=dep||{};var dg=EMK.tar(v.dogum),bi=E
  return r};
 // ---- sayfa
 function ja(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
-function alan(et,id,tip,deger,ek){return '<label class="em-a">'+et+'<input id="'+id+'" type="'+tip+'" value="'+ja(deger)+'" '+(ek||'')+' onchange="EMK.kaydet()"></label>'}
+// 0.9.77: tarih kutusu yazarken (yılın ilk rakamında) change tetikler; kaydet sayfayı yeniden çizip odağı alır ve 0002 gibi yarım yıl kaydolurdu. Tarih: odaktan çıkınca/Enter ile kaydet.
+EMK.uyari='';
+EMK.tarihGecerli=function(v){if(v==null||v==='')return true;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));if(!m)return false;var y=+m[1];return y>=1900&&y<=new Date().getFullYear()};
+function alan(et,id,tip,deger,ek){var olay=tip=='date'?'onblur="EMK.kaydet()" onkeydown="if(event.key==\'Enter\')this.blur()"':'onchange="EMK.kaydet()"';return '<label class="em-a">'+et+'<input id="'+id+'" type="'+tip+'" value="'+ja(deger)+'" '+(ek||'')+' '+olay+'></label>'}
 function yuz(n,etiket,deger){return '<div class="em-y"><div class="em-yu"><span>'+etiket+'</span><span>'+deger+' · %'+n+'</span></div><div class="em-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'" aria-label="'+etiket+'"><i style="width:'+n+'%"></i></div></div>'}
 EMK.ciz=function(){var v=EMK.veri(),bugun=d0(new Date()),h=EMK.hesap(v,bugun),ks=v.kos||[],i;
  var tabs=window.OA&&OA.sekmeler?OA.sekmeler([['gunluk','Günlük'],['ozet','Özet'],['projeler','Projeler'],['gorseller','Görseller'],['izinler','İzinler'],['emeklilik','Emeklilik']],'emeklilik','OB.isGit'):'';
  var s='<section class="em" aria-label="Emeklilik"><header class="em-bas"><div><div class="gn-yol">İş Günleri › Emeklilik</div><h1>Emeklilik</h1></div>'+tabs+'<span class="em-yerel">Yalnız bu bilgisayarda · buluta, telefona, eşe gitmez</span></header>';
  s+='<p class="em-not"><b>e-Devlet\'ten gir.</b> Çalışma Hayatım › 4A Emeklilik Bilgileri\'nde gördüğün değerleri yaz; kanun burada hesaplanmaz. Resmî değer her zaman e-Devlet\'tir.</p>';
  s+='<div class="em-g">'+alan('Tescil / hizmet başlangıç','emBasl','date',v.basl||'')+alan('Doğum tarihi','emDogum','date',v.dogum||'')+alan('Prim gün sayısı','emPrim','number',v.prim==null?'':v.prim,'min="0" step="1" placeholder="gün"')+alan('e-Devlet bilgi tarihi','emBilgi','date',v.bilgi||'')+'</div>';
+ if(EMK.uyari){s+='<p class="em-uyari" role="alert">'+ja(EMK.uyari)+'</p>';EMK.uyari=''}
  s+='<div class="em-kh">Emeklilik koşulları <small>e-Devlet\'in gösterdiği; her biri yaş ve prim günü</small></div>';
  for(i=0;i<ks.length;i++)s+='<div class="em-k"><label class="em-a em-ky">Yaş<input id="emYas'+i+'" type="number" min="0" step="1" value="'+ja(ks[i].yas)+'" placeholder="yaş" onchange="EMK.kaydet()"></label><label class="em-a em-kg">Prim günü<input id="emGun'+i+'" type="number" min="0" step="1" value="'+ja(ks[i].gun)+'" placeholder="gün" onchange="EMK.kaydet()"></label><button type="button" class="em-sil" onclick="EMK.sil('+i+')">Sil</button></div>';
  s+='<button type="button" class="em-ekle" onclick="EMK.ekle()">+ Koşul ekle</button>';
@@ -47,7 +51,9 @@ EMK.ciz=function(){var v=EMK.veri(),bugun=d0(new Date()),h=EMK.hesap(v,bugun),ks
   h.kos.forEach(function(o,n){s+='<div class="em-c"><div class="em-ch"><b>Koşul '+(n+1)+' · '+(o.yas||'—')+' yaş ve '+(o.gun||'—')+' gün</b><span>'+(o.tamam?'Koşul doldu (tahmini)':'Tahmini hak kazanma: <b>'+EMK.gos(o.hak)+'</b>')+'</span></div><div class="em-cg">'+(o.kalanYas?yuz(o.yasYuz,'Kalan yaş',o.yasT<=bugun?'doldu':EMK.ymdYaz(o.kalanYas)):'<div class="em-y em-yb">Kalan yaş için doğum tarihi ve yaş gir</div>')+(o.kalanGun!=null?yuz(o.gunYuz,'Kalan prim günü',o.kalanGun+' gün'):'<div class="em-y em-yb">Kalan prim için gün ve bilgi tarihi gir</div>')+'</div></div>'})}
  return s+'</section>'};
 function oku(){var kos=[],i,el;for(i=0;;i++){var y=document.getElementById('emYas'+i),g=document.getElementById('emGun'+i);if(!y&&!g)break;kos.push({yas:y&&y.value!==''?+y.value:'',gun:g&&g.value!==''?+g.value:''})}
- var g=function(id){var e=document.getElementById(id);return e?e.value:''},p=g('emPrim');return {dogum:g('emDogum'),basl:g('emBasl'),prim:p===''?'':+p,bilgi:g('emBilgi'),kos:kos}}
+ var g=function(id){var e=document.getElementById(id);return e?e.value:''},p=g('emPrim'),es=EMK.veri()||{};
+ var tr=function(id,ad){var x=g(id);if(EMK.tarihGecerli(x))return x;EMK.uyari='Tarihi gg.aa.yyyy olarak tamamla (yıl 1900 ile bugün arası); yarım tarih kaydedilmedi.';return es[ad]||''};
+ return {dogum:tr('emDogum','dogum'),basl:tr('emBasl','basl'),prim:p===''?'':+p,bilgi:tr('emBilgi','bilgi'),kos:kos}}
 EMK.kaydet=function(){var o=oku();if(window.ORV&&ORV.ayar)ORV.ayar('emeklilik',o);else S.emeklilik=o;try{ORV.yenile()}catch(e){}};
 EMK.ekle=function(){var o=EMK.veri(),v={dogum:o.dogum||'',basl:o.basl||'',prim:o.prim==null?'':o.prim,bilgi:o.bilgi||'',kos:(o.kos||[]).concat([{yas:'',gun:''}])};ORV.ayar('emeklilik',v);try{ORV.yenile()}catch(e){}};
 EMK.sil=function(n){var o=EMK.veri(),eski=JSON.parse(JSON.stringify(o)),v=JSON.parse(JSON.stringify(o));v.kos=(v.kos||[]).filter(function(_,i){return i!=n});ORV.ayar('emeklilik',v);try{ORV.yenile()}catch(e){}

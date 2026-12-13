@@ -1,2 +1,2 @@
 // Otomatik üretilir (npm run paylas): masaüstüyle aynı sürüm
-export const SURUM = '0.9.76';
+export const SURUM = '0.9.77';

@@ -40,9 +40,19 @@ OB.bildirimler=function(){var t=tabSec(arg,BT),b=OB.st(),L=OB.bilListe(),okn=L.f
  h='<div class="ob-pg" id="obBil">'+ust('Bildirimler',t=='bil'?(okn?okn+' okunmamış bildirim':'Hepsi okundu'):t=='sir'?'Şirket haberleri':'Uygulama geliştirme önerileri',sag);
  if(t=='bil'){h+=OA.kart('',L.length?'<div class="ob-liste" id="obBilL">'+L.map(function(x,i){var oku=!!b.ok[x.id];return '<div class="ob-bn '+(oku?'oku':'yeni')+'" role="button" tabindex="0" data-b="'+esc(x.id)+'" style="animation-delay:'+Math.min(i,10)*.03+'s" onclick="OB.bilOku(\''+jq(x.id)+'\',\''+jq(x.git||'')+'\')"><span class="nk" aria-hidden="true"></span><span class="tx"><b>'+esc(x.baslik)+'</b><span class="oa-sub">'+esc(x.alt||'')+(x.ts?' · '+esc(OA.tarihSaat(x.ts)):'')+'</span></span><span class="oa-kp '+(KR[x.kanal]||'n')+'" style="'+(x.kanal=='Görev'?'background:rgba(62,207,90,.18);color:#6be585':'')+'">'+esc(x.kanal)+'</span></div>'}).join('')+'</div>':OA.bos('zil','Bildirim yok','Görev, onay ve sistem bildirimleri burada görünür',160),0)}
  else{if(t=='sir'||t=='gel'){setTimeout(function(){if(typeof loadNews=='function'&&t=='sir'&&!INFO.smoke)loadNews()},0)}
+  if(t=='gel')h+=OB.gelKartlar();
   h+=OA.kart('',(t=='sir'?'<div class="ob-satir"><button type="button" class="oa-btn ghost sm" onclick="if(typeof loadNews==\'function\'){loadNews(true)}setTimeout(ORV.yenile,1500)">Haberleri yenile</button></div>':'')+OB.kutu(OB.eski(P.haber,t)),0)}
  return h+'</div>'};
 OB.bilTab=function(t){OB.tabGit('bildirimler',t)};
+// 0.9.79 Geliştirme sekmesi: (1) son 10 sürüm notu (2) Geliştirme fikri iste (3) telefondan gelen istekler. Haber akışı varsa altta kalır.
+OB.sn={v:null,y:0};
+OB.snYukle=function(){if(OB.sn.y||OB.sn.v)return;OB.sn.y=1;var a=window.API;if(!a||!a.surumNotlar){OB.sn.v=[];return}a.surumNotlar().then(function(r){OB.sn.v=r&&r.ok?r.notlar:[];try{if(area=='orv'&&pg=='bildirimler')ORV.yenile()}catch(e){}},function(){OB.sn.v=[]})};
+OB.gelKartlar=function(){OB.snYukle();var N=OB.sn.v,h='';
+ h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#c4b0ff,#7c3aed)','gecmis'),'Son sürümler',OA.kp(N?N.length+' sürüm':'yükleniyor','n')),N?(N.length?N.map(function(x,i){return '<details class="gl-sn"'+(i==0?' open':'')+'><summary><b>'+esc(x.v)+'</b> · '+esc(x.baslik.replace(/^\d+\.\d+\.\d+\s*·\s*/,''))+'</summary><pre class="gl-not">'+esc(x.metin.replace(/^#.*\r?\n/,'').trim())+'</pre></details>'}).join(''):'<p class="oa-sub">Sürüm notu bulunamadı.</p>'):'<p class="oa-sub">Yükleniyor…</p>',0);
+ h+=(typeof FT!='undefined'?FT.serit():'');
+ var s=typeof FT!='undefined'?FT.st():{olay:[]},son=s.son,tel=son&&son.kaynak=='telefon',n=(s.olay||[]).length;
+ h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#9fdcff,#6366f1)','nabiz'),'Telefondan gelen istekler',OA.kp(n+' istek','n')),(tel?'<div class="gl-ist"><span>Son istek · '+esc(son.ts?OA.tarihSaat(son.ts):'')+'</span><b>'+esc((FT.DUR[son.durum]||son.durum||'').split(' · ')[0])+'</b></div>'+(son.hata&&son.durum!='calisiyor'?'<p class="oa-sub">'+esc(String(son.hata).slice(0,200))+'</p>':''):'<p class="oa-sub">Telefondan gelen istek yok. Telefonda Anasayfa › Geliştirme fikri iste ile gönderilir.</p>')+(n&&!tel?'<p class="oa-sub">'+n+' istek alındı; son durum yukarıdaki kartta.</p>':''),0);
+ return h};
 ORV.sayfa('bildirimler',{ciz:OB.bildirimler,baslik:'Merkez › Bildirimler'});
 
 // ========================================================================

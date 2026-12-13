@@ -283,3 +283,9 @@ html.yd .bl code,html.yd .bl-yol{font:11px/1.4 ui-monospace,Consolas,monospace;o
 html.yd .bl-r2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html.yd .bl-ac2{flex:1 1 280px;display:flex;flex-direction:column;gap:2px;min-width:0}
 html.yd .bl-ac2 span{font-size:11.5px;opacity:.7}
+
+/* ===== 0.9.79 · Bildirimler › Geliştirme kartları ===== */
+.gl-sn{border:1px solid var(--cam-kenar,rgba(255,255,255,.09));border-radius:12px;margin:0 0 6px;padding:8px 12px}
+.gl-sn summary{cursor:pointer;font-size:13px}
+.gl-not{white-space:pre-wrap;font:12.5px/1.55 inherit;margin:8px 0 2px;opacity:.85}
+.gl-ist{display:flex;justify-content:space-between;gap:12px;font-size:13px;border:1px solid var(--cam-kenar,rgba(255,255,255,.09));border-radius:12px;padding:9px 12px}

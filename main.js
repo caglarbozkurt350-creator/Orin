@@ -174,6 +174,7 @@ function belgeTests() {
     t('Geri yükle: eski klasör silinmişse yeniden oluşturulur', gy2.ok && gy2.eskiKlasor === 'Garanti' && fs.existsSync(path.join(BEL_KOK(), 'Garanti', 'Not (2).txt')), JSON.stringify(gy2));
     let h4 = 0; ['../x', 'a/b', '..', ''].forEach(ad => { try { belGeriYukle({ ad }); } catch (x) { h4++; } });
     t('Geri yükleme: yol kaçırma reddedilir', h4 === 4, h4);
+    const sn = surumNotlari(10); t('Sürüm notları: en çok 10, yeni üstte, ilk satır başlık', sn.ok && sn.notlar.length > 0 && sn.notlar.length <= 10 && sn.notlar.every(x => /^\d+\.\d+\.\d+$/.test(x.v) && x.metin.length) && sn.notlar.every((x, i) => i === 0 || x.v !== sn.notlar[i - 1].v) && typeof ipcHandlers['surum:notlar'] === 'function', JSON.stringify(sn.notlar && sn.notlar.map(x => x.v)));
     t('Kalıcı silme kanalı yok; yeni kanallar kayıtlı', ['belge:adDegis', 'belge:notEkle', 'belge:geriYukle', 'belge:icerik', 'belge:goster'].every(x => typeof ipcHandlers[x] === 'function') && !ipcHandlers['belge:sil'] && !ipcHandlers['belge:kalici']);
     t('İçerik: tam yol kök içinde', belIcerik({ klasor: 'Garanti' }).dosyalar.every(x => x.yol.indexOf(BEL_KOK()) === 0));
   } catch (x) { t('çöktü', false, x.message); }
@@ -546,6 +547,13 @@ function belIcerik(o) {
   dosyalar.sort((x, y) => y.ts - x.ts);
   return { ok: true, klasor: a.ad, yol: a.yol, kok: k, dosyalar };
 }
+// 0.9.79: Merkez › Bildirimler › Geliştirme: son sürüm notları (paketteki surum-notlari/*.md; yalnız okunur)
+function surumNotlari(n) {
+  const dir = path.join(__dirname, 'surum-notlari'), vk = s => s.split('.').map(Number);
+  const L = fs.readdirSync(dir).filter(f => /^\d+\.\d+\.\d+\.md$/.test(f)).map(f => f.slice(0, -3)).sort((a, b) => { const x = vk(a), y = vk(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; }).slice(0, n || 10);
+  return { ok: true, notlar: L.map(v => { const m = fs.readFileSync(path.join(dir, v + '.md'), 'utf8').slice(0, 4000), ilk = (m.split(/\r?\n/).find(x => x.trim()) || '').replace(/^#+\s*/, ''); return { v, baslik: ilk, metin: m }; }) };
+}
+ipcMain.handle('surum:notlar', (e, o) => { try { return surumNotlari(10); } catch (x) { return { ok: false, err: x.message }; } });
 const belSar = fn => (e, o) => { try { return fn(o || {}, e); } catch (x) { return { ok: false, err: x.message }; } };
 ipcMain.handle('belge:liste', belSar(() => belListe()));
 ipcMain.handle('belge:kopyala', belSar(o => belKopyala(o.klasor, o.yollar)));

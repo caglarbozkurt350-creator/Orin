@@ -22,6 +22,8 @@ window.__emkTest=function(){var R=[];
   t('Eksik alan: kalan yaş için doğum yoksa null, çökmez',function(){var r=EMK.hesap({prim:10,bilgi:'2019-3-4',kos:[{yas:40,gun:20}]},bugun,dep);return r.bos&&r.kos[0].kalanYas===null&&r.kos[0].hak===null});
   t('Boşken kart "e-Devlet\'ten gir" der',function(){delete S.emeklilik;return /e-Devlet'ten gir/.test(EMK.ciz())});
   t('Değerler kullanıcıdan: boş formda hiçbir sayı dolu gelmez',function(){delete S.emeklilik;var h2=EMK.ciz();return !/value="[^"]+"/.test(h2.replace(/value=""/g,''))});
+  t('Yarım yıl (0002) geçersiz, tam tarih geçerli, boş serbest',EMK.tarihGecerli('0002-03-16')===false&&EMK.tarihGecerli('0200-03-16')===false&&EMK.tarihGecerli('2009-03-16')===true&&EMK.tarihGecerli('')===true);
+  t('Tarih kutuları yazarken kaydetmez (onchange yok, blur var)',function(){delete S.emeklilik;var h3=EMK.ciz(),m=h3.match(/<input id="emBasl"[^>]*>/);return m&&!/onchange/.test(m[0])&&/onblur/.test(m[0])||(m&&m[0])});
   t('Veri buluta/telefona gitmez (bulutOzet içermez)',function(){S.emeklilik={dogum:'1980-1-1',prim:1,bilgi:'2019-3-4',kos:[{yas:1,gun:1}]};var j=JSON.stringify(bulutOzet());return !/emeklilik|1980-1-1/.test(j)});
  }catch(e){t('Test çöktü',false,e.message)}finally{if(had)S.emeklilik=s0;else delete S.emeklilik}
  return R};

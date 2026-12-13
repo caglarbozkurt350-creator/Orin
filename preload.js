@@ -20,6 +20,11 @@ contextBridge.exposeInMainWorld('api', {
     klasorEkle: o => ipcRenderer.invoke('belge:klasorEkle', o),
     klasorAd: o => ipcRenderer.invoke('belge:klasorAd', o),
     ac: o => ipcRenderer.invoke('belge:ac', o),
+    adDegis: o => ipcRenderer.invoke('belge:adDegis', o),
+    notEkle: o => ipcRenderer.invoke('belge:notEkle', o),
+    geriYukle: o => ipcRenderer.invoke('belge:geriYukle', o),
+    icerik: o => ipcRenderer.invoke('belge:icerik', o),
+    goster: o => ipcRenderer.invoke('belge:goster', o),
     yol: f => { try { return webUtils.getPathForFile(f) || ''; } catch (e) { return ''; } }
   },
   foto: {

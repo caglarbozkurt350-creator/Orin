@@ -297,11 +297,97 @@
   "solar",
   "glacier"
  ],
+ "mobilTemalar": {
+  "mac-acik": {
+   "ad": "Mac Açık",
+   "mod": "acik",
+   "renk": {
+    "zemin": "#eceff5",
+    "panel": "#f6f7fb",
+    "kenar": "rgba(0,0,0,.08)",
+    "kart": "rgba(255,255,255,.66)",
+    "kart2": "#ffffff",
+    "giris": "#ffffff",
+    "secili": "rgba(11,107,220,.14)",
+    "yazi": "#1d1d1f",
+    "yazi2": "#585860",
+    "soluk": "#585860",
+    "solukk": "#585860",
+    "cizgi": "rgba(0,0,0,.08)",
+    "cam": "rgba(255,255,255,.66)",
+    "camKenar": "rgba(255,255,255,.85)"
+   },
+   "yaricap": {
+    "kart": 22,
+    "giris": 16,
+    "menu": 14,
+    "hap": 999,
+    "yazma": 26
+   },
+   "leke": [
+    "#bcd7ff",
+    "#efc9ff",
+    "#78aaff",
+    "#ffaae6"
+   ],
+   "efekt": "sade"
+  },
+  "mac-koyu": {
+   "ad": "Mac Koyu",
+   "mod": "koyu",
+   "renk": {
+    "zemin": "#14151a",
+    "panel": "#1c1e26",
+    "kenar": "rgba(255,255,255,.10)",
+    "kart": "rgba(38,40,50,.58)",
+    "kart2": "rgba(52,55,68,.70)",
+    "giris": "#2a2c36",
+    "secili": "rgba(255,255,255,.14)",
+    "yazi": "#f5f5f7",
+    "yazi2": "#b9b9c2",
+    "soluk": "#a2a2ad",
+    "solukk": "#a2a2ad",
+    "cizgi": "rgba(255,255,255,.10)",
+    "cam": "rgba(38,40,50,.58)",
+    "camKenar": "rgba(255,255,255,.13)"
+   },
+   "yaricap": {
+    "kart": 22,
+    "giris": 16,
+    "menu": 14,
+    "hap": 999,
+    "yazma": 26
+   },
+   "leke": [
+    "#3b4c80",
+    "#5d3d70",
+    "#6fa0ff",
+    "#c86eff"
+   ],
+   "efekt": "sade"
+  }
+ },
  "katalog": [
   {
    "id": "gece",
    "ad": "Gece",
    "aile": "gece",
+   "mod": "koyu",
+   "arsiv": false,
+   "surum": 1
+  },
+  {
+   "id": "mac-acik",
+   "ad": "Mac Açık",
+   "aile": "mac",
+   "mod": "acik",
+   "arsiv": false,
+   "surum": 1
+  },
+  {
+   "id": "mac-koyu",
+   "ad": "Mac Koyu",
+   "aile": "mac",
    "mod": "koyu",
    "arsiv": false,
    "surum": 1

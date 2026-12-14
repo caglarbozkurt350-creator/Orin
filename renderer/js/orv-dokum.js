@@ -148,3 +148,26 @@ BD.ayarKaydet=function(v){var t=v!=null?v:(document.getElementById('bdIc')||{}).
  BD.ayar().icTransfer=L.slice(0,200);save();try{toast('İç transfer listesi kaydedildi · '+L.length+' desen')}catch(e){}yenile();return L};
 BD.hafizaSil=function(){BD.ayar().dokumKalem={};save();yenile()};
 })();
+
+// ---- 0.9.82 · Telefon: döküm içe aktarma ----
+// Özete küçük "dokum" alanı (aile.dokum): iç transfer desenleri, devir ayı, mükerrer kimlikleri (+ silinen banka kayıtları), kalem hafızası.
+// Telefon dökümü yerelde ayrıştırır (mobil/src/lib/dokum.ts, orv-dokum-oku.js ile aynı kurallar); ham döküm buluta gitmez, yalnız onaylanan gider
+// satırları finans_kayit {kaynak:'dokum', bid} olayı olarak gelir. Gelen kayıt masaüstü dökümüyle aynı kimliği ve kaynağı ('banka') alır;
+// geçmiş ay net 0'a masaüstü hesaplar (BD.netSifir). Ardışık olaylar için tek seferde (gecikmeli) çalışır.
+(function(){
+var ayK=function(t){return String(t||'').slice(0,7)},devir=function(){return typeof BKD!='undefined'&&BKD.DEVIR?BKD.DEVIR:'0000-00'};
+if(typeof bulutOzet=='function'){var _bdOz=bulutOzet;bulutOzet=function(){var oz=_bdOz();try{
+ var f=fnS(),K=(f.kayit||[]).filter(function(x){return x&&x.kim!='sirket'&&(x.kaynak=='banka'||/^bd[0-9a-z]+(_\d+)?$/.test(String(x.id||'')))}).map(function(x){return x.id}).slice(-1500),
+  S=(Array.isArray(f.silinen)?f.silinen:[]).filter(function(x){return /^bd[0-9a-z]+(_\d+)?$/.test(String(x))}).slice(-1500),H=BD.hafiza(),hz={};
+ Object.keys(H).slice(0,300).forEach(function(k){hz[k]=H[k]});
+ if(oz.aile)oz.aile.dokum={ic:BD.liste().slice(0,200),devir:devir(),kim:K,sil:S,hafiza:hz}}catch(e){if(window.console)console.warn('[dokum] özet',e)}return oz}}
+var bek={},zm=null;
+BD.telNet=function(){var A=Object.keys(bek).sort();bek={};zm=null;var n=0;A.forEach(function(ay){try{if(BD.netSifirAy(ay)){BD.netSifir(ay);n++}}catch(e){if(window.console)console.warn('[dokum] net 0',e)}});if(n)save();return n};
+if(typeof bulutUygula=='function'){var _bdBu=bulutUygula;bulutUygula=function(e){
+ var v=e&&e.tur=='finans_kayit'&&e.veri;
+ if(!v||v.kaynak!='dokum'||!/^bd[0-9a-z]+(_\d+)?$/.test(String(v.bid||'')))return _bdBu(e);
+ // yalnız gider; kullanıcının kayıtları ve silinmiş banka kayıtları değişmez (fnKaydet aynı kimliği ve silinmişi zaten reddeder)
+ if(v.tur!='gider')return;
+ var k=fnKaydet({tur:'gider',kim:'cagla',tutar:v.tutar,kalem:v.kalem,tarih:v.tarih,not:v.not,kaynak:'banka'},String(v.bid));
+ if(k){bek[ayK(k.tarih)]=1;clearTimeout(zm);zm=setTimeout(BD.telNet,4000)}}}
+})();

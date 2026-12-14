@@ -23,7 +23,7 @@ window.__altinYerlesimTest=function(){var R=[],t=function(n,ok,m){R.push({n:n,ok
    taksit:[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){return{no:i,tur:i<6?'Tasarruf':i==6?'Tahsisat':'Finansman',vade:ek(i-5,10),tutar:i<4?null:i<6?15000:i==6?30000:20000,odendi:i<4}})});
   AH.ui={edit:null,yeni:false};FE.ui={suz:'tum',edit:null,yeni:false};
  }catch(e){t('Yerleşim: test verisi kurulamadı',false,e.stack);return Promise.resolve(R)}
- [1024,1280,1440].forEach(function(w){p=p.then(function(){return api.smoke.boyut(w,820)}).then(function(){var bad=[];
+ [1024,1280,1440].forEach(function(w){p=p.then(function(){return api.smoke.boyut(w,820)}).then(function(){return new Promise(function(ok){var n=0,k=function(){if(Math.abs(window.innerWidth-w)<=2||++n>100)ok();else setTimeout(k,50)};k()})}).then(function(){var bad=[];
    if(Math.abs(window.innerWidth-w)>2)bad.push('pencere '+window.innerWidth+' px oldu');
    ORV.git0('altin');return bekle(250).then(function(){bad=bad.concat(olc('Altın Hesabım','#ahKok'));
     // Satır düzenleme açıkken de sığmalı (yeni alım ve var olan alımı düzelt)

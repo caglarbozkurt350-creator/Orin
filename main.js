@@ -119,7 +119,7 @@ function smoke(win) {
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
     } catch (e) { errors.push('smoke ' + e.message); fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors }, null, 1)); }
     try { fs.rmSync(DATA(), { recursive: true, force: true }); } catch (e) {}
-    console.log(errors.length ? 'SMOKE HATA\n' + errors.join('\n') : 'SMOKE TAMAM');
+    console.log(errors.length ? 'SMOKE HATA (' + errors.length + ' test düştü)\n' + errors.map(x => '  ✗ ' + x).join('\n') : 'SMOKE TAMAM');
     app.exit(errors.length ? 1 : 0);
   });
 }
@@ -631,7 +631,7 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
   } catch (err) { return { ok: false, err: err.message }; }
 });
 // Yalnız smoke: yerleşim testleri pencere içerik genişliğini değiştirir (1024 / 1280 / 1440 px). Smoke dışında hiçbir şey yapmaz.
-ipcMain.handle('smoke:boyut', async (e, o) => { if (!SMOKE) return null; const w = BrowserWindow.fromWebContents(e.sender); const W = Math.round(+(o && o.w) || 0), H = Math.round(+(o && o.h) || 0); if (!w || W < 600 || H < 400) return null; w.setMinimumSize(600, 400); w.setContentSize(W, H); await new Promise(s => setTimeout(s, 350)); return w.getContentSize(); });
+ipcMain.handle('smoke:boyut', async (e, o) => { if (!SMOKE) return null; const w = BrowserWindow.fromWebContents(e.sender); const W = Math.round(+(o && o.w) || 0), H = Math.round(+(o && o.h) || 0); if (!w || W < 600 || H < 400) return null; w.setMinimumSize(600, 400); w.setContentSize(W, H); /* sabit bekleme yerine koşul: boyut oturana dek (en çok 8 sn) */ for (let i = 0; i < 160; i++) { const c = w.getContentSize(); if (Math.abs(c[0] - W) <= 1 && Math.abs(c[1] - H) <= 1) break; await new Promise(s => setTimeout(s, 50)); } await new Promise(s => setTimeout(s, 100)); return w.getContentSize(); });
 ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents'), pbKapali: !SMOKE && require('./pb').kapali() }; });
 
 ipcMain.handle('notes:list', (e, dir) => {

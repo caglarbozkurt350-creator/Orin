@@ -48,6 +48,8 @@ export function uygula(o: Ozet, e: Olay) {
     const y = v.yeni || {}, du = y.du === '' ? undefined : y.du || x[3];
     const n: any[] = [y.kod || x[0], y.is != null ? y.is : x[1], +y.dk > 0 ? +y.dk : x[2]]; if (du) n.push(du);
     d.e[i] = n as any; d.T += +n[2];
+  } else if (/^(proje_ekle|proje_duzenle|zp_komut|zp_yeni|hisse_ekle)$/.test(e.tur)) {
+    yzpUygula(o, e);
   } else if (e.tur === 'kayit_tasi') {
     // iyimser: masaüstü kuralları (kilit, hafta sonu, limit, izin) orada denetlenir; reddederse bir sonraki özet kaydı yerinde gösterir
     const d = o.gun[v.k]; if (!d || !v.eski || !v.hedef || v.hedef === v.k) return;
@@ -92,6 +94,28 @@ export function uygula(o: Ozet, e: Olay) {
       if (g ? !g.L || (g.D && g.D !== v.t) : d.getDay() === 0 || d.getDay() === 6) continue;
       o.gun[k] = { ...(g || { L: null, T: 0, OT: 0, e: [] }), D: v.t };
     }
+  }
+}
+/** 0.9.83 Projeler, Yatırım, Zamanlanmış işler (masaüstü orv-telefon-yzp.js ile aynı kurallar; kesin değer masaüstünün özetiyle gelir).
+ *  Silme yok: proje yalnız eklenir ya da adı değişir, iş yalnız arşivlenir, hisse yalnız eklenir (hisse_ekle masaüstünde doğrulanır, burada iyimser işlem yok). */
+function yzpUygula(o: Ozet, e: Olay) {
+  const v = e.veri || {};
+  if (e.tur === 'proje_ekle') {
+    const k = String(v.kod || '').trim(), ad = String(v.ad || '').trim().slice(0, 60);
+    if (!/^\d+(\.\d+)+$/.test(k) || !ad || (o.projAd || {})[k] != null) return;
+    o.projAd = { ...(o.projAd || {}), [k]: ad }; if (!o.proj.includes(k)) o.proj = [...o.proj, k];
+  } else if (e.tur === 'proje_duzenle') {
+    const k = String(v.kod || '').trim(), ad = String(v.ad || '').trim().slice(0, 60);
+    if (k && ad && o.projAd && o.projAd[k] != null) o.projAd = { ...o.projAd, [k]: ad };
+  } else if (e.tur === 'zp_komut') {
+    const z = o.zp?.find((x) => x.id === v.id); if (!z) return;
+    if (v.komut === 'beklet') o.zp = o.zp!.map((x) => (x.id === v.id ? { ...x, durum: 'beklet', siradaki: '' } : x));
+    else if (v.komut === 'surdur') o.zp = o.zp!.map((x) => (x.id === v.id ? { ...x, durum: 'aktif' } : x));
+    else if (v.komut === 'arsivle') { o.zp = o.zp!.filter((x) => x.id !== v.id); o.zpArsiv = (o.zpArsiv || 0) + 1; }
+  } else if (e.tur === 'zp_yeni') {
+    const ad = String(v.baslik || '').trim().slice(0, 60) || (v.tur === 'yedek' ? 'Yedek al' : v.tur === 'sheets' ? 'Google Sheets kopyası' : ''), id = String(v.id || '');
+    if (!ad || !id || o.zp?.some((x) => x.id === id)) return;
+    o.zp = [...(o.zp || []), { id, ad, tur: String(v.tur), sik: String(v.sik), saat: String(v.saat || ''), durum: 'aktif', son: null, siradaki: '', metin: String(v.metin || '').slice(0, 80) }];
   }
 }
 /** Ailem kategorileri (masaüstü orv-telefon.js → OT9.aileOlay ile aynı kurallar): menü, market, satın alma, ev işleri */

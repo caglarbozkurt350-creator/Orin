@@ -126,7 +126,15 @@ export type Ozet = {
   fikirTasarim?: { durum: '' | 'calisiyor' | 'hazir' | 'tasarimsiz' | 'hata' | 'istem'; ts: number; link?: string; hata?: string; kaynak?: string; fikirler?: string[] };
   /** 'es': eşin telefonu (masaüstünün orvane_aile özeti; iş verisi yok, Çağlar'ın verileri salt okunur) */
   rol?: 'es';
+  /** 0.9.83 (masaüstü orv-telefon-yzp.js): proje adları, hisseler, otomatik liste, zamanlanmış işler */
+  projAd?: Record<string, string>;
+  hisse?: Hisse[]; hisseOto?: { liste: HisseOto[]; ts: number } | null;
+  zp?: ZpIs[]; zpArsiv?: number;
 };
+export type Hisse = { kod: string; ad: string; bugun: number | null; gunluk: number | null };
+export type HisseOto = { kod: string; ad: string; bas: number | null; bugun: number | null; yuzde: number | null };
+/** tur: hatirlat | yedek | sheets | sistem · sik: gun | hi | pz | bir · durum: aktif | beklet · son: ms · siradaki: "YYYY-MM-DD HH:mm" */
+export type ZpIs = { id: string; ad: string; tur: string; sik: string; saat: string; durum: 'aktif' | 'beklet'; son: number | null; sonSonuc?: string; siradaki: string; metin?: string };
 /** red: sunucunun reddettiği olay (ör. tür kısıtı); silinmez, telefonda bekler ve her eşitlemede yeniden denenir */
 export type Olay = { id: string; tur: string; veri: any; ts: number; sira?: number; gitti?: boolean; red?: string; hesap?: string };
 export type Durum = {

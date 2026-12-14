@@ -1,7 +1,11 @@
 {
   "name": "orin",
   "productName": "Orvane",
+<<<<<<< HEAD
   "version": "0.9.82",
+=======
+  "version": "0.9.83",
+>>>>>>> 9370bac (0.9.83: telefona Projeler, Yatırım (hisse) ve Zamanlanmış işler ekranları)
   "description": "Orvane · iş raporu ve yapay zekâ çalışanları masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",

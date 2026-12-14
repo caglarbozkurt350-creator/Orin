@@ -10,7 +10,11 @@
  TS.TEMALAR=[
   {id:'gece',ad:'Gece',alt:'Koyu · şimdiki',mod:'koyu',aile:'gece',arsiv:false,on:{bg:'radial-gradient(70% 70% at 10% 0,#3b3633 0,transparent 60%),radial-gradient(70% 70% at 100% 100%,#2a3038 0,transparent 60%),#19191b',kart:'#232327',y:'#ececf0',y2:'#77777f'}},
   {id:'mac-koyu',ad:'Mac Koyu',alt:'Cam · koyu',mod:'koyu',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%),#14151a',kart:'rgba(38,40,50,.6)',y:'#f5f5f7',y2:'#8d8d98'}},
-  {id:'mac-acik',ad:'Mac Açık',alt:'Cam · açık',mod:'acik',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%),#eceff5',kart:'rgba(255,255,255,.66)',y:'#1d1d1f',y2:'#9a9aa3'}}
+  {id:'mac-acik',ad:'Mac Açık',alt:'Cam · açık',mod:'acik',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%),#eceff5',kart:'rgba(255,255,255,.66)',y:'#1d1d1f',y2:'#9a9aa3'}},
+  {id:'mac-cam-koyu',ad:'Mac Cam Koyu',alt:'Buzlu · koyu',mod:'koyu',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%),#14151a',kart:'rgba(70,82,115,.4)',y:'#f5f7fb',y2:'#aab2c6'}},
+  {id:'mac-cam-acik',ad:'Mac Cam Açık',alt:'Buzlu · açık',mod:'acik',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%),#eceff5',kart:'rgba(255,255,255,.45)',y:'#16181d',y2:'#7a8090'}},
+  {id:'mac-grafit-koyu',ad:'Mac Grafit Koyu',alt:'Mat · koyu',mod:'koyu',aile:'mac',arsiv:false,on:{bg:'#121214',kart:'#232427',y:'#f2f2f4',y2:'#8e8f97'}},
+  {id:'mac-grafit-acik',ad:'Mac Grafit Açık',alt:'Mat · açık',mod:'acik',aile:'mac',arsiv:false,on:{bg:'#e4e4e8',kart:'#f7f7f9',y:'#1c1c1e',y2:'#8a8a92'}}
  ];
  TS.EFEKTLER=[['kapali','Kapalı','Halka yok'],['sade','Sade','Yalnız parlama'],['canli','Canlı','Dönen gradyan'],['nabiz','Nabız','Parlama atar'],['kesikli','Kesikli','Dönen kesik halka'],['cokrenkli','Çok renkli','Üç tonlu dönüş'],['ciftkenar','Çift kenar','İç halka soluk']];
  function tema(id){return TS.TEMALAR.filter(function(t){return t.id==id})[0]}
@@ -77,15 +81,38 @@
    '<div class="oa-sub" style="margin:14px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Efekt</div><div class="ts-efek" id="tsEfekt">'+TS.EFEKTLER.map(function(e){return '<button type="button" class="ts-ef" data-efekt="'+e[0]+'" aria-pressed="'+(TS.efektEtkin()==e[0])+'" onclick="ORV.TS.efektSec(\''+e[0]+'\')"><span class="orv-halka" data-ef="'+e[0]+'"></span><span>'+e[1]+'</span><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
    '<div class="ob-ay" style="margin-top:10px"><div><b>Masaüstü ve telefon aynı tema olsun</b><span class="oa-sub">Açıkken telefon masaüstündeki seçimi izler. Yalnız tema adı ve vurgu eşitlenir; kişisel veri gitmez.</span></div><button type="button" class="ob-tg'+(t.esitle?' on':'')+'" role="switch" aria-checked="'+t.esitle+'" aria-label="Telefonla eşitle" onclick="ORV.TS.esitleTog()"><span></span></button></div>'+
    '<div class="ob-ay"><div><b>Ağır 3D demolar</b><span class="oa-sub">Küp, genie, eğim gibi ağır hareketler. Varsayılan kapalı.</span></div><button type="button" class="ob-tg'+(TS.agir3d()?' on':'')+'" role="switch" aria-checked="'+TS.agir3d()+'" aria-label="Ağır 3D demolar" onclick="ORV.TS.agirTog()"><span></span></button></div>'+
-   '<div class="ts-arsiv"><div><b>Arşiv</b><div class="oa-sub">Eski temalar silinmez; yenisi gelince buraya taşınır. Şimdi: '+ars.length+' tema.</div></div></div>'+(ars.length?'<div class="ts-kartlar" id="tsArsiv" style="margin-top:10px">'+ars.map(function(x){return kart(x,t)}).join('')+'</div>':'');
+   TS.otoHtml()+'<div class="ts-arsiv"><div><b>Arşiv</b><div class="oa-sub">Eski temalar silinmez; yenisi gelince buraya taşınır. Şimdi: '+ars.length+' tema.</div></div></div>'+(ars.length?'<div class="ts-kartlar" id="tsArsiv" style="margin-top:10px">'+ars.map(function(x){return kart(x,t)}).join('')+'</div>':'');
   return h};
  // efekt önizleme halkaları data-efekt'e bağlı değil; kendi efektini göstermek için kapsamlı kural
  // Ayarlar › Görünüm: eski "Tema rengi" kartının renk listesi yeni seçiciyle değişir (renk düğmeleri #obTema içinde kalır)
  if(window.OB&&OB.ayarlar){var _ay=OB.ayarlar;OB.ayarlar=function(){var h=_ay.apply(this,arguments);try{var a=h.indexOf('<div class="ob-tem" id="obTema">');if(a>=0){var b=h.indexOf('</div><div class="ob-satir" style="padding-top:8px',a);if(b>0)h=h.slice(0,a)+TS.html()+h.slice(b+6);h=h.replace('>Tema rengi<','>Tema<')}}catch(e){}return h}}
+ TS.otoHtml=function(){var o=oto(),sec=function(k,v){return '<select class="oa-in" aria-label="'+k+'" onchange="ORV.TS.otoAyar(\''+k+'\',this.value)">'+TS.TEMALAR.map(function(x){return '<option value="'+x.id+'"'+(x.id==v?' selected':'')+'>'+x.ad+'</option>'}).join('')+'</select>'},sa=function(k,v){return '<input class="oa-in" type="time" aria-label="'+k+'" value="'+v+'" onchange="ORV.TS.otoAyar(\''+k+'\',this.value)">'};
+  return '<div class="ob-ay"><div><b>Gündüz açık, akşam koyu</b><span class="oa-sub">Sistem ayarını izlemek yerine saate göre geçer. Varsayılan kapalı.</span></div><button type="button" class="ob-tg'+(o.acik?' on':'')+'" role="switch" aria-checked="'+o.acik+'" aria-label="Zamana göre otomatik tema" onclick="ORV.TS.otoTog()"><span></span></button></div>'+(o.acik?'<div class="ob-satir" id="tsOto"><span class="oa-sub">Gündüz</span>'+sec('gunduz',o.gunduz)+'<span class="oa-sub">Akşam</span>'+sec('aksam',o.aksam)+'<span class="oa-sub">Açık başlar</span>'+sa('acikSaat',o.acikSaat)+'<span class="oa-sub">Koyu başlar</span>'+sa('koyuSaat',o.koyuSaat)+'</div>':'')};
  // telefon özeti: yalnız esitle açıkken, yalnız {ad, vurgu}
- if(typeof bulutOzet=='function'){var _oz=bulutOzet;bulutOzet=function(){var oz=_oz();try{var t=TS.durum();if(t.esitle&&oz&&oz.aile)oz.aile.tema={ad:t.ad,vurgu:t.vurgu}}catch(e){}return oz}}
+ if(typeof bulutOzet=='function'){var _oz=bulutOzet;bulutOzet=function(){var oz=_oz();try{var t=TS.durum();if(t.esitle&&oz&&oz.aile)oz.aile.tema={ad:t.ad,vurgu:t.vurgu,efekt:TS.efektEtkin(),favoriler:t.favoriler.slice()}}catch(e){}return oz}}
  // ORV.tema (vurgu) değişince S.tema.vurgu da eşit kalsın
  var _t=ORV.tema;ORV.tema=function(k,kaydetme){var r=_t.apply(this,arguments);try{var t=S.tema;if(t&&typeof t=='object'&&ORV.TEMA[r])t.vurgu=r}catch(e){}return r};
+ // ---- Zamana göre otomatik koyu/açık (varsayılan kapalı; saatler ayarlanır). Ayar S.temaOto = {acik, gunduz, aksam, acikSaat, koyuSaat}; S.tema alanlarına dokunmaz ----
+ function oto(){var o=S.temaOto;if(!o||typeof o!='object')o=S.temaOto={acik:false,gunduz:'mac-acik',aksam:'mac-koyu',acikSaat:'07:00',koyuSaat:'19:00'};return o}
+ TS.oto=oto;
+ function dk(s){var m=/^(\d{1,2}):(\d{2})$/.exec(String(s||''));return m?(+m[1])*60+(+m[2]):null}
+ TS.otoHedef=function(simdi){var o=oto(),a=dk(o.acikSaat),k=dk(o.koyuSaat);if(a==null)a=420;if(k==null)k=1140;var d=simdi||new Date(),m=d.getHours()*60+d.getMinutes(),gun=a<k?(m>=a&&m<k):(m>=a||m<k);var ad=gun?o.gunduz:o.aksam;return tema(ad)?ad:(gun?'mac-acik':'mac-koyu')};
+ TS.otoUygula=function(simdi){var o=oto();if(!o.acik)return false;var t=TS.durum(),hedef=TS.otoHedef(simdi);if(hedef==t.ad)return false;t.ad=hedef;kaydet();TS.uygula();TS.yenile();return true};
+ TS.otoTog=function(){var o=oto();o.acik=!o.acik;kaydet();if(o.acik)TS.otoUygula();TS.yenile()};
+ TS.otoAyar=function(k,v){var o=oto();if(['gunduz','aksam'].indexOf(k)>=0&&!tema(v))return;if(['acikSaat','koyuSaat'].indexOf(k)>=0&&dk(v)==null)return;o[k]=v;kaydet();TS.otoUygula();TS.yenile()};
+ setInterval(function(){try{TS.otoUygula()}catch(e){}},60000);
+ // ---- Telefondan gelen tema_sec olayı: yalnız S.tema.esitle açıksa, 5 dakikadan eskiyse yok sayılır; hiçbir kayıt silinmez (favoriler birleşir) ----
+ var gordu={};TS.telefondan=function(v,e){var t=TS.durum();if(!t.esitle||!v||typeof v!='object')return false;
+  if(e&&e.ts&&Date.now()-e.ts>300000)return false;var anah=e&&e.id;if(anah){if(gordu[anah])return false;gordu[anah]=1}
+  var ad=tema(v.ad)?v.ad:null,vk=ORV.TEMA[v.vurgu]?v.vurgu:null,ef=TS.EFEKTLER.some(function(x){return x[0]==v.efekt})?v.efekt:null;
+  if(!ad&&!vk&&!ef&&!Array.isArray(v.favoriler))return false;
+  var eski={ad:t.ad,vurgu:t.vurgu};
+  gecis(function(){if(ad&&ad!=t.ad){t.onceki=eski;t.ad=ad}if(vk&&vk!=t.vurgu){t.vurgu=vk;ORV.tema(vk)}if(ef)t.efekt=ef;
+   if(Array.isArray(v.favoriler))v.favoriler.forEach(function(f){if(typeof f=='string'&&tema(f)&&t.favoriler.indexOf(f)<0)t.favoriler.push(f)});
+   kaydet();TS.uygula();TS.yenile()});return true};
+ if(typeof bulutUygula=='function'){var _bu=bulutUygula;bulutUygula=function(e){if(e&&e.tur=='tema_sec'){TS.telefondan(e.veri||{},e);return}return _bu(e)}}
+ // kapanış: açılıştan %60 hızlı (menü, popover, sheet). Öğeye .orv-kapan eklenir, bitince fn çağrılır
+ TS.kapat=function(el,fn){if(!el)return;if(ORV.azalt()||TS.pil||document.documentElement.classList.contains('orv-smoke')){if(fn)fn();return}el.classList.add('orv-kapan');setTimeout(function(){if(fn)fn()},Math.round(200*0.4)+20)};
  // profil fotoğrafı halkası (pano 31): fotoğraflı avatarlar .orv-halka sınıfını alır, böylece seçili efekti gösterir
  var zA=0;function halkala(){zA=0;try{[].forEach.call(document.querySelectorAll('.of-av.of-has:not(.orv-halka)'),function(e){e.classList.add('orv-halka')})}catch(e){}}
  TS.halkala=halkala;

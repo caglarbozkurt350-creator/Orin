@@ -1,0 +1,76 @@
+{
+ "id": "mac-grafit-koyu",
+ "ad": "Mac Grafit Koyu",
+ "aile": "mac",
+ "mod": "koyu",
+ "surum": 1,
+ "arsiv": false,
+ "renk": {
+  "zemin": "#121214",
+  "yuzey": "#232427",
+  "kenar": "rgba(255,255,255,.08)",
+  "yazi": "#f2f2f4",
+  "yazi2": "#a0a1a9",
+  "yazi3": "#a0a1a9",
+  "dugme": "#0b6bdc",
+  "zeminGradyan": "none"
+ },
+ "yaricap": {
+  "kart": 22,
+  "panel": 26,
+  "dugme": 22,
+  "hap": 999
+ },
+ "golge": {
+  "kart": "0 10px 28px rgba(0,0,0,.5)",
+  "panel": "0 10px 28px rgba(0,0,0,.5)"
+ },
+ "bulanik": {
+  "yuzey": 0,
+  "doygunluk": 1,
+  "telefonYedek": "duz-renk"
+ },
+ "hareket": {
+  "kisaMs": 120,
+  "ortaMs": 200,
+  "uzunMs": 320,
+  "egri": "cubic-bezier(.2,.8,.2,1)"
+ },
+ "yazi": {
+  "aile": "-apple-system,'SF Pro Display',Inter",
+  "govde": 14.5,
+  "baslik": 30
+ },
+ "mobil": {
+  "yaricap": {
+   "kart": 22,
+   "giris": 16,
+   "menu": 14,
+   "hap": 999,
+   "yazma": 26
+  },
+  "efekt": "sade",
+  "renk": {
+   "zemin": "#121214",
+   "panel": "#1c1d20",
+   "kenar": "rgba(255,255,255,.08)",
+   "kart": "#232427",
+   "kart2": "#2b2c30",
+   "giris": "#2b2c30",
+   "secili": "rgba(255,255,255,.12)",
+   "yazi": "#f2f2f4",
+   "yazi2": "#a0a1a9",
+   "soluk": "#a0a1a9",
+   "solukk": "#a0a1a9",
+   "cizgi": "rgba(255,255,255,.08)",
+   "cam": "#232427",
+   "camKenar": "rgba(255,255,255,.08)"
+  },
+  "leke": [
+   "#121214",
+   "#1c1d20",
+   "#232427",
+   "#2b2c30"
+  ]
+ }
+}

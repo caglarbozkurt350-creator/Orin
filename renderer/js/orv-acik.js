@@ -22,6 +22,8 @@
   // satır içi zemin: koyu nötr düz renk → beyaz cam, beyaz yıkama → koyu yıkama (önce zemin, sonra yazı: saf beyaz yazı renkli zeminde korunur)
   [].forEach.call(kok.querySelectorAll('[style*="background"]'),function(e){if(e.hasAttribute('data-acik-b')||e.closest(KORU))return;var c=e.style.backgroundColor,p=rgbOku(c);if(!p)return;var x=hsl(p[0],p[1],p[2]),L=lum(p[0],p[1],p[2]),y=null;
    if(L>0.9&&p[3]<1)y='rgba(20,22,28,'+Math.min(p[3]*0.85,0.2).toFixed(3)+')';else if(L<0.25&&x[1]<0.25)y=p[3]<1?'rgba(255,255,255,'+Math.max(p[3],0.55).toFixed(3)+')':'#ffffff';
+   // Mac açık: koyu renkli rozet zemini (açık yazılı) pastel tona döner; yazı sonraki adımda koyulaşır
+   if(!y&&p[3]==1&&L<0.25&&x[1]>=0.25&&(document.documentElement.getAttribute('data-gorunum')||'').indexOf('mac')==0){var yc=rgbOku(e.style.color);if(yc&&lum(yc[0],yc[1],yc[2])>0.5){var hh=x[0],ss=0.55,ll=0.89,q=ll<.5?ll*(1+ss):ll+ss-ll*ss,pp=2*ll-q,f=function(t){t=(t%1+1)%1;return Math.round(255*(t<1/6?pp+(q-pp)*6*t:t<.5?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp))};y='rgb('+f(hh+1/3)+','+f(hh)+','+f(hh-1/3)+')'}}
    if(y){e.setAttribute('data-acik-b',c);e.style.backgroundColor=y}});
   [].forEach.call(kok.querySelectorAll('[style*="color"]'),function(e){if(e.hasAttribute('data-acik-c'))return;var c=e.style.color;if(!c||e.closest(KORU))return;var p=rgbOku(c);
    if(p&&p[0]==255&&p[1]==255&&p[2]==255&&p[3]==1&&renkliZemin(e))return; // renkli zemindeki saf beyaz yazı kalır

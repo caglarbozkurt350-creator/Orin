@@ -3,7 +3,8 @@
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..', '..'), M = path.join(__dirname, '..');
 const cp = (a, b) => { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
-cp(path.join(R, 'tasarim/tema.json'), path.join(M, 'src/veri/tema.json'));
+// 0.9.85: tema.json artık elle kopyalanmaz; tek kaynak tasarim/temalar/*.json, üretici tools/tema-uret.js
+require('child_process').execFileSync(process.execPath, [path.join(R, 'tools/tema-uret.js')], { stdio: 'inherit' });
 cp(path.join(R, 'assets/icon.png'), path.join(M, 'assets/icon.png'));
 cp(path.join(R, 'assets/logo.png'), path.join(M, 'assets/logo.png'));
 const pj = JSON.parse(fs.readFileSync(path.join(R, 'package.json'), 'utf8'));

@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.84",
+  "version": "0.9.85",
   "description": "Orvane · iş raporu ve yapay zekâ çalışanları masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
@@ -9,7 +9,8 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "smoke": "electron . --smoke",
+    "smoke": "node tools/tema-uret.js --kontrol && electron . --smoke",
+    "tema": "node tools/tema-uret.js",
     "icon": "electron tools/make-icon.js",
     "dist": "electron-builder --win nsis && node tools/arsivle.js",
     "seed": "electron . --seed",

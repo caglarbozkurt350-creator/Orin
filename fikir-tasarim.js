@@ -30,7 +30,7 @@ async function baglam(kay) {
   let notlar = [];
   try { notlar = fs.readdirSync(dir).filter(f => /^\d+\.\d+\.\d+\.md$/.test(f)).map(f => f.slice(0, -3)).sort(semver).slice(-8).reverse(); } catch (e) {}
   const fk = json(path.join(kay, 'fikirler.json')) || { fikirler: [] }, on = json(path.join(kay, 'tasarim', 'onaylanan-fikirler.json')) || { fikirler: [] };
-  const tema = json(path.join(kay, 'tasarim', 'tema.json')) || {};
+  const tema = json(path.join(kay, 'tasarim', 'temalar', 'vurgu.json')) || {};
   return {
     surum: pk.version || '?',
     notlar: notlar.map(v => ({ v, metin: kisalt(oku(path.join(dir, v + '.md')), 1600) })),
@@ -38,7 +38,7 @@ async function baglam(kay) {
     onerilen: (fk.fikirler || []).map(f => f.baslik).filter(Boolean),
     onaylanan: (on.fikirler || []).map(f => f.baslik + (f.aciklama ? ' — ' + f.aciklama : '')).filter(Boolean),
     reddedilen: (on.reddedilen || []).map(f => f.baslik + (f.aciklama ? ' — ' + f.aciklama : '')).filter(Boolean),
-    temalar: Object.keys(tema.temalar || {}).map(k => tema.temalar[k].ad + ' ' + tema.temalar[k].acc).join(', ')
+    temalar: Object.keys(tema.renkler || {}).map(k => tema.renkler[k].ad + ' ' + tema.renkler[k].acc).join(', ')
   };
 }
 

@@ -1,0 +1,98 @@
+{
+ "id": "vurgu",
+ "surum": 1,
+ "not": "Vurgu renkleri (10). Gece, Mac Koyu ve Mac Açık hepsi bunu kullanır. Kimlik değişmez, silinmez.",
+ "varsayilan": "lime",
+ "degisken": {
+  "acc": "--acc",
+  "acc2": "--acc2"
+ },
+ "sira": [
+  "turuncu",
+  "nane",
+  "okyanus",
+  "lavanta",
+  "gul",
+  "altin",
+  "lime",
+  "ultraviolet",
+  "solar",
+  "glacier"
+ ],
+ "renkler": {
+  "turuncu": {
+   "ad": "Turuncu",
+   "acc": "#ff5b37",
+   "acc2": "#ffb020"
+  },
+  "nane": {
+   "ad": "Nane",
+   "acc": "#2fbf8a",
+   "acc2": "#9be7c4"
+  },
+  "okyanus": {
+   "ad": "Okyanus",
+   "acc": "#3b82f6",
+   "acc2": "#5fe0f5"
+  },
+  "lavanta": {
+   "ad": "Lavanta",
+   "acc": "#8b5cf6",
+   "acc2": "#c4b0ff"
+  },
+  "gul": {
+   "ad": "Gül",
+   "acc": "#e1488f",
+   "acc2": "#ff9ad4"
+  },
+  "altin": {
+   "ad": "Altın",
+   "acc": "#d4921c",
+   "acc2": "#fde68a"
+  },
+  "lime": {
+   "ad": "Lime Soda",
+   "acc": "#0a845f",
+   "acc2": "#c6ff3d",
+   "sivi": [
+    "#00b8ff",
+    "#2be0a0",
+    "#c6ff3d",
+    "#ffe53b"
+   ]
+  },
+  "ultraviolet": {
+   "ad": "Ultraviolet",
+   "acc": "#8a2bff",
+   "acc2": "#ff3ec8",
+   "sivi": [
+    "#3a1cff",
+    "#ff3ec8",
+    "#8a2bff",
+    "#5ce1ff"
+   ]
+  },
+  "solar": {
+   "ad": "Solar Flare",
+   "acc": "#d4460f",
+   "acc2": "#ffb020",
+   "sivi": [
+    "#ff5a1f",
+    "#ff2e63",
+    "#ffb020",
+    "#ff8a00"
+   ]
+  },
+  "glacier": {
+   "ad": "Glacier",
+   "acc": "#2f6bff",
+   "acc2": "#6fd3ff",
+   "sivi": [
+    "#2f6bff",
+    "#6fd3ff",
+    "#b9f3ff",
+    "#8c7bff"
+   ]
+  }
+ }
+}

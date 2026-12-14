@@ -1,0 +1,109 @@
+// Orvane tema üreticisi (0.9.85). Tek kaynak: tasarim/temalar/*.json  (arsiv/ altı dahil).
+//   npm run tema            → renderer/tema.uretilen.css + mobil/src/veri/tema.json üretir
+//   npm run tema -- --kontrol → yazmaz; çıktılar kaynakla aynı mı (drift) ve şema doğru mu bakar
+// Kurallar: tema kimliği (id) değişmez; tema silinmez, eskisi arsiv/ altına taşınır; yeni tema = yeni dosya.
+const fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '..');
+const KAYNAK = path.join(R, 'tasarim', 'temalar');
+const CSS_CIKTI = path.join(R, 'renderer', 'tema.uretilen.css');
+const TEL_CIKTI = path.join(R, 'mobil', 'src', 'veri', 'tema.json');
+const ZORUNLU = ['id', 'ad', 'aile', 'mod', 'surum', 'arsiv', 'renk', 'yaricap'];
+
+const oku = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+function dosyalar() {
+  const liste = [];
+  for (const d of [KAYNAK, path.join(KAYNAK, 'arsiv')]) {
+    if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d).sort()) if (f.endsWith('.json')) liste.push(path.join(d, f));
+  }
+  return liste;
+}
+
+// ---- kontrast (WCAG) ----
+function rgb(c) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(c || '').trim());
+  return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null;
+}
+function lum(c) {
+  const k = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+}
+function kontrast(a, b) {
+  const A = rgb(a), B = rgb(b);
+  if (!A || !B) return null; // rgba vb. ölçülemez: atla
+  const x = lum(A), y = lum(B);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+function yukle() {
+  const hata = [], temalar = [];
+  let vurgu = null;
+  for (const f of dosyalar()) {
+    let j;
+    try { j = oku(f); } catch (e) { hata.push(path.basename(f) + ': JSON okunamadı'); continue; }
+    if (j.id === 'vurgu') { vurgu = j; continue; }
+    const eksik = ZORUNLU.filter(k => j[k] === undefined);
+    if (eksik.length) hata.push(path.basename(f) + ': eksik anahtar ' + eksik.join(','));
+    if (temalar.some(t => t.id === j.id)) hata.push(path.basename(f) + ': kimlik tekrar ' + j.id);
+    if (j.renk && j.renk.yazi && j.renk.zemin) {
+      const k = kontrast(j.renk.yazi, j.renk.zemin);
+      if (k !== null && k < 4.5) hata.push(path.basename(f) + ': yazı/zemin kontrastı ' + k.toFixed(2) + ' < 4.5');
+    }
+    temalar.push(j);
+  }
+  if (!vurgu) hata.push('vurgu.json yok');
+  else for (const k of vurgu.sira || []) {
+    const v = vurgu.renkler[k];
+    if (!v || !rgb(v.acc) || !rgb(v.acc2)) hata.push('vurgu ' + k + ': acc/acc2 geçersiz');
+  }
+  return { hata, temalar, vurgu };
+}
+
+// ---- masaüstü CSS: yalnız vurgu değişkenleri (görünüm bugünküyle aynı) ----
+function cssUret(vurgu) {
+  const sat = [];
+  sat.push('/* Otomatik üretilir: npm run tema (tools/tema-uret.js). Elle değiştirme; kaynak tasarim/temalar/vurgu.json */');
+  let sivilerde = false;
+  for (const k of vurgu.sira) {
+    const v = vurgu.renkler[k];
+    if (v.sivi && !sivilerde) { sat.push('/* sıvı cam paletleri (zemin: orv-sivi.css) */'); sivilerde = true; }
+    sat.push(':root[data-tema="' + k + '"]{--acc:' + v.acc + ';--acc2:' + v.acc2 + '}');
+  }
+  return sat.join('\n') + '\n';
+}
+
+// ---- telefon tema.json: eski ortak dosya biçimi (gece + vurgu birleşimi) ----
+function telefonUret(temalar, vurgu) {
+  const gece = temalar.find(t => t.id === 'gece');
+  const { id, ad, aile, mod, surum, arsiv, not, ...eski } = gece;
+  const cikti = {
+    not: 'Otomatik üretilir (npm run tema, tools/tema-uret.js). Kaynak: tasarim/temalar/*.json. Elle değiştirme.',
+    ...eski,
+    vurgu: { varsayilan: vurgu.varsayilan, degisken: vurgu.degisken },
+    temalar: vurgu.renkler,
+    sira: vurgu.sira,
+    katalog: temalar.map(t => ({ id: t.id, ad: t.ad, aile: t.aile, mod: t.mod, arsiv: !!t.arsiv, surum: t.surum }))
+  };
+  return JSON.stringify(cikti, null, 1) + '\n';
+}
+
+function main() {
+  const kontrolMu = process.argv.includes('--kontrol');
+  const { hata, temalar, vurgu } = yukle();
+  if (hata.length) { console.error('TEMA HATA:\n - ' + hata.join('\n - ')); process.exit(1); }
+  const css = cssUret(vurgu), tel = telefonUret(temalar, vurgu);
+  const bak = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : null;
+  if (kontrolMu) {
+    const sap = [];
+    if (bak(CSS_CIKTI) !== css) sap.push('renderer/tema.uretilen.css kaynaktan farklı');
+    if (bak(TEL_CIKTI) !== tel) sap.push('mobil/src/veri/tema.json kaynaktan farklı');
+    if (sap.length) { console.error('TEMA DRIFT: ' + sap.join('; ') + ' → npm run tema'); process.exit(1); }
+    console.log('tema: kaynak ve çıktılar aynı (' + temalar.length + ' tema, ' + vurgu.sira.length + ' vurgu)');
+    return;
+  }
+  fs.mkdirSync(path.dirname(TEL_CIKTI), { recursive: true });
+  fs.writeFileSync(CSS_CIKTI, css);
+  fs.writeFileSync(TEL_CIKTI, tel);
+  console.log('tema üretildi: ' + temalar.length + ' tema, ' + vurgu.sira.length + ' vurgu');
+}
+main();

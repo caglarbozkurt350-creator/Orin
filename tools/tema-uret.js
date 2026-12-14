@@ -92,7 +92,7 @@ function main() {
   const { hata, temalar, vurgu } = yukle();
   if (hata.length) { console.error('TEMA HATA:\n - ' + hata.join('\n - ')); process.exit(1); }
   const css = cssUret(vurgu), tel = telefonUret(temalar, vurgu);
-  const bak = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+  const bak = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : null;
   if (kontrolMu) {
     const sap = [];
     if (bak(CSS_CIKTI) !== css) sap.push('renderer/tema.uretilen.css kaynaktan farklı');

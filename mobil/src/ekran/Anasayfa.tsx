@@ -3,6 +3,7 @@
 // Bugünkü görevler kartı kaldırıldı (0.9.24: ekip ve görevler programdan çıktı).
 // Kaynak: masaüstü özeti (o.gun, o.aile) + telefondaki bekleyen olaylar.
 import { useState } from 'react';
+import { EsitleHalka } from '@/bilesen/Efekt';
 import { Linking, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Polyline } from 'react-native-svg';
 import { Bos } from '@/bilesen/formlar';
@@ -244,7 +245,7 @@ export function Anasayfa() {
   const bugunYazisi = !o.ts ? 'Masaüstü Orvane ile eşitlenince iş günü kayıtların burada görünür.' : g.bg?.D ? 'Bugün izin günü, tam gün sayılır.' : bH ? 'Bugün ' + (g.bg?.T || 0) + ' / ' + bH + ' dk girildi' + (g.eksik ? ' · bu ay ' + g.eksik + ' eksik gün' : '') : 'Bugün için iş süresi yok.';
   return (
     <View style={{ gap: 14 }}>
-      <SayfaBasligi ust={bugunYazi()} baslik={'Merhaba ' + (es ? AD.kubra : AD.cagla)} sag={<View style={{ marginBottom: 4 }}><Hap yazi={senk.calisiyor ? 'Eşitleniyor' : cevrim ? 'Çevrimiçi' : 'Çevrimdışı'} t={cevrim ? 'g' : 'o'} /></View>} />
+      <SayfaBasligi ust={bugunYazi()} baslik={'Merhaba ' + (es ? AD.kubra : AD.cagla)} sag={<View style={{ marginBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 6 }}>{senk.calisiyor && <EsitleHalka boy={16} calisiyor />}<Hap yazi={senk.calisiyor ? 'Eşitleniyor' : cevrim ? 'Çevrimiçi' : 'Çevrimdışı'} t={cevrim ? 'g' : 'o'} /></View>} />
 
       {!es && <KartK ad="isgunu" baslik="İŞ GÜNÜ" ozet={g.dolu + '/' + g.isg + ' gün · ' + g.hi + '/' + g.hn + '. hafta'} sag={<Tumu git={() => sekmeGit(2)} yazi="Kayıt gir" />}>
         <View style={{ flexDirection: 'row', gap: 4 }}>

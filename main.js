@@ -585,8 +585,13 @@ function stateYukle() {
   try { const yd = path.join(dizin, 'Yedekler'); adaylar = fs.readdirSync(yd).filter(n => /^durum.*\.json$/i.test(n)).map(n => { const p = path.join(yd, n); return { p, n, t: fs.statSync(p).mtimeMs }; }).sort((a, b) => b.t - a.t); } catch (e) {}
   for (const a of adaylar) {
     try { const o = JSON.parse(fs.readFileSync(a.p, 'utf8')); if (o && typeof o === 'object' && Object.keys(o).length) {
+      if (!bozuk) { // kopya alınamadı: orijinali ezme; yedek yalnız bellekte, kayıt kilitli
+        STATE_KILIT = true;
+        STATE_UYARI = 'durum.json bozuktu ve bozuk dosyanın kopyası alınamadı. En yeni geçerli yedek (' + a.n + ') yalnız bellekte yüklendi; veri korunması için durum.json\'a yazılmadı ve kayıt durduruldu. Programı kapatıp Veriler\\Yedekler klasörüne bakın.';
+        return o;
+      }
       try { writeJSON(f, o); } catch (e) {}
-      STATE_UYARI = 'durum.json bozuktu. Bozuk dosya "' + (bozuk ? path.basename(bozuk) : '(kopyalanamadı)') + '" adıyla saklandı; en yeni geçerli yedek (' + a.n + ') yüklendi. Yedekten sonraki girişler eksik olabilir.';
+      STATE_UYARI = 'durum.json bozuktu. Bozuk dosya "' + path.basename(bozuk) + '" adıyla saklandı; en yeni geçerli yedek (' + a.n + ') yüklendi. Yedekten sonraki girişler eksik olabilir.';
       return o;
     } } catch (e) {}
   }

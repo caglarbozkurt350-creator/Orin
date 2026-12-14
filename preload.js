@@ -4,6 +4,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   info: () => ipcRenderer.sendSync('app:info'),
   load: () => ipcRenderer.sendSync('state:load'),
+  loadUyari: () => ipcRenderer.sendSync('state:uyari'),
   save: v => ipcRenderer.invoke('state:save', v),
   saveSync: v => ipcRenderer.sendSync('state:saveSync', v),
   notes: {

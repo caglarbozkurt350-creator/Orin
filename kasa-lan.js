@@ -63,7 +63,7 @@ function olustur(K, secenek) {
         });
       });
       srv.on('error', () => { dur({ hata: 'Eşitleme sunucusu açılamadı' }); ok({ hata: 'Eşitleme sunucusu açılamadı' }); });
-      srv.listen(0, '0.0.0.0', () => {
+      srv.listen(0, ip, () => { // 0.9.80: yalnız eşleştirme adresinde dinle (0.0.0.0 değil)
         const port = srv.address().port, icerik = 'orvk-es:1:' + ip + ':' + port + ':' + b64url(anahtar);
         zaman = setTimeout(() => dur({ hata: 'Süre doldu; eşitleme kapatıldı.' }), sec.omurSn * 1000); if (zaman.unref) zaman.unref();
         anahtar.fill(0);

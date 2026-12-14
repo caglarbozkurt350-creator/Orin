@@ -28,9 +28,15 @@
  TS.agirUygula=function(){document.documentElement.classList.toggle('orv-3d',TS.agir3d())};
  TS.agirTog=function(){S.orvAgir3d=!S.orvAgir3d;kaydet();TS.agirUygula();TS.yenile()};
  // uygula: html'e görünüm, efekt; açık tema sınıfı. Kullanıcı verisine dokunmaz.
- TS.uygula=function(){var t=TS.durum(),h=document.documentElement,x=tema(t.ad);
+ TS.uygula=function(){var t=TS.durum(),h=document.documentElement,x=tema(t.ad),prev=TS._ad,degisti=false;
   h.setAttribute('data-gorunum',t.ad);h.setAttribute('data-efekt',TS.efektEtkin());
-  var acik=x.mod=='acik';if(!!S.orvAcik!==acik){S.orvAcik=acik;try{ORV.acikUygula()}catch(e){}}
+  // Kullanıcının elle açtığı açık tema (S.orvAcik) Mac'e geçerken S.orvAcikGece'ye saklanır, Gece'ye dönünce geri yüklenir; hiçbir zaman silinmez
+  if(x.aile=='mac'){if(prev&&tema(prev).aile!='mac'&&prev!==t.ad){S.orvAcikGece=!!S.orvAcik;degisti=true}
+   if(prev===undefined&&S.orvAcikGece===undefined&&!!S.orvAcik&&x.mod!='acik'){S.orvAcikGece=true;degisti=true}
+   var acik=x.mod=='acik';if(!!S.orvAcik!==acik){S.orvAcik=acik;degisti=true}}
+  else if(prev&&tema(prev).aile=='mac'&&S.orvAcikGece!==undefined){if(!!S.orvAcik!==!!S.orvAcikGece){S.orvAcik=!!S.orvAcikGece;degisti=true}}
+  TS._ad=t.ad;
+  if(degisti){try{ORV.acikUygula()}catch(e){}kaydet()}
   TS.durdur();TS.agirUygula()};
  // 380 ms çapraz geçiş
  function gecis(fn){var h=document.documentElement;if(ORV.azalt()||TS.pil||h.classList.contains('orv-smoke')){fn();return}
@@ -80,6 +86,10 @@
  if(typeof bulutOzet=='function'){var _oz=bulutOzet;bulutOzet=function(){var oz=_oz();try{var t=TS.durum();if(t.esitle&&oz&&oz.aile)oz.aile.tema={ad:t.ad,vurgu:t.vurgu}}catch(e){}return oz}}
  // ORV.tema (vurgu) değişince S.tema.vurgu da eşit kalsın
  var _t=ORV.tema;ORV.tema=function(k,kaydetme){var r=_t.apply(this,arguments);try{var t=S.tema;if(t&&typeof t=='object'&&ORV.TEMA[r])t.vurgu=r}catch(e){}return r};
+ // profil fotoğrafı halkası (pano 31): fotoğraflı avatarlar .orv-halka sınıfını alır, böylece seçili efekti gösterir
+ var zA=0;function halkala(){zA=0;try{[].forEach.call(document.querySelectorAll('.of-av.of-has:not(.orv-halka)'),function(e){e.classList.add('orv-halka')})}catch(e){}}
+ TS.halkala=halkala;
+ try{new MutationObserver(function(){if(!zA)zA=requestAnimationFrame(halkala)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
  TS.uygula();
  document.addEventListener('DOMContentLoaded',function(){TS.uygula()});
 })();

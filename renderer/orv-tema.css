@@ -59,7 +59,7 @@ html:not([data-efekt="kapali"]) .orv-zilb::after{border:2px solid var(--e1);anim
 :is(html[data-efekt="cokrenkli"] .orv-halka,.orv-halka[data-ef="cokrenkli"])::after{opacity:1;background:conic-gradient(var(--e3),var(--e1),var(--e2),var(--e3));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));filter:drop-shadow(0 0 6px var(--e2));animation:orvEkDon 3s linear infinite}
 :is(html[data-efekt="ciftkenar"] .orv-halka,.orv-halka[data-ef="ciftkenar"])::after{opacity:1;border:3px solid var(--e1)}
 :is(html[data-efekt="ciftkenar"] .orv-halka,.orv-halka[data-ef="ciftkenar"])::before{opacity:1;inset:2px;border:2px solid var(--e2);animation:orvEkCift 2s ease-in-out infinite alternate}
-:is(html[data-efekt="kapali"] .orv-halka,.orv-halka[data-ef="kapali"])::after{opacity:1;border:1px solid rgba(255,255,255,.14);inset:0}
+.orv-halka[data-ef="kapali"]::after{opacity:1;border:1px solid rgba(255,255,255,.14);inset:0}
 
 /* ---------- Durdur: hareketi azalt açık ya da pil tasarrufu (html.orv-dur) ---------- */
 @media (prefers-reduced-motion:reduce){.orv-halka::before,.orv-halka::after,.orv-dock8 .orv-it.act::after,.orv-zilb::after,.orv-m-shine::after,.orv-m-tilt,.orv-m-genie,.ob-pg,.orv-pop{animation:none!important}}

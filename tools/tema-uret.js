@@ -49,6 +49,13 @@ function yukle() {
       const k = kontrast(j.renk.yazi, j.renk.zemin);
       if (k !== null && k < 4.5) hata.push(path.basename(f) + ': yazı/zemin kontrastı ' + k.toFixed(2) + ' < 4.5');
     }
+    if (j.mobil) {
+      const m = j.mobil, ek = ['renk', 'yaricap', 'leke', 'efekt'].filter(k => m[k] === undefined);
+      if (ek.length) hata.push(path.basename(f) + ': mobil eksik ' + ek.join(','));
+      if (!Array.isArray(m.leke) || m.leke.length !== 4) hata.push(path.basename(f) + ': mobil.leke 4 renk olmalı');
+      const k2 = m.renk && kontrast(m.renk.yazi, m.renk.zemin);
+      if (k2 !== null && k2 !== undefined && k2 < 4.5) hata.push(path.basename(f) + ': mobil yazı/zemin kontrastı ' + k2.toFixed(2));
+    }
     temalar.push(j);
   }
   if (!vurgu) hata.push('vurgu.json yok');
@@ -90,6 +97,8 @@ function telefonUret(temalar, vurgu) {
     vurgu: { varsayilan: vurgu.varsayilan, degisken: vurgu.degisken },
     temalar: vurgu.renkler,
     sira: vurgu.sira,
+    // 0.9.86: telefon Mac temaları (mod, renk, yaricap, leke, efekt); yalnız aile 'mac' olanlar
+    mobilTemalar: Object.fromEntries(temalar.filter(t => t.mobil).map(t => [t.id, { ad: t.ad, mod: t.mod, renk: t.mobil.renk, yaricap: t.mobil.yaricap, leke: t.mobil.leke, efekt: t.mobil.efekt || 'sade' }])),
     katalog: temalar.map(t => ({ id: t.id, ad: t.ad, aile: t.aile, mod: t.mod, arsiv: !!t.arsiv, surum: t.surum }))
   };
   return JSON.stringify(cikti, null, 1) + '\n';

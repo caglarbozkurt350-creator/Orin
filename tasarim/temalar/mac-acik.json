@@ -15,9 +15,62 @@
   "dugme": "#0b6bdc",
   "zeminGradyan": "radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%)"
  },
- "yaricap": { "kart": 22, "panel": 26, "dugme": 22, "hap": 999 },
- "golge": { "kart": "0 8px 24px rgba(40,50,90,.12)", "panel": "0 24px 60px rgba(40,50,90,.22)" },
- "bulanik": { "yuzey": 24, "doygunluk": 1.6, "telefonYedek": "duz-renk" },
- "hareket": { "kisaMs": 120, "ortaMs": 200, "uzunMs": 320, "egri": "cubic-bezier(.2,.8,.2,1)" },
- "yazi": { "aile": "-apple-system,'SF Pro Display',Inter", "govde": 14.5, "baslik": 30 }
+ "yaricap": {
+  "kart": 22,
+  "panel": 26,
+  "dugme": 22,
+  "hap": 999
+ },
+ "golge": {
+  "kart": "0 8px 24px rgba(40,50,90,.12)",
+  "panel": "0 24px 60px rgba(40,50,90,.22)"
+ },
+ "bulanik": {
+  "yuzey": 24,
+  "doygunluk": 1.6,
+  "telefonYedek": "duz-renk"
+ },
+ "hareket": {
+  "kisaMs": 120,
+  "ortaMs": 200,
+  "uzunMs": 320,
+  "egri": "cubic-bezier(.2,.8,.2,1)"
+ },
+ "yazi": {
+  "aile": "-apple-system,'SF Pro Display',Inter",
+  "govde": 14.5,
+  "baslik": 30
+ },
+ "mobil": {
+  "renk": {
+   "zemin": "#eceff5",
+   "panel": "#f6f7fb",
+   "kenar": "rgba(0,0,0,.08)",
+   "kart": "rgba(255,255,255,.66)",
+   "kart2": "#ffffff",
+   "giris": "#ffffff",
+   "secili": "rgba(11,107,220,.14)",
+   "yazi": "#1d1d1f",
+   "yazi2": "#585860",
+   "soluk": "#585860",
+   "solukk": "#585860",
+   "cizgi": "rgba(0,0,0,.08)",
+   "cam": "rgba(255,255,255,.66)",
+   "camKenar": "rgba(255,255,255,.85)"
+  },
+  "yaricap": {
+   "kart": 22,
+   "giris": 16,
+   "menu": 14,
+   "hap": 999,
+   "yazma": 26
+  },
+  "leke": [
+   "#bcd7ff",
+   "#efc9ff",
+   "#78aaff",
+   "#ffaae6"
+  ],
+  "efekt": "sade"
+ }
 }

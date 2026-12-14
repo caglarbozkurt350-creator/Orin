@@ -31,6 +31,10 @@ if (Platform.OS !== 'web') AppState.addEventListener('change', (s) => {
 });
 /** Sunucuya gitmemiş (gönderilebilir) olay var mı */
 function bekleyenVar() { return durum().olaylar.some((o) => !o.gitti); }
+/** Bu hesabın göndereceği olaylar: başka hesaba bağlı olay gönderilmez, silinmez (telefonda bekler) */
+function benimOlay(o: Olay, uid: string) { return !o.hesap || o.hesap === uid; }
+/** Gönderilmemiş olay sayısı (çıkışta kullanıcıyı uyarmak için) */
+export function bekleyenSayisi() { return durum().olaylar.filter((o) => !o.gitti).length; }
 
 export function hataMetni(e: any): string {
   const m = String((e && (e.message || e.error_description)) || e || '');
@@ -45,7 +49,14 @@ export function hataMetni(e: any): string {
 export async function oturum() { const c = istemci(); if (!c) return null; const { data } = await c.auth.getSession(); return data.session; }
 export async function girisYap(eposta: string, sifre: string) { const c = istemci(); if (!c) throw new Error('Önce eşitleme adresini gir'); const { error } = await c.auth.signInWithPassword({ email: eposta.trim(), password: sifre }); if (error) throw error; await esitle(); }
 export async function kayitOl(eposta: string, sifre: string) { const c = istemci(); if (!c) throw new Error('Önce eşitleme adresini gir'); const { data, error } = await c.auth.signUp({ email: eposta.trim(), password: sifre }); if (error) throw error; return !!data.session; }
-export async function cikis() { const c = istemci(); if (c) await c.auth.signOut(); _ozTs = ''; guncelle((d) => ({ ...d, ozet: null, ayar: { ...d.ayar, rol: undefined, sahip: undefined } })); }
+export async function cikis() {
+  const c = istemci();
+  const n = bekleyenSayisi();
+  if (n) console.warn('[senk] çıkış: ' + n + ' gönderilmemiş olay telefonda kalıyor (hesabına bağlı, silinmedi)');
+  if (c) await c.auth.signOut();
+  _ozTs = '';
+  guncelle((d) => ({ ...d, ozet: null, ayar: { ...d.ayar, rol: undefined, sahip: undefined, hesap: undefined } }));
+}
 
 let _calisiyor = false, _ozTs = '';
 /** Eşin telefonu yalnız bu olayları yazabilir (Supabase orvane_aile_olay ve masaüstü orv-aile.js aynı listeyi uygular) */
@@ -97,7 +108,9 @@ export async function esitle(): Promise<void> {
       guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: false, hata: n ? 'Oturum kapalı: ' + n + ' işlem telefonda bekliyor. Ayarlar’dan giriş yap.' : d.senk.hata } }));
       return;
     }
-    guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: true, hata: undefined } }));
+    const uidS = s.user.id;
+    // olay hesabı: oturumdaki hesap; hesapsız olaylar bu hesaba bağlanır. Başka hesabın olayları gönderilmez ama silinmez.
+    guncelle((d) => ({ ...d, ayar: { ...d.ayar, hesap: uidS }, olaylar: d.olaylar.map((o) => (!o.gitti && !o.hesap ? { ...o, hesap: uidS } : o)), senk: { ...d.senk, calisiyor: true, hata: undefined } }));
     // 0) profil (bir kez bulunur; eşin hesabı hiçbir zaman 'ben' olmaz çünkü orvane_durum satırı yok)
     let A = durum().ayar;
     if (!A.rol || (A.rol === 'es' && !A.sahip)) {
@@ -110,9 +123,9 @@ export async function esitle(): Promise<void> {
       const n = durum().olaylar.filter((o) => !o.gitti).length;
       throw new Error('Profil bulunamadı (aile paylaşımı açık mı, e-posta doğru mu?)' + (n ? ': ' + n + ' işlem telefonda bekliyor' : ''));
     }
-    if (A.rol === 'es') { await esitleEs(c, A.sahip as string); basarili = true; return; }
+    if (A.rol === 'es') { await esitleEs(c, A.sahip as string, uidS); basarili = true; return; }
     // 1) gönder
-    const gid = durum().olaylar.filter((o) => !o.gitti);
+    const gid = durum().olaylar.filter((o) => !o.gitti && benimOlay(o, uidS));
     if (gid.length) {
       const { data, error } = await c.from('orvane_olay').upsert(gid.map((o) => ({ id: o.id, kaynak: 'telefon', tur: o.tur, veri: o.veri, ts: new Date(o.ts).toISOString() })), { onConflict: 'id' }).select('id,sira');
       if (error) throw error;
@@ -163,11 +176,11 @@ function esKarsiligi(o: Olay): Olay | null {
   return null;
 }
 /** Eşin telefonu: olaylar orvane_aile_olay'a (yalnız ES_TUR), özet orvane_aile'den */
-async function esitleEs(c: SupabaseClient, sahip: string) {
+async function esitleEs(c: SupabaseClient, sahip: string, uidS: string) {
   // 0.9.46: profil belli olmadan yazılmış olaylar eskiden burada SİLİNİYORDU (ör. ilk kurulumda girilen harcama 'finans_kayit'
   // olarak kalıp atılıyordu). Artık karşılığı olan ES_TUR türüne çevrilir; karşılığı olmayan silinmez, gönderilmez, hata olarak görünür.
   guncelle((d) => ({ ...d, olaylar: d.olaylar.map((o) => { if (o.gitti || ES_TUR.includes(o.tur)) return o; const k = esKarsiligi(o); return k || (o.red ? o : { ...o, red: 'Eşin profiliyle gönderilemeyen işlem (' + o.tur + ')' }); }) }));
-  const gid = durum().olaylar.filter((o) => !o.gitti && ES_TUR.includes(o.tur));
+  const gid = durum().olaylar.filter((o) => !o.gitti && benimOlay(o, uidS) && ES_TUR.includes(o.tur));
   const red = new Map<string, string>();
   if (gid.length) {
     // orvane_aile_olay'da eşin yalnız INSERT izni var (UPDATE politikası yok). Düz upsert, daha önce gitmiş bir olay yeniden

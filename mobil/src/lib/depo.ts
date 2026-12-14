@@ -126,12 +126,12 @@ export type Ozet = {
   rol?: 'es';
 };
 /** red: sunucunun reddettiği olay (ör. tür kısıtı); silinmez, telefonda bekler ve her eşitlemede yeniden denenir */
-export type Olay = { id: string; tur: string; veri: any; ts: number; sira?: number; gitti?: boolean; red?: string };
+export type Olay = { id: string; tur: string; veri: any; ts: number; sira?: number; gitti?: boolean; red?: string; hesap?: string };
 export type Durum = {
   ozet: Ozet | null;
   olaylar: Olay[];
   /** rol: bu telefonun profili (ben = Çağlar, es = eşi; eşitlemede kendiliğinden bulunur) · sahip: eşin bağlı olduğu hesap */
-  ayar: { url: string; anahtar: string; rol?: 'ben' | 'es'; sahip?: string };
+  ayar: { url: string; anahtar: string; rol?: 'ben' | 'es'; sahip?: string; hesap?: string };
   senk: { son?: number; hata?: string; calisiyor?: boolean };
 };
 
@@ -146,7 +146,7 @@ function yukle(): Durum {
       const d = JSON.parse(s) as Durum;
       return { ozet: d.ozet ?? null, olaylar: d.olaylar ?? [], ayar: d.ayar ?? { url: '', anahtar: '' }, senk: { son: d.senk?.son } };
     }
-  } catch {}
+  } catch (e) { console.warn('[depo] okuma hatası', e); }
   return { ozet: null, olaylar: [], ayar: { url: '', anahtar: '' }, senk: {} };
 }
 
@@ -159,7 +159,7 @@ function kaydet() {
  *  200 ms'lik gecikme dolmadan sistem uygulamayı kapatırsa yeni olay (ör. ilaç işareti) kaybolurdu. */
 export function kaydetHemen() {
   if (_t) { clearTimeout(_t); _t = null; }
-  try { Storage.setItemSync(ANAHTAR, JSON.stringify({ ...D, senk: { son: D.senk.son } })); } catch {}
+  try { Storage.setItemSync(ANAHTAR, JSON.stringify({ ...D, senk: { son: D.senk.son } })); } catch (e) { console.warn('[depo] yazma hatası', e); }
 }
 AppState.addEventListener('change', (s) => { if (s !== 'active') kaydetHemen(); });
 
@@ -173,7 +173,7 @@ export function uid() { return Date.now().toString(36) + Math.random().toString(
 
 /** Yeni olay: yerelde hemen uygulanır, eşitlemede gönderilir */
 export function olayEkle(tur: string, veri: any) {
-  const o: Olay = { id: uid(), tur, veri, ts: Date.now() };
+  const o: Olay = { id: uid(), tur, veri, ts: Date.now(), hesap: durum().ayar.hesap };
   guncelle((d) => ({ ...d, olaylar: [...d.olaylar, o] }));
   kaydetHemen(); // kullanıcının girdiği veri beklemeden diske yazılır
   return o;

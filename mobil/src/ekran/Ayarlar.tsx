@@ -3,7 +3,7 @@
 import * as Updates from 'expo-updates';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { HareketAyar } from '@/bilesen/HareketAyar';
 import { Dugme, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
@@ -13,7 +13,7 @@ import { gecisOnizle } from '@/lib/gezinti';
 import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
 import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
-import { cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
+import { bekleyenSayisi, cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
 import { Avatar } from '@/bilesen/Gosterge';
 import { birak } from '@/lib/birak';
 import { fotoAyarla, fotoKaldir, fotoSec } from '@/lib/foto';
@@ -201,7 +201,7 @@ function Esitleme() {
         </View>
         <Text style={s.soluk}>{kim ? 'Giriş: ' + kim : 'Giriş yapılmadı'}{d.senk.son ? ' · son eşitleme ' + new Date(d.senk.son).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}{bekleyen ? ' · ' + bekleyen + ' işlem gönderilecek' : ''}{o.ts ? ' · masaüstü verisi ' + new Date(o.ts).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</Text>
         {!!d.senk.hata && <Text style={{ color: '#f1c88a', fontSize: 13 }}>{d.senk.hata}</Text>}
-        {kim && <View style={{ flexDirection: 'row', gap: 8 }}><Dugme yazi={d.senk.calisiyor ? 'Eşitleniyor…' : 'Şimdi eşitle'} onPress={() => esitle()} stil={{ flex: 1 }} kapali={!!d.senk.calisiyor} /><Dugme yazi="Çıkış" tur="ikinci" onPress={() => calis(cikis, 'Çıkış yapıldı')} /></View>}
+        {kim && <View style={{ flexDirection: 'row', gap: 8 }}><Dugme yazi={d.senk.calisiyor ? 'Eşitleniyor…' : 'Şimdi eşitle'} onPress={() => esitle()} stil={{ flex: 1 }} kapali={!!d.senk.calisiyor} /><Dugme yazi="Çıkış" tur="ikinci" onPress={() => { const n = bekleyenSayisi(); const git = () => calis(cikis, 'Çıkış yapıldı'); if (n) Alert.alert('Gönderilmemiş işlem var', n + ' işlem henüz gönderilmedi. Çıkış yaparsan bu hesaba bağlı olarak telefonda bekler; yalnız aynı hesapla giriş yapınca gönderilir. Silinmez.', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Yine de çık', onPress: git }]); else git(); }} /></View>}
       </View>
       {!varsayilan && (
         <View style={{ gap: 8 }}>

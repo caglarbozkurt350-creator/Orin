@@ -5,6 +5,7 @@
 // Tercihler: takip edilen oyunlar (zil = çıkış günü hatırlatması), haber anahtar kelimeleri, fiyat alarmları, sessiz saat.
 import Storage from 'expo-sqlite/kv-store';
 import { useEffect, useSyncExternalStore } from 'react';
+import { zFetch } from '@/lib/zfetch';
 
 // ---------- Küçük kalıcı depo ----------
 type Oyun = { id: string; ad: string; tur: string; tarih: string; ts: number | null; gorsel: string };
@@ -36,7 +37,7 @@ let _p = false;
 export async function piyasaYenile(zorla = false) {
   if (_p || (!zorla && Date.now() - D.piyasa.ts < 15 * 60000)) return; _p = true;
   try {
-    const r = await fetch('https://finans.truncgil.com/v4/today.json'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await zFetch('https://finans.truncgil.com/v4/today.json'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     const liste = PIYASA_AD.map(([kod, ad]) => ({ kod, ad, fiyat: +j[kod]?.Selling || 0, degisim: +j[kod]?.Change || 0 })).filter((x) => x.fiyat > 0);
     if (!liste.length) throw new Error('Fiyat bulunamadı');
@@ -63,7 +64,7 @@ export async function haberYenile(zorla = false) {
   try {
     const hepsi: Haber[] = [];
     for (const k of D.tercih.kelime.slice(0, 5)) {
-      const r = await fetch('https://news.google.com/rss/search?q=' + encodeURIComponent('"' + k + '"') + '&hl=tr&gl=TR&ceid=TR:tr'); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const r = await zFetch('https://news.google.com/rss/search?q=' + encodeURIComponent('"' + k + '"') + '&hl=tr&gl=TR&ceid=TR:tr'); if (!r.ok) throw new Error('HTTP ' + r.status);
       const x = await r.text();
       (x.match(/<item>[\s\S]*?<\/item>/g) || []).slice(0, 8).forEach((it) => {
         const b = etiket(it, 'title'), kaynak = etiket(it, 'source'), link = etiket(it, 'link'), ts = Date.parse(etiket(it, 'pubDate')) || Date.now();
@@ -94,13 +95,13 @@ let _o = false;
 export async function oyunYenile(zorla = false) {
   if (_o || (!zorla && Date.now() - D.oyun.ts < 12 * 3600000)) return; _o = true;
   try {
-    const r = await fetch('https://store.steampowered.com/search/results/?filter=popularcomingsoon&json=1&count=12&cc=tr&l=english'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await zFetch('https://store.steampowered.com/search/results/?filter=popularcomingsoon&json=1&count=12&cc=tr&l=english'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     const ids: string[] = (j.items || []).map((x: any) => (String(x.logo || '').match(/\/apps\/(\d+)\//) || [])[1]).filter(Boolean).slice(0, 10);
     const liste: Oyun[] = [];
     for (const id of ids) {
       try {
-        const a = await (await fetch('https://store.steampowered.com/api/appdetails?appids=' + id + '&cc=tr&l=english&filters=basic,release_date,genres,platforms')).json();
+        const a = await (await zFetch('https://store.steampowered.com/api/appdetails?appids=' + id + '&cc=tr&l=english&filters=basic,release_date,genres,platforms')).json();
         const d = a?.[id]?.data; if (!d || d.release_date?.coming_soon === false) continue;
         const t = steamTarih(String(d.release_date?.date || ''));
         const pl = [d.platforms?.windows && 'PC', d.platforms?.mac && 'Mac', d.platforms?.linux && 'Linux'].filter(Boolean).join(', ');

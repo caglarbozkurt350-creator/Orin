@@ -4,6 +4,7 @@
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { AppState, Linking } from 'react-native';
+import { zFetch } from '@/lib/zfetch';
 
 const APK_JSON = 'https://raw.githubusercontent.com/caglarbozkurt350-creator/Orin/main/mobil/apk.json';
 export type ApkBilgi = { runtime: string; surum: string; url: string; not?: string };
@@ -22,7 +23,7 @@ export async function guncellemeDenetle(zorla = false): Promise<'yok' | 'indiril
 }
 export async function apkDenetle(): Promise<ApkBilgi | null> {
   try {
-    const r = await fetch(APK_JSON + '?t=' + Date.now());
+    const r = await zFetch(APK_JSON + '?t=' + Date.now());
     if (!r.ok) return null;
     const j = (await r.json()) as ApkBilgi;
     const calisan = Updates.runtimeVersion || '1';

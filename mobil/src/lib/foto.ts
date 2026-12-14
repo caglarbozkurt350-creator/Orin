@@ -1,11 +1,13 @@
-// 0.9.73 · Profil fotoğrafı: YALNIZ bu telefonda (expo-sqlite kv-store, ayrı anahtar). Eşitlemeye, olaylara, buluta ve eşe hiçbir şekilde gitmez.
+// 0.9.73 · Profil fotoğrafı: yerelde expo-sqlite kv-store'da (ayrı anahtar). 0.9.84: masaüstüyle İKİ YÖNLÜ eşitlenir (olay foto_ese, özet aile.foto); eşin telefonuna gitmez.
+// Aynı fotoğraf (karma = FNV-1a, masaüstü orv-telefon-ek.js TEK.karma ile aynı) ikinci kez gönderilmez ya da yazılmaz.
 // Seçim: sistem galerisi (izin istemez, kare kırpma) → 256 px JPEG (≈20 KB) → veri URI'si olarak saklanır. Özgün fotoğrafa dokunulmaz; geçici dosyalar silinir.
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
-import type { Kisi } from './depo';
+import { durum, olayEkle } from './depo';
+import type { Kisi, Ozet } from './depo';
 
 const ANAHTAR = 'orvane-foto-yerel-v1';
 type Foto = Partial<Record<Kisi, string>>;
@@ -21,7 +23,45 @@ function sil(uri?: string | null) { if (!uri) return; try { const f = new File(u
 export const fotoAl = (k: Kisi): string | undefined => F[k];
 export function useFoto(k: Kisi): string | undefined { return useSyncExternalStore((cb) => { dinleyen.add(cb); return () => { dinleyen.delete(cb); }; }, () => F[k]); }
 /** Doğrudan ayarla (Geri al için). undefined = kaldır. */
-export function fotoAyarla(k: Kisi, v: string | undefined) { const y = { ...F }; if (v) y[k] = v; else delete y[k]; yaz(y); }
+export function fotoAyarla(k: Kisi, v: string | undefined, yerel = false) { const y = { ...F }; if (v) y[k] = v; else delete y[k]; yaz(y); if (!yerel) gonder(k, v); }
+
+// ---- 0.9.84 masaüstü eşitlemesi ----
+const KARMA_AN = 'orvane-foto-esit-v1';
+type KS = { son: Partial<Record<Kisi, string>>; bekle: Partial<Record<Kisi, { h: string; ts: number }>> };
+function okuK(): KS { try { const s = Storage.getItemSync(KARMA_AN); if (s) { const d = JSON.parse(s); return { son: d.son || {}, bekle: d.bekle || {} }; } } catch { /* ilk açılış */ } return { son: {}, bekle: {} }; }
+let K: KS = okuK();
+function yazK() { try { Storage.setItemSync(KARMA_AN, JSON.stringify(K)); } catch { /* disk dolu */ } }
+/** FNV-1a 32 bit + uzunluk; masaüstü TEK.karma ile aynı */
+export function karma(s: string): string { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '-' + s.length; }
+/** Yerel değişiklik masaüstüne olay olarak gider (eşin telefonu göndermez: ES_TUR'da yok). v yoksa kaldırma. */
+function gonder(k: Kisi, v: string | undefined) {
+  if (durum().ayar.rol === 'es') return;
+  K.bekle[k] = { h: v ? karma(v) : '', ts: Date.now() }; yazK();
+  olayEkle('foto_ese', v ? { kim: k, veri: v, h: K.bekle[k]!.h } : { kim: k, kaldir: 1 });
+  try { require('./senk').esitleSonra(); } catch { /* sonraki turda gider */ }
+}
+/** Masaüstü özetindeki fotoğraflar: farklıysa yerele alınır (yeniden yüklenmez), masaüstünde kaldırıldıysa yerel de kalkar. İlk eşitlemede yalnız telefonda olan masaüstüne gider. */
+export function fotoOzettenAl(oz: Ozet | null | undefined) {
+  if (!oz || oz.rol === 'es' || !oz.aile?.foto) return;
+  const D = oz.aile.foto; let yaz0 = false;
+  (['cagla', 'kubra'] as Kisi[]).forEach((k) => {
+    const d = D[k], b = K.bekle[k], yerel = F[k];
+    if (b) {
+      if ((d ? d.h : '') === b.h) { K.son[k] = b.h; delete K.bekle[k]; yaz0 = true; }
+      else if (Date.now() - b.ts > 20 * 60000) { delete K.bekle[k]; yaz0 = true; }
+      return;
+    }
+    if (d) {
+      if (K.son[k] === d.h) return;
+      if (yerel && karma(yerel) === d.h) { K.son[k] = d.h; yaz0 = true; return; }
+      if (typeof d.v === 'string' && d.v.startsWith('data:image/jpeg;base64,') && d.v.length < 400000) { fotoAyarla(k, d.v, true); K.son[k] = d.h; yaz0 = true; }
+    } else if (K.son[k] !== undefined) {
+      if (K.son[k] !== '' && yerel) fotoAyarla(k, undefined, true);
+      if (K.son[k] !== '') { K.son[k] = ''; yaz0 = true; }
+    } else if (yerel) gonder(k, yerel);
+  });
+  if (yaz0) yazK();
+}
 
 /** Galeriden seç: {ok:true, onceki} (onceki = Geri al için eski değer) | {ok:false, iptal?:true, hata?} */
 export async function fotoSec(k: Kisi): Promise<{ ok: true; onceki?: string } | { ok: false; iptal?: true; hata?: string }> {

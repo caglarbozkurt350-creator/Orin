@@ -18,3 +18,5 @@
 - Hiçbir denemede gerçek dışı veri kullanılmaz (2026-12-05): uydurma/örnek kayıt programa, durum.json'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez; otomatik testler yalnız geçici, ayrı veri klasöründe çalışır.
 - Bulut özetinde iş saatleri (`gun`: L/T/OT/D) ve proje adları (`proj`) gidebilir; bunlar şirket verisi sayılmaz (kullanıcı kararı 2026-12-14). Bordro tutarları ve şirket (`kim:'sirket'`) kayıtları yine gitmez.
 - `durum.json` okunamazsa boş durumla üstüne yazılmaz; bozuk dosya kopyalanır, en yeni geçerli yedek yüklenir, yedek yoksa kayıt kilitlenir (0.9.80).
+- "Telefona gitmez" kuralı Emeklilik, Sigorta ve Belgeler için kalktı (kullanıcı kararı 2026-12-14): telefonda tam görünür (özet `emk`, `sig`, `belge`). Belge dosya içeriği buluta yüklenmez, Bordro klasörü gitmez; telefon `belge_ac_iste` ile ister, masaüstü dosyayı kendisi açar. Eşin telefonuna gitmez (0.9.84).
+- Profil fotoğrafı masaüstü ile telefon arasında iki yönlü eşitlenir (kullanıcı kararı 2026-12-14; olay `foto_ese`, özet `aile.foto`, 256 px). Aynı fotoğraf karma (FNV-1a) ile tanınır, ikinci kez yüklenmez/kopyalanmaz; eşin telefonuna gitmez (0.9.84).

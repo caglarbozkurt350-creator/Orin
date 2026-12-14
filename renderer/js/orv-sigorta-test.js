@@ -14,7 +14,7 @@ window.__sigTest=function(){var R=[];
   t('Arşivle: kayıt silinmez, arsiv=true; Geçerliye al geri döndürür',function(){SIG.arsivle('t1');var a=S.sigortalar.length==1&&S.sigortalar[0].arsiv===true&&S.sigortalar[0].hasar.length==1;SIG.arsivle('t1',true);return a&&S.sigortalar[0].arsiv===false});
   t('Yenile: yeni kayıt açılır, eskisi geçmişe geçer, hiçbir kayıt silinmez, hasar yeni kayda taşınmaz',function(){var y=SIG.yenile('t1');return S.sigortalar.length==2&&S.sigortalar[0].arsiv===true&&S.sigortalar[0].hasar.length==1&&y.id!='t1'&&y.onceki=='t1'&&y.arsiv===false&&y.hasar.length==0&&y.bas=='2019-6-1'&&y.bit===''&&y.tem.length==2});
   t('Gelir/gider kaydı oluşmaz, kuyruk değişmez',Q.length===Q0);
-  t('Veri buluta/telefona gitmez (bulutOzet içermez)',function(){var j=JSON.stringify(bulutOzet());return !/sigorta|"t1"/.test(j)});
+  t('Telefon özetinde aile.sig var (0.9.84), kayıtlar eksiksiz',function(){var a=(bulutOzet().aile||{}).sig;return Array.isArray(a)&&a.length==S.sigortalar.length});
   t('Boş sayfa "Poliçeni ekle" der',function(){S.sigortalar=[];SIG.ui.gor='gecerli';return /Poliçeni ekle/.test(SIG.ciz())});
   t('Menüde Finans › Sigortalar var',!!ORV.altBul('sigortalar'));
  }catch(e){t('Test çöktü',false,e.message)}finally{window.save=sv;SIG.ui.ed=null;SIG.ui.taslak=null;if(had)S.sigortalar=s0;else delete S.sigortalar;Q.length=Q0}

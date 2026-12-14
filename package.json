@@ -1,7 +1,11 @@
 {
   "name": "orin",
   "productName": "Orvane",
+<<<<<<< HEAD
   "version": "0.9.83",
+=======
+  "version": "0.9.84",
+>>>>>>> 2dac28b (0.9.84: telefonda Emeklilik, Sigortalar, Belgeler ve iki yönlü profil fotoğrafı)
   "description": "Orvane · iş raporu ve yapay zekâ çalışanları masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",

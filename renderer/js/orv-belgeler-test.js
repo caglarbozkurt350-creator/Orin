@@ -12,7 +12,7 @@ window.__belgeTest=function(){return new Promise(function(done){var R=[];
   BEL.ui.veri=null;BEL.ui.hata='';BEL.yukle().then(function(){
    var h=BEL.ciz();
    t('Gece: başlangıç klasörleri ve Çöp Kutusu kartları',['Sağlık','Fatura','Garanti','Kimlik','Diğer','Çöp Kutusu'].every(function(k){return h.indexOf('data-k="'+k+'"')>=0}),h.slice(0,200));
-   t('Gece: gizlilik notu ve kopya notu görünür',/buluta, telefona ve eşe gitmez/.test(h)&&/özgün dosyaya dokunulmaz/.test(h));
+   t('Gece: gizlilik notu ve kopya notu görünür',/telefona yalnız klasör ve dosya adları gider/.test(h)&&/özgün dosyaya dokunulmaz/.test(h));
    t('Gece: durum.json\'a belge girmez',!JSON.stringify(S).match(/Belgeler\\|"belgeler"/));
    S.arayuz='mevcut';ORV.ydUygula();t('Mevcut\'e dönünce menüden kalkar',!ORV.altBul('belgeler'));bit()
   }).catch(function(e){t('Test hatası',false,e.message);bit()})

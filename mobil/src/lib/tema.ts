@@ -226,9 +226,10 @@ export const esitleSec = (b: boolean) => { degistir({ esitle: b, degisTs: Date.n
 export const favoriDegistir = (ad: string) => { if (!temaVarMi(ad)) return; degistir({ favoriler: G.favoriler.includes(ad) ? G.favoriler.filter((x) => x !== ad) : [...G.favoriler, ad], degisTs: Date.now() }); gonder(); };
 let sonOzetTs = 0;
 /** Masaüstü özetindeki tema (S.tema): esitle açıksa uygulanır. Telefonda daha yeni bir seçim varsa ezilmez; yeniden gönderme olmaz (döngü yok). */
-export function temaOzettenAl(oz: { ts?: number; rol?: string; tema?: Partial<TemaSecimi> } | null | undefined) {
-  const t = oz?.tema;
-  if (!oz || oz.rol === 'es' || !t || t.esitle !== true || !G.esitle) return;
+export function temaOzettenAl(oz: { ts?: number; rol?: string; aile?: { tema?: Partial<TemaSecimi> }; tema?: Partial<TemaSecimi> } | null | undefined) {
+  // masaüstü (orv-tema.js) esitle açıkken özete yalnız aile.tema = {ad, vurgu} koyar; varsa tam S.tema (oz.tema) da okunur
+  const t = oz?.aile?.tema || oz?.tema;
+  if (!oz || oz.rol === 'es' || !t || (oz.tema && t === oz.tema && t.esitle !== true) || !G.esitle) return;
   const ts = oz.ts || 0;
   if (ts === sonOzetTs || ts < G.degisTs) return;
   sonOzetTs = ts;

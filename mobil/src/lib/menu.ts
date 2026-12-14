@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { aileSec, gezinti, ogeSec, sekmeGit } from '@/lib/gezinti';
 
-export type Hedef = { sekme: number; kat?: string; kayit?: 'gun' | 'izin' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' } | null;
+export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' } | null;
 export type MenuOge = { id: string; ad: string; renk: string; ikon: string; hedef: Hedef; tel?: boolean };
 export type MenuKat = { id: string; ad: string; ikon?: string; renk?: [string, string]; tarih?: boolean; giris?: string; alt: MenuOge[] };
 
@@ -26,7 +26,7 @@ export const MENU: MenuKat[] = [
     { id: 'yatirim', ad: 'Yatırım', renk: '#fde68a', ikon: 'trend', hedef: { yol: '/yatirim' } },
     { id: 'sigortalar', ad: 'Sigortalar', renk: '#a5f3fc', ikon: 'cuzdan', hedef: { yol: '/sigorta' } }] },
   { id: 'isgunu', ad: 'İş Günleri', tarih: true, giris: 'ozet', alt: [
-    { id: 'ozet', ad: 'Özet', renk: '#7cf096', ikon: 'sutun', hedef: { sekme: 2, kayit: 'gun' } },
+    { id: 'ozet', ad: 'Özet', renk: '#7cf096', ikon: 'sutun', hedef: { sekme: 2, kayit: 'ozet' } },
     { id: 'gunluk', ad: 'Günlük', renk: '#5fe0f5', ikon: 'kalemA', hedef: { sekme: 2, kayit: 'gun' } },
     { id: 'projeler', ad: 'Projeler', renk: '#ffc24a', ikon: 'klasorA', hedef: { yol: '/projeler' } },
     { id: 'gorseller', ad: 'Görseller', renk: '#8ff3cf', ikon: 'resimA', hedef: null },
@@ -34,9 +34,9 @@ export const MENU: MenuKat[] = [
     { id: 'emeklilik', ad: 'Emeklilik', renk: '#c4b0ff', ikon: 'takvimA', hedef: { yol: '/emeklilik' } }] },
   { id: 'merkez', ad: 'Merkez', ikon: 'disliA', renk: ['#c4b0ff', '#7c3aed'], alt: [
     { id: 'bildirimler', ad: 'Bildirimler', renk: '#c4b0ff', ikon: 'zilA', hedef: { sekme: 4 } },
-    { id: 'esitleme', ad: 'Eşitleme', renk: '#5fe0f5', ikon: 'esitleA', hedef: { sekme: 5 } },
-    { id: 'guncellemeler', ad: 'Güncellemeler', renk: '#7cf096', ikon: 'yukleA', hedef: { sekme: 5 } },
-    { id: 'ayarlar', ad: 'Ayarlar', renk: '#d4d4d8', ikon: 'surgu', hedef: { sekme: 5 } },
+    { id: 'esitleme', ad: 'Eşitleme', renk: '#5fe0f5', ikon: 'esitleA', hedef: { sekme: 5, ayar: 'esit' } },
+    { id: 'guncellemeler', ad: 'Güncellemeler', renk: '#7cf096', ikon: 'yukleA', hedef: { sekme: 5, ayar: 'guncel' } },
+    { id: 'ayarlar', ad: 'Ayarlar', renk: '#d4d4d8', ikon: 'surgu', hedef: { sekme: 5, ayar: 'ayar' } },
     { id: 'belgeler', ad: 'Belgeler', renk: '#8ff3cf', ikon: 'klasorA', hedef: { yol: '/belgeler' } },
     { id: 'zamanlanmis', ad: 'Zamanlanmış işler', renk: '#9fdcff', ikon: 'kronoA', hedef: { yol: '/zamanli' } }] },
 ];
@@ -48,6 +48,7 @@ type D = ReturnType<typeof gezinti>;
 function eslesir(h: Hedef, d: D) {
   if (!h || !('sekme' in h) || h.sekme !== d.sekme) return false;
   if (h.kat && h.kat !== (d.aile.kat || 'butce')) return false; // Ailem'de seçim yoksa Bütçe paneli açıktır
+  if (h.ayar) return h.ayar === d.ayarBolum;
   return !h.kayit || h.kayit === d.kayitBolum;
 }
 /** Şu an seçili menü öğesi: son dokunulan öğe hâlâ ekrandaysa o, değilse ekrana uyan ilk öğe */
@@ -69,7 +70,7 @@ export function ogeGit(a: MenuOge): boolean {
   if ('yol' in h) { router.push(h.yol as any); return true; }
   if (h.kat) aileSec(h.kat);
   ogeSec(a.id);
-  sekmeGit(h.sekme, h.kayit ? { kayit: h.kayit } : undefined);
+  sekmeGit(h.sekme, h.kayit ? { kayit: h.kayit } : h.ayar ? { ayar: h.ayar } : undefined);
   return true;
 }
 /** Ana sekmeye dokununca: masaüstündeki gibi grubun giriş öğesi ya da telefonda karşılığı olan ilk alt öğe */

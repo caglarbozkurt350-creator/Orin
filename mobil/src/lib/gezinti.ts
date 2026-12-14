@@ -6,7 +6,9 @@ import { acilisSayfaAl } from '@/lib/tema';
 
 type Durum = {
   sekme: number; yon: 'r' | 'l';
-  kayitBolum: 'gun' | 'izin';
+  kayitBolum: 'ozet' | 'gun' | 'izin';
+  /** Merkez: Ayarlar sayfasının bölümü (0.9.85) */
+  ayarBolum: 'ayar' | 'esit' | 'guncel';
   aile: { kat: string | null };
   onizle: number;
   /** Masaüstü menüsünde (0.9.49) son dokunulan öğe; lib/menu.ts › aktifOge */
@@ -18,7 +20,7 @@ function acilisSekmesi(): number {
   if (acilisSayfaAl() !== 'son') return 0;
   try { const n = Number(Storage.getItemSync(SON_ANAHTAR)); return Number.isInteger(n) && n >= 0 && n <= 4 ? n : 0; } catch { return 0; }
 }
-let D: Durum = { sekme: acilisSekmesi(), yon: 'r', kayitBolum: 'gun', aile: { kat: null }, onizle: 0, oge: null };
+let D: Durum = { sekme: acilisSekmesi(), yon: 'r', kayitBolum: 'gun', ayarBolum: 'ayar', aile: { kat: null }, onizle: 0, oge: null };
 const dn = new Set<() => void>();
 const yay = () => dn.forEach((f) => f());
 export const gezinti = () => D;
@@ -28,9 +30,9 @@ function koy(y: Partial<Durum>) { D = { ...D, ...y }; yay(); }
 /** Alt menü (0.9.0): 0 Anasayfa · 1 Ailem · 2 İş Hayatı (ortadaki +) · 3 Bana Özel · 4 Bildirim.
  *  Alt menüde olmayan sayfa: 5 Ayarlar (üstteki profil düğmesi) */
 export const SEKME_AYAR = 5;
-export function sekmeGit(i: number, o?: { kayit?: Durum['kayitBolum'] }) {
+export function sekmeGit(i: number, o?: { kayit?: Durum['kayitBolum']; ayar?: Durum['ayarBolum'] }) {
   if (i >= 0 && i <= 4) { try { Storage.setItemSync(SON_ANAHTAR, String(i)); } catch {} }
-  koy({ sekme: i, yon: i >= D.sekme ? 'r' : 'l', ...(o?.kayit ? { kayitBolum: o.kayit } : {}) });
+  koy({ sekme: i, yon: i >= D.sekme ? 'r' : 'l', ...(o?.kayit ? { kayitBolum: o.kayit } : {}), ...(i === SEKME_AYAR ? { ayarBolum: o?.ayar || 'ayar' } : {}) });
 }
 export const ogeSec = (id: string | null) => koy({ oge: id });
 export const kayitBolumu = (b: Durum['kayitBolum']) => koy({ kayitBolum: b });

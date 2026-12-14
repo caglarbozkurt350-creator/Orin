@@ -111,8 +111,30 @@
    if(Array.isArray(v.favoriler))v.favoriler.forEach(function(f){if(typeof f=='string'&&tema(f)&&t.favoriler.indexOf(f)<0)t.favoriler.push(f)});
    kaydet();TS.uygula();TS.yenile()});return true};
  if(typeof bulutUygula=='function'){var _bu=bulutUygula;bulutUygula=function(e){if(e&&e.tur=='tema_sec'){TS.telefondan(e.veri||{},e);return}return _bu(e)}}
- // kapanış: açılıştan %60 hızlı (menü, popover, sheet). Öğeye .orv-kapan eklenir, bitince fn çağrılır
- TS.kapat=function(el,fn){if(!el)return;if(ORV.azalt()||TS.pil||document.documentElement.classList.contains('orv-smoke')){if(fn)fn();return}el.classList.add('orv-kapan');setTimeout(function(){if(fn)fn()},Math.round(200*0.4)+20)};
+ // ---- Kapanış hareketleri (pano 28): menü (#dd, #cx), popover (#orvPop), sheet/diyalog (#ov). Kapanış açılıştan %60 hızlıdır (0,4 × orta süre).
+ // Hareket kapalıyken (Gece, hareketi azalt, pil tasarrufu, smoke) ya da hareketi azalt açıkken kapanış ANINDA olur.
+ // Kapanış sürerken yeni açılış gelirse (içerik yeniden yazılır / popover açılır) bekleyen kapanış iptal edilir; böylece çakışma ya da takılma olmaz.
+ TS.zorla=null;
+ TS.hareketli=function(){if(TS.zorla!=null)return TS.zorla;var h=document.documentElement;return (h.getAttribute('data-gorunum')||'').indexOf('mac')==0&&!ORV.azalt()&&!TS.pil&&!h.classList.contains('orv-smoke')};
+ TS.kapSure=function(){return Math.round(200*0.4)+20};
+ function iptal(el){if(!el)return;if(el._kz){clearTimeout(el._kz);el._kz=null}el.classList.remove('orv-kapan')}
+ TS.iptal=iptal;
+ // gorunur: öğe şu an açık mı; bitir: gerçek gizleme. Hareket yoksa bitir hemen çağrılır.
+ TS.kapat=function(el,gorunur,bitir){if(!el)return false;if(!TS.hareketli()||!gorunur){iptal(el);bitir();return true}
+  if(el._kz)return true; // zaten kapanıyor
+  el.classList.add('orv-kapan');el._kz=setTimeout(function(){el._kz=null;el.classList.remove('orv-kapan');bitir()},TS.kapSure());return true};
+ function izle(el){if(!el||el._izle)return;el._izle=1;try{new MutationObserver(function(){iptal(el)}).observe(el,{childList:true})}catch(e){}}
+ function baglaKapanis(){['ov','dd','cx'].forEach(function(i){izle(document.getElementById(i))});
+  if(baglaKapanis.k)return;baglaKapanis.k=1;
+  if(typeof cfNo=='function'){var _cf=cfNo;cfNo=function(){var o=document.getElementById('ov');if(!o)return _cf();var g=o.style.display!='none';try{CFN=null}catch(e){}TS.kapat(o,g,function(){_cf()})}}
+  if(typeof closeM=='function'){var _cm=closeM;closeM=function(){var d=document.getElementById('dd'),g=!!d&&d.style.display!='none';_cm();if(d&&g&&TS.hareketli()){d.style.display='block';TS.kapat(d,true,function(){d.style.display='none'})}}}
+  if(typeof closeCx=='function'){var _cc=closeCx;closeCx=function(){var c=document.getElementById('cx'),g=!!c&&c.style.display!='none'&&c.style.display!='';if(!c||!g)return _cc();TS.kapat(c,true,function(){_cc()})}}
+  if(ORV.popAc){var _pa=ORV.popAc;ORV.popAc=function(v){var p=document.getElementById('orvPop');if(!p)return _pa(v);izle(p);
+   if(p._kz&&v===undefined)v=true; // kapanırken tekrar tıklanırsa yeniden aç
+   if(v!==false){iptal(p);return _pa(v)}
+   var ac=p.classList.contains('ac');if(!ac||!TS.hareketli())return _pa(v);
+   _pa(false);p.classList.add('ac');TS.kapat(p,true,function(){p.classList.remove('ac')})}}}
+ baglaKapanis();document.addEventListener('DOMContentLoaded',baglaKapanis);
  // profil fotoğrafı halkası (pano 31): fotoğraflı avatarlar .orv-halka sınıfını alır, böylece seçili efekti gösterir
  var zA=0;function halkala(){zA=0;try{[].forEach.call(document.querySelectorAll('.of-av.of-has:not(.orv-halka)'),function(e){e.classList.add('orv-halka')})}catch(e){}}
  TS.halkala=halkala;

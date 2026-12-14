@@ -114,3 +114,15 @@ html[data-gorunum^="mac"] .ob-pg.orv-kapan{animation:orvMacPencereKapat calc(var
 .ts-onay.orv-kapan{animation:orvMacPopKapat 80ms ease-in forwards}
 html.orv-dur .orv-kapan{animation:none!important}
 @media (prefers-reduced-motion:reduce){.orv-kapan{animation:none!important}}
+
+/* ---------- Mac: menü, popover, sheet gerçek öğeleri (açılış + kapanış) ---------- */
+@keyframes orvMacDim{from{opacity:0}to{opacity:1}}
+@keyframes orvMacDimKapat{to{opacity:0}}
+html[data-gorunum^="mac"] #dd,html[data-gorunum^="mac"] #cx{animation:orvMacMenu var(--t-orta) var(--ease-mac) backwards;transform-origin:0 0}
+html[data-gorunum^="mac"] #ov{animation:orvMacDim var(--t-orta) ease-out backwards}
+html[data-gorunum^="mac"] #ov .dl{animation:orvMacSheet var(--t-uzun) cubic-bezier(.65,0,.35,1) backwards}
+html[data-gorunum^="mac"] #dd.orv-kapan,html[data-gorunum^="mac"] #cx.orv-kapan{animation:orvMacMenuKapat calc(var(--t-orta)*.4) var(--ease-mac) forwards}
+html[data-gorunum^="mac"] #ov.orv-kapan{animation:orvMacDimKapat calc(var(--t-uzun)*.4) ease-in forwards}
+html[data-gorunum^="mac"] #ov.orv-kapan .dl{animation:orvMacSheetKapat calc(var(--t-uzun)*.4) cubic-bezier(.65,0,.35,1) forwards}
+html.orv-dur #dd,html.orv-dur #cx,html.orv-dur #ov,html.orv-dur #ov .dl,html.orv-dur .orv-pop{animation:none!important}
+@media (prefers-reduced-motion:reduce){html[data-gorunum^="mac"] #dd,html[data-gorunum^="mac"] #cx,html[data-gorunum^="mac"] #ov,html[data-gorunum^="mac"] #ov .dl{animation:none!important}}

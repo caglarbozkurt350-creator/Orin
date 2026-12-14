@@ -61,3 +61,27 @@ window.__temaTest=function(){var R=[];
   TS._ad=undefined;TS.uygula();if(b.gg===undefined)delete S.orvAcikGece;else S.orvAcikGece=b.gg;if(b.a===undefined)delete S.orvAcik;else S.orvAcik=b.a;try{ORV.acikUygula()}catch(e){}}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__temaTest()}catch(e){y=[{n:'Tema seçici: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})();
+
+// Kapanış hareketleri (zamanlı): anında yol, kapanış sürerken yeniden açılış, kapanışın bitmesi
+(function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){
+ var R=[],TS=ORV.TS,o=document.getElementById('ov'),bekle=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+ function t(n,c,m){R.push({n:'Tema seçici: '+n,ok:!!c,m:c?'':String(m||'beklenmeyen sonuç')})}
+ var ic0=o.innerHTML,d0=o.style.display,z0=TS.zorla,cfn0=window.CFN;
+ return (async function(){try{
+  TS.zorla=false;o.innerHTML='<div class="dl">a</div>';o.style.display='flex';cfNo();
+  t('Kapanış: hareket kapalıyken anında',o.style.display=='none'&&!o.classList.contains('orv-kapan'));
+  TS.zorla=true;o.innerHTML='<div class="dl">b</div>';o.style.display='flex';cfNo();
+  t('Kapanış: hareket açıkken animasyon sürerken öğe görünür, orv-kapan sınıfı var',o.style.display!='none'&&o.classList.contains('orv-kapan'));
+  o.innerHTML='<div class="dl">c</div>';o.style.display='flex';await bekle(40);
+  t('Kapanış sürerken yeni açılış: bekleyen kapanış iptal, sınıf kalkar',!o.classList.contains('orv-kapan'));
+  await bekle(150);
+  t('Kapanış sürerken yeni açılış: öğe kapanmaz (takılma yok)',o.style.display!='none'&&o.innerHTML.indexOf('c')>0);
+  cfNo();await bekle(250);
+  t('Kapanış: süre bitince gizlenir, sınıf temizlenir',o.style.display=='none'&&!o.classList.contains('orv-kapan'));
+  var dd=document.getElementById('dd');dd.style.display='block';closeM();await bekle(150);
+  t('Menü (#dd) kapanışı bitince gizlenir',dd.style.display=='none');
+  var p=document.getElementById('orvPop');if(p){p.classList.add('ac');ORV.popAc(false);var r1=p.classList.contains('ac')&&p.classList.contains('orv-kapan');ORV.popAc();var r2=p.classList.contains('ac')&&!p.classList.contains('orv-kapan');await bekle(150);t('Popover: kapanırken tıklanırsa yeniden açılır, takılmaz',r1&&r2&&p.classList.contains('ac'));ORV.popAc(false);await bekle(150);t('Popover: kapanış bitince ac sınıfı kalkar',!p.classList.contains('ac'))}
+  TS.zorla=false;
+ }catch(e){R.push({n:'Tema seçici: kapanış testi çöktü',ok:false,m:e.message})}
+ finally{TS.zorla=z0;TS.iptal(o);o.innerHTML=ic0;o.style.display=d0}
+ return x.concat(R)})()})}})();

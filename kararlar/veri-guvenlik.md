@@ -16,3 +16,5 @@
 - Her yazmadan önce `Yedekler`'e yedek alınır. Kurulumda ve içe aktarmada mevcut kayıtlar aynen kalır. Kurulumdan önce ve sonra kayıt sayıları karşılaştırılıp raporda yazılır.
 - Kod: düzenleme ekranları kaydederken düzenlenmeyen alanları korur. Bu ekranlar gelir/gider, altın, FuzulEv taksiti ve sözleşmesi, bakiye bildir. Gelmeyen alan eski değerinde kalır; yalnız bilerek boşaltılan alan silinir. Reddedilen kayıtta formdaki değerler kalır. Sınırı aşan telefon geliri bütçeye yazılmaz ama olduğu gibi saklanır (`S.orvA.gelirRed`). Testler `orv-butce-koruma-test.js`'te.
 - Hiçbir denemede gerçek dışı veri kullanılmaz (2026-12-05): uydurma/örnek kayıt programa, durum.json'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez; otomatik testler yalnız geçici, ayrı veri klasöründe çalışır.
+- Bulut özetinde iş saatleri (`gun`: L/T/OT/D) ve proje adları (`proj`) gidebilir; bunlar şirket verisi sayılmaz (kullanıcı kararı 2026-12-14). Bordro tutarları ve şirket (`kim:'sirket'`) kayıtları yine gitmez.
+- `durum.json` okunamazsa boş durumla üstüne yazılmaz; bozuk dosya kopyalanır, en yeni geçerli yedek yüklenir, yedek yoksa kayıt kilitlenir (0.9.80).

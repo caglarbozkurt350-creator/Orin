@@ -100,3 +100,29 @@ html.orv-xf body,html.orv-xf .pn,html.orv-xf .oa-kart{transition:background-colo
 .ts-onay button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer;background:rgba(255,255,255,.16);color:#fff}
 .ts-onay button.ana{background:var(--acc);color:#fff}
 .ts-arsiv{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-top:10px;border-radius:16px;background:var(--cam);border:1px solid var(--cam-kenar)}
+
+/* ---------- 0.9.88: Grafit = mat (blur yok); kapanış geçişleri açılıştan %60 hızlı ---------- */
+html[data-gorunum*="grafit"] .pn,html[data-gorunum*="grafit"] .oa-kart,html[data-gorunum*="grafit"] .orv-pop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@keyframes orvMacMenuKapat{to{transform:scale(.97) translateY(-6px);opacity:0}}
+@keyframes orvMacPopKapat{to{transform:scale(.92);opacity:0}}
+@keyframes orvMacSheetKapat{to{transform:translateY(100%)}}
+@keyframes orvMacPencereKapat{to{transform:scale(.97);opacity:0}}
+.orv-m-menu.orv-kapan{animation:orvMacMenuKapat calc(var(--t-orta,200ms)*.4) var(--ease-mac,cubic-bezier(.2,.8,.2,1)) forwards}
+.orv-m-pop.orv-kapan,html[data-gorunum^="mac"] .orv-pop.orv-kapan{animation:orvMacPopKapat calc(var(--t-orta,200ms)*.4) ease-in forwards}
+.orv-m-sheet.orv-kapan{animation:orvMacSheetKapat calc(var(--t-uzun,320ms)*.4) cubic-bezier(.65,0,.35,1) forwards}
+html[data-gorunum^="mac"] .ob-pg.orv-kapan{animation:orvMacPencereKapat calc(var(--t-uzun,320ms)*.4) ease-in forwards}
+.ts-onay.orv-kapan{animation:orvMacPopKapat 80ms ease-in forwards}
+html.orv-dur .orv-kapan{animation:none!important}
+@media (prefers-reduced-motion:reduce){.orv-kapan{animation:none!important}}
+
+/* ---------- Mac: menü, popover, sheet gerçek öğeleri (açılış + kapanış) ---------- */
+@keyframes orvMacDim{from{opacity:0}to{opacity:1}}
+@keyframes orvMacDimKapat{to{opacity:0}}
+html[data-gorunum^="mac"] #dd,html[data-gorunum^="mac"] #cx{animation:orvMacMenu var(--t-orta) var(--ease-mac) backwards;transform-origin:0 0}
+html[data-gorunum^="mac"] #ov{animation:orvMacDim var(--t-orta) ease-out backwards}
+html[data-gorunum^="mac"] #ov .dl{animation:orvMacSheet var(--t-uzun) cubic-bezier(.65,0,.35,1) backwards}
+html[data-gorunum^="mac"] #dd.orv-kapan,html[data-gorunum^="mac"] #cx.orv-kapan{animation:orvMacMenuKapat calc(var(--t-orta)*.4) var(--ease-mac) forwards}
+html[data-gorunum^="mac"] #ov.orv-kapan{animation:orvMacDimKapat calc(var(--t-uzun)*.4) ease-in forwards}
+html[data-gorunum^="mac"] #ov.orv-kapan .dl{animation:orvMacSheetKapat calc(var(--t-uzun)*.4) cubic-bezier(.65,0,.35,1) forwards}
+html.orv-dur #dd,html.orv-dur #cx,html.orv-dur #ov,html.orv-dur #ov .dl,html.orv-dur .orv-pop{animation:none!important}
+@media (prefers-reduced-motion:reduce){html[data-gorunum^="mac"] #dd,html[data-gorunum^="mac"] #cx,html[data-gorunum^="mac"] #ov,html[data-gorunum^="mac"] #ov .dl{animation:none!important}}

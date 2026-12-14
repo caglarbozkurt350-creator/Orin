@@ -13,6 +13,7 @@ import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { etiketOku } from '@/lib/etiket';
 import { birak } from '@/lib/birak';
 import { AD, useRol } from '@/lib/rol';
+import { kayitBolumu, useGezinti } from '@/lib/gezinti';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam, rk } from '@/lib/tema';
 import { AY, GK, gunEkle, haftaBasi, kisaTarih, tarihOf, uzunTarih } from '@/lib/zaman';
@@ -50,7 +51,7 @@ export function IsHayati() { return useRol() === 'es' ? <IsHayatiEs /> : <IsHaya
 
 /** Eş profili: Çağlar’ın izin günleri ay takviminde ve listede. Giriş, düzeltme, silme yok (yalnız Çağlar yapar). */
 function IsHayatiEs() {
-  const o = useGorunum(), bugunK = gunAnahtari(new Date()), [ay, setAy] = useState(0);
+  const bolum = useGezinti((d) => d.kayitBolum), o = useGorunum(), bugunK = gunAnahtari(new Date()), [ay, setAy] = useState(0);
   const izinler = useMemo(() => izinAraliklari(o.gun), [o.gun]);
   const b0 = new Date(), bas = new Date(b0.getFullYear(), b0.getMonth() + ay, 1), son = new Date(bas.getFullYear(), bas.getMonth() + 1, 0);
   const hucre: (Date | null)[] = []; for (let i = 0; i < (bas.getDay() + 6) % 7; i++) hucre.push(null); for (let d = 1; d <= son.getDate(); d++) hucre.push(new Date(bas.getFullYear(), bas.getMonth(), d));
@@ -64,7 +65,7 @@ function IsHayatiEs() {
     </View>); };
   return (
     <View style={{ gap: 12 }}>
-      <SayfaBasligi ust={AD.cagla + '’ın izin ve tatil günleri'} baslik="İş Hayatı" />
+      <SayfaBasligi ust={AD.cagla + '’ın izin ve tatil günleri'} baslik={bolum === 'izin' ? 'İzinler' : bolum === 'ozet' ? 'Özet' : 'Günlük'} />
       <View style={[s.cam, { gap: 10 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Yuvarlak ikon="sol" ad="Önceki ay" onPress={() => setAy((x) => x - 1)} kapali={ay <= -1} />
@@ -92,13 +93,15 @@ function IsHayatiEs() {
   );
 }
 
+/** Günlük sayfasındaki "Düzelt" bağlantısı İzinler sayfasına geçerken düzeltilecek izni taşır */
+let BEKLEYEN_IZIN: IzinAraligi | null = null;
 function IsHayatiBen() {
-  const o = useGorunum(), olaylar = useDurum((d) => d.olaylar), bugunK = gunAnahtari(new Date());
+  const bolum = useGezinti((d) => d.kayitBolum), o = useGorunum(), olaylar = useDurum((d) => d.olaylar), bugunK = gunAnahtari(new Date());
   const [hof, setHof] = useState(0), [sec, setSec] = useState(bugunK);
   const [kod, setKod] = useState(''), [is, setIs] = useState(''), [dk, setDk] = useState(''), [du, setDu] = useState('devam');
   const [duz, setDuz] = useState<{ n: number; eski: Kalem } | null>(null);
   const [hata, setHata] = useState(''), [ok, setOk] = useState(''), [pen, setPen] = useState<'' | 'ay' | 'ara'>(''), [ara, setAra] = useState('');
-  const [izinDuz, setIzinDuz] = useState<IzinAraligi | null>(null), [izinKey, setIzinKey] = useState(0);
+  const [izinDuz, setIzinDuz] = useState<IzinAraligi | null>(() => { const b = BEKLEYEN_IZIN; BEKLEYEN_IZIN = null; return b; }), [izinKey, setIzinKey] = useState(0);
   /** 0.9.73 uzun bas → taşı: kaydı tutup bir güne bırak (mevcut kayit_sil + kayit olayları; veri biçimi aynı) */
   const [tasi, setTasi] = useState<{ k: string; n: number; x: Kalem } | null>(null);
   const hafta = useMemo(() => { const b = gunEkle(haftaBasi(), hof * 7); return [0, 1, 2, 3, 4].map((i) => gunEkle(b, i)); }, [hof]);
@@ -163,13 +166,16 @@ function IsHayatiBen() {
   const projeler = (o.proj.length ? o.proj.slice(0, 6) : []).concat(['Standart dışı', 'Diğer']);
   const haftaAd = hafta[0].getDate() + '–' + hafta[4].getDate() + ' ' + AY[hafta[4].getMonth()] + (hof === 0 ? ' · bu hafta' : hof === -1 ? ' · geçen hafta' : ' · ' + -hof + ' hafta önce');
 
+  if (bolum === 'ozet') return <Ozet o={o} bugunK={bugunK} renk={renk} />;
+  const izinSayfa = bolum === 'izin';
   return (
     <View style={{ gap: 12 }}>
-      <SayfaBasligi ust={haftaAd} baslik="İş Hayatı" sag={<View style={{ flexDirection: 'row', gap: 6, marginBottom: 2 }}>
+      {izinSayfa ? <SayfaBasligi ust={izinler.length + ' kayıtlı izin'} baslik="İzinler" /> : <SayfaBasligi ust={haftaAd} baslik="Günlük" sag={<View style={{ flexDirection: 'row', gap: 6, marginBottom: 2 }}>
         <Yuvarlak ikon="gun" ad="Ay takvimi" onPress={() => setPen('ay')} />
         <Yuvarlak ikon="ara" ad="Proje koduna göre ara" onPress={() => setPen('ara')} />
         <PdfDugme tur="is" />
-      </View>} />
+      </View>} />}
+      {!izinSayfa && <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
         <Yuvarlak ikon="sol" ad="Önceki hafta" onPress={() => haftaGit(-1)} kapali={hof <= -3} />
         {hafta.map((d) => { const k = gunAnahtari(d), on = k === sec; return (
@@ -201,7 +207,7 @@ function IsHayatiBen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, backgroundColor: saydam(IZIN_RENK, 0.1) }}>
             <Ikon ad="izin" boy={18} renk={IZIN_RENK} kalin={2} />
             <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{IZIN_AD[ar.t] || 'İzin'} · {kisaTarih(ar.b)}{ar.s !== ar.b ? ' – ' + kisaTarih(ar.s) : ''}</Text>
-            <Pressable onPress={() => { setIzinDuz(ar); setIzinKey((x) => x + 1); }} accessibilityRole="button" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600' }}>Düzelt</Text></Pressable>
+            <Pressable onPress={() => { BEKLEYEN_IZIN = ar; kayitBolumu('izin'); }} accessibilityRole="button" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600' }}>Düzelt</Text></Pressable>
           </View>) : null; })()}
         {!g?.e?.length && !g?.D && !!o.ts && <Text style={s.soluk}>Bu güne kayıt girilmemiş.</Text>}
       </View>
@@ -243,8 +249,9 @@ function IsHayatiBen() {
         </>}
         <Text style={[s.soluk, { fontSize: 12 }]}>Kayıt, düzeltme ve silme önce eşitlemeye gider; bilgisayardaki Orvane alır ve Sheets’e işler. İnternet yokken sırada bekler.</Text>
       </View>}
+      </>}
 
-      <KartK ad="izin" baslik={izinDuz ? 'İZNİ DÜZELT' : 'İZİN GİRİŞİ'} ozet={izinler.length + ' kayıtlı izin'}>
+      {izinSayfa && <KartK ad="izin" baslik={izinDuz ? 'İZNİ DÜZELT' : 'İZİN GİRİŞİ'} ozet={izinler.length + ' kayıtlı izin'}>
         <IzinGirisi key={izinKey} duzelt={izinDuz} bitti={izinDuz ? () => { setIzinDuz(null); setIzinKey((x) => x + 1); } : undefined} />
         {izinler.length > 0 && <View style={{ gap: 6 }}>
           <Text style={s.sub}>Kayıtlı</Text>
@@ -257,7 +264,7 @@ function IsHayatiBen() {
             </View>
           ))}
         </View>}
-      </KartK>
+      </KartK>}
 
       <AltPencere acik={pen === 'ay'} kapat={() => setPen('')}>
         <View style={{ gap: 10 }}>
@@ -295,6 +302,38 @@ function IsHayatiBen() {
           <Text style={s.sub}>{ara.trim() ? sonuc.length + ' kayıt · toplam ' + kayitDk(sonuc.map(([, x]) => x)).toLocaleString('tr-TR') + ' dk (son 45 gün)' : 'Son 45 günün kayıtlarında arar.'}</Text>
         </View>
       </AltPencere>
+    </View>
+  );
+}
+
+/** İş Günleri › Özet (0.9.85): bu hafta ve bu ay, kayıtlı gerçek verilerden */
+function Ozet({ o, bugunK, renk }: { o: ReturnType<typeof useGorunum>; bugunK: string; renk: (k: string) => string }) {
+  const hb = haftaBasi(), hafta = [0, 1, 2, 3, 4].map((i) => gunEkle(hb, i)), b = tarihOf(bugunK);
+  const ay = Object.keys(o.gun).filter((k) => { const d = tarihOf(k); return d.getFullYear() === b.getFullYear() && d.getMonth() === b.getMonth(); });
+  const ayDk = ay.reduce((t, k) => t + (o.gun[k].T || 0), 0), ayIzin = ay.filter((k) => o.gun[k].D).length;
+  const haftaDk = hafta.reduce((t, d) => t + (o.gun[gunAnahtari(d)]?.T || 0), 0);
+  const proje: Record<string, number> = {};
+  ay.forEach((k) => (o.gun[k].e || []).forEach((x) => { proje[x[0]] = (proje[x[0]] || 0) + (Number(x[2]) || 0); }));
+  const sirali = Object.entries(proje).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  return (
+    <View style={{ gap: 12 }}>
+      <SayfaBasligi ust={AY[b.getMonth()] + ' ' + b.getFullYear()} baslik="Özet" />
+      <View style={[s.cam, { gap: 10 }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}><Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>Bu hafta</Text><Text style={s.sub}>{haftaDk.toLocaleString('tr-TR')} dk</Text></View>
+        {!o.ts && <Bos yazi="Masaüstü Orvane ile eşitlenince özet burada görünür." ikon="gun" />}
+        {hafta.map((d) => { const k = gunAnahtari(d), x = o.gun[k]; return (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 36 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk(k) }} />
+            <Text style={{ width: 70, color: R.yazi, fontSize: 13.5 }}>{GK[d.getDay()]} {d.getDate()}</Text>
+            <Text style={[s.sub, { flex: 1 }]}>{x?.D ? (IZIN_AD[x.D] || 'İzin') : x?.L ? 'hedef ' + x.L + ' dk' : ''}</Text>
+            <Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{x?.T || 0} dk</Text>
+          </View>); })}
+      </View>
+      <View style={[s.cam, { gap: 8 }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}><Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>Bu ay</Text><Text style={s.sub}>{ayDk.toLocaleString('tr-TR')} dk · {ayIzin} izin günü</Text></View>
+        {sirali.map(([k, v]) => <View key={k} style={{ flexDirection: 'row', gap: 10 }}><Text numberOfLines={1} style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{k}</Text><Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{v.toLocaleString('tr-TR')} dk</Text></View>)}
+        {!sirali.length && !!o.ts && <Text style={s.soluk}>Bu ay kayıt yok.</Text>}
+      </View>
     </View>
   );
 }

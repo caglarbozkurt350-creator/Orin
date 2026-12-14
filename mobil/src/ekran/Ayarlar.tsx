@@ -9,7 +9,7 @@ import { HareketAyar } from '@/bilesen/HareketAyar';
 import { Dugme, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { useHareketAyari } from '@/lib/hareket';
 import { guncelle, useDurum } from '@/lib/depo';
-import { gecisOnizle } from '@/lib/gezinti';
+import { gecisOnizle, useGezinti } from '@/lib/gezinti';
 import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
 import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
@@ -76,14 +76,24 @@ function TemaSirasi({ l }: { l: TemaAnahtari[] }) {
 }
 
 export function AyarlarSayfasi() {
-  const hk = useHareketAyari();
+  const bolum = useGezinti((d) => d.ayarBolum), hk = useHareketAyari();
   const g = useGorunumAyari(), { o } = useVeri(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es', onceki = useFotoOnceki(es ? 'kubra' : 'cagla');
   const YETKI: [string, boolean][] = es
     ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, şekerin, sporun, randevuların, özel günlerin', true], ['Menü, market, satın alma ve ev işleri', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], [AD.cagla + '’ın izin günleri (yalnız görüntüleme)', false], [AD.cagla + '’ın günlük adım sayısı (yalnız görüntüleme)', false], ['İş kayıtları ve iş raporu', false]]
     : [['Tüm iş kayıtları ve izinler', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], ['Ortak bütçe, kendi cep harçlığın, ilaç ve şekerin', true], [AD.kubra + '’nın ilaç, randevu ve harcamaları (yalnız görüntüleme)', false], [AD.kubra + '’nın günlük adım sayısı (yalnız görüntüleme)', false]];
+  // 0.9.85: Merkez › Eşitleme, Güncellemeler ve Ayarlar artık ayrı sayfa (hepsi aynı sayfayı açıyordu)
+  if (bolum === 'esit' || bolum === 'guncel') return (
+    <View style={{ gap: 14 }}>
+      <SayfaBasligi ust={bolum === 'esit' ? 'Masaüstüyle bağlantı ve giriş' : 'Uygulama güncellemesi'} baslik={bolum === 'esit' ? 'Eşitleme' : 'Güncellemeler'} />
+      <KartK ad={'esit-' + bolum} baslik={bolum === 'esit' ? 'EŞİTLEME' : 'GÜNCELLEMELER'} ozet={senk.hata ? 'Bağlantı yok' : senk.son ? 'Eşitlendi' : o.ts ? 'Bağlı' : 'Giriş gerekli'}>
+        <Esitleme bolum={bolum} />
+      </KartK>
+      <Text style={[s.soluk, { textAlign: 'center', marginTop: 4 }]}>ORVANE · sürüm {SURUM} · masaüstüyle aynı sürüm</Text>
+    </View>
+  );
   return (
     <View style={{ gap: 14 }}>
-      <SayfaBasligi ust="Profil · görünüm · eşitleme" baslik="Ayarlar" />
+      <SayfaBasligi ust="Profil · görünüm · hareket" baslik="Ayarlar" />
       <KartK ad="profil" baslik="PROFİL" ozet={(es ? AD.kubra : AD.cagla) + (es ? ' · aile profili' : ' · ana profil')}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Pressable onPress={() => fotoSec(es ? 'kubra' : 'cagla').then((r) => { if (r.ok) { const k = es ? 'kubra' : 'cagla', once = r.onceki; birak('Fotoğraf değişti', () => fotoAyarla(k, once)); } else if (!r.iptal) birak(r.hata || 'Fotoğraf seçilemedi'); })} accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç"><Avatar kim={es ? 'kubra' : 'cagla'} boy={46} /></Pressable>
@@ -167,9 +177,7 @@ export function AyarlarSayfasi() {
       <KartK ad="hareket" baslik="HAREKET DİLİ" ozet={HAREKET_OZET[hk.azalt] + ' · ' + (hk.hiz === 'normal' ? 'normal hız' : hk.hiz === 'yavas' ? 'yavaş' : 'hızlı')} kapali>
         <HareketAyar />
       </KartK>
-      <KartK ad="esit" baslik="EŞİTLEME VE GÜNCELLEMELER" ozet={senk.hata ? 'Bağlantı yok' : senk.son ? 'Eşitlendi' : o.ts ? 'Bağlı' : 'Giriş gerekli'}>
-        <Esitleme />
-      </KartK>
+      <Text style={[s.sub, { textAlign: 'center' }]}>Eşitleme ve güncellemeler: Merkez menüsünden.</Text>
       <Text style={[s.soluk, { textAlign: 'center', marginTop: 4 }]}>ORVANE · sürüm {SURUM} · masaüstüyle aynı sürüm</Text>
     </View>
   );
@@ -191,7 +199,7 @@ function MiniGecis({ k }: { k: keyof typeof GECISLER }) {
   );
 }
 
-function Esitleme() {
+function Esitleme({ bolum }: { bolum: 'esit' | 'guncel' }) {
   const d = useDurum((x) => x), { o } = useVeri();
   const [url, setUrl] = useState(d.ayar.url), [anahtar, setAnahtar] = useState(d.ayar.anahtar);
   const [eposta, setEposta] = useState(''), [sifre, setSifre] = useState(''), [kim, setKim] = useState<string | null>(null), [mesaj, setMesaj] = useState(''), [bekle, setBekle] = useState(false), [guncel, setGuncel] = useState(false);
@@ -203,7 +211,7 @@ function Esitleme() {
   const bekleyen = d.olaylar.filter((e) => !e.gitti).length;
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ gap: 10 }}>
+      {bolum === 'esit' && <><View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <View style={{ flex: 1, gap: 2 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Masaüstüyle eşitleme</Text><Text style={s.sub}>Ana veri kaynağı · Supabase</Text></View>
           <Hap yazi={kim && !d.senk.hata ? 'Bağlı' : d.senk.hata ? 'Sorun var' : 'Bağlı değil'} t={kim && !d.senk.hata ? 'g' : d.senk.hata ? 'o' : 'n'} />
@@ -232,16 +240,16 @@ function Esitleme() {
             <Dugme yazi="Hesap aç" tur="ikinci" onPress={() => calis(async () => { const hemen = await kayitOl(eposta, sifre); if (!hemen) throw new Error('Onay e-postası gönderildi. Bağlantıya dokunup sonra giriş yap.'); }, 'Hesap açıldı')} kapali={bekle || !eposta || !sifre} />
           </View>
         </View>
-      )}
+      )}</>}
       {!!mesaj && <Text style={{ color: R.bilgi, fontSize: 13 }}>{mesaj}</Text>}
-      <View style={{ gap: 8 }}>
+      {bolum === 'guncel' && <View style={{ gap: 8 }}>
         <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Uygulama güncellemesi</Text>
         <Text style={s.soluk}>Düzeltmeler APK kurmadan gelir: uygulama açılınca ve öne gelince denetlenir. {Updates.isEmbeddedLaunch ? 'Şu an APK ile gelen ilk sürüm çalışıyor.' : Updates.createdAt ? 'Çalışan güncelleme: ' + Updates.createdAt.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.' : ''}</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Dugme yazi="Güncellemeleri denetle" tur="ikinci" stil={{ flex: 1 }} onPress={() => calis(async () => { const r = await guncellemeDenetle(true); if (r === 'indirildi') { setGuncel(true); return; } throw new Error(r === 'gelistirme' ? 'Geliştirme sürümünde güncelleme denetlenmez' : r === 'hata' ? 'Güncelleme sunucusuna ulaşılamadı' : 'Uygulama güncel'); }, 'Güncelleme indirildi')} />
           {guncel && <Dugme yazi="Yeniden başlat" onPress={() => yenidenBaslat()} />}
         </View>
-      </View>
+      </View>}
     </View>
   );
 }

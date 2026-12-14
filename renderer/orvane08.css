@@ -43,18 +43,7 @@
   --font-ana:'Inter',system-ui,'Segoe UI',sans-serif;
   --font-marka:'Space Grotesk','Inter',system-ui,sans-serif;
 }
-/* ---------- 6 tema: yalnız vurgu rengi değişir (Ayarlar'dan; ORV.tema(k)) ---------- */
-:root[data-tema="turuncu"]{--acc:#ff5b37;--acc2:#ffb020}
-:root[data-tema="nane"]{--acc:#2fbf8a;--acc2:#9be7c4}
-:root[data-tema="okyanus"]{--acc:#3b82f6;--acc2:#5fe0f5}
-:root[data-tema="lavanta"]{--acc:#8b5cf6;--acc2:#c4b0ff}
-:root[data-tema="gul"]{--acc:#e1488f;--acc2:#ff9ad4}
-:root[data-tema="altin"]{--acc:#d4921c;--acc2:#fde68a}
-/* 0.9.21 sıvı cam paletleri (zemin: orv-sivi.css) */
-:root[data-tema="lime"]{--acc:#0a845f;--acc2:#c6ff3d}
-:root[data-tema="ultraviolet"]{--acc:#8a2bff;--acc2:#ff3ec8}
-:root[data-tema="solar"]{--acc:#d4460f;--acc2:#ffb020}
-:root[data-tema="glacier"]{--acc:#2f6bff;--acc2:#6fd3ff}
+/* ---------- Vurgu temaları: renderer/tema.uretilen.css (npm run tema; kaynak tasarim/temalar/vurgu.json) ---------- */
 
 /* ---------- Genel ---------- */
 html.orv body,html.orv .w{font-family:var(--font-ana)}

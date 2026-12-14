@@ -305,6 +305,22 @@
    "mod": "koyu",
    "arsiv": false,
    "surum": 1
+  },
+  {
+   "id": "mac-acik",
+   "ad": "Mac Açık",
+   "aile": "mac",
+   "mod": "acik",
+   "arsiv": false,
+   "surum": 1
+  },
+  {
+   "id": "mac-koyu",
+   "ad": "Mac Koyu",
+   "aile": "mac",
+   "mod": "koyu",
+   "arsiv": false,
+   "surum": 1
   }
  ]
 }

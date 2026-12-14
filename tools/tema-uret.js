@@ -60,7 +60,14 @@ function yukle() {
 }
 
 // ---- masaüstü CSS: yalnız vurgu değişkenleri (görünüm bugünküyle aynı) ----
-function cssUret(vurgu) {
+function macCss(t) {
+  const r = t.renk, y = t.yaricap, g = t.golge, b = t.bulanik, h = t.hareket;
+  return ['html[data-gorunum="' + t.id + '"]{color-scheme:' + (t.mod === 'acik' ? 'light' : 'dark') + ';--zemin:' + r.zemin + ';--yazi:' + r.yazi + ';--yazi2:' + r.yazi2 + ';--yazi3:' + (r.yazi3 || r.yazi2) + ';',
+    '--cam:' + r.yuzey + ';--cam-kenar:' + r.kenar + ';--cam-bulanik:' + b.yuzey + 'px;--mac-doygun:' + b.doygunluk + ';--cam-golge:' + g.panel + ';--mac-golge-kart:' + g.kart + ';',
+    '--r-kart:' + y.kart + 'px;--r-panel:' + y.panel + 'px;--r-dugme:' + y.dugme + 'px;--mac-dugme:' + r.dugme + ';--mac-zemin-img:' + (r.zeminGradyan || 'none') + ';',
+    '--t-kisa:' + h.kisaMs + 'ms;--t-orta:' + h.ortaMs + 'ms;--t-uzun:' + h.uzunMs + 'ms;--ease-mac:' + h.egri + '}'].join('\n');
+}
+function cssUret(vurgu, temalar) {
   const sat = [];
   sat.push('/* Otomatik üretilir: npm run tema (tools/tema-uret.js). Elle değiştirme; kaynak tasarim/temalar/vurgu.json */');
   let sivilerde = false;
@@ -69,6 +76,7 @@ function cssUret(vurgu) {
     if (v.sivi && !sivilerde) { sat.push('/* sıvı cam paletleri (zemin: orv-sivi.css) */'); sivilerde = true; }
     sat.push(':root[data-tema="' + k + '"]{--acc:' + v.acc + ';--acc2:' + v.acc2 + '}');
   }
+  for (const t of temalar || []) if (t.aile === 'mac') sat.push('/* ' + t.ad + ' (tasarim/temalar/' + t.id + '.json) */', macCss(t));
   return sat.join('\n') + '\n';
 }
 
@@ -91,7 +99,7 @@ function main() {
   const kontrolMu = process.argv.includes('--kontrol');
   const { hata, temalar, vurgu } = yukle();
   if (hata.length) { console.error('TEMA HATA:\n - ' + hata.join('\n - ')); process.exit(1); }
-  const css = cssUret(vurgu), tel = telefonUret(temalar, vurgu);
+  const css = cssUret(vurgu, temalar), tel = telefonUret(temalar, vurgu);
   const bak = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : null;
   if (kontrolMu) {
     const sap = [];

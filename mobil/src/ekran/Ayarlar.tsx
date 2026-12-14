@@ -15,9 +15,11 @@ import { useVeri } from '@/lib/kullan';
 import { AD, useRol } from '@/lib/rol';
 import { bekleyenSayisi, cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
 import { Avatar } from '@/bilesen/Gosterge';
+import { EfektHalka } from '@/bilesen/Efekt';
+import { TemaSecici } from '@/bilesen/TemaSecici';
 import { birak } from '@/lib/birak';
 import { fotoAyarla, fotoKaldir, fotoOncekiKapat, fotoOncekiKullan, fotoSec, useFotoOnceki } from '@/lib/foto';
-import { geceSec } from '@/lib/tema';
+import { EFEKTLER, geceSec, KATALOG } from '@/lib/tema';
 import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
 
@@ -96,7 +98,7 @@ export function AyarlarSayfasi() {
       <SayfaBasligi ust="Profil · görünüm · hareket" baslik="Ayarlar" />
       <KartK ad="profil" baslik="PROFİL" ozet={(es ? AD.kubra : AD.cagla) + (es ? ' · aile profili' : ' · ana profil')}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={() => fotoSec(es ? 'kubra' : 'cagla').then((r) => { if (r.ok) { const k = es ? 'kubra' : 'cagla', once = r.onceki; birak('Fotoğraf değişti', () => fotoAyarla(k, once)); } else if (!r.iptal) birak(r.hata || 'Fotoğraf seçilemedi'); })} accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç"><Avatar kim={es ? 'kubra' : 'cagla'} boy={46} /></Pressable>
+          <Pressable onPress={() => fotoSec(es ? 'kubra' : 'cagla').then((r) => { if (r.ok) { const k = es ? 'kubra' : 'cagla', once = r.onceki; birak('Fotoğraf değişti', () => fotoAyarla(k, once)); } else if (!r.iptal) birak(r.hata || 'Fotoğraf seçilemedi'); })} accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç"><EfektHalka boy={54} kalin={3}><Avatar kim={es ? 'kubra' : 'cagla'} boy={48} /></EfektHalka></Pressable>
           <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{es ? AD.kubra : AD.cagla}</Text><Text style={s.sub}>{es ? AD.cagla + '’ın aile verilerine bağlı' : 'Masaüstü Orvane hesabı'}</Text></View>
         </View>
         <Text style={[s.sub, { fontSize: 11.5 }]}>Fotoğrafa dokun: galeriden seç. Bilgisayarındaki Orvane ile iki yönlü eşitlenir (256 px küçük kopya); eşinin telefonuna gitmez.</Text>
@@ -120,6 +122,9 @@ export function AyarlarSayfasi() {
       <KartK ad="cubuk" baslik="ALT ÇUBUK" ozet={CUBUKLAR[g.cubuk][0]}>
         <CubukSecimi />
         <Text style={[s.sub, { fontSize: 11.5 }]}>Seçim hemen uygulanır; yalnız bu telefonda saklanır.</Text>
+      </KartK>
+      <KartK ad="tema" baslik="TEMA" ozet={KATALOG.find((t) => t.id === g.ad)?.ad + ' · ' + EFEKTLER[g.efekt][0]}>
+        <TemaSecici />
       </KartK>
       <KartK ad="ayar" baslik="TEMA VE GEÇİŞ" ozet={TEMALAR[g.tema].ad + ' · ' + GECISLER[g.gecis]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
@@ -172,7 +177,7 @@ export function AyarlarSayfasi() {
             })}
           </View>
         </View>
-        <Text style={[s.sub, { fontSize: 11.5 }]}>Tema ve geçiş yalnız bu telefonda saklanır; masaüstüyle eşitlenmez.</Text>
+        <Text style={[s.sub, { fontSize: 11.5 }]}>Vurgu rengi ve geçiş yalnız bu telefonda saklanır; tema ve vurgu için yukarıdaki “Masaüstüyle eşitle” açılabilir.</Text>
       </KartK>
       <KartK ad="hareket" baslik="HAREKET DİLİ" ozet={HAREKET_OZET[hk.azalt] + ' · ' + (hk.hiz === 'normal' ? 'normal hız' : hk.hiz === 'yavas' ? 'yavaş' : 'hızlı')} kapali>
         <HareketAyar />

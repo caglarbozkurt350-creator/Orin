@@ -140,6 +140,8 @@ export type Ozet = {
   projAd?: Record<string, string>;
   hisse?: Hisse[]; hisseOto?: { liste: HisseOto[]; ts: number } | null;
   zp?: ZpIs[]; zpArsiv?: number;
+  /** 0.9.86 (masaüstü S.tema): esitle true ise telefon uygular */
+  tema?: { ad: string; vurgu: string; efekt: string; esitle: boolean; favoriler: string[]; onceki: string | null };
 };
 export type Hisse = { kod: string; ad: string; bugun: number | null; gunluk: number | null };
 export type HisseOto = { kod: string; ad: string; bas: number | null; bugun: number | null; yuzde: number | null };

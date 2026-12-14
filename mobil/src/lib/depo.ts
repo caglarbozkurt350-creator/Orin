@@ -31,6 +31,8 @@ export type Aile = {
   /** 0.9.51 Kilo ve Bant (masaüstü orv-kilo.js KB.tel): "YYYY-AA-GG|kim" anahtarlı. Eşin kilosu yalnız paylaşıyorsa gelir; eşin bandından yalnız ok gelir. */
   kilo?: Record<string, { kg: number }>; kiloHedef?: Partial<Record<Kisi, KiloHedef>>;
   bant?: Record<string, Bant>; bantHedef?: Partial<Record<Kisi, BantHedef>>;
+  /** 0.9.82 banka dökümü kuralları (masaüstü orv-dokum.js): iç transfer desenleri, devir ayı, mevcut/silinmiş banka kayıt kimlikleri, kalem hafızası */
+  dokum?: { ic: string[]; devir: string; kim: string[]; sil: string[]; hafiza?: Record<string, string> };
 };
 /** 0.9.51 Kilo hedefi: hedef kg (yoksa null), paylas 1 = eşim kilomu görsün (varsayılan 0) */
 export type KiloHedef = { hedef: number | null; paylas: 0 | 1 };

@@ -62,6 +62,15 @@ window.__dokumTest=function(){var R=[];
   t('Bu ayın hareketi yalnız işaretlenirse eklenir',s3.eklendi==1&&fnS().kayit.some(function(k){return k.kaynak=='banka'&&k.tarih==iso(bu,'02')}));
   var gid=fnS().kayit.filter(function(k){return k.kaynak=='banka'})[0];GG.silKayit(gid.id);var s4=BD.yaz(BDO.plan(H,BD.ctx()));
   t('Silinen banka kaydı yeniden aktarımda geri gelmez',s4.eklendi==0&&!fnS().kayit.some(function(k){return k.id==gid.id}));
+  // ---- Telefon (0.9.82): özet alanı ve dokum olayı ----
+  var oz=bulutOzet(),dk=oz.aile&&oz.aile.dokum;
+  t('Özette dokum alanı: iç transfer, devir ayı, kimlikler',dk&&Array.isArray(dk.ic)&&dk.devir==BKD.DEVIR&&Array.isArray(dk.kim)&&dk.kim.some(function(x){return x==gid.id||/^bd/.test(x)}),function(){return JSON.stringify(dk)});
+  var nT=fnS().kayit.length,ev={id:'ev-tel-1',tur:'finans_kayit',veri:{tur:'gider',kim:'cagla',tutar:7.5,kalem:'Market',tarih:iso(a2,'10'),not:'telefon dökümü',kaynak:'dokum',bid:'bdtest1'}};
+  bulutUygula(ev);bulutUygula(ev);
+  var tk=fnS().kayit.filter(function(k){return k.id=='bdtest1'});
+  t('Telefon döküm olayı banka kaydı olarak eklenir, ikinci kez eklenmez',tk.length==1&&tk[0].kaynak=='banka'&&fnS().kayit.length==nT+1);
+  t('Telefon döküm olayı gelir kaydı eklemez',function(){var n=fnS().kayit.length;bulutUygula({id:'ev-tel-2',tur:'finans_kayit',veri:{tur:'gelir',kim:'cagla',tutar:5,kalem:'X',tarih:iso(a2,'11'),kaynak:'dokum',bid:'bdtest2'}});return fnS().kayit.length==n});
+  t('Telefon olaylarından sonra geçmiş ay net 0 hesaplanır',function(){BD.telNet();var T2=BD.ayDurum(a2);return T2.gelir<=0||Math.abs(T2.hedef-T2.kd)<0.011},function(){return JSON.stringify(BD.ayDurum(a2))});
   // ---- Ayarlar ve ekran ----
   t('Ayarlar listesi satır satır, tekrarsız kaydedilir',JSON.stringify(BD.ayarKaydet(' a \nb\na\n'))=='["a","b"]'&&BD.liste().length==2);
   t('Ayarlar › Veri ve yedek iç transfer listesini gösterir',function(){ORV.git('ayarlar','dokum');var e=document.getElementById('obAyar'),h=e?e.innerHTML:'';return /Kendi hesaplarım \/ iç transfer/.test(h)&&/id="bdIc"/.test(h)});

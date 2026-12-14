@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { aileSec, gezinti, ogeSec, sekmeGit } from '@/lib/gezinti';
 
-export type Hedef = { sekme: number; kat?: string; kayit?: 'gun' | 'izin' } | { yol: '/altin' | '/birikim' | '/fuzulev' } | null;
+export type Hedef = { sekme: number; kat?: string; kayit?: 'gun' | 'izin' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' } | null;
 export type MenuOge = { id: string; ad: string; renk: string; ikon: string; hedef: Hedef; tel?: boolean };
 export type MenuKat = { id: string; ad: string; ikon?: string; renk?: [string, string]; tarih?: boolean; giris?: string; alt: MenuOge[] };
 
@@ -20,7 +20,7 @@ export const MENU: MenuKat[] = [
     { id: 'banaozel', ad: 'Bana Özel', renk: '#ffb3d9', ikon: 'kisi', hedef: { sekme: 3 }, tel: true }] },
   { id: 'finans', ad: 'Finans', ikon: 'cuzdan', renk: ['#7cf096', '#16a34a'], alt: [
     { id: 'butce', ad: 'Aile Bütçesi', renk: '#ff9ad4', ikon: 'pasta', hedef: { sekme: 1, kat: 'butce' } },
-    { id: 'aylikbutce', ad: 'Aylık Bütçe', renk: '#ffb35b', ikon: 'takvimA', hedef: null },
+    { id: 'aylikbutce', ad: 'Aylık Bütçe', renk: '#ffb35b', ikon: 'takvimA', hedef: { yol: '/aylikbutce' } },
     { id: 'bordro', ad: 'Bordro', renk: '#7cf096', ikon: 'bordroA', hedef: null },
     { id: 'birikim', ad: 'Birikim', renk: '#7ee2a0', ikon: 'kumbara', hedef: { yol: '/birikim' } },
     { id: 'yatirim', ad: 'Yatırım', renk: '#fde68a', ikon: 'trend', hedef: { yol: '/altin' } }] },

@@ -33,6 +33,18 @@ let K: KS = okuK();
 function yazK() { try { Storage.setItemSync(KARMA_AN, JSON.stringify(K)); } catch { /* disk dolu */ } }
 /** FNV-1a 32 bit + uzunluk; masaüstü TEK.karma ile aynı */
 export function karma(s: string): string { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '-' + s.length; }
+// Üzerine yazılan yerel fotoğraf SİLİNMEZ: ayrı anahtarda saklanır (kural 3). Ayarlar'da "Telefondakini kullan / Bilgisayardakini kullan" seçimi çıkar.
+const ONCEKI_AN = 'orvane-foto-onceki-v1';
+type Onceki = { v: string; ts: number; sorulacak: boolean };
+function okuO(): Partial<Record<Kisi, Onceki>> { try { const s = Storage.getItemSync(ONCEKI_AN); if (s) return JSON.parse(s) || {}; } catch { /* ilk açılış */ } return {}; }
+let O = okuO();
+function yazO(y: Partial<Record<Kisi, Onceki>>) { O = y; try { Storage.setItemSync(ONCEKI_AN, JSON.stringify(O)); } catch { /* disk dolu */ } dinleyen.forEach((f) => f()); }
+export function useFotoOnceki(k: Kisi): Onceki | undefined { return useSyncExternalStore((cb) => { dinleyen.add(cb); return () => { dinleyen.delete(cb); }; }, () => (O[k] && O[k]!.sorulacak ? O[k] : undefined)); }
+function oncekiSakla(k: Kisi, v: string) { yazO({ ...O, [k]: { v, ts: Date.now(), sorulacak: true } }); }
+/** "Telefondaki fotoğrafı kullan": telefondaki eski fotoğraf geri gelir ve masaüstüne gider; o anki (bilgisayardan gelen) fotoğraf onceki olarak saklanır. */
+export function fotoOncekiKullan(k: Kisi) { const o = O[k]; if (!o) return; const simdi = F[k]; yazO({ ...O, [k]: simdi ? { v: simdi, ts: Date.now(), sorulacak: false } : { ...o, sorulacak: false } }); fotoAyarla(k, o.v); }
+/** "Bilgisayardakini kullan": seçim kapanır; telefondaki eski fotoğraf yine de saklı kalır (silinmez). */
+export function fotoOncekiKapat(k: Kisi) { const o = O[k]; if (o) yazO({ ...O, [k]: { ...o, sorulacak: false } }); }
 /** Yerel değişiklik masaüstüne olay olarak gider (eşin telefonu göndermez: ES_TUR'da yok). v yoksa kaldırma. */
 function gonder(k: Kisi, v: string | undefined) {
   if (durum().ayar.rol === 'es') return;
@@ -54,7 +66,7 @@ export function fotoOzettenAl(oz: Ozet | null | undefined) {
     if (d) {
       if (K.son[k] === d.h) return;
       if (yerel && karma(yerel) === d.h) { K.son[k] = d.h; yaz0 = true; return; }
-      if (typeof d.v === 'string' && d.v.startsWith('data:image/jpeg;base64,') && d.v.length < 400000) { fotoAyarla(k, d.v, true); K.son[k] = d.h; yaz0 = true; }
+      if (typeof d.v === 'string' && d.v.startsWith('data:image/jpeg;base64,') && d.v.length < 400000) { if (yerel) oncekiSakla(k, yerel); fotoAyarla(k, d.v, true); K.son[k] = d.h; yaz0 = true; }
     } else if (K.son[k] !== undefined) {
       if (K.son[k] !== '' && yerel) fotoAyarla(k, undefined, true);
       if (K.son[k] !== '') { K.son[k] = ''; yaz0 = true; }

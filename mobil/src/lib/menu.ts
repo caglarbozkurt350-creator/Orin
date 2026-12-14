@@ -5,11 +5,7 @@
 import { router } from 'expo-router';
 import { aileSec, gezinti, ogeSec, sekmeGit } from '@/lib/gezinti';
 
-<<<<<<< HEAD
-export type Hedef = { sekme: number; kat?: string; kayit?: 'gun' | 'izin' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' } | null;
-=======
-export type Hedef = { sekme: number; kat?: string; kayit?: 'gun' | 'izin' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/projeler' | '/yatirim' | '/zamanli' } | null;
->>>>>>> 9370bac (0.9.83: telefona Projeler, Yatırım (hisse) ve Zamanlanmış işler ekranları)
+export type Hedef = { sekme: number; kat?: string; kayit?: 'gun' | 'izin' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' | '/projeler' | '/yatirim' | '/zamanli' } | null;
 export type MenuOge = { id: string; ad: string; renk: string; ikon: string; hedef: Hedef; tel?: boolean };
 export type MenuKat = { id: string; ad: string; ikon?: string; renk?: [string, string]; tarih?: boolean; giris?: string; alt: MenuOge[] };
 

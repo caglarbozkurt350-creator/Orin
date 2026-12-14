@@ -571,9 +571,38 @@ ipcMain.handle('belge:ac', belSar(o => { const k = belKok(), h = belKlasor(k, o.
 // Kayıtlar yazılmadan önce Veriler\Yedekler'e yedek (durum-dokum-oncesi-<zaman>.json; silinmez)
 ipcMain.handle('dokum:yedek', () => yedekAl('dokum-oncesi'));
 ipcMain.handle('bordro:oku', () => { if (SMOKE) return null; try { const p = path.join(app.getPath('documents'), 'Orin', 'Bordro-gecici', 'bordro.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; } catch (e) { return null; } });
-ipcMain.on('state:load', e => { const f = STATE_FILE(); e.returnValue = f ? readJSON(f, null) : null; });
+// 0.9.80: durum.json okunamıyorsa (bozuk / sıfır bayt) boş durumla açılıp gerçek dosyanın üstüne yazılmaz.
+// Bozuk dosya silinmez: durum.bozuk-<tarih>.json olarak kopyalanır; Yedekler'deki en yeni GEÇERLİ yedek yüklenir. Yedek yoksa kayıt kilitlenir.
+let STATE_KILIT = false, STATE_UYARI = '';
+function stateYukle() {
+  const f = STATE_FILE(); if (!f) return null;
+  if (!fs.existsSync(f)) return null; // ilk kullanım: dosya hiç yok
+  let ham; try { ham = fs.readFileSync(f, 'utf8'); } catch (e) { STATE_KILIT = true; STATE_UYARI = 'durum.json okunamadı (' + e.message + '). Veri korunması için kayıt durduruldu; dosyaya dokunulmadı.'; return null; }
+  try { const o = JSON.parse(ham); if (o && typeof o === 'object') return o; } catch (e) {}
+  const dizin = path.dirname(f); let bozuk = '';
+  try { bozuk = path.join(dizin, 'durum.bozuk-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json'); fs.copyFileSync(f, bozuk); } catch (e) { bozuk = ''; }
+  let adaylar = [];
+  try { const yd = path.join(dizin, 'Yedekler'); adaylar = fs.readdirSync(yd).filter(n => /^durum.*\.json$/i.test(n)).map(n => { const p = path.join(yd, n); return { p, n, t: fs.statSync(p).mtimeMs }; }).sort((a, b) => b.t - a.t); } catch (e) {}
+  for (const a of adaylar) {
+    try { const o = JSON.parse(fs.readFileSync(a.p, 'utf8')); if (o && typeof o === 'object' && Object.keys(o).length) {
+      if (!bozuk) { // kopya alınamadı: orijinali ezme; yedek yalnız bellekte, kayıt kilitli
+        STATE_KILIT = true;
+        STATE_UYARI = 'durum.json bozuktu ve bozuk dosyanın kopyası alınamadı. En yeni geçerli yedek (' + a.n + ') yalnız bellekte yüklendi; veri korunması için durum.json\'a yazılmadı ve kayıt durduruldu. Programı kapatıp Veriler\\Yedekler klasörüne bakın.';
+        return o;
+      }
+      try { writeJSON(f, o); } catch (e) {}
+      STATE_UYARI = 'durum.json bozuktu. Bozuk dosya "' + path.basename(bozuk) + '" adıyla saklandı; en yeni geçerli yedek (' + a.n + ') yüklendi. Yedekten sonraki girişler eksik olabilir.';
+      return o;
+    } } catch (e) {}
+  }
+  STATE_KILIT = true;
+  STATE_UYARI = 'durum.json bozuk ve geçerli yedek bulunamadı. Verilerin üstüne yazılmasın diye kayıt durduruldu. Bozuk dosya yerinde duruyor' + (bozuk ? ' (kopya: ' + path.basename(bozuk) + ')' : '') + '. Programı kapatıp Veriler\\Yedekler klasörüne bakın.';
+  return null;
+}
+ipcMain.on('state:load', e => { e.returnValue = stateYukle(); });
+ipcMain.on('state:uyari', e => { e.returnValue = STATE_UYARI; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet
-function stateKaydet(v) { const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; try { writeJSON(f, v); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
+function stateKaydet(v) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; try { writeJSON(f, v); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
 ipcMain.handle('state:save', (e, v) => stateKaydet(v));
 ipcMain.on('state:saveSync', (e, v) => { e.returnValue = stateKaydet(v); }); // pencere kapanırken bekleyen kayıt kaybolmasın
 // Veri klasörü: bilgi, taşıma, varsayılana dönüş

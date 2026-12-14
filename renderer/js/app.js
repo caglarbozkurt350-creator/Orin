@@ -11,6 +11,7 @@ var area='home',pg='gun',arg='',hist=[],hp=-1,zoom=1,sbOn=true,railOn=true,dirty
 
 // ---------- Kalıcı durum ----------
 function loadState(){var st=null;try{st=API?API.load():JSON.parse(localStorage.getItem('orin')||'null')}catch(e){}
+try{var _u=API&&API.loadUyari?API.loadUyari():'';if(_u)setTimeout(function(){alert('⚠ Veri uyarısı\n\n'+_u)},400)}catch(e){}
 st=st||{};S=Object.assign({},S0,st.S||{});E=st.E||{};D=st.D||{};OT=st.OT||{};PR=st.PR||JSON.parse(JSON.stringify(PR0));UP=st.UP||{};UM=st.UM||{};PS=st.PS||{};PT=st.PT||[];PL=st.PL||{};PA=st.PA||'';CL=st.CL||{};V=st.V||{};WS=st.WS&&st.WS.length?st.WS:WS0.map(function(x){return x.slice()});RG=st.RG||[];res=st.res||2;
 sbOn=st.sbOn!==false;railOn=st.railOn!==false;zoom=st.zoom||1;
 if(!st.gecmis)importGecmis();

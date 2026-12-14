@@ -24,7 +24,7 @@ window.__emkTest=function(){var R=[];
   t('Değerler kullanıcıdan: boş formda hiçbir sayı dolu gelmez',function(){delete S.emeklilik;var h2=EMK.ciz();return !/value="[^"]+"/.test(h2.replace(/value=""/g,''))});
   t('Yarım yıl (0002) geçersiz, tam tarih geçerli, boş serbest',EMK.tarihGecerli('0002-03-16')===false&&EMK.tarihGecerli('0200-03-16')===false&&EMK.tarihGecerli('2009-03-16')===true&&EMK.tarihGecerli('')===true);
   t('Tarih kutuları yazarken kaydetmez (onchange yok, blur var)',function(){delete S.emeklilik;var h3=EMK.ciz(),m=h3.match(/<input id="emBasl"[^>]*>/);return m&&!/onchange/.test(m[0])&&/onblur/.test(m[0])||(m&&m[0])});
-  t('Veri buluta/telefona gitmez (bulutOzet içermez)',function(){S.emeklilik={dogum:'1980-1-1',prim:1,bilgi:'2019-3-4',kos:[{yas:1,gun:1}]};var j=JSON.stringify(bulutOzet());return !/emeklilik|1980-1-1/.test(j)});
+  t('Telefon özetinde aile.emk var (0.9.84), tüm alanlar',function(){S.emeklilik={dogum:'1980-1-1',prim:1,bilgi:'2019-3-4',kos:[{yas:1,gun:1}]};var e=(bulutOzet().aile||{}).emk;return e&&e.dogum=='1980-1-1'&&e.prim===1&&e.kos.length==1});
  }catch(e){t('Test çöktü',false,e.message)}finally{if(had)S.emeklilik=s0;else delete S.emeklilik}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__emkTest()}catch(e){y=[{n:'Emeklilik: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})()

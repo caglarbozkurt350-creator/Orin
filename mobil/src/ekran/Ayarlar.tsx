@@ -16,7 +16,7 @@ import { AD, useRol } from '@/lib/rol';
 import { bekleyenSayisi, cikis, esitle, girisYap, hataMetni, kayitOl, oturum, VARSAYILAN } from '@/lib/senk';
 import { Avatar } from '@/bilesen/Gosterge';
 import { birak } from '@/lib/birak';
-import { fotoAyarla, fotoKaldir, fotoSec } from '@/lib/foto';
+import { fotoAyarla, fotoKaldir, fotoOncekiKapat, fotoOncekiKullan, fotoSec, useFotoOnceki } from '@/lib/foto';
 import { geceSec } from '@/lib/tema';
 import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
@@ -77,7 +77,7 @@ function TemaSirasi({ l }: { l: TemaAnahtari[] }) {
 
 export function AyarlarSayfasi() {
   const hk = useHareketAyari();
-  const g = useGorunumAyari(), { o } = useVeri(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es';
+  const g = useGorunumAyari(), { o } = useVeri(), senk = useDurum((d) => d.senk), rol = useRol(), es = rol === 'es', onceki = useFotoOnceki(es ? 'kubra' : 'cagla');
   const YETKI: [string, boolean][] = es
     ? [['Ortak bütçe, gelir–gider ve grafikler', true], ['Kendi harcaman (cep harçlığı ya da ortak bütçe) ve gelir', true], ['Kendi ilaçların, şekerin, sporun, randevuların, özel günlerin', true], ['Menü, market, satın alma ve ev işleri', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], [AD.cagla + '’ın izin günleri (yalnız görüntüleme)', false], [AD.cagla + '’ın günlük adım sayısı (yalnız görüntüleme)', false], ['İş kayıtları ve iş raporu', false]]
     : [['Tüm iş kayıtları ve izinler', true], ['Altın Hesabım (ortak, düzenleyebilir)', true], ['FuzulEv (ortak, düzenleyebilir)', true], ['Ortak bütçe, kendi cep harçlığın, ilaç ve şekerin', true], [AD.kubra + '’nın ilaç, randevu ve harcamaları (yalnız görüntüleme)', false], [AD.kubra + '’nın günlük adım sayısı (yalnız görüntüleme)', false]];
@@ -89,7 +89,16 @@ export function AyarlarSayfasi() {
           <Pressable onPress={() => fotoSec(es ? 'kubra' : 'cagla').then((r) => { if (r.ok) { const k = es ? 'kubra' : 'cagla', once = r.onceki; birak('Fotoğraf değişti', () => fotoAyarla(k, once)); } else if (!r.iptal) birak(r.hata || 'Fotoğraf seçilemedi'); })} accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç"><Avatar kim={es ? 'kubra' : 'cagla'} boy={46} /></Pressable>
           <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{es ? AD.kubra : AD.cagla}</Text><Text style={s.sub}>{es ? AD.cagla + '’ın aile verilerine bağlı' : 'Masaüstü Orvane hesabı'}</Text></View>
         </View>
-        <Text style={[s.sub, { fontSize: 11.5 }]}>Fotoğrafa dokun: galeriden seç. Yalnız bu telefonda saklanır; eşitlemeye, buluta ve eşine gitmez.</Text>
+        <Text style={[s.sub, { fontSize: 11.5 }]}>Fotoğrafa dokun: galeriden seç. Bilgisayarındaki Orvane ile iki yönlü eşitlenir (256 px küçük kopya); eşinin telefonuna gitmez.</Text>
+        {onceki && (
+          <View style={{ gap: 8, padding: 10, borderRadius: 12, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
+            <Text style={[s.sub, { fontSize: 12 }]}>Bilgisayardaki fotoğraf telefondakinin yerine geldi. Telefondaki eski fotoğraf silinmedi, saklı.</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable onPress={() => fotoOncekiKullan(es ? 'kubra' : 'cagla')} accessibilityRole="button" style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', backgroundColor: rk('#252528') }}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Telefondakini kullan</Text></Pressable>
+              <Pressable onPress={() => fotoOncekiKapat(es ? 'kubra' : 'cagla')} accessibilityRole="button" style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', backgroundColor: rk('#252528') }}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Bilgisayardakini kullan</Text></Pressable>
+            </View>
+          </View>
+        )}
         <Pressable onPress={() => { const k = es ? 'kubra' : 'cagla', once = fotoKaldir(k); if (once) birak('Fotoğraf kaldırıldı', () => fotoAyarla(k, once)); }} accessibilityRole="button"><Text style={{ color: R.soluk, fontSize: 12.5, fontWeight: '600' }}>Fotoğrafı kaldır</Text></Pressable>
         {YETKI.map(([y, ok]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Ikon ad={ok ? 'kalem' : 'goz'} boy={14} renk={ok ? R.yesil : R.yazi2} kalin={2} /><Text style={[s.sub, { flex: 1, fontSize: 12.5, color: ok ? R.yazi : R.yazi2 }]}>{y}</Text></View>)}
         <Text style={[s.sub, { fontSize: 11 }]}>{es ? 'Profil hesabından kendiliğinden bulunur. Herkes yalnız kendi eklediğini düzeltir ya da siler.' : 'Eşinin telefonu için: masaüstünde Ayarlar › Telefon › Aile paylaşımı’na onun e-postasını yaz.'}</Text>

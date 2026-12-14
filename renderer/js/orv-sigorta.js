@@ -1,5 +1,5 @@
 // Orvane 0.9.76 · Finans › Sigortalar (pano 16). Poliçe takibi: hepsi kullanıcı girişi, koda değer gömülü değil.
-// Veri yalnız S.sigortalar (durum.json, bu bilgisayar): buluta, telefona ve eşe gitmez. Bütçe'ye gider YAZILMAZ. Poliçe kaydı silinmez: "Arşivle" (geçmiş). Yenile: yeni kayıt açılır, eskisi geçmişe geçer.
+// Veri yalnız S.sigortalar (durum.json, bu bilgisayar): telefonda görünür (0.9.84), eşe gitmez. Bütçe'ye gider YAZILMAZ. Poliçe kaydı silinmez: "Arşivle" (geçmiş). Yenile: yeni kayıt açılır, eskisi geçmişe geçer.
 // Kayıt: {id,tur,urun,plan,sirket,acente,tel,eposta,no,yenNo,bas,bit,ettiren,kredi,prim,sik,para,il,ek:[{ad,deger}],tem:[{ad,limit,para}],hasar:[{dosya,tarih,ihbar,durum,odeme}],not,arsiv,onceki,belge:[{klasor,ad}]}
 (function(){
 var SIG=window.SIG={ui:{ed:null,taslak:null,gor:'gecerli'}};
@@ -52,7 +52,7 @@ SIG.form=function(){var p=SIG.ui.taslak;if(!p)return '';
  '<label class="sg-a">Not<textarea id="sgNot" rows="2">'+e(p.not)+'</textarea></label><div class="sg-ke"><button type="button" class="sg-ok" onclick="SIG.kaydet()">Kaydet</button><button type="button" onclick="SIG.pdfBagla()">PDF bağla (Belgeler › Sigorta\'ya kopyalanır)</button><button type="button" onclick="SIG.iptal()">Vazgeç</button></div>'+((p.belge||[]).length?'<div class="sg-bn">Bağlı belge: '+p.belge.map(function(b){return e(b.ad)}).join(', ')+'</div>':'')+'</section>';return s};
 SIG.ciz=function(){var l=SIG.liste(),g=SIG.ui.gor,sl=l.filter(function(p){return g=='gecmis'?p.arsiv:!p.arsiv});
  sl=sl.slice().sort(function(a,b){return String(a.bit||'9').localeCompare(String(b.bit||'9'))});
- var h='<section class="sg" aria-label="Sigortalar"><header class="sg-bas"><div><div class="gn-yol">Finans › Sigortalar</div><h1>Sigortalar</h1></div><span class="sg-yerel">Yalnız bu bilgisayarda · buluta, telefona, eşe gitmez</span></header>'+
+ var h='<section class="sg" aria-label="Sigortalar"><header class="sg-bas"><div><div class="gn-yol">Finans › Sigortalar</div><h1>Sigortalar</h1></div><span class="sg-yerel">Telefonda da görünür (salt okunur) · eşe gitmez</span></header>'+
  '<div class="sg-f1"><button type="button" class="sg-p'+(g=='gecerli'?' on':'')+'" onclick="SIG.goster(\'gecerli\')">Geçerli</button><button type="button" class="sg-p'+(g=='gecmis'?' on':'')+'" onclick="SIG.goster(\'gecmis\')">Geçmiş / arşiv</button><button type="button" class="sg-p" onclick="SIG.yeni()">+ Yeni poliçe</button></div>';
  if(!sl.length)h+='<div class="sg-bos" role="status"><b>'+(g=='gecmis'?'Geçmişte poliçe yok.':'Poliçeni ekle.')+'</b> Bütçe\'ye otomatik gider yazılmaz.</div>';else h+='<div class="sg-l">'+sl.map(kart).join('')+'</div>';
  return h+SIG.form()+'</section>'};

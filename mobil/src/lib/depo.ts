@@ -33,7 +33,17 @@ export type Aile = {
   bant?: Record<string, Bant>; bantHedef?: Partial<Record<Kisi, BantHedef>>;
   /** 0.9.82 banka dökümü kuralları (masaüstü orv-dokum.js): iç transfer desenleri, devir ayı, mevcut/silinmiş banka kayıt kimlikleri, kalem hafızası */
   dokum?: { ic: string[]; devir: string; kim: string[]; sil: string[]; hafiza?: Record<string, string> };
+  /** 0.9.84 Emeklilik / Sigorta / Belgeler / profil fotoğrafı (masaüstü orv-telefon-ek.js). Salt okunur; belge içeriği gelmez, Bordro klasörü yok. */
+  emk?: Emk | null; sig?: Sigorta[]; belge?: { klasorler: { ad: string; say: number }[]; dosyalar: { k: string; ad: string; boyut: number; ts: number }[] };
+  foto?: Partial<Record<Kisi, { h: string; v: string }>>;
 };
+/** 0.9.84 Emeklilik: kullanıcının e-Devlet'ten girdikleri + masaüstünün hesabı (hes[].hak = tahmini hak tarihi, YYYY-AA-GG) */
+export type Emk = { dogum: string; basl: string; prim: number | null; bilgi: string; kos: { yas: number | null; gun: number | null }[]; tahmin: number | null;
+  hes: { yas: number; gun: number; yasT: string | null; kalanYas: { y: number; m: number; d: number } | null; kalanGun: number | null; yasYuz: number | null; gunYuz: number | null; gunT: string | null; hak: string | null; tamam: boolean }[] };
+/** 0.9.84 Sigorta poliçesi: masaüstü orv-sigorta.js kaydı aynen (+ kalan = bitişe gün) */
+export type Sigorta = { id: string; tur?: string; urun?: string; plan?: string; sirket?: string; acente?: string; tel?: string; eposta?: string; no?: string; yenNo?: string; bas?: string; bit?: string; ettiren?: string; kredi?: string;
+  prim?: number | string; sik?: string; para?: string; il?: string; ek?: { ad: string; deger: string }[]; tem?: { ad: string; limit: number | string; para?: string }[];
+  hasar?: { dosya?: string; tarih?: string; ihbar?: string; durum?: string; odeme?: number | string }[]; not?: string; arsiv?: boolean; belge?: { klasor: string; ad: string }[]; kalan?: number | null };
 /** 0.9.51 Kilo hedefi: hedef kg (yoksa null), paylas 1 = eşim kilomu görsün (varsayılan 0) */
 export type KiloHedef = { hedef: number | null; paylas: 0 | 1 };
 /** 0.9.51 Günlük yürüyüş bandı: dk, km, adım; ok 1 = yapıldı */

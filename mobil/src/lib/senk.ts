@@ -6,6 +6,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { AppState, Platform } from 'react-native';
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
 import { durum, guncelle, Olay, Ozet } from '@/lib/depo';
+import { fotoOzettenAl } from '@/lib/foto';
 
 // Masaüstüyle aynı Supabase projesi. Ayarlar ekranından değiştirilebilir.
 export const VARSAYILAN = { url: 'https://fhoakoxqvhmqvvovsbfo.supabase.co', anahtar: 'sb_publishable_MlUnQDC2yHt2xMVITQyDFA_f0J1MLj0' };
@@ -141,6 +142,7 @@ export async function esitle(): Promise<void> {
       if (e2) throw e2;
       if (oz?.veri) { ozet = oz.veri as Ozet; _ozTs = oz.ts; }
     }
+    fotoOzettenAl(ozet); // 0.9.84: masaüstündeki profil fotoğrafları
     // 3) özete henüz girmemiş olaylar (başka cihazlardan da)
     const bas = ozet?.olaySira || 0;
     const { data: ol, error: e3 } = await c.from('orvane_olay').select('id,tur,veri,ts,sira').gt('sira', bas).order('sira').limit(500);

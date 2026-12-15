@@ -12,7 +12,7 @@ Bu kurallar her oturumda kendiliğinden yüklenir. Alt sekmeler `kararlar/` klas
 6. Bütçe: aylık gelir ≤ Bordro Net Ödenen + SGK ödeneği. Gelir eklenmeden gelir artmaz. Bakiye bildirimi gelire eklenmez; aradaki fark kayıt dışı harcamadır.
 7. Hiçbir denemede gerçek dışı veri kullanılmaz: uydurma/örnek kayıt programa, `durum.json`'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez. Otomatik testler yalnız geçici, ayrı veri klasöründe çalışır ve iz bırakmaz. Masaüstü `npm run smoke`, telefon `cd mobil && npx tsc --noEmit`.
 8. Her değişikliğe kısa Türkçe sürüm notu: `surum-notlari/<sürüm>.md`.
-9. Yeni ekran önce Claude Design'da tasarlanır; ana sekme onaylamadan kodlanmaz.
+9. Tamamen yeni ekran önce Claude Design'da tasarlanır; ana sekme onaylamadan kodlanmaz. Var olan ekrandaki küçük değişiklik (düğme, alan, metin, tema ayarı) tasarımsız doğrudan kodlanır.
 10. Bordro ve şirket verisi buluta gitmez; eşe yalnız aile verisi gider; yapay zekâ varsayılan kapalı.
 
 ## Çalışma düzeni

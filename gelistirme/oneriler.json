@@ -1,1 +1,11 @@
-[]
+[
+  {"id":"o-001","kategori":"İşlevsel","baslik":"Telefonda PDF/XLSX banka dökümü","aciklama":"Telefon şimdi yalnız CSV okuyor; PDF ve Excel dökümleri de telefondan içe aktarılsın.","etki":"Yüksek","zorluk":"Orta","tarih":"2026-12-15"},
+  {"id":"o-002","kategori":"İşlevsel","baslik":"Zamanlanmış işlerde 'Aylık' sıklık","aciklama":"Masaüstü zamanlayıcı ayda bir çalışan işleri de desteklesin; telefonda da seçilebilsin.","etki":"Orta","zorluk":"Düşük","tarih":"2026-12-15"},
+  {"id":"o-003","kategori":"İşlevsel","baslik":"Android ana ekran widget'ı","aciklama":"Bugünün özeti, bütçe kalanı ve sıradaki iş ana ekranda görünsün (yeni APK gerekir).","etki":"Yüksek","zorluk":"Yüksek","tarih":"2026-12-15"},
+  {"id":"o-004","kategori":"Kullanım","baslik":"Günlük özet bildirimi","aciklama":"Sabah tek bildirim: bugünün işleri, yaklaşan ödemeler, izin/tatil.","etki":"Yüksek","zorluk":"Orta","tarih":"2026-12-15"},
+  {"id":"o-005","kategori":"Kullanım","baslik":"Hızlı arama / komut paleti","aciklama":"Ctrl+K ile her sayfaya, kayda ve ayara tek yerden ulaş (Mac Spotlight gibi).","etki":"Yüksek","zorluk":"Orta","tarih":"2026-12-15"},
+  {"id":"o-006","kategori":"Görsel","baslik":"Telefon ekranları görsel denetimi","aciklama":"Mac temaları telefonda her ekranda ekran görüntüsüyle denetlensin ve inceltilsin.","etki":"Orta","zorluk":"Orta","tarih":"2026-12-15"},
+  {"id":"o-007","kategori":"Görsel","baslik":"Ana sayfa canlı kartları","aciklama":"Pano kartları Mac widget'ları gibi canlı güncellensin, sürükle-bırak ile dizilsin.","etki":"Orta","zorluk":"Orta","tarih":"2026-12-15"},
+  {"id":"o-008","kategori":"Yapısal","baslik":"Otomatik ekran görüntüsü testi","aciklama":"Her yayında sayfaların görüntüsü alınıp önceki sürümle karşılaştırılsın; beklenmedik görünüm değişikliği yayını durdursun.","etki":"Orta","zorluk":"Orta","tarih":"2026-12-15"},
+  {"id":"o-009","kategori":"Yapısal","baslik":"Telefonda çevrimdışı kuyruk göstergesi","aciklama":"İnternet yokken girilen kayıtlar sayılsın ve eşitlenince onaylansın.","etki":"Orta","zorluk":"Düşük","tarih":"2026-12-15"}
+]

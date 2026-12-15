@@ -5,7 +5,11 @@ window.__temaTest=function(){var R=[];
  try{
   window.toast=function(){};
   delete S.tema;var d=TS.durum();
-  t('durum alanları: ad, vurgu, efekt, esitle, favoriler, onceki',['ad','vurgu','efekt','esitle','favoriler','onceki'].every(function(k){return k in d})&&d.ad=='gece'&&d.esitle===false&&Array.isArray(d.favoriler));
+  t('durum alanları: ad, vurgu, efekt, esitle, favoriler, onceki',['ad','vurgu','efekt','esitle','favoriler','onceki'].every(function(k){return k in d})&&d.ad=='mac-koyu'&&d.efekt===null&&d.esitle===false&&Array.isArray(d.favoriler));
+  t('Varsayılan (kayıt yok): Mac Koyu, efekt Sade',function(){TS.uygula();return S.tema.ad=='mac-koyu'&&h.getAttribute('data-gorunum')=='mac-koyu'&&h.getAttribute('data-efekt')=='sade'});
+  t('Kayıtlı Gece korunur (varsayılan ezmez)',function(){S.tema={ad:'gece',vurgu:'turuncu',efekt:null,esitle:false,favoriler:[],onceki:null};var x=TS.durum();return x.ad=='gece'});
+  t('Geçersiz kayıtlı ad Mac Koyu\'ya düşer',function(){S.tema={ad:'yok',vurgu:'turuncu',efekt:null,esitle:false,favoriler:[],onceki:null};return TS.durum().ad=='mac-koyu'});
+  delete S.tema;TS.durum();
   TS.sec('gece');TS.uygula();
   t('Gece: efekt varsayılanı kapalı, 3D kapalı',h.getAttribute('data-efekt')=='kapali'&&!h.classList.contains('orv-3d'));
   TS.sec('mac-koyu');

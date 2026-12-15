@@ -1,6 +1,6 @@
 // Orin · durum, hesaplar, gezinme, menüler
 var API=window.api||null,INFO=API?API.info():{version:'dev',smoke:false},APPNAME='Orvane';
-var CONNECTED=false; // Aşama 2'de Google Sheets bağlanınca true
+var CONNECTED=false; // eski Sheets bağlantısı kaldırıldı; hep false
 function mk(y,m,d){return y+'-'+m+'-'+d}
 function pk(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
 function key(d){return mk(d.getFullYear(),d.getMonth()+1,d.getDate())}
@@ -94,9 +94,7 @@ function banner(){var r=rk(),b=document.getElementById('bn');if(r.l==0){b.innerH
 var c=r.l==2?['#4a1f1f','#f4a3a3','#d23b3b']:['#4a3a14','#f6d28a','#f0a030'];
 b.innerHTML='<div class="bn" onclick="nav(\'set\',\'huk\')" style="background:'+c[0]+';color:'+c[1]+';border:0.5px solid '+c[2]+'"><i class="ti ti-alert-triangle" style="font-size:20px"></i><span><b style="font-weight:500">Hukuki uyarı · </b>'+r.m+'</span></div>'}
 function toast(m){var t=document.getElementById('ts');t.textContent=m;t.style.opacity=1;clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.opacity=0},2600)}
-function syncLabel(){var y=document.getElementById('sy');if(!y)return;var nq=(typeof Q!='undefined')?Q.length:0,cf=nq?Q.filter(function(o){return o.conflict}).length:0,t,c;
-if(!CONNECTED){t='Sheets bağlı değil · yerel kayıt';c='#8a8a90'}else if(cf){t='Çakışma · '+cf;c=ORG}else if(!navigator.onLine){t='Çevrimdışı'+(nq?' · '+nq+' bekliyor':'');c=ORG}else if(SYN.busy){t='Eşitleniyor…';c='#8a8a90'}else if(nq){t=nq+' kayıt gönderilecek';c=ORG}else{t='Senkron açık'+(SYN.last?' · '+SYN.last.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'');c=GRN}
-y.textContent=t;y.style.color=c;y.title='Ayarlar › Google Sheets';y.onclick=function(){nav('set','baglanti')}}
+function syncLabel(){var y=document.getElementById('sy');if(!y)return;y.textContent='Yerel kayıt';y.style.color='#8a8a90';y.title='';y.onclick=null}
 
 // ---------- Gezinme ----------
 function nav(a,p,g,noh){EDIT=null;closeCx();if(!noh){hist=hist.slice(0,hp+1);hist.push([a,p,g]);hp=hist.length-1;V[a+':'+p]=(V[a+':'+p]||0)+1}area=a;pg=p;arg=g||'';if(a=='home'&&p=='gun'){if(g)sel=g;else arg=sel}
@@ -133,8 +131,8 @@ h+=gh('prj','Projeler',1);if(op('prj')){h+=si('home','yeni','','Yeni proje','l3'
 models().forEach(function(m){h+=gh('m'+m,m,2,UM[m]?m:'');if(op('m'+m)){if(!PR[m].length)h+='<div class="si l3" style="color:#6a6a70;cursor:default;margin-left:36px">proje yok</div>';PR[m].slice().sort(function(a,b){return a[0]<b[0]?-1:1}).forEach(function(p){h+='<div style="margin-left:12px">'+(UP[p[0]]?siX('home','proje',p[0],p[0],'l3','','p',p[0]):si('home','proje',p[0],p[0],'l3'))+'</div>'})}});
 h+=gh('mDiger','Diğer',2);if(op('mDiger'))DG.concat(['Standart dışı']).forEach(function(n){h+='<div style="margin-left:12px">'+si('home','proje',n,n,'l3')+'</div>'})}
 h+=gh('izn','İzinler',1);if(op('izn'))h+=si('home','yil','','Yıllık İzinler','l3')+si('home','maz','','Mazeret İzinleri','l3')+si('home','ref','','Refakat İzinleri','l3')}}
-else if(area=='set'){h+=gh('set','Ayarlar');if(op('set'))h+=si('set','huk','','Hukuki Sorumluluk','l2','ti-scale')+si('set','kur','','Uygulama Kuralları','l2','ti-adjustments')+si('set','baglanti','','Google Sheets','l2','ti-table')+si('set','ice','','Geçmiş raporlar','l2','ti-file-import')+si('set','aktar','','Dışa aktar','l2','ti-file-export')+si('set','tema','','Görünüm','l2','ti-palette')+si('set','hareket','','Hareket dili','l2','ti-sparkles')}
-else if(area=='msg'){h+=gh('msg','Haberler');if(op('msg'))h+=si('msg','haber','gel',HN.gel,'l2','ti-bulb')+si('msg','haber','bil',HN.bil,'l2','ti-bell')+si('msg','haber','sir',HN.sir,'l2','ti-ship')}
+else if(area=='set'){h+=gh('set','Ayarlar');if(op('set'))h+=si('set','huk','','Hukuki Sorumluluk','l2','ti-scale')+si('set','kur','','Uygulama Kuralları','l2','ti-adjustments')+si('set','ice','','Geçmiş raporlar','l2','ti-file-import')+si('set','aktar','','Dışa aktar','l2','ti-file-export')+si('set','tema','','Görünüm','l2','ti-palette')+si('set','hareket','','Hareket dili','l2','ti-sparkles')}
+else if(area=='msg'){h+=gh('msg','Haberler');if(op('msg'))h+=si('msg','haber','gel',HN.gel,'l2','ti-bulb')+si('msg','haber','bil',HN.bil,'l2','ti-bell')}
 else if(area=='cal'){h+=gh('cal','Takvim');if(op('cal'))h+=si('cal','takvim','','Ay takvimi','l2','ti-calendar-month')+'<div class="si l2" onclick="cm(0)"><i class="ti ti-calendar-event"></i>Bugüne git</div>'}
 else if(area=='plan'){h+=gh('plan','Planlar');if(op('plan')){h+='<div class="si l2" onclick="newNote()"><i class="ti ti-plus"></i>Yeni not</div>'+gh('notl','Notlar',1);
 if(op('notl')){if(!N.length)h+='<div class="hn" style="padding:4px 8px 4px 32px">Henüz not yok</div>';N.slice().reverse().forEach(function(n){h+=siX('plan','notlar',n.id,ntitle(n)+(n.sv?'':' •'),'l3','ti-note','n',n.id)})}
@@ -142,7 +140,7 @@ h+='<div class="hn" style="padding:10px 8px">'+(S.npath?'Not klasörü ayarlı':
 else{h+=gh('img','Görseller');if(op('img')){h+=si('img','gorsel','','Tüm projeler','l2','ti-photo');models().forEach(function(m){h+=gh('i'+m,m,1);if(op('i'+m))PR[m].forEach(function(p){h+=si('img','gorsel',p[0],p[0],'l3')})});
 h+='<div class="hn" style="padding:10px 8px">'+(S.path?'Klasör ayarlı':'Klasör ayarlanmadı')+'</div>'}}
 return h}
-function titleOf(){var m={gun:'İş Raporu › İş Günleri › '+lab(arg||sel),proje:'İş Raporu › Projeler › '+arg,yeni:'İş Raporu › Projeler › Yeni proje',yil:'İş Raporu › İzinler › Yıllık İzinler',maz:'İş Raporu › İzinler › Mazeret İzinleri',ref:'İş Raporu › İzinler › Refakat İzinleri',huk:'Ayarlar › Hukuki Sorumluluk',kur:'Ayarlar › Uygulama Kuralları',ice:'Ayarlar › Geçmiş raporlar',baglanti:'Ayarlar › Google Sheets bağlantısı',aktar:'Dosya › Excel ve PDF olarak aktar',belge:'Yardım › Belgeler',tema:'Ayarlar › Görünüm',hareket:'Ayarlar › Hareket dili',kisa:'Yardım › Klavye kısayolları',yenilik:'Yardım › Yenilikler',sorun:'Yardım › Sorun giderme ve sistem durumu'};
+function titleOf(){var m={gun:'İş Raporu › İş Günleri › '+lab(arg||sel),proje:'İş Raporu › Projeler › '+arg,yeni:'İş Raporu › Projeler › Yeni proje',yil:'İş Raporu › İzinler › Yıllık İzinler',maz:'İş Raporu › İzinler › Mazeret İzinleri',ref:'İş Raporu › İzinler › Refakat İzinleri',huk:'Ayarlar › Hukuki Sorumluluk',kur:'Ayarlar › Uygulama Kuralları',ice:'Ayarlar › Geçmiş raporlar',aktar:'Dosya › Excel ve PDF olarak aktar',belge:'Yardım › Belgeler',tema:'Ayarlar › Görünüm',hareket:'Ayarlar › Hareket dili',kisa:'Yardım › Klavye kısayolları',yenilik:'Yardım › Yenilikler',sorun:'Yardım › Sorun giderme ve sistem durumu'};
 if(area=='msg')return 'Haberler › '+HN[arg||'gel'];if(area=='cal')return 'Takvim › '+AY[calM]+' '+calY;if(area=='img')return 'Görseller'+(arg?' › '+arg:'');if(area=='plan'){var n=arg?nobj(arg):null;return 'Planlar'+(n?' › '+ntitle(n):'')}return m[pg]}
 function render(){AREAS.forEach(function(x){document.getElementById('r_'+x).className='rb'+(x==area?' on':'')});
 document.getElementById('rail').style.display=railOn?'flex':'none';
@@ -193,7 +191,7 @@ function askDel(ty,id){
 if(ty=='n'){var n=nobj(id);if(n)confirmBox('“'+esc(ntitle(n))+'” notu silinsin mi?'+(n.file?' Dosya Geri Dönüşüm Kutusu’na taşınır.':''),function(){delNote(id)})}
 else if(ty=='p'){var c=0;Object.keys(E).forEach(function(k){E[k].forEach(function(e){if(e.k==id)c++})});confirmBox(esc(id)+' projesi silinsin mi? Bu projeye girilmiş '+c+' kayıt da silinir.',function(){delProj(id)})}
 else if(ty=='g')confirmBox(esc(id)+' grubu ve içindeki tüm projeler silinsin mi? Bu projelere girilmiş kayıtlar da silinir.',function(){delGrp(id)});
-else confirmBox('Bu kayıt silinsin mi?'+(CONNECTED&&E[sel][id]&&E[sel][id].row?' Sheets’teki satırı da temizlenir.':''),function(){var e=E[sel].splice(id,1)[0];entryRemoved(e);if(!E[sel].length)delete E[sel];UN=[];RE=[];EDIT=null;render();save();toast('Kayıt silindi')})}
+else confirmBox('Bu kayıt silinsin mi?'+'',function(){var e=E[sel].splice(id,1)[0];entryRemoved(e);if(!E[sel].length)delete E[sel];UN=[];RE=[];EDIT=null;render();save();toast('Kayıt silindi')})}
 function CA(ty,id){var a=[['Kopyala',function(){cp(itemText(ty,id))},'ti-copy']];
 if(ty=='n')a.push(['Çoğalt',function(){dupNote(id)},'ti-copy-plus'],['Düzenle',function(){nav('plan','notlar',id);setTimeout(function(){var e=document.getElementById('nt');if(e)e.focus()},50)},'ti-pencil']);
 if(ty=='p')a.push(['Çoğalt',function(){PRE=pname(id);nav('home','yeni');toast('Ad hazır, yeni proje kodunu yaz')},'ti-copy-plus'],['Düzenle',function(){EP=id;nav('home','proje',id)},'ti-pencil']);
@@ -209,12 +207,12 @@ function tba(i){TB[i][1]()}
 
 // ---------- Menüler ----------
 function T(m){return function(){toast(m)}}
-function syncNow(){if(CONNECTED&&typeof shReadAll=='function')shReadAll();else nav('set','baglanti')}
+function syncNow(){if(typeof bulutSimdi=='function')bulutSimdi()}
 function openPath(){if(!S.path){toast('Görsel klasörü ayarlanmadı');nav('set','kur');return}if(API)API.openPath(S.path).then(function(r){if(r)toast(r)})}
 function allCl(v){var ks=['ir','gun','prj','izn','mDiger','set','msg','cal','plan','notl','img'].concat(models().map(function(m){return 'm'+m}),models().map(function(m){return 'i'+m}),dayMonths().map(function(x){return 'gm'+x[0]+'-'+x[1]}));ks.forEach(function(k){CL[k]=v});document.getElementById('sb').innerHTML=sbH();save()}
 function winCmd(c,m){if(API)API.win(c);else toast(m)}
 var MA={
-'Dosya':[['Yeni pencere',function(){winCmd('new','Tarayıcıda tek pencere var')}],['Yeni kayıt',newRec,'Ctrl+N'],['Yeni proje…',function(){nav('home','yeni')},'Ctrl+Shift+N'],null,['Görsel klasörünü aç',openPath,'Ctrl+O'],['Google Sheets\'i aç',T('Sheets bağlantısı Aşama 2’de kurulacak')],['Senkronize et',syncNow,'Ctrl+R'],['Geçmiş raporlar…',function(){nav('set','ice')}],['Excel ve PDF olarak aktar…',function(){nav('set','aktar')}],['Şimdi yedekle',function(){backupNow(true)}],null,['Kapat',function(){winCmd('close','Tarayıcıda pencere kapanmaz')},'Ctrl+W'],['Oturumu kapat',function(){if(API&&window.shLogout)shLogout();else toast('Google oturumu yok')}]],
+'Dosya':[['Yeni pencere',function(){winCmd('new','Tarayıcıda tek pencere var')}],['Yeni kayıt',newRec,'Ctrl+N'],['Yeni proje…',function(){nav('home','yeni')},'Ctrl+Shift+N'],null,['Görsel klasörünü aç',openPath,'Ctrl+O'],['Senkronize et',syncNow,'Ctrl+R'],['Geçmiş raporlar…',function(){nav('set','ice')}],['Excel ve PDF olarak aktar…',function(){nav('set','aktar')}],['Şimdi yedekle',function(){backupNow(true)}],null,['Kapat',function(){winCmd('close','Tarayıcıda pencere kapanmaz')},'Ctrl+W'],['Oturumu kapat',function(){if(API&&window.shLogout)shLogout();else toast('Google oturumu yok')}]],
 'Düzenle':[['Geri al',function(){undo()},'Ctrl+Z'],['Yinele',function(){redo()},'Ctrl+Y'],null,['Kes',function(){ex('cut')},'Ctrl+X'],['Kopyala',function(){ex('copy')},'Ctrl+C'],['Yapıştır',function(){ex('paste')},'Ctrl+V'],['Sil',function(){ex('delete')}],null,['Tümünü seç',function(){ex('selectAll')},'Ctrl+A'],null,['Ayarlar',function(){nav('set','kur')},'Ctrl+,']],
 'Görünüm':[['Kenar çubuğunu değiştir',togSb,'Ctrl+Shift+S'],['Gezinme panelini aç/kapat',togRail,'Ctrl+Shift+E'],['Tüm kategorileri kapat',function(){allCl(true)}],['Tüm kategorileri aç',function(){allCl(false)}],null,['Ara (kayıt, proje, komut)',function(){openPal()},'Ctrl+K'],['Bul',openFind,'Ctrl+F'],null,['Geri',back,'Ctrl+['],['İleri',fwd,'Alt+→'],null,['Önceki kenar çubuğu öğesi',function(){stepSb(-1)},'Alt+Ctrl+['],['Sonraki kenar çubuğu öğesi',function(){stepSb(1)},'Alt+Ctrl+]'],null,['Önceki sekme',function(){stepTab(-1)},'Ctrl+Shift+['],['Sonraki sekme',function(){stepTab(1)},'Ctrl+Shift+]'],null,['Yakınlaştır',function(){zoomSet(zoom+.1)},'Ctrl+Shift++'],['Uzaklaştır',function(){zoomSet(zoom-.1)},'Ctrl+-'],['Gerçek boyut',function(){zoomSet(1)},'Ctrl+0'],null,['Açık / koyu tema',function(){togTheme()}],['Hareketli tema…',function(){nav('set','tema')}],null,['Tam ekranı aç/kapat',function(){winCmd('fullscreen','Tarayıcıda F11 kullan')},'F11']],
 'Yardım':[['Belgeler',function(){nav('set','belge')}],['Klavye kısayollarını göster',function(){nav('set','kisa')},'Ctrl+/'],['Yenilikler',function(){nav('set','yenilik')}],null,['Sorun giderme',function(){nav('set','sorun')}],['Sistem durumu',function(){nav('set','sorun')}],['Geri bildirim',T('Geri bildirimini Claude’a yazabilirsin')],null,['Güncellemeleri denetle…',function(){checkUpdate(true)}],[APPNAME+' hakkında',function(){toast(APPNAME+' · sürüm '+INFO.version)}]]};

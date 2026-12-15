@@ -125,7 +125,7 @@ ORV.sayfa('ozet',{ciz:OB.ozet,baslik:'İş Günleri › Özet'});
 OB.turAta=function(v){var k=OB.keyOf((document.getElementById('obKt')||{}).value)||TODAY;sel=k;setT(v)};
 OB.gunler=function(){var ks={};Object.keys(E).forEach(function(k){if(E[k]&&E[k].length)ks[k]=1});Object.keys(D).forEach(function(k){ks[k]=1});Object.keys(PL).forEach(function(k){ks[k]=1});ks[TODAY]=1;
  return Object.keys(ks).filter(function(k){return pk(k)<=pk(TODAY)}).sort(function(a,b){return pk(b)-pk(a)}).slice(0,60)};
-OB.durumAd=function(e){return e.st?(e.row?'Sheets’te':e.u&&typeof qOf=='function'&&qOf(e.u)?'Sırada':'Yerel'):'Onay bekliyor'};
+OB.durumAd=function(e){return e.st?(e.row?'Sheets’ten (eski)':'Yerel'):'Onay bekliyor'};
 OB.gunluk=function(){var sk=(arg&&OB.keyOf(arg)?arg:sel)||TODAY;sel=sk;
  var L=OB.gunler(),sol=L.map(function(k,i){var ent=E[k]||[],t=typ(k),d=pk(k);
   return '<section class="oa-card ob-gr tik'+(k==sk?' sec':'')+'" style="flex-direction:column;align-items:stretch;gap:8px;animation-delay:'+Math.min(i,10)*.04+'s;cursor:pointer" data-k="'+k+'" onclick="OB.gunAc(\''+k+'\')"><div class="oa-hd"><span class="oa-dday" style="min-width:76px">'+d.getDate()+' '+AYK[d.getMonth()]+'</span><span class="oa-tl" style="font-size:14px">'+ZG[d.getDay()]+' <span class="oa-sub">· '+esc(TN[t]||'')+'</span></span><b style="font-size:14px">'+(tot(k)?dk(tot(k))+' dk':'')+'</b></div>'+

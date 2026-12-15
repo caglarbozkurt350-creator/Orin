@@ -9,3 +9,4 @@
 - Kurulum dosyaları arşivlenir: `Belgeler\Orin\Kurulum Dosyaları PC\Sürüm X` ve `APK\Sürüm X`.
 - Telefon: Expo/EAS; yerel modül eklenmedikçe uygulama içi güncelleme (yeni APK gerekmez). Yeni modül gerekiyorsa APK + `mobil/apk.json`.
 - Testler kişisel veri olmadan da geçer; testlerde örnek bakiyeler uydurma değerlerdir.
+- 46 test betiği (`*-test.js`, `test.js`, `orv-test-a7.js`) yalnız `--smoke` kipinde yüklenir (0.9.94); normal açılışta yüklenmez, kod silinmedi.

@@ -1,8 +1,8 @@
 {
  "id": "vurgu",
  "surum": 1,
- "not": "Vurgu renkleri (10). Gece, Mac Koyu ve Mac Açık hepsi bunu kullanır. Kimlik değişmez, silinmez.",
- "varsayilan": "lime",
+ "not": "Vurgu renkleri (6). Mac temalarının hepsi bunu kullanır. Kimlik değişmez; kayıtlı eski vurgu (lime vb.) açılışta turuncuya düşer.",
+ "varsayilan": "turuncu",
  "degisken": {
   "acc": "--acc",
   "acc2": "--acc2"
@@ -13,11 +13,7 @@
   "okyanus",
   "lavanta",
   "gul",
-  "altin",
-  "lime",
-  "ultraviolet",
-  "solar",
-  "glacier"
+  "altin"
  ],
  "renkler": {
   "turuncu": {
@@ -49,50 +45,6 @@
    "ad": "Altın",
    "acc": "#d4921c",
    "acc2": "#fde68a"
-  },
-  "lime": {
-   "ad": "Lime Soda",
-   "acc": "#0a845f",
-   "acc2": "#c6ff3d",
-   "sivi": [
-    "#00b8ff",
-    "#2be0a0",
-    "#c6ff3d",
-    "#ffe53b"
-   ]
-  },
-  "ultraviolet": {
-   "ad": "Ultraviolet",
-   "acc": "#8a2bff",
-   "acc2": "#ff3ec8",
-   "sivi": [
-    "#3a1cff",
-    "#ff3ec8",
-    "#8a2bff",
-    "#5ce1ff"
-   ]
-  },
-  "solar": {
-   "ad": "Solar Flare",
-   "acc": "#d4460f",
-   "acc2": "#ffb020",
-   "sivi": [
-    "#ff5a1f",
-    "#ff2e63",
-    "#ffb020",
-    "#ff8a00"
-   ]
-  },
-  "glacier": {
-   "ad": "Glacier",
-   "acc": "#2f6bff",
-   "acc2": "#6fd3ff",
-   "sivi": [
-    "#2f6bff",
-    "#6fd3ff",
-    "#b9f3ff",
-    "#8c7bff"
-   ]
   }
  }
 }

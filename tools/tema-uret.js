@@ -77,20 +77,18 @@ function macCss(t) {
 function cssUret(vurgu, temalar) {
   const sat = [];
   sat.push('/* Otomatik üretilir: npm run tema (tools/tema-uret.js). Elle değiştirme; kaynak tasarim/temalar/vurgu.json */');
-  let sivilerde = false;
   for (const k of vurgu.sira) {
     const v = vurgu.renkler[k];
-    if (v.sivi && !sivilerde) { sat.push('/* sıvı cam paletleri (zemin: orv-sivi.css) */'); sivilerde = true; }
     sat.push(':root[data-tema="' + k + '"]{--acc:' + v.acc + ';--acc2:' + v.acc2 + '}');
   }
   for (const t of temalar || []) if (t.aile === 'mac') sat.push('/* ' + t.ad + ' (tasarim/temalar/' + t.id + '.json) */', macCss(t));
   return sat.join('\n') + '\n';
 }
 
-// ---- telefon tema.json: eski ortak dosya biçimi (gece + vurgu birleşimi) ----
+// ---- telefon tema.json: eski ortak dosya biçimi (taban + vurgu birleşimi) ----
 function telefonUret(temalar, vurgu) {
-  const gece = temalar.find(t => t.id === 'gece');
-  const { id, ad, aile, mod, surum, arsiv, not, ...eski } = gece;
+  const taban = temalar.find(t => t.id === 'taban');
+  const { id, ad, aile, mod, surum, arsiv, not, ...eski } = taban;
   const cikti = {
     not: 'Otomatik üretilir (npm run tema, tools/tema-uret.js). Kaynak: tasarim/temalar/*.json. Elle değiştirme.',
     ...eski,
@@ -99,7 +97,7 @@ function telefonUret(temalar, vurgu) {
     sira: vurgu.sira,
     // 0.9.86: telefon Mac temaları (mod, renk, yaricap, leke, efekt); yalnız aile 'mac' olanlar
     mobilTemalar: Object.fromEntries(temalar.filter(t => t.mobil).map(t => [t.id, { ad: t.ad, mod: t.mod, renk: t.mobil.renk, yaricap: t.mobil.yaricap, leke: t.mobil.leke, efekt: t.mobil.efekt || 'sade' }])),
-    katalog: temalar.map(t => ({ id: t.id, ad: t.ad, aile: t.aile, mod: t.mod, arsiv: !!t.arsiv, surum: t.surum }))
+    katalog: temalar.filter(t => t.aile !== 'taban').map(t => ({ id: t.id, ad: t.ad, aile: t.aile, mod: t.mod, arsiv: !!t.arsiv, surum: t.surum }))
   };
   return JSON.stringify(cikti, null, 1) + '\n';
 }

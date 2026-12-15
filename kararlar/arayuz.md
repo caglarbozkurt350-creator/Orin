@@ -13,3 +13,4 @@
 - 0.9.24: Sol menünün altındaki Ç (profil) satırı kaldırıldı. Telefonda ekip kalıntıları (Ekip, Görevler, çalışan sayfaları, görsel ve fotoğraflar, görev/onay bildirimleri) tamamen kaldırıldı; Bildirim › Gözden kaçanlar artık azalan ilaç stoku ve eşitleme hatasını gösterir.
 - Haberler (Şirket haberleri, Google Haberler çekme): kullanıcı onayıyla kaldırıldı, 2026-12-15 (0.9.94).
 - 2026-12-16: Kural 9 daraltıldı: yalnız tamamen yeni ekran Claude Design'dan geçer; var olan ekrandaki küçük değişiklikler doğrudan kodlanır (kullanıcı onayı).
+- Tema tekleştirme: Gece teması, Lime/Ultraviolet/Solar/Glacier sıvı cam paletleri, eski cam (cam.js/cam.css), motion.js, `togTheme` ve eski tema seçicileri kullanıcı onayıyla kaldırıldı, 2026-12-15 (0.9.95). Tek tema modülü orv-tema.js (6 Mac teması). Kayıtlı `S.tema.ad` 'gece' ise açılışta 'mac-koyu'ya eşlenir; alan silinmez. Mac Açık, orv-acik.js/css'e dayandığı için onlar durur.

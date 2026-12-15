@@ -6,7 +6,7 @@ import { azMi, sure } from '@/lib/hareket';
 import { R, useGorunumAyari } from '@/lib/tema';
 
 export function TemaGecis() {
-  const g = useGorunumAyari(), anahtar = g.ad + '|' + g.tema + '|' + g.gece, onceki = useRef({ k: anahtar, z: R.zemin }), op = useRef(new Animated.Value(0)).current, [renk, setRenk] = useState<string>(R.zemin);
+  const g = useGorunumAyari(), anahtar = g.ad + '|' + g.tema, onceki = useRef({ k: anahtar, z: R.zemin }), op = useRef(new Animated.Value(0)).current, [renk, setRenk] = useState<string>(R.zemin);
   useEffect(() => {
     const o = onceki.current;
     if (o.k !== anahtar) {

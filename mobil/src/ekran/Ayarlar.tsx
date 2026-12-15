@@ -19,8 +19,8 @@ import { EfektHalka } from '@/bilesen/Efekt';
 import { TemaSecici } from '@/bilesen/TemaSecici';
 import { birak } from '@/lib/birak';
 import { fotoAyarla, fotoKaldir, fotoOncekiKapat, fotoOncekiKullan, fotoSec, useFotoOnceki } from '@/lib/foto';
-import { EFEKTLER, geceSec, KATALOG } from '@/lib/tema';
-import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, SIVI, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
+import { EFEKTLER, KATALOG } from '@/lib/tema';
+import { ACILIS_SAYFA, AcilisSayfa, acikCamSec, acikMi, acilisSayfaSec, acilisSec, CUBUKLAR, CubukAnahtari, cubukSec, GECISLER, gecisSec, R, saydam, TEMALAR, TemaAnahtari, temaSec, useGorunumAyari, rk } from '@/lib/tema';
 import { SURUM } from '@/veri/surum';
 
 const HAREKET_OZET = { sistem: 'Sistemi izler', acik: 'Azaltılmış', kapali: 'Tam hareket' } as const;
@@ -53,9 +53,7 @@ function CubukSecimi() {
   );
 }
 
-const SIVI_K = (Object.keys(TEMALAR) as TemaAnahtari[]).filter((k) => SIVI[k]);
-const KLASIK_K = (Object.keys(TEMALAR) as TemaAnahtari[]).filter((k) => !SIVI[k]);
-/** Tema rengi seçimi: bir sıra (sıvı paletler 4, klasik temalar 6); dar ekranda da taşmaz (flex: 1) */
+/** Tema rengi seçimi: bir sıra (6 palet); dar ekranda da taşmaz (flex: 1) */
 function TemaSirasi({ l }: { l: TemaAnahtari[] }) {
   const g = useGorunumAyari();
   return (
@@ -129,22 +127,12 @@ export function AyarlarSayfasi() {
       <KartK ad="ayar" baslik="TEMA VE GEÇİŞ" ozet={TEMALAR[g.tema].ad + ' · ' + GECISLER[g.gecis]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Gece görünümü</Text>
-            <Text style={s.sub}>Masaüstü Gece ile aynı koyu palet, küçük kartlar. Açık sıvı camla birlikte kullanılmaz.</Text>
-          </View>
-          <Switch value={g.gece} disabled={g.acikCam} onValueChange={(b) => geceSec(b)} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.gece ? R.ana : rk('#c9c9cf')} accessibilityLabel="Gece görünümü" />
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
-          <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Açık sıvı cam</Text><Hap yazi="Deneysel" /></View>
             <Text style={s.sub}>Açık zemin, koyu yazı. Uygulama yeniden başlayınca geçer.</Text>
           </View>
           <Switch value={g.acikCam} onValueChange={(b) => { acikCamSec(b); if (b !== acikMi()) setTimeout(yenidenBaslat, 300); }} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.acikCam ? R.ana : rk('#c9c9cf')} accessibilityLabel="Açık sıvı cam" />
         </View>
-        <Text style={s.sub}>Sıvı cam paletleri</Text>
-        <TemaSirasi l={SIVI_K} />
-        <Text style={s.sub}>Klasik temalar</Text>
-        <TemaSirasi l={KLASIK_K} />
+        <TemaSirasi l={Object.keys(TEMALAR) as TemaAnahtari[]} />
         <Text style={[s.sub, { paddingTop: 4 }]}>Sekmeler arası geçiş</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {(Object.keys(GECISLER) as (keyof typeof GECISLER)[]).map((k) => {

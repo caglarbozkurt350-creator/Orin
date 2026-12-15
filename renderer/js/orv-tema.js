@@ -18,8 +18,8 @@
  ];
  TS.EFEKTLER=[['kapali','Kapalı','Halka yok'],['sade','Sade','Yalnız parlama'],['canli','Canlı','Dönen gradyan'],['nabiz','Nabız','Parlama atar'],['kesikli','Kesikli','Dönen kesik halka'],['cokrenkli','Çok renkli','Üç tonlu dönüş'],['ciftkenar','Çift kenar','İç halka soluk']];
  function tema(id){return TS.TEMALAR.filter(function(t){return t.id==id})[0]}
- TS.durum=function(){var t=S.tema;if(!t||typeof t!='object'){t=S.tema={ad:'gece',vurgu:(typeof ORV.temaAl=='function'?ORV.temaAl():'turuncu'),efekt:null,esitle:false,favoriler:[],onceki:null}}
-  if(!tema(t.ad))t.ad='gece';if(!ORV.TEMA[t.vurgu])t.vurgu=ORV.temaAl();if(!Array.isArray(t.favoriler))t.favoriler=[];if(t.esitle!==true)t.esitle=false;if(t.efekt===undefined)t.efekt=null;if(t.onceki===undefined)t.onceki=null;return t};
+ TS.durum=function(){var t=S.tema;if(!t||typeof t!='object'){t=S.tema={ad:'mac-koyu',vurgu:(typeof ORV.temaAl=='function'?ORV.temaAl():'turuncu'),efekt:null,esitle:false,favoriler:[],onceki:null}}
+  if(!tema(t.ad))t.ad='mac-koyu';if(!ORV.TEMA[t.vurgu])t.vurgu=ORV.temaAl();if(!Array.isArray(t.favoriler))t.favoriler=[];if(t.esitle!==true)t.esitle=false;if(t.efekt===undefined)t.efekt=null;if(t.onceki===undefined)t.onceki=null;return t};
  TS.efektEtkin=function(){var t=TS.durum();if(t.efekt)return t.efekt;return tema(t.ad).aile=='mac'?'sade':'kapali'};
  function kaydet(){if(typeof save=='function')save()}
  // hareketi azalt ya da pil tasarrufu → animasyonlar durur
@@ -56,9 +56,9 @@
   if(ad==t.ad&&(!vurgu||vurgu==t.vurgu))return eski;
   gecis(function(){t.onceki=eski;if(ad)t.ad=ad;if(vurgu){t.vurgu=vurgu;ORV.tema(vurgu)}kaydet();TS.uygula();TS.yenile()});return eski}
  TS.sec=function(ad){if(!tema(ad))return;var eski=degistir(ad);onay('Tema: '+tema(ad).ad,function(){TS.geriYukle(eski)})};
- TS.geriYukle=function(o){if(!o)return;var t=TS.durum();gecis(function(){t.ad=tema(o.ad)?o.ad:'gece';if(o.vurgu&&ORV.TEMA[o.vurgu]){t.vurgu=o.vurgu;ORV.tema(o.vurgu)}kaydet();TS.uygula();TS.yenile()})};
+ TS.geriYukle=function(o){if(!o)return;var t=TS.durum();gecis(function(){t.ad=tema(o.ad)?o.ad:'mac-koyu';if(o.vurgu&&ORV.TEMA[o.vurgu]){t.vurgu=o.vurgu;ORV.tema(o.vurgu)}kaydet();TS.uygula();TS.yenile()})};
  TS.vurguSec=function(k){if(!ORV.TEMA[k])return;var t=TS.durum();if(t.vurgu==k)return;var eski={ad:t.ad,vurgu:t.vurgu};t.onceki=eski;gecis(function(){t.vurgu=k;ORV.tema(k);kaydet();TS.yenile()});onay('Vurgu: '+ORV.TEMA[k].ad,function(){TS.geriYukle(eski)})};
- TS.oncekineDon=function(){var t=TS.durum(),o=t.onceki;if(!o)return;var simdi={ad:t.ad,vurgu:t.vurgu};gecis(function(){t.ad=tema(o.ad)?o.ad:'gece';if(o.vurgu&&ORV.TEMA[o.vurgu]){t.vurgu=o.vurgu;ORV.tema(o.vurgu)}t.onceki=simdi;kaydet();TS.uygula();TS.yenile()})};
+ TS.oncekineDon=function(){var t=TS.durum(),o=t.onceki;if(!o)return;var simdi={ad:t.ad,vurgu:t.vurgu};gecis(function(){t.ad=tema(o.ad)?o.ad:'mac-koyu';if(o.vurgu&&ORV.TEMA[o.vurgu]){t.vurgu=o.vurgu;ORV.tema(o.vurgu)}t.onceki=simdi;kaydet();TS.uygula();TS.yenile()})};
  // rastgele dene: yalnız önizler; "Tut" ya da "Geri al"
  TS.rastgele=function(){var t=TS.durum(),adlar=TS.TEMALAR.filter(function(x){return !x.arsiv}),vk=Object.keys(ORV.TEMA),eski={ad:t.ad,vurgu:t.vurgu},ad,v,n=0;
   do{ad=adlar[Math.floor(Math.random()*adlar.length)].id;v=vk[Math.floor(Math.random()*vk.length)];n++}while(ad==t.ad&&v==t.vurgu&&n<20);

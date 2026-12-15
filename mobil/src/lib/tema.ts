@@ -130,11 +130,11 @@ export const temaAciklamasi = (id: string) => { const t = KATALOG.find((x) => x.
 export const varsayilanEfekt = (id: string): EfektAd => { const e = MOBIL[id]?.efekt; return (e && e in EFEKTLER ? e : 'kapali') as EfektAd; };
 const ANAHTAR = 'orvane-gorunum-v1';
 function yukle(): Gorunum {
-  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana', gece: false, ad: 'gece', efekt: 'kapali', esitle: false, favoriler: [], onceki: null, efektElle: false, degisTs: 0 }; // açık sıvı cam masaüstü gibi varsayılan kapalı
+  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana', gece: false, ad: 'mac-koyu', efekt: varsayilanEfekt('mac-koyu'), esitle: false, favoriler: [], onceki: null, efektElle: false, degisTs: 0 }; // açık sıvı cam masaüstü gibi varsayılan kapalı
   try {
     const s = Storage.getItemSync(ANAHTAR);
     if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (typeof d.gece === 'boolean') v.gece = d.gece; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa;
-      v.ad = temaVarMi(d.ad) ? d.ad : v.acikCam ? 'mac-acik' : 'gece'; if (v.ad === 'mac-acik' && !v.acikCam) v.ad = 'gece';
+      v.ad = temaVarMi(d.ad) ? d.ad : v.acikCam ? 'mac-acik' : v.gece ? 'gece' : 'mac-koyu'; if (v.ad === 'mac-acik' && !v.acikCam) v.ad = 'gece';
       v.efektElle = d.efektElle === true; v.efekt = d.efekt in EFEKTLER ? d.efekt : varsayilanEfekt(v.ad);
       if (typeof d.esitle === 'boolean') v.esitle = d.esitle; if (Array.isArray(d.favoriler)) v.favoriler = d.favoriler.filter(temaVarMi); if (temaVarMi(d.onceki)) v.onceki = d.onceki; if (typeof d.degisTs === 'number') v.degisTs = d.degisTs; }
   } catch {}

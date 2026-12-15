@@ -44,3 +44,38 @@ html.orv[data-gorunum$="acik"] .sb{background:color-mix(in srgb,#fff 38%,transpa
 html.orv[data-gorunum$="acik"] .oh-p{color:#8a5a00}
 html[data-gorunum$="acik"] .gg-yu,html[data-gorunum$="acik"] .gg-lg{color:#fff}
 html[data-gorunum$="acik"] :is(.top,.pn,.oa-kart) :is(.g.gh,.si.gh){color:var(--yazi2)}
+
+/* ---- 0.9.91 · Mac tüm varyantlar: gradyan/aksan zeminli simge ve etiketler (koyu yazı, kontrast ≥ 4,5) ---- */
+html[data-gorunum^="mac"] :is(.gg-lg,.fe-lg,.gs-lg){background:var(--mac-dugme);color:#fff}
+html[data-gorunum^="mac"] .gg-k.net{background:linear-gradient(150deg,var(--mac-dugme),color-mix(in srgb,var(--mac-dugme) 62%,#5b2fc4));color:#fff}
+html[data-gorunum^="mac"] .gg-yu{background:#15803d!important;color:#fff}
+html[data-gorunum^="mac"] :is(.gg-i,.gg-kh:not([style*="background"])){background-color:#1d4ed8;color:#fff}
+html[data-gorunum^="mac"] .gg-kh[style*="3b82f6"]{background:#1d4ed8!important}
+html[data-gorunum^="mac"] .gg-kh[style*="8b5cf6"]{background:#6d28d9!important}
+html[data-gorunum^="mac"] .gg-hnc .gg-dx[style*="3b82f6"]{background:#1d4ed8!important}
+html[data-gorunum^="mac"] .oa-kp.g{color:var(--yazi)}
+html[data-gorunum^="mac"] :is(.br-ib,.gg-ab){color:var(--yazi)}
+html[data-gorunum^="mac"] .oa-sub{color:var(--yazi2)}
+
+/* ---- Mac Açık (Mac / Cam / Grafit): açık zeminde açık kalan yazılar ve koyu kalan kartlar ---- */
+html[data-gorunum$="acik"] .gg-lnk{color:var(--mac-dugme)}
+html[data-gorunum$="acik"] .gg-k.ah-hero{background:linear-gradient(160deg,#fff3cf,#fffaf0);border-color:rgba(138,83,0,.22)}
+html[data-gorunum$="acik"] .ah-hero :is(.gg-et,.gg-alt,.soluk,.ah-dl,.ah-dl span){color:#5b4a12}
+html[data-gorunum$="acik"] .ah-hero :is(.gg-say,.gg-buyuk,.gg-buyuk span,.gg-pil,b,i){color:#14161c}
+html[data-gorunum$="acik"] .ah-hero :is(.ah-dg,small){color:#17663a}
+html[data-gorunum$="acik"] .brk-ortak{color:#5b36c9;background:rgba(124,58,237,.12)}
+html[data-gorunum$="acik"] .brk-btn3{color:#17663a;border-color:rgba(23,102,58,.4);background:rgba(23,102,58,.08)}
+html[data-gorunum$="acik"] .brk-hap.e{color:#17663a;background:rgba(23,102,58,.12)}
+html[data-gorunum$="acik"] .brk-hap.c{color:#a8322a;background:rgba(224,68,58,.12)}
+html[data-gorunum$="acik"] .brk-btn2.sm{color:var(--yazi)}
+html[data-gorunum$="acik"] .oa-pst2.ok{color:#17663a}
+html[data-gorunum$="acik"] :is(.fe-ty,.fe-yi.tes span){color:#7a4a00}
+html[data-gorunum$="acik"] .fe-d.ok{color:#17663a;background:rgba(23,102,58,.12)}
+html[data-gorunum$="acik"] .fe-d.uy{color:#7a4a00;background:rgba(138,83,0,.12)}
+html[data-gorunum$="acik"] .fe-d.gec{color:#a8322a;background:rgba(168,50,42,.12)}
+html[data-gorunum$="acik"] .fe-d.tes{color:#7a4a00;background:rgba(138,83,0,.12)}
+html[data-gorunum^="mac"] .gg-k.net :is(.gg-pil.beyaz){background:rgba(0,0,0,.3);color:#fff}
+html[data-gorunum^="mac"] .gg-nets{opacity:1}
+html[data-gorunum$="acik"] :is(.brk-tamam,.brk-bik,.brk-tw td.e){color:#17663a}
+html[data-gorunum$="acik"] .brk-tw td.c{color:#a8322a}
+html[data-gorunum^="mac"] .duv{text-shadow:0 0 6px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.6)}

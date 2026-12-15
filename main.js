@@ -98,15 +98,19 @@ function smoke(win) {
     try { const a = await win.webContents.executeJavaScript('window.__asyncTest ? window.__asyncTest() : []'); a.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); }); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'async.json'), JSON.stringify(a, null, 1)); } catch (e) { errors.push('async ' + e.message); }
     fs.mkdirSync(out, { recursive: true });
     try {
+      if (process.env.ORV_SMOKE_TEMA && /^[\w-]+$/.test(process.env.ORV_SMOKE_TEMA)) { try { await win.webContents.executeJavaScript('(function(){var T=ORV.TS;T.durum().ad=' + JSON.stringify(process.env.ORV_SMOKE_TEMA) + ';T.uygula();})()'); await new Promise(s => setTimeout(s, 300)); } catch (e) { errors.push('ORV_SMOKE_TEMA ' + e.message); } } // yalnız ekran görüntüsü için: geçici smoke verisinde tema seçer
+      const kontrastTum = []; if (process.env.ORV_SMOKE_KONTRAST) { try { await win.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname, 'tools', 'kontrast-denetim.js'), 'utf8')); } catch (e) { errors.push('kontrast ' + e.message); } }
       const shots = await win.webContents.executeJavaScript('window.__smokeRoutes ? window.__smokeRoutes() : []');
       for (const r of shots) {
         const res = await win.webContents.executeJavaScript('window.__smokeGo(' + JSON.stringify(r) + ')');
         if (res && res.error) errors.push(r.join('/') + ': ' + res.error);
         await new Promise(s => setTimeout(s, 150));
         if (process.env.ORV_SMOKE_BOYUT) { try { await win.webContents.capturePage(); } catch (e) {} await new Promise(s => setTimeout(s, 300)); try { await win.webContents.capturePage(); } catch (e) {} await new Promise(s => setTimeout(s, 150)); } // gizli pencerede eski kare gelmesin
+        if (process.env.ORV_SMOKE_KONTRAST) { try { kontrastTum.push({ r: r.join('/'), l: await win.webContents.executeJavaScript('window.__kontrastDenetim ? window.__kontrastDenetim() : []') }); } catch (e) {} }
         const img = await win.webContents.capturePage();
         fs.writeFileSync(path.join(out, r.join('_').replace(/[^\w.-]/g, '-') + '.png'), img.toPNG());
       }
+      if (process.env.ORV_SMOKE_KONTRAST) fs.writeFileSync(path.join(out, 'kontrast.json'), JSON.stringify(kontrastTum, null, 1));
       const t = await win.webContents.executeJavaScript('window.__selfTest ? window.__selfTest() : []');
       mainTests().forEach(x => t.push(x));
       (await pbTests()).forEach(x => t.push(x));

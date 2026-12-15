@@ -69,6 +69,8 @@ const CEVIR: Record<string, string> = {
   '#6be585': '#1a6b2e', '#4ade80': '#1a6b2e', '#7ee2a0': '#1a6b2e', '#3ecf5a': '#1a6b2e', '#9fd8b8': '#1f6b4a', '#9fd9b0': '#1f6b4a',
   '#7fe7f7': '#11717f', '#5fe0f5': '#11717f', '#38bdf8': '#0369a1', '#60a5fa': '#1d4ed8',
   '#c4b0ff': '#6d28d9', '#c084fc': '#7e22ce', '#fde68a': '#7f5306', '#e0a32e': '#8a5a14', '#f5c451': '#8a5a14', '#fff1b8': '#8a5208', '#e6dcc4': '#5c4a1e', '#4a1f1f': '#fde8e4',
+  // 0.9.91: Mac açık temalarda okunmayan sabit tonlar
+  '#ffcf6b': '#8a5300', '#ffb547': '#8a5300', '#f1c88a': '#8a5300', '#6ee38a': '#1a6b2e', '#ffcf9e': '#8a5300', '#e9d6d2': '#5c3a34', '#2a2a2f': '#ffffff',
 };
 /** Sabit renk: açık sıvı cam açıksa açık zemindeki karşılığı, değilse kendisi. Beyaz saydam katmanlar koyu saydam olur. */
 export function rk(c: string): string {

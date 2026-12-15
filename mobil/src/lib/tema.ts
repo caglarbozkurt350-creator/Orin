@@ -11,20 +11,8 @@ export const TEMALAR = {
   lavanta: { ad: 'Lavanta', acc: '#8b5cf6', acc2: '#c4b0ff' },
   gul: { ad: 'Gül', acc: '#e1488f', acc2: '#ff9ad4' },
   altin: { ad: 'Altın', acc: '#d4921c', acc2: '#fde68a' },
-  // 0.9.27 · Sıvı cam paletleri (masaüstü 0.9.21 ile aynı). acc, beyaz yazı okunsun diye paletin koyu tonudur.
-  lime: { ad: 'Lime Soda', acc: '#0a845f', acc2: '#c6ff3d' },
-  ultraviolet: { ad: 'Ultraviolet', acc: '#8a2bff', acc2: '#ff3ec8' },
-  solar: { ad: 'Solar Flare', acc: '#d4460f', acc2: '#ffb020' },
-  glacier: { ad: 'Glacier', acc: '#2f6bff', acc2: '#6fd3ff' },
 } as const;
 export type TemaAnahtari = keyof typeof TEMALAR;
-/** Sıvı paletlerin zemin lekesi renkleri (masaüstü renderer/js/orvane08.js › sivi ile aynı) */
-export const SIVI: Partial<Record<TemaAnahtari, [string, string, string, string]>> = {
-  lime: ['#00b8ff', '#2be0a0', '#c6ff3d', '#ffe53b'],
-  ultraviolet: ['#3a1cff', '#ff3ec8', '#8a2bff', '#5ce1ff'],
-  solar: ['#ff5a1f', '#ff2e63', '#ffb020', '#ff8a00'],
-  glacier: ['#2f6bff', '#6fd3ff', '#b9f3ff', '#8c7bff'],
-};
 export const GECISLER = { akiskan: 'Akışkan', kaydir: 'Kaydır', yakinlas: 'Yakınlaş', sol: 'Solma', yok: 'Kapalı' } as const;
 export type GecisAnahtari = keyof typeof GECISLER;
 /** Alt çubuk stilleri (tasarım: Android › Alt çubuk seçenekleri). Ayarlar’dan seçilir. */
@@ -50,9 +38,6 @@ const ACIK: Partial<typeof R> = {
   yesil: '#1a6b2e', turuncu: '#8a5300', notTuruncu: '#8a5300', kirmizi: '#a8322a', acil: '#b42318', bosta: '#7a7f8c',
   cam: 'rgba(255,255,255,0.78)', camKenar: 'rgba(255,255,255,0.95)', nane: '#0f7a5a', nane2: '#0f7a5a',
 };
-/** Koyu sıvı cam: sıvı palet seçiliyken paneller daha koyu camdır, yazılar renkli zeminde de okunur (masaüstü 0.9.21). */
-const SIVI_KOYU: Partial<typeof R> = { zemin: '#121216', cam: 'rgba(18,18,24,0.62)', camKenar: 'rgba(255,255,255,0.16)', kart: 'rgba(18,18,24,0.62)' };
-
 /** Açık modda sabit (koyu temaya göre yazılmış) renklerin karşılığı. Masaüstündeki tools/acik-uret.js çevirisinin telefondaki eşi. */
 const CEVIR: Record<string, string> = {
   // açık gri yazılar → koyu
@@ -109,14 +94,14 @@ export function saydam(hex: string, a: number) {
   return hex.length === 7 ? hex + h : hex;
 }
 
-type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa; /** 0.9.73 Gece arayüz teması (masaüstü Gece ile aynı palet); yalnız bu cihazda */ gece: boolean;
+type Gorunum = { tema: TemaAnahtari; gecis: GecisAnahtari; acilis: boolean; cubuk: CubukAnahtari; acikCam: boolean; acilisSayfa: AcilisSayfa; 
   /** 0.9.86 tema seçici (S.tema ile aynı alan adları): ad = katalog kimliği, vurgu = TEMALAR anahtarı */
   ad: TemaAd; efekt: EfektAd; esitle: boolean; favoriler: string[]; onceki: string | null; efektElle: boolean; degisTs: number };
 /** menu49 (0.9.49): kayıtlı ayarda yoksa alt çubuk bir kez Masaüstü'ne geçer; sonra kullanıcının seçimi korunur */
 /** Açılış sayfası (0.9.48): 'ana' her açılışta Anasayfa (varsayılan), 'son' son açılan sekme */
 export type AcilisSayfa = 'ana' | 'son';
 export const ACILIS_SAYFA: Record<AcilisSayfa, string> = { ana: 'Anasayfa', son: 'Son açılan' };
-export type TemaAd = 'gece' | 'mac-koyu' | 'mac-acik';
+export type TemaAd = 'mac-koyu' | 'mac-acik' | 'mac-cam-koyu' | 'mac-cam-acik' | 'mac-grafit-koyu' | 'mac-grafit-acik';
 export const EFEKTLER = { kapali: ['Kapalı', 'Halka yok'], sade: ['Sade', 'Yalnız parlama'], canli: ['Canlı', 'Dönen gradyan'], nabiz: ['Nabız', 'Parlama atar'], kesikli: ['Kesikli', 'Dönen kesik halka'], cokrenkli: ['Çok renkli', 'Üç tonlu dönüş'], cift: ['Çift kenar', 'İç halka soluk'] } as const;
 export type EfektAd = keyof typeof EFEKTLER;
 type MobilTema = { ad: string; mod: 'koyu' | 'acik'; efekt: string; yaricap: Record<string, number>; renk: Record<string, string>; leke: string[] | null };
@@ -130,11 +115,11 @@ export const temaAciklamasi = (id: string) => { const t = KATALOG.find((x) => x.
 export const varsayilanEfekt = (id: string): EfektAd => { const e = MOBIL[id]?.efekt; return (e && e in EFEKTLER ? e : 'kapali') as EfektAd; };
 const ANAHTAR = 'orvane-gorunum-v1';
 function yukle(): Gorunum {
-  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana', gece: false, ad: 'mac-koyu', efekt: varsayilanEfekt('mac-koyu'), esitle: false, favoriler: [], onceki: null, efektElle: false, degisTs: 0 }; // açık sıvı cam masaüstü gibi varsayılan kapalı
+  const v: Gorunum = { tema: 'turuncu', gecis: 'akiskan', acilis: true, cubuk: 'masaustu', acikCam: false, acilisSayfa: 'ana', ad: 'mac-koyu', efekt: varsayilanEfekt('mac-koyu'), esitle: false, favoriler: [], onceki: null, efektElle: false, degisTs: 0 }; // açık sıvı cam masaüstü gibi varsayılan kapalı
   try {
     const s = Storage.getItemSync(ANAHTAR);
-    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (typeof d.gece === 'boolean') v.gece = d.gece; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa;
-      v.ad = temaVarMi(d.ad) ? d.ad : v.acikCam ? 'mac-acik' : v.gece ? 'gece' : 'mac-koyu'; if (v.ad === 'mac-acik' && !v.acikCam) v.ad = 'gece';
+    if (s) { const d = JSON.parse(s); if (d.tema in TEMALAR) v.tema = d.tema; if (d.gecis in GECISLER) v.gecis = d.gecis; if (typeof d.acilis === 'boolean') v.acilis = d.acilis; if (d.cubuk in CUBUKLAR && d.menu49) v.cubuk = d.cubuk; if (typeof d.acikCam === 'boolean') v.acikCam = d.acikCam; if (d.acilisSayfa in ACILIS_SAYFA) v.acilisSayfa = d.acilisSayfa;
+      v.ad = temaVarMi(d.ad) ? d.ad : v.acikCam ? 'mac-acik' : 'mac-koyu'; if (v.ad === 'mac-acik' && !v.acikCam) v.ad = 'mac-koyu'; // kayıtlı 'gece' (kaldırıldı) → Mac Koyu
       v.efektElle = d.efektElle === true; v.efekt = d.efekt in EFEKTLER ? d.efekt : varsayilanEfekt(v.ad);
       if (typeof d.esitle === 'boolean') v.esitle = d.esitle; if (Array.isArray(d.favoriler)) v.favoriler = d.favoriler.filter(temaVarMi); if (temaVarMi(d.onceki)) v.onceki = d.onceki; if (typeof d.degisTs === 'number') v.degisTs = d.degisTs; }
   } catch {}
@@ -147,28 +132,19 @@ export const acikMi = () => ACIK_MI;
 /** Seçili temanın zemin lekeleri: sıvı palet ya da açık modda klasik temanın iki rengi; koyu klasik temada null (eski zemin). */
 export function siviRenkler(): [string, string, string, string] | null {
   const mt = MOBIL[G.ad]; if (mt?.leke && mt.leke.length >= 4) return [mt.leke[0], mt.leke[1], mt.leke[2], mt.leke[3]];
-  const sv = SIVI[G.tema]; if (sv) return sv;
   if (!ACIK_MI) return null;
   const t = TEMALAR[G.tema]; return [t.acc, t.acc2, t.acc, t.acc2];
 }
-/** Gece paleti (masaüstü orv-yeni-dil.css ile aynı değerler): derin zemin, ince kenar, tek mavi vurgu. Açık sıvı cam açıkken uygulanmaz. */
-const GECE: Partial<typeof R> = {
-  zemin: '#08090a', panel: '#0e0f11', kenar: 'rgba(255,255,255,0.07)', kart: '#141518', kart2: '#1b1c20', giris: '#1b1c20', secili: '#26272c',
-  cizgi: 'rgba(255,255,255,0.07)', cam: 'rgba(255,255,255,0.04)', camKenar: 'rgba(255,255,255,0.07)', yesil: '#3ecf5a',
-};
-export const GECE_VURGU = '#4d8dff';
-export const geceMi = () => G.gece && !ACIK_MI && G.ad === 'gece';
 /** Mac ailesi (cam) seçili mi */
-export const macMi = () => G.ad !== 'gece' && !!MOBIL[G.ad];
+export const macMi = () => !!MOBIL[G.ad];
 const dinleyenler = new Set<() => void>();
 const renkDinleyen = new Set<() => void>();
 /** R değişince (tema seçimi) sabit stilleri yeniden kurmak için: ortak.tsx › s */
 export function renkDegisince(f: () => void) { renkDinleyen.add(f); }
 export function uygulaTema(k: TemaAnahtari) {
-  const t = TEMALAR[k], mt = MOBIL[G.ad], sivi = !!SIVI[k] && !mt, geceP = !ACIK_MI && G.gece && !mt;
-  Object.assign(R, KOYU, sivi ? SIVI_KOYU : {}, ACIK_MI ? ACIK : {}, geceP ? GECE : {}, mt && mt.mod === (ACIK_MI ? 'acik' : 'koyu') ? mt.renk : {});
+  const t = TEMALAR[k], mt = MOBIL[G.ad];
+  Object.assign(R, KOYU, ACIK_MI ? ACIK : {}, mt && mt.mod === (ACIK_MI ? 'acik' : 'koyu') ? mt.renk : {});
   if (ACIK_MI) { const a = okunur(t.acc); R.ana = a; R.ana2 = a; R.bilgi = a; }
-  else if (geceP) { R.ana = GECE_VURGU; R.ana2 = GECE_VURGU; R.bilgi = GECE_VURGU; }
   else { R.ana = t.acc; R.ana2 = t.acc2; R.bilgi = t.acc2; }
   renkDinleyen.forEach((f) => f());
 }
@@ -185,8 +161,7 @@ export const acilisSayfaSec = (k: AcilisSayfa) => degistir({ acilisSayfa: k });
 export const acilisSayfaAl = () => G.acilisSayfa;
 export const cubukSec = (k: CubukAnahtari) => degistir({ cubuk: k });
 /** Açık sıvı cam: kaydedilir; uygulama yeniden başlayınca geçerli olur (Ayarlar yeniden başlatır). */
-export const geceSec = (b: boolean) => degistir({ gece: b });
-export const acikCamSec = (b: boolean) => degistir(b ? { acikCam: true } : { acikCam: false, ...(G.ad === 'mac-acik' ? { ad: 'gece' as TemaAd } : {}) });
+export const acikCamSec = (b: boolean) => degistir(b ? { acikCam: true } : { acikCam: false, ...(G.ad === 'mac-acik' ? { ad: 'mac-koyu' as TemaAd } : {}) });
 export const gorunum = () => G;
 export function useGorunumAyari() { return useSyncExternalStore((cb) => { dinleyenler.add(cb); return () => { dinleyenler.delete(cb); }; }, () => G); }
 

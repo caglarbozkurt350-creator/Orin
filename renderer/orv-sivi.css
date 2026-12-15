@@ -1,5 +1,5 @@
 /* Orvane 0.9.21 · Sıvı cam (Liquid glass) paletleri ve yazı iyileştirmesi
-   - Sıvı paletler (Lime Soda, Ultraviolet, Solar Flare, Glacier): tema seçilince html'e .orv-sivi gelir; zemin 4 renkli bulanık lekeler + dikey ışık şeritleri olur.
+   - 0.9.95: sıvı paletler kaldırıldı; burada yazı iyileştirmesi ve Mac Açık zemini kalır.
    - Okunabilirlik: sıvı zeminde paneller daha koyu camdır; yazı rengi ve kalınlığı her zaman opak ve koyu zemin üstündedir.
    - Yazı: Plus Jakarta Sans (yerel, çevrimdışı), soluk etiketler daha açık ve kalın, rakamlar sabit genişlikte.
    Eski 6 tema ve eski zemin aynen durur. */
@@ -23,21 +23,6 @@ html.orv b,html.orv strong,html.orv td,html.orv th,html.orv .kpi,html.orv .num{f
 /* 11 pikselden küçük yazı kalmasın */
 html.orv .br-fk{font-size:11px}
 
-/* ---------- Sıvı zemin ---------- */
-html.orv.orv-sivi{--cam:rgba(18,18,24,.58);--cam-kenar:rgba(255,255,255,.16);--cam-golge:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
-html.orv.orv-sivi .w{background:
-  repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,0) 118px,rgba(255,255,255,.07) 119px,rgba(255,255,255,.02) 122px,rgba(255,255,255,0) 124px),
-  radial-gradient(760px 620px at 8% 30%,color-mix(in srgb,var(--s1) 70%,transparent) 0%,transparent 62%),
-  radial-gradient(680px 560px at 88% 6%,color-mix(in srgb,var(--s4) 62%,transparent) 0%,transparent 60%),
-  radial-gradient(820px 640px at 55% 108%,color-mix(in srgb,var(--s2) 66%,transparent) 0%,transparent 62%),
-  radial-gradient(520px 460px at 78% 78%,color-mix(in srgb,var(--s3) 55%,transparent) 0%,transparent 60%),
-  #121216!important}
-html.orv.orv-sivi .sb{background:rgba(10,10,14,.35)!important}
-/* sıvı zeminde yazılar her zaman koyu cam üstünde: üst çubuk ve dock da koyulaşır */
-html.orv.orv-sivi .mb,html.orv.orv-sivi #orvNav{text-shadow:0 1px 2px rgba(0,0,0,.35)}
-
-/* ---------- Ayarlar: sıvı palet işareti ---------- */
-.ob-tm .ob-sv{display:block;font-size:11px;font-weight:600;color:var(--yazi3);letter-spacing:.3px}
 
 /* zayıf bilgisayar: hareket azaltıldığında da zemin sabit kalır (zaten animasyonsuz) */
 
@@ -58,6 +43,6 @@ html.orv.orv-acik .pn{background:rgba(255,255,255,.28)!important;border-color:rg
 html.orv.orv-acik .oa-card{background:rgba(255,255,255,.74);border-color:rgba(255,255,255,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
 html.orv.orv-acik .oa-card:first-child{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
 html.orv.orv-acik .mb,html.orv.orv-acik #orvNav{text-shadow:none}
-/* renkli dolgu üstündeki yazılar beyaz kalır */
-html.orv.orv-acik .oa-btn:not(.ghost),html.orv.orv-acik .oa-tab.on,html.orv.orv-acik .oa-chip.on,html.orv.orv-acik .orv-btn:not(.hayalet),html.orv.orv-acik .orv-chip.on{color:#fff}
+/* renkli dolgu üstündeki yazı koyu (0.9.95: varsayılan vurgu turuncu; beyaz yazı 3,09:1 kalıyordu, koyu yazı ≥ 4,3:1) */
+html.orv.orv-acik .oa-btn:not(.ghost),html.orv.orv-acik .oa-tab.on,html.orv.orv-acik .oa-chip.on,html.orv.orv-acik .orv-btn:not(.hayalet),html.orv.orv-acik .orv-chip.on,html.orv.orv-acik .bt.p,html.orv.orv-acik .bt.on,html.orv.orv-acik .orv-ib.on,html.orv.orv-acik .orv-sub.on,html.orv.orv-acik .gg-btn,html.orv.orv-acik .gg-lg,html.orv.orv-acik .gg-hb,html.orv.orv-acik .gg-i,html.orv.orv-acik .gs-btn,html.orv.orv-acik .gs-lg,html.orv.orv-acik .gn-ekle,html.orv.orv-acik .mp-go,html.orv.orv-acik .mp-tab.on{color:#14161c}
 html.orv.orv-acik .oa-in{color-scheme:light}

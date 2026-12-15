@@ -1,11 +1,11 @@
 {
- "id": "gece",
- "ad": "Gece",
- "aile": "gece",
+ "id": "taban",
+ "ad": "Taban",
+ "aile": "taban",
  "mod": "koyu",
  "surum": 1,
  "arsiv": false,
- "not": "Bugünkü Orvane görünümü; eski tema.json anahtarları aynen taşındı (0.9.85).",
+ "not": "Seçilebilir tema DEĞİL: telefon tema.json taban anahtarlarının kaynağı (0.9.95; eski Gece temasından kaldı).",
  "renk": {
   "zemin": "#18181a",
   "panel": "#1a1a1c",

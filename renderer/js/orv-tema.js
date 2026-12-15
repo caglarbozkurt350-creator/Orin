@@ -1,6 +1,6 @@
 // Orvane 0.9.86 · Tema seçici (pano 29), Mac Koyu/Açık, efektler (pano 31). Hiçbir tema silinmez; eskiler ARSIV'de seçilebilir.
 // Durum: S.tema = {ad, vurgu, efekt, esitle, favoriler, onceki}  (yalnız yeni alan; eski S.orvTema vurgu anahtarı olarak korunur)
-//   ad: 'gece'|'mac-koyu'|'mac-acik' · vurgu: ORV.TEMA anahtarı · efekt: null (temanın varsayılanı: Mac=sade, Gece=kapali) | efekt kimliği
+//   ad: 6 Mac teması (kayıtlı 'gece' ya da bilinmeyen ad açılışta 'mac-koyu'ya eşlenir) · vurgu: ORV.TEMA anahtarı · efekt: null (temanın varsayılanı: sade) | efekt kimliği
 //   esitle: true ise özete aile.tema={ad,vurgu} girer (yalnız bu ikisi; kişisel veri gitmez) · favoriler: tema kimlikleri · onceki: {ad,vurgu}
 // Telefon sekmesi bu alan adlarını kullanır; değiştirme.
 (function(){
@@ -8,7 +8,6 @@
  var TS=ORV.TS={};
  // Katalog tasarim/temalar/*.json ile aynı kimlikler (tools/tema-uret.js doğrular). Arşive taşınan tema buraya `arsiv:true` ile kalır.
  TS.TEMALAR=[
-  {id:'gece',ad:'Gece',alt:'Koyu · şimdiki',mod:'koyu',aile:'gece',arsiv:false,on:{bg:'radial-gradient(70% 70% at 10% 0,#3b3633 0,transparent 60%),radial-gradient(70% 70% at 100% 100%,#2a3038 0,transparent 60%),#19191b',kart:'#232327',y:'#ececf0',y2:'#77777f'}},
   {id:'mac-koyu',ad:'Mac Koyu',alt:'Cam · koyu',mod:'koyu',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%),#14151a',kart:'rgba(38,40,50,.6)',y:'#f5f5f7',y2:'#8d8d98'}},
   {id:'mac-acik',ad:'Mac Açık',alt:'Cam · açık',mod:'acik',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%),#eceff5',kart:'rgba(255,255,255,.66)',y:'#1d1d1f',y2:'#9a9aa3'}},
   {id:'mac-cam-koyu',ad:'Mac Cam Koyu',alt:'Buzlu · koyu',mod:'koyu',aile:'mac',arsiv:false,on:{bg:'radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%),#14151a',kart:'rgba(70,82,115,.4)',y:'#f5f7fb',y2:'#aab2c6'}},
@@ -20,7 +19,7 @@
  function tema(id){return TS.TEMALAR.filter(function(t){return t.id==id})[0]}
  TS.durum=function(){var t=S.tema;if(!t||typeof t!='object'){t=S.tema={ad:'mac-koyu',vurgu:(typeof ORV.temaAl=='function'?ORV.temaAl():'turuncu'),efekt:null,esitle:false,favoriler:[],onceki:null}}
   if(!tema(t.ad))t.ad='mac-koyu';if(!ORV.TEMA[t.vurgu])t.vurgu=ORV.temaAl();if(!Array.isArray(t.favoriler))t.favoriler=[];if(t.esitle!==true)t.esitle=false;if(t.efekt===undefined)t.efekt=null;if(t.onceki===undefined)t.onceki=null;return t};
- TS.efektEtkin=function(){var t=TS.durum();if(t.efekt)return t.efekt;return tema(t.ad).aile=='mac'?'sade':'kapali'};
+ TS.efektEtkin=function(){var t=TS.durum();if(t.efekt)return t.efekt;return 'sade'};
  function kaydet(){if(typeof save=='function')save()}
  // hareketi azalt ya da pil tasarrufu → animasyonlar durur
  TS.pil=false;
@@ -34,11 +33,8 @@
  // uygula: html'e görünüm, efekt; açık tema sınıfı. Kullanıcı verisine dokunmaz.
  TS.uygula=function(){var t=TS.durum(),h=document.documentElement,x=tema(t.ad),prev=TS._ad,degisti=false;
   h.setAttribute('data-gorunum',t.ad);h.setAttribute('data-efekt',TS.efektEtkin());
-  // Kullanıcının elle açtığı açık tema (S.orvAcik) Mac'e geçerken S.orvAcikGece'ye saklanır, Gece'ye dönünce geri yüklenir; hiçbir zaman silinmez
-  if(x.aile=='mac'){if(prev&&tema(prev).aile!='mac'&&prev!==t.ad){S.orvAcikGece=!!S.orvAcik;degisti=true}
-   if(prev===undefined&&S.orvAcikGece===undefined&&!!S.orvAcik&&x.mod!='acik'){S.orvAcikGece=true;degisti=true}
-   var acik=x.mod=='acik';if(!!S.orvAcik!==acik){S.orvAcik=acik;degisti=true}}
-  else if(prev&&tema(prev).aile=='mac'&&S.orvAcikGece!==undefined){if(!!S.orvAcik!==!!S.orvAcikGece){S.orvAcik=!!S.orvAcikGece;degisti=true}}
+  // Mac Açık temaları S.orvAcik'i açar (orv-acik.js → html.orv-acik); Mac Koyu kapatır. Eski S.orvAcikGece alanı veride kalır, artık yazılmaz.
+  var acik=x.mod=='acik';if(!!S.orvAcik!==acik){S.orvAcik=acik;degisti=true}
   TS._ad=t.ad;
   if(degisti){try{ORV.acikUygula()}catch(e){}kaydet()}
   TS.durdur();TS.agirUygula()};
@@ -77,7 +73,7 @@
  TS.html=function(){var t=TS.durum(),vis=TS.TEMALAR.filter(function(x){return !x.arsiv}),ars=TS.TEMALAR.filter(function(x){return x.arsiv}),lst=vis.filter(function(x){return TS.suz!='fav'||t.favoriler.indexOf(x.id)>=0}),on=t.onceki&&tema(t.onceki.ad);
   var h='<div class="ts-arac"><button type="button" class="ts-bt" onclick="ORV.TS.rastgele()">Rastgele dene</button><button type="button" class="ts-bt" onclick="ORV.TS.oncekineDon()"'+(on?'':' disabled')+'>Önceki temaya dön'+(on?' · '+tema(t.onceki.ad).ad:'')+'</button><span class="ts-seg"><button type="button" aria-pressed="'+(TS.suz!='fav')+'" onclick="ORV.TS.suzSec(\'tumu\')">Tümü</button><button type="button" aria-pressed="'+(TS.suz=='fav')+'" onclick="ORV.TS.suzSec(\'fav\')">Favoriler</button></span></div>'+
    '<div class="ts-kartlar" id="tsKartlar">'+(lst.length?lst.map(function(x){return kart(x,t)}).join(''):'<span class="oa-sub">Henüz favori yok; kartlardaki yıldıza dokun.</span>')+'</div>'+
-   '<div class="oa-sub" style="margin:14px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Vurgu rengi</div><div class="ob-tem" id="obTema">'+Object.keys(ORV.TEMA).map(function(k){var x=ORV.TEMA[k];return '<button type="button" class="ob-tm" data-tema="'+k+'" aria-pressed="'+(k==t.vurgu)+'" aria-label="'+x.ad+' vurgu rengi" onclick="ORV.TS.vurguSec(\''+k+'\')"><span class="ob-tsw" style="background:linear-gradient(160deg,'+x.acc2+','+x.acc+')">'+(k==t.vurgu?ORV.svg('tik',22,3):'')+'</span>'+x.ad+(x.sivi?'<span class="ob-sv">Sıvı cam</span>':'')+'</button>'}).join('')+'</div>'+
+   '<div class="oa-sub" style="margin:14px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Vurgu rengi</div><div class="ob-tem" id="obTema">'+Object.keys(ORV.TEMA).map(function(k){var x=ORV.TEMA[k];return '<button type="button" class="ob-tm" data-tema="'+k+'" aria-pressed="'+(k==t.vurgu)+'" aria-label="'+x.ad+' vurgu rengi" onclick="ORV.TS.vurguSec(\''+k+'\')"><span class="ob-tsw" style="background:linear-gradient(160deg,'+x.acc2+','+x.acc+')">'+(k==t.vurgu?ORV.svg('tik',22,3):'')+'</span>'+x.ad+'</button>'}).join('')+'</div>'+
    '<div class="oa-sub" style="margin:14px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Efekt</div><div class="ts-efek" id="tsEfekt">'+TS.EFEKTLER.map(function(e){return '<button type="button" class="ts-ef" data-efekt="'+e[0]+'" aria-pressed="'+(TS.efektEtkin()==e[0])+'" onclick="ORV.TS.efektSec(\''+e[0]+'\')"><span class="orv-halka" data-ef="'+e[0]+'"></span><span>'+e[1]+'</span><small>'+e[2]+'</small></button>'}).join('')+'</div>'+
    '<div class="ob-ay" style="margin-top:10px"><div><b>Masaüstü ve telefon aynı tema olsun</b><span class="oa-sub">Açıkken telefon masaüstündeki seçimi izler. Yalnız tema adı ve vurgu eşitlenir; kişisel veri gitmez.</span></div><button type="button" class="ob-tg'+(t.esitle?' on':'')+'" role="switch" aria-checked="'+t.esitle+'" aria-label="Telefonla eşitle" onclick="ORV.TS.esitleTog()"><span></span></button></div>'+
    '<div class="ob-ay"><div><b>Ağır 3D demolar</b><span class="oa-sub">Küp, genie, eğim gibi ağır hareketler. Varsayılan kapalı.</span></div><button type="button" class="ob-tg'+(TS.agir3d()?' on':'')+'" role="switch" aria-checked="'+TS.agir3d()+'" aria-label="Ağır 3D demolar" onclick="ORV.TS.agirTog()"><span></span></button></div>'+
@@ -112,7 +108,7 @@
    kaydet();TS.uygula();TS.yenile()});return true};
  if(typeof bulutUygula=='function'){var _bu=bulutUygula;bulutUygula=function(e){if(e&&e.tur=='tema_sec'){TS.telefondan(e.veri||{},e);return}return _bu(e)}}
  // ---- Kapanış hareketleri (pano 28): menü (#dd, #cx), popover (#orvPop), sheet/diyalog (#ov). Kapanış açılıştan %60 hızlıdır (0,4 × orta süre).
- // Hareket kapalıyken (Gece, hareketi azalt, pil tasarrufu, smoke) ya da hareketi azalt açıkken kapanış ANINDA olur.
+ // Hareket kapalıyken (hareketi azalt, pil tasarrufu, smoke) ya da hareketi azalt açıkken kapanış ANINDA olur.
  // Kapanış sürerken yeni açılış gelirse (içerik yeniden yazılır / popover açılır) bekleyen kapanış iptal edilir; böylece çakışma ya da takılma olmaz.
  TS.zorla=null;
  TS.hareketli=function(){if(TS.zorla!=null)return TS.zorla;var h=document.documentElement;return (h.getAttribute('data-gorunum')||'').indexOf('mac')==0&&!ORV.azalt()&&!TS.pil&&!h.classList.contains('orv-smoke')};

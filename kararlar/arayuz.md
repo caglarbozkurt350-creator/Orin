@@ -1,7 +1,7 @@
 # Arayüz (masaüstü)
 
 - 0.8.0 tasarımı: cam paneller, Inter, 6 tema rengi (Turuncu, Nane, Okyanus, Lavanta, Gül, Altın); tema yalnız vurgu rengini değiştirir.
-- Hiçbir eski özellik silinmez; yeni menüde yer bulur ya da "Diğer sayfalar"a gider.
+- (Kaldırıldı, 2026-12-15) "Hiçbir eski özellik silinmez" kuralı iptal: gereksiz özellik kanıtla önerilir, kullanıcı onaylayınca kaldırılır. Kullanıcı verisi silinmez.
 - Sol menü sırası: Anasayfa · Ailem · İş Günleri (altında Görseller, İzinler en sonda) · Bordro · Merkez · Ekip (altında Görevler, Onaylar; onay rozeti Ekip simgesinde) · Zamanlanmış işler.
 - Ailem sekmelerinde çalışan adı yok: Bütçe, Aylık Bütçe, Altın Hesabım, FuzulEv, Sağlık, İlaç Planı, Menü & Market, Satın Alma, Ev İşleri.
 - Animasyonlar "Hareketi azalt" ayarına uyar.
@@ -12,3 +12,4 @@
 - 0.9.23: Sol menü sabit dar (fare üzerine gelince açılmaz); alt başlıklar simgenin yanında yelpazede çıkar. Açık sıvı cam tüm sayfalarda; üretici kuralları :where() ile kaynakla aynı özgüllükte yazar.
 - 0.9.24: Sol menünün altındaki Ç (profil) satırı kaldırıldı. Telefonda ekip kalıntıları (Ekip, Görevler, çalışan sayfaları, görsel ve fotoğraflar, görev/onay bildirimleri) tamamen kaldırıldı; Bildirim › Gözden kaçanlar artık azalan ilaç stoku ve eşitleme hatasını gösterir.
 - Haberler (Şirket haberleri, Google Haberler çekme): kullanıcı onayıyla kaldırıldı, 2026-12-15 (0.9.94).
+- 2026-12-16: Kural 9 daraltıldı: yalnız tamamen yeni ekran Claude Design'dan geçer; var olan ekrandaki küçük değişiklikler doğrudan kodlanır (kullanıcı onayı).

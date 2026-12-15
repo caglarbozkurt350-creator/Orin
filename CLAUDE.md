@@ -5,15 +5,15 @@ Bu kurallar her oturumda kendiliğinden yüklenir. Alt sekmeler `kararlar/` klas
 ## Temel kurallar
 
 1. Kullanıcıyla Türkçe konuş.
-2. Hiçbir özellik silinmez (kullanıcı açıkça istemedikçe).
+2. Kullanılmayan, ölü ya da çift özellik ve kod kaldırılabilir; önce kanıtla önerilir, kullanıcı onaylar (kaldırma sırasında sürüm notuna yazılır). Kullanıcı verisi bu kapsamda değildir: kural 3 geçerli.
 3. Kullanıcının girdiği veriler değiştirilmez, silinmez. Veri doğrudur; hata hesapta ve kuralda aranır. Yalnız programın ürettiği kayıtlar (otomatik maaş, kayıt dışı, devir) düzeltilebilir; eski değer nota yazılır.
 4. `durum.json`'a yazmadan önce Orvane kapalı olmalı ve `Veriler\Yedekler`'e yedek alınmalı.
 5. PR birleştirme, yayın, kurulum ve telefon OTA yalnız ana sekmede. Alt sekme PR açar; birleştirmez, yayınlamaz.
 6. Bütçe: aylık gelir ≤ Bordro Net Ödenen + SGK ödeneği. Gelir eklenmeden gelir artmaz. Bakiye bildirimi gelire eklenmez; aradaki fark kayıt dışı harcamadır.
 7. Hiçbir denemede gerçek dışı veri kullanılmaz: uydurma/örnek kayıt programa, `durum.json`'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez. Otomatik testler yalnız geçici, ayrı veri klasöründe çalışır ve iz bırakmaz. Masaüstü `npm run smoke`, telefon `cd mobil && npx tsc --noEmit`.
 8. Her değişikliğe kısa Türkçe sürüm notu: `surum-notlari/<sürüm>.md`.
-9. Yeni ekran önce Claude Design'da tasarlanır; ana sekme onaylamadan kodlanmaz.
-10. Bordro ve şirket verisi buluta gitmez; eşe yalnız aile verisi gider; yapay zekâ varsayılan kapalı.
+9. Tamamen yeni ekran önce Claude Design'da tasarlanır; ana sekme onaylamadan kodlanmaz. Var olan ekrandaki küçük değişiklik (düğme, alan, metin, tema ayarı) tasarımsız doğrudan kodlanır.
+10. Bordro, şirket verisi, aile bütçesi, sağlık gibi kişisel önemli veriler buluta gitmez (eşe de bulut üzerinden gitmez); yapay zekâ varsayılan kapalı.
 
 ## Çalışma düzeni
 

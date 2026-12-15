@@ -78,8 +78,6 @@ option,optgroup{background:#2c2c30;color:#fff}
 table.it{width:100%;border-collapse:collapse;font-size:12.5px}table.it td,table.it th{padding:5px 6px;border-top:0.5px solid #2f2f34;text-align:left}table.it th{color:#8a8a90;font-weight:400}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#34343a;border-radius:6px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
 /* Açık tema: koyu paleti tersine çevirir, görselleri korur */
-html.light{filter:invert(1) hue-rotate(180deg);background:transparent}
-html.light img,html.light .tile img{filter:invert(1) hue-rotate(180deg)}
 /* Hareketli tema: içerik canvas üstünde, yüzeyler hafif saydam */
 .mb,.bd{position:relative;z-index:1}
 html.motion .pn{background:rgba(26,26,28,.82)}html.motion .sb{background:rgba(27,27,31,.8)}html.motion .card,html.motion .pc,html.motion .kpi div{background:rgba(35,35,39,.86)}html.motion .bx{background:rgba(53,53,56,.92)}
@@ -87,7 +85,6 @@ html.motion .pn{background:rgba(26,26,28,.82)}html.motion .sb{background:rgba(27
 /* Pencere tam ekran/büyütülmüş değilken çerçeve görünür; büyütülünce panel kenara yapışır */
 @media (display-mode: fullscreen){.bd{padding:0}.pn{border-radius:0;border:none}}
 .lg{margin-top:auto;width:58px;height:58px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}.lg img{width:48px;height:48px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-html.light .lg img{filter:invert(1) hue-rotate(180deg)}
 /* 0.7.25 · PocketBase giriş ekranı (giris.js) */
 .pbg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#18181a}
 .pbg-drag{position:absolute;left:0;right:150px;top:0;height:58px;-webkit-app-region:drag}

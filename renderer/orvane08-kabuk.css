@@ -2,7 +2,6 @@
    Kaynak: Tasarim\Main.dc.html. Eski .rail (rb düğmeleri) DOM'da kalır ama gizlidir; eski .sb (alt gezinti) eski sayfalar için görünür kalır. */
 
 /* ---------- Zemin ve ana yerleşim ---------- */
-html.orv #camBg{display:none!important}
 html.orv .w{background:radial-gradient(900px 600px at 12% 8%,#3b3633 0%,rgba(59,54,51,0) 65%),radial-gradient(800px 600px at 92% 95%,#2a3038 0%,rgba(42,48,56,0) 60%),var(--zemin)!important;color:var(--yazi)}
 html.orv .rail{display:none!important}
 html.orv .bd{position:relative;padding:12px 12px 12px 12px;gap:0}

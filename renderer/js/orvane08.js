@@ -1,5 +1,4 @@
 // Orvane 0.8.0 · Tasarım temeli (Aşama 2) + çekirdek yardımcılar
-// cam.js'ten ÖNCE yüklenir (eski cam arayüz ve eski açılış efekti 0.8.0'da varsayılan kapalıdır; Ayarlar'dan açılabilir).
 // Sonraki sayfa ajanlarının kullanacağı API: ORV.ikon / ORV.svg / ORV.logo / ORV.tema / ORV.gecisAl / ORV.ayar / ORV.sayfa (orvane08-kabuk.js) / gecis()
 // Ayar anahtarları (S üzerinde, durum.json içinde kalıcı; masaüstüne özgü, telefona eşitlenmez):
 //   S.orvTema   : 'turuncu'|'nane'|'okyanus'|'lavanta'|'gul'|'altin' | sıvı: 'lime'|'ultraviolet'|'solar'|'glacier'   (0.9.21'den beri varsayılan lime)
@@ -13,12 +12,14 @@ ORV.surum='0.8.0';
 // ---------- Ayar yardımcıları ----------
 ORV.ayarAl=function(k,v){return (typeof S!='undefined'&&S&&S[k]!==undefined)?S[k]:v};
 ORV.ayar=function(k,v){S[k]=v;if(typeof save=='function')save();return v};
+// P.tema: Ayarlar › Görünüm altındaki eklenti bölümlerinin (orv-foto, orv-hareket, orv-gosterge) taşıyıcısı; eski cam/hareketli tema bölümleri 0.9.95'te kaldırıldı
+if(typeof P!='undefined'&&!P.tema)P.tema=function(){return '<p class="h">Görünüm</p><p class="s">Profil fotoğrafı, hareket ve göstergeler</p>'};
 ORV.azalt=function(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
 
 // ---------- Eski cam arayüz: yeni tasarım varsayılan olarak onun yerine geçer (bir kez) ----------
 (function(){var h=document.documentElement;h.classList.add('orv');if(typeof INFO!='undefined'&&INFO.smoke)h.classList.add('orv-smoke'); // gizli smoke penceresinde geçişler ilerlemez; görüntüler kararlı olsun
  
- if(typeof S!='undefined'&&S&&!S.orv08){S.orv08=1;if(S.cam!==false)S.cam=false;if(typeof save=='function')save()}})();
+ if(typeof S!='undefined'&&S&&!S.orv08){S.orv08=1;if(typeof save=='function')save()}})();
 
 // ---------- Temalar (yalnız vurgu rengi; yerleşim aynı) ----------
 ORV.TEMA={

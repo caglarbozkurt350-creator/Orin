@@ -17,8 +17,6 @@ function palGo(i){var x=PAL.items[i];document.getElementById('ov').onclick=null;
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&trl(e.key)=='k'){e.preventDefault();openPal()}});
 
 // ---------- Tema ----------
-function applyTheme(){var l=S.theme=='light';document.documentElement.classList.toggle('light',l);if(API)API.win('theme',l?'light':'dark')}
-function togTheme(){S.theme=S.theme=='light'?'dark':'light';applyTheme();save();toast(S.theme=='light'?'Açık tema':'Koyu tema')}
 
 // ---------- Belgeler ----------
 P.belge=function(){return '<p class="h">Belgeler</p><p class="s">'+APPNAME+' kısa kullanım kılavuzu</p>'+
@@ -90,4 +88,4 @@ function expDone(r){if(!r||r.canceled)return;if(!r.ok){toast('Aktarılamadı: '+
 P.aktar=function(){var ms=monthsWithData(),t=pk(TODAY);return '<p class="h">Excel ve PDF olarak aktar</p><p class="s">Seçtiğin dönemin kayıtları, gün özetleri ve proje toplamları · gelir/ücret bilgisi içermez</p><div class="card"><div class="kr"><div>Dönem</div><select id="exm" onchange="document.getElementById(\'exo\').style.display=this.value==\'ozel\'?\'flex\':\'none\'">'+ms.map(function(m){var a=m.split('-');return '<option value="'+m+'">'+AY[+a[1]-1]+' '+a[0]+'</option>'}).join('')+'<option value="ozel">Özel aralık…</option></select></div><div class="kr" id="exo" style="display:none"><div>Tarih aralığı<div class="hn">gg.aa.yyyy</div></div><span style="display:flex;gap:6px"><input id="exf" class="in" style="width:110px;text-align:left" value="01.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear()+'"><input id="ext" class="in" style="width:110px;text-align:left" value="'+dstr(TODAY)+'"></span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="bt p" onclick="expXlsx()"><i class="ti ti-file-spreadsheet"></i> Excel (.xlsx)</button><button class="bt" onclick="expPdf()"><i class="ti ti-file-type-pdf"></i> PDF</button>'+(EXP.last?'<button class="bt" onclick="API.openPath(EXP.last)">Son dosyayı aç</button>':'')+'</div></div>'};
 
 // ---------- Başlangıç ----------
-applyTheme();setTimeout(autoBackup,8000);
+setTimeout(autoBackup,8000);

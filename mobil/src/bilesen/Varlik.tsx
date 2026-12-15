@@ -345,7 +345,7 @@ export function FuzulEvPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
           <Ikon ad="uyari" boy={22} renk={KIRMIZI} kalin={2} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: KIRMIZI, fontSize: 14, fontWeight: '700' }}>{r.no}. taksit {r.gecikme} gün gecikti</Text>
-            <Text style={[s.sub, { color: '#e9d6d2' }]}>{r.tur} taksiti · {r.kalan != null ? tl(r.kalan) : 'tutar girilmedi'} · vade {tarihY(r.vade)}</Text>
+            <Text style={[s.sub, { color: rk('#e9d6d2') }]}>{r.tur} taksiti · {r.kalan != null ? tl(r.kalan) : 'tutar girilmedi'} · vade {tarihY(r.vade)}</Text>
           </View>
         </View>
       ))}

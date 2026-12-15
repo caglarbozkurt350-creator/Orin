@@ -412,9 +412,9 @@
     "giris": "#ffffff",
     "secili": "rgba(11,107,220,.14)",
     "yazi": "#1c1c1e",
-    "yazi2": "#5c5c64",
-    "soluk": "#5c5c64",
-    "solukk": "#5c5c64",
+    "yazi2": "#55555d",
+    "soluk": "#55555d",
+    "solukk": "#55555d",
     "cizgi": "rgba(0,0,0,.08)",
     "cam": "#f7f7f9",
     "camKenar": "rgba(0,0,0,.08)"

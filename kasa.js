@@ -1,6 +1,6 @@
 // Orvane 0.9.54 · Şifre kasası (yalnız masaüstü, yalnız bu bilgisayar)
 // Dosya: <veri klasörü>\kasa.orvk — durum.json'dan ayrı. Buluta, Supabase'e, eşe, telefona, yapay zekâya HİÇ gitmez:
-//   bu modül ağ modülü (http/https/net, bulut.js, pb.js, sheets.js, @anthropic-ai) yüklemez; o modüller de bunu yüklemez (smoke testi denetler).
+//   bu modül ağ modülü (http/https/net, bulut.js, @anthropic-ai) yüklemez; o modüller de bunu yüklemez (smoke testi denetler).
 // Zarf şifreleme: kayıtlar rastgele 32 baytlık veri anahtarıyla (DEK) şifrelenir. DEK dosyada iki ayrı sarılı hâlde durur:
 //   (a) ana paroladan Argon2id (hash-wasm, m=64 MiB, t=3, p=1; kitaplık yoksa PBKDF2-SHA256 600 000 tur) ile türetilen anahtarla,
 //   (b) kurulumda üretilen kurtarma anahtarıyla (30 karakter Base32, 150 bit; HKDF). İsteğe bağlı cihaz bağı açıksa (a) ayrıca

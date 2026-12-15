@@ -1,8 +1,8 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.93",
-  "description": "Orvane · iş raporu ve yapay zekâ çalışanları masaüstü uygulaması",
+  "version": "0.9.94",
+  "description": "Orvane · iş günleri, aile bütçesi ve belgeler için masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
   "license": "UNLICENSED",
@@ -18,12 +18,10 @@
     "test:telefon-kasa": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-kasa-test.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.8.0",
     "@tesseract.js-data/tur": "^1.0.0",
     "electron-updater": "^6.8.11",
     "hash-wasm": "4.12.0",
     "pdfjs-dist": "^4.10.38",
-    "pocketbase": "^0.29.0",
     "qrcode-generator": "^2.0.4",
     "tesseract.js": "^5.1.1"
   },
@@ -54,22 +52,16 @@
       "preload.js",
       "bordro-oku.js",
       "bordro-ocr-isci.js",
-      "sheets.js",
       "renderer/**",
       "assets/**",
       "!renderer/js/kisisel.js",
       "export.js",
       "bulut.js",
-      "pb.js",
       "surum.js",
       "kasa.js",
       "kasa-lan.js",
       "onayli-surumler.json",
-      "abonelik.js",
-      "fikir-tasarim.js",
-      "fikirler.json",
-      "surum-notlari/*.md",
-      "tasarim/onaylanan-fikirler.json"
+      "surum-notlari/*.md"
     ],
     "win": {
       "target": "nsis",

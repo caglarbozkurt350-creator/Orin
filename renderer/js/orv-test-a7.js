@@ -28,7 +28,7 @@ window.__orvA7Test=function(){return new Promise(function(done){var R=[];
  // ---------- 3) API hatası (çağrılar reddedilir) ----------
  p=p.then(function(){geri();API=reddet(bk.API,0);return gez('A7 Hata: API çağrıları reddedilince tüm yeni sayfalar hatasız açılır').then(function(){
    // sunucu eşitleme işlevleri reddedilince de çökmemeli
-   var ok=true,m='';try{if(OB.pbAkit){var r=OB.pbAkit();if(r&&r.catch)r.catch(function(){})}}catch(e){ok=false;m=e.message}t('A7 Hata: PocketBase kuyruğu API reddinde çökmez',ok,m);return bekle(200)})});
+   return bekle(200)})});
  p=p.then(function(){geri();t('A7 Boş/çevrimdışı/hata turlarında yakalanmamış hata yok',hatalar.length==0,hatalar.slice(0,4).join(' ; '));hatalar.length=0});
  // ---------- 4) prefers-reduced-motion ----------
  p=p.then(function(){

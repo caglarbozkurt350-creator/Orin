@@ -96,9 +96,8 @@ ORV.ESKI=[
  ['Mazeret İzinleri',ad('home','maz')],
  ['Refakat İzinleri',ad('home','ref')],
  ['Haberler · Uygulama Geliştirme',ad('msg','haber','gel')],
- ['Haberler · Şirket Haberleri',ad('msg','haber','sir')],
+ 
  ['Ayarlar · Uygulama Kuralları',ad('set','kur')],
- ['Ayarlar · Google Sheets',ad('set','baglanti')],
  ['Ayarlar · Geçmiş raporlar',ad('set','ice')],
  ['Ayarlar · Dışa aktar',ad('set','aktar')],
  ['Ayarlar · Görünüm (tema, arka plan)',ad('set','tema')],

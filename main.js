@@ -113,7 +113,6 @@ function smoke(win) {
       if (process.env.ORV_SMOKE_KONTRAST) fs.writeFileSync(path.join(out, 'kontrast.json'), JSON.stringify(kontrastTum, null, 1));
       const t = await win.webContents.executeJavaScript('window.__selfTest ? window.__selfTest() : []');
       mainTests().forEach(x => t.push(x));
-      (await pbTests()).forEach(x => t.push(x));
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
@@ -254,32 +253,6 @@ function mainTests() {
     writeJSON(PIN(), { v: '0.0.1' });
     t('Başka sürümün duraklatma kaydı silinir', pinOku() === null && !fs.existsSync(PIN()));
     t('Güncelleme kurulumu öncesi yedek bağlı', String(ipcHandlers['update:install'] || '').indexOf('yedekAl') >= 0);
-    // Abonelik (Claude Code CLI): API anahtarı ve oturum değişkenleri alt sürece geçmez, araçlar kısıtlı, sonuç okunur
-    const ab = require('./abonelik'), eskiK = process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_API_KEY = 'sk-test'; process.env.CLAUDE_CODE_TEST_X = '1';
-    const env = ab.temizEnv(); if (eskiK === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = eskiK; delete process.env.CLAUDE_CODE_TEST_X;
-    t('Abonelik: API anahtarı alt sürece geçmez', !env.ANTHROPIC_API_KEY && !env.CLAUDE_CODE_TEST_X && Object.keys(env).some(k => /^path$/i.test(k)) === !!process.env.PATH);  // Windows'ta anahtar 'Path' olabilir
-    const ar = ab.argsOf({}, 'x.txt');
-    t('Abonelik: yalnız okuma/araştırma araçları ve MCP kapalı', ar.includes('--strict-mcp-config') && ar[ar.indexOf('--tools') + 1] === 'Read,Glob,Grep,WebSearch,WebFetch' && ar.includes('--no-session-persistence') && !ar.join(' ').includes('Bash'), ar.join(' '));
-    t('Abonelik: başarılı sonuç okunur', ab.sonucOku('{"type":"result","subtype":"success","is_error":false,"result":"tamam","num_turns":1,"usage":{"input_tokens":5,"output_tokens":3}}').metin === 'tamam');
-    let lim = null; try { ab.sonucOku('{"subtype":"success","is_error":true,"result":"Claude AI usage limit reached|1794410000"}'); } catch (e) { lim = e; }
-    t('Abonelik: limit hatası tanınır', lim && lim.kod === 'limit' && /limit/.test(lim.message), lim && lim.message);
-    // 0.9.19 ana sekme bağlantısı: varsayılan, geçersiz yol reddedilir, boş bırakılınca varsayılana döner; istem uydurma paketten
-    {
-      const ft = require('./fikir-tasarim'), eskiA = ab.anaSekme();
-      let red = null; try { ab.setAyar({ anaSekme: 'https://ornek.test/x' }); } catch (e) { red = e; }
-      t('Ana sekme: varsayılan bağlantı claude:// ve geçersiz bağlantı reddedilir', /^claude:\/\/claude\.ai\/epitaxy\/local_/.test(ab.ANA_SEKME) && red && ab.anaSekme() === eskiA, red && red.message);
-      ab.setAyar({ anaSekme: 'claude://claude.ai/epitaxy/local_test' }); const yeni = ab.anaSekme(); ab.setAyar({ anaSekme: '' });
-      t('Ana sekme: bağlantı ayarda tutulur, boşsa varsayılana döner', yeni === 'claude://claude.ai/epitaxy/local_test' && ab.anaSekme() === ab.ANA_SEKME, yeni);
-      const pd = path.join(DATA(), 'ana-paket'); fs.mkdirSync(path.join(pd, 'surum-notlari'), { recursive: true }); fs.mkdirSync(path.join(pd, 'tasarim'), { recursive: true });
-      fs.writeFileSync(path.join(pd, 'package.json'), '{"name":"orin","version":"9.9.2"}');
-      ['9.9.1', '9.9.2', '9.9.10'].forEach(v => fs.writeFileSync(path.join(pd, 'surum-notlari', v + '.md'), '## Orvane ' + v + ' · Örnek başlık ' + v + '\n\nAyrıntı satırı gizli kalır\n'));
-      fs.writeFileSync(path.join(pd, 'fikirler.json'), '{"fikirler":[{"baslik":"Örnek önerilen fikir"}]}');
-      fs.writeFileSync(path.join(pd, 'tasarim', 'onaylanan-fikirler.json'), '{"fikirler":[{"baslik":"Örnek onaylı fikir","aciklama":"açıklama gizli"}]}');
-      const im = ft.anaIstem(ft.anaBaglam(pd));
-      t('Ana sekme istemi: geliştirme yolları, sürüm, not başlıkları (yeniden eskiye), fikir başlıkları; ayrıntı yok', /geliştirme yolları ara/.test(im) && /Sürüm: 9\.9\.2/.test(im) && im.indexOf('Örnek başlık 9.9.10') < im.indexOf('Örnek başlık 9.9.2') && /Örnek önerilen fikir/.test(im) && /Örnek onaylı fikir/.test(im) && !/Ayrıntı satırı|açıklama gizli/.test(im), im);
-      const pi = ft.anaIstem(ft.anaBaglam());
-      t('Ana sekme istemi uygulamanın kendi paketinden (gerçek veri dosyası yok)', /Sürüm: \d+\.\d+\.\d+/.test(pi) && !/durum\.json/i.test(pi), pi.slice(0, 200));
-    }
     const tx = tcmbAyikla('<Tarih_Date Tarih="12.11.2026"><Currency CrossOrder="0" Kod="USD" CurrencyCode="USD"><Unit>1</Unit><ForexBuying>41.1000</ForexBuying><ForexSelling>41.2000</ForexSelling></Currency><Currency CurrencyCode="EUR"><ForexBuying>47.5</ForexBuying><ForexSelling>47.6</ForexSelling></Currency></Tarih_Date>');
     const ex = ecbAyikla({ base: 'USD', date: '2026-11-11', rates: { TRY: 50, EUR: 0.9, GBP: 0.75 } });
     t('Yedek kur kaynağı (ECB) okunur', ex.kur.usd.satis === 50 && Math.abs(ex.kur.eur.satis - 55.5556) < 0.001 && ex.tarih === '11.11.2026' && /ECB/.test(ex.kaynak), JSON.stringify(ex));
@@ -290,7 +263,6 @@ function mainTests() {
   return R;
 }
 
-// PocketBase oturum testleri (yalnız smoke): gerçek sunucuya dokunmaz; 127.0.0.1'de sahte bir PocketBase taklidi kurulur
 // 0.9.35 · Bordro görseli/PDF yerel okuma (yalnız smoke): bellekte çizilen isimsiz, küçük sayılı tablo; görüntü ve PDF diske yazılmaz.
 // Paketli kurulumda da çalışır: asarUnpack ile açılan OCR işçisi, dil verisi ve pdfjs burada denenmiş olur.
 async function bordroOkuTests() {
@@ -324,57 +296,6 @@ async function dokumOkuTests() {
       return (H.length === 3 && H[0].tarih === '2026-10-01' && H[0].tutar === 25.4 && H[0].yon === 'cikis' && H[1].aciklama === 'FAST ÜCRETİ' && H[2].yon === 'giris' && H[2].bakiye === 1968.6) || JSON.stringify(H); });
     await dene('Döküm PDF: PDF dışı dosya reddedilir', async () => { try { await dokumOku('d.jpg', Buffer.from('x')); return 'reddedilmedi'; } catch (e) { return /Yalnız PDF/.test(e.message) || e.message; } });
   } finally { try { w.destroy(); } catch (e) {} }
-  return R;
-}
-async function pbTests() {
-  const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
-  const http = require('http'), pbm = require('./pb'), sifreli = (() => { try { return require('electron').safeStorage.isEncryptionAvailable(); } catch (e) { return false; } })();
-  let mod = 'ok', istekler = [];
-  const kayit = { id: 'u000000000caglr', collectionId: '_pb_users_auth_', collectionName: 'users', email: 'caglar@test.local', name: 'Çağlar' };
-  const sunucu = http.createServer((q, s) => {
-    let b = ''; q.on('data', c => b += c); q.on('end', () => {
-      istekler.push(q.method + ' ' + q.url + ' ' + (q.headers.authorization || '-'));
-      const js = (st, o) => { s.writeHead(st, { 'Content-Type': 'application/json' }); s.end(JSON.stringify(o)); };
-      if (q.url.startsWith('/api/health')) return js(200, { code: 200, message: 'API is healthy.' });
-      if (q.url.startsWith('/api/collections/users/auth-with-password')) { let j = {}; try { j = JSON.parse(b); } catch (e) {} return j.password === 'dogru-sifre' ? js(200, { token: 'tkn-giris', record: kayit }) : js(400, { code: 400, message: 'Failed to authenticate.', data: {} }); }
-      if (q.url.startsWith('/api/collections/users/auth-refresh')) { if (mod === 'red') return js(401, { code: 401, message: 'The request requires valid record authorization token.', data: {} }); if (mod === 'coktu') return js(503, { code: 503, message: 'down' }); return js(200, { token: 'tkn-yeni', record: kayit }); }
-      if (q.url.startsWith('/api/collections/gorevler/records') && q.method === 'GET') return js(200, { page: 1, perPage: 40, items: [{ id: 'g00000000000001', baslik: 'x', durum: 'bekliyor' }] });
-      if (q.url.startsWith('/api/collections/gorevler/records') && q.method === 'POST') { let j = {}; try { j = JSON.parse(b); } catch (e) {} return js(200, Object.assign({ collectionName: 'gorevler' }, j)); }
-      js(404, { code: 404, message: 'yok' });
-    });
-  });
-  await new Promise(r => sunucu.listen(0, '127.0.0.1', r));
-  const adres = 'http://127.0.0.1:' + sunucu.address().port, ses = pbm._test.SES;
-  const dene = async (n, fn) => { try { const m = await fn(); t(n, m === true, m); } catch (e) { t(n, false, e.message); } };
-  pbm._test.kapaliAyarla(false); // bağlantı kodu sunucu yeniden açılırsa diye test edilmeye devam eder
-  try {
-    await dene('PB: varsayılan adres veri.orinorvane.com', async () => { pbm._test.istemciKur(); return pbm.durum().url === 'https://veri.orinorvane.com' || pbm.durum().url; });
-    await dene('PB: geçersiz adres reddedilir', async () => { try { pbm.setCfg({ url: 'http://kotu-adres.com' }); return 'kabul edildi'; } catch (e) { return /https/.test(e.message) || e.message; } });
-    await dene('PB: yerel adres kabul edilir, girişsiz başlar', async () => { const d = pbm.setCfg({ url: adres }); return (d.url === adres && !d.girisli) || JSON.stringify(d); });
-    await dene('PB: yanlış şifre Türkçe hata verir', async () => { try { await pbm.giris({ eposta: 'caglar@test.local', sifre: 'yanlis', hatirla: true }); return 'giriş yapıldı'; } catch (e) { return e.message === 'E-posta ya da şifre yanlış' || e.message; } });
-    await dene('PB: doğru şifreyle giriş (users koleksiyonu)', async () => { const d = await pbm.giris({ eposta: 'caglar@test.local', sifre: 'dogru-sifre', hatirla: true }); return (d.girisli && d.eposta === 'caglar@test.local' && !d.cevrimdisi) || JSON.stringify(d); });
-    await dene('PB: durum bilgisinde token yok', async () => !JSON.stringify(pbm.durum()).includes('tkn-') || 'token sızdı');
-    await dene('PB: beni hatırla → şifreli dosya, şifre/token düz metin değil', async () => {
-      if (!sifreli) return true; // şifreleme olmayan test ortamı (Linux CI): dosya hiç yazılmaz, aşağıdaki test bunu doğrular
-      if (!fs.existsSync(ses())) return 'pb-oturum.bin yok'; const b = fs.readFileSync(ses()).toString('latin1'); return (!b.includes('dogru-sifre') && !b.includes('tkn-giris')) || 'düz metin bulundu';
-    });
-    await dene('PB: şifreleme yoksa oturum dosyaya yazılmaz', async () => sifreli || !fs.existsSync(ses()) || 'şifresiz dosya yazıldı');
-    await dene('PB: yeniden açılışta oturum geri gelir', async () => { pbm._test.istemciKur(); const d = pbm.durum(); return sifreli ? (d.girisli || 'oturum gelmedi') : (!d.girisli || 'şifresiz oturum geldi'); });
-    if (!pbm.durum().girisli) await pbm.giris({ eposta: 'caglar@test.local', sifre: 'dogru-sifre', hatirla: true });
-    await dene('PB: koleksiyon okuma/yazma (izinli liste, 15 karakter kimlik)', async () => { const l = await pbm.liste({ k: 'gorevler' }); const y = await pbm.yaz({ k: 'gorevler', id: 'abcde1234567890', veri: { baslik: 'a' } }); let r1 = false, r2 = false, r3 = false; try { await pbm.yaz({ k: 'users', id: 'abcde1234567890', veri: {} }); } catch (e) { r1 = true; } try { await pbm.yaz({ k: 'gorevler', id: 'kisa', veri: {} }); } catch (e) { r2 = true; } try { await pbm.liste({ k: 'users' }); } catch (e) { r3 = true; } return (l.length === 1 && y.id === 'abcde1234567890' && r1 && r2 && r3) || JSON.stringify({ l, y, r1, r2, r3 }); });
-    await dene('PB: oturum yenileme token gönderir ve günceller', async () => { istekler = []; mod = 'ok'; const d = await pbm.yenile(); return (d.girisli && !d.cevrimdisi && istekler.some(x => /auth-refresh tkn-/.test(x))) || JSON.stringify({ d, istekler }); });
-    await dene('PB: sunucu çökükken (503) oturum korunur', async () => { mod = 'coktu'; const d = await pbm.yenile(); return (d.girisli && !!d.sonHata) || JSON.stringify(d); });
-    await dene('PB: 401 → oturum kapanır, dosya silinir', async () => { mod = 'red'; const d = await pbm.yenile(); return (!d.girisli && !fs.existsSync(ses())) || JSON.stringify(d); });
-    mod = 'ok'; await pbm.giris({ eposta: 'caglar@test.local', sifre: 'dogru-sifre', hatirla: true });
-    await new Promise(r => sunucu.close(r));
-    await dene('PB: internet yokken giriş ekranı açılmaz (çevrimdışı mod)', async () => { const d = await pbm.yenile(); return (d.girisli && d.cevrimdisi) || JSON.stringify(d); });
-    await dene('PB: internet yokken giriş denemesi anlaşılır hata verir', async () => { pbm.cikis(); try { await pbm.giris({ eposta: 'a@b.c', sifre: 'x' }); return 'giriş yapıldı'; } catch (e) { return e.message === 'Sunucuya ulaşılamıyor' || e.message; } });
-    await dene('PB: beni hatırla kapalı → dosya yazılmaz', async () => { const s2 = http.createServer((q, s) => { let b = ''; q.on('data', c => b += c); q.on('end', () => { s.writeHead(200, { 'Content-Type': 'application/json' }); s.end(JSON.stringify({ token: 'tkn-gecici', record: kayit })); }); }); await new Promise(r => s2.listen(0, '127.0.0.1', r)); try { pbm.setCfg({ url: 'http://127.0.0.1:' + s2.address().port }); const d = await pbm.giris({ eposta: 'caglar@test.local', sifre: 'x', hatirla: false }); return (d.girisli && !d.hatirla && !fs.existsSync(ses())) || JSON.stringify(d); } finally { await new Promise(r => s2.close(r)); } });
-    await dene('PB: adres değişince eski oturum kapanır', async () => { const d = pbm.setCfg({ url: 'https://baska.orinorvane.com' }); return !d.girisli || JSON.stringify(d); });
-    await dene('PB: çıkış oturumu ve dosyayı siler', async () => { const d = pbm.cikis(); return (!d.girisli && !fs.existsSync(ses())) || JSON.stringify(d); });
-    pbm._test.kapaliAyarla(true);
-    await dene('PB kapalı: durum kapalı, giriş/okuma/yazma reddedilir, yenileme istek atmaz', async () => { istekler = []; const d = pbm.durum(), y = await pbm.yenile(); let r1 = false, r2 = false, r3 = false; try { await pbm.giris({ eposta: 'a@b.c', sifre: 'x' }); } catch (e) { r1 = e.message === 'Sunucu kapatıldı'; } try { await pbm.liste({ k: 'gorevler' }); } catch (e) { r2 = true; } try { await pbm.yaz({ k: 'gorevler', id: 'abcde1234567890', veri: {} }); } catch (e) { r3 = true; } return (d.kapali && !d.girisli && y.kapali && r1 && r2 && r3 && !istekler.length && pbm.kapali()) || JSON.stringify({ d, r1, r2, r3, istekler }); });
-  } finally { try { sunucu.close(); } catch (e) {} try { fs.unlinkSync(pbm._test.CFG()); } catch (e) {} pbm._test.kapaliAyarla(true); pbm._test.istemciKur(); }
   return R;
 }
 // ---- IPC ----
@@ -685,7 +606,7 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
 });
 // Yalnız smoke: yerleşim testleri pencere içerik genişliğini değiştirir (1024 / 1280 / 1440 px). Smoke dışında hiçbir şey yapmaz.
 ipcMain.handle('smoke:boyut', async (e, o) => { if (!SMOKE) return null; const w = BrowserWindow.fromWebContents(e.sender); const W = Math.round(+(o && o.w) || 0), H = Math.round(+(o && o.h) || 0); if (!w || W < 600 || H < 400) return null; w.setMinimumSize(600, 400); w.setContentSize(W, H); /* sabit bekleme yerine koşul: boyut oturana dek (en çok 8 sn) */ for (let i = 0; i < 160; i++) { const c = w.getContentSize(); if (Math.abs(c[0] - W) <= 1 && Math.abs(c[1] - H) <= 1) break; await new Promise(s => setTimeout(s, 50)); } await new Promise(s => setTimeout(s, 100)); return w.getContentSize(); });
-ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents'), pbKapali: !SMOKE && require('./pb').kapali() }; });
+ipcMain.on('app:info', e => { e.returnValue = { version: app.getVersion(), userData: DATA(), smoke: SMOKE, belgeler: app.getPath('documents') }; });
 
 ipcMain.handle('notes:list', (e, dir) => {
   if (!dir || !fs.existsSync(dir)) return { ok: false, items: [] };
@@ -770,7 +691,6 @@ async function pdfKlasor(kok, files) {
   return { ok: true, dir, sonuc };
 }
 ipcMain.handle('exp:pdfKlasor', async (e, o) => { try { return await pdfKlasor(PDF_KOK(), o && o.files); } catch (er) { return { ok: false, err: er.message }; } });
-ipcMain.handle('news', async () => { try { return { ok: true, items: await exp.news() }; } catch (er) { return { ok: false, err: er.message }; } });
 // 0.7.1: güncelleme kurulmadan önce otomatik veri yedeği (Yedekler/durum-guncelleme-oncesi-X-zaman.json, son 10 tutulur)
 function yedekAl(etiket) {
   try {
@@ -823,20 +743,7 @@ ipcMain.handle('surum:don', wrap(async (v, e) => {
   } finally { DONUS = false; }
 }));
 
-// ---- Google Sheets ----
-const sheets = require('./sheets');
-ipcMain.handle('sheets:status', wrap(() => sheets.status()));
 // Telefon eşitlemesi (Supabase)
-// 0.7.25: PocketBase oturumu (POCKETBASE_BAGLANTI.md 1. aşama). Token ana süreçte kalır; renderer yalnız durum bilgisi görür.
-const pbOturum = require('./pb');
-ipcMain.handle('pb:durum', wrap(() => pbOturum.durum()));
-ipcMain.handle('pb:giris', wrap(o => pbOturum.giris(o)));
-ipcMain.handle('pb:yenile', wrap(() => pbOturum.yenile()));
-ipcMain.handle('pb:cikis', wrap(() => pbOturum.cikis()));
-ipcMain.handle('pb:config', wrap(c => pbOturum.setCfg(c)));
-ipcMain.handle('pb:liste', wrap(o => pbOturum.liste(o)));
-ipcMain.handle('pb:yaz', wrap(o => pbOturum.yaz(o)));
-pbOturum.degisti(d => BrowserWindow.getAllWindows().forEach(w => { try { w.webContents.send('pb:degisti', d); } catch (e) {} }));
 const bulut = require('./bulut');
 ipcMain.handle('bulut:status', wrap(() => bulut.status()));
 ipcMain.handle('bulut:config', wrap(c => bulut.setCfg(c)));
@@ -847,22 +754,6 @@ ipcMain.handle('bulut:pull', wrap(s => bulut.pull(s)));
 ipcMain.handle('bulut:push', wrap(v => bulut.push(v)));
 ipcMain.handle('bulut:aileYayin', wrap(o => bulut.aileYayin(o)));
 ipcMain.handle('bulut:ailePull', wrap(s => bulut.ailePull(s)));
-// Claude aboneliği (Claude Code CLI, headless): ağır işler abonelikte
-const abonelik = require('./abonelik');
-abonelik.init(DATA(), app.getPath('documents'));
-ipcMain.handle('abonelik:status', wrap(() => abonelik.status()));
-ipcMain.handle('abonelik:ayar', wrap(a => abonelik.setAyar(a)));
-// 0.9.11 · Geliştirme fikirleri + Claude Design (tek düğme; telefondan gelen istek de buraya düşer)
-const fikirTasarim = require('./fikir-tasarim');
-fikirTasarim.init(SMOKE ? DATA() : app.getPath('documents'), abonelik, kay => [dataDir(), DATA(), path.join(app.getPath('documents'), 'Orin', 'Veriler'), path.join(app.getPath('documents'), 'Orin', 'Belgelerim'), kay && path.join(kay, 'renderer', 'js', 'kisisel.js')].filter(Boolean));
-ipcMain.handle('fikirTasarim:hazirla', wrap(o => fikirTasarim.hazirla(o).then(h => ({ ad: h.ad, md: h.md }))));
-ipcMain.handle('fikirTasarim:durum', wrap(() => fikirTasarim.durum()));
-// 0.9.19 · Anasayfa düğmesi: Claude Code masaüstünde Orvane ana sekmesi açılır, istem panoya kopyalanır (smoke: pano ve açma taklit, gerçek uygulama açılmaz)
-let ANA_TAKLIT = null;
-ipcMain.handle('fikirTasarim:anaSekme', wrap(() => fikirTasarim.anaSekmeAc({ link: abonelik.anaSekme(),
-  pano: m => { if (SMOKE) ANA_TAKLIT = Object.assign({}, ANA_TAKLIT, { pano: m }); else require('electron').clipboard.writeText(m); },
-  ac: u => { if (SMOKE) { ANA_TAKLIT = Object.assign({}, ANA_TAKLIT, { ac: u }); return null; } return shell.openExternal(u); } })));
-ipcMain.handle('fikirTasarim:kopyala', wrap(ad => { require('electron').clipboard.writeText(fikirTasarim.istemOku(ad)); if (!SMOKE) shell.openExternal('https://claude.ai/new'); return true; }));
 // Piyasa (0.7.18): TCMB günlük resmî döviz kurları (anahtarsız, herkese açık XML); gün içinde önbellekten
 function tcmbAyikla(xml) { const tarih = (String(xml).match(/Tarih="([\d.]+)"/) || [])[1] || '', kur = {};
   ['USD', 'EUR', 'GBP'].forEach(k => { const b = String(xml).match(new RegExp('CurrencyCode="' + k + '"[\\s\\S]*?</Currency>')); if (!b) return; const al = (b[0].match(/<ForexBuying>([\d.]+)</) || [])[1], sat = (b[0].match(/<ForexSelling>([\d.]+)</) || [])[1]; if (sat) kur[k.toLowerCase()] = { alis: +al || null, satis: +sat }; });
@@ -1026,26 +917,7 @@ ipcMain.on('pencere:bit', surukleBitir);
 function ecbAyikla(j) { const t = j && j.rates && +j.rates.TRY; if (!t) throw new Error('ECB kur listesi okunamadı'); const kur = { usd: { alis: null, satis: Math.round(t * 10000) / 10000 } };
   if (j.rates.EUR) kur.eur = { alis: null, satis: Math.round(t / j.rates.EUR * 10000) / 10000 }; if (j.rates.GBP) kur.gbp = { alis: null, satis: Math.round(t / j.rates.GBP * 10000) / 10000 };
   const d = String(j.date || ''); return { tarih: d.split('-').reverse().join('.'), kur, kaynak: 'ECB (Frankfurter)', alindi: Date.now() }; }
-ipcMain.handle('sheets:config', wrap(p => sheets.setConfig(p)));
-ipcMain.handle('sheets:login', wrap(() => sheets.login()));
-ipcMain.handle('sheets:cancel', wrap(() => sheets.cancel()));
-ipcMain.handle('sheets:reopen', wrap(() => sheets.reopen()));
-ipcMain.handle('sheets:authUrl', wrap(() => sheets.authUrl()));
-ipcMain.handle('sheets:logout', wrap(() => sheets.logout()));
-ipcMain.handle('sheets:meta', wrap(() => sheets.meta()));
-ipcMain.handle('sheets:read', wrap(r => sheets.read(r)));
-ipcMain.handle('sheets:add', wrap(r => sheets.addRec(r)));
-ipcMain.handle('sheets:upd', wrap(o => sheets.updRec(o)));
-ipcMain.handle('sheets:del', wrap(o => sheets.delRec(o)));
-ipcMain.handle('sheets:findLeave', wrap(o => sheets.findLeave(o)));
-ipcMain.handle('sheets:upsert', wrap(o => sheets.upsertKey(o)));
-ipcMain.handle('sheets:delKey', wrap(o => sheets.deleteKey(o)));
-ipcMain.handle('sheets:pickClient', wrap(async (a, e) => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'OAuth istemci dosyası (client_secret….json)', filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] });
-  if (r.canceled) return sheets.status();
-  return sheets.setConfig({ clientJson: fs.readFileSync(r.filePaths[0], 'utf8') });
-}));
 
 app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
-app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog(); pbOturum.baslat({ otomatik: !SMOKE && !SEED }); if (!SMOKE && !SEED) powerMonitor.on('resume', () => setTimeout(() => pbOturum.yenile(), 5000)); createWindow(); if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
+app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog(); createWindow(); if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
 app.on('window-all-closed', () => app.quit());

@@ -43,7 +43,6 @@ contextBridge.exposeInMainWorld('api', {
     dismiss: () => ipcRenderer.invoke('data:dismiss')
   },
   exp: { xlsx: o => ipcRenderer.invoke('exp:xlsx', o), pdf: o => ipcRenderer.invoke('exp:pdf', o), pdfKlasor: o => ipcRenderer.invoke('exp:pdfKlasor', o) },
-  news: () => ipcRenderer.invoke('news'),
   update: { check: () => ipcRenderer.invoke('update:check'), install: () => ipcRenderer.invoke('update:install'), resume: () => ipcRenderer.invoke('update:resume'), on: fn => ipcRenderer.on('upd', (e, s) => fn(s)) },
   surum: { liste: () => ipcRenderer.invoke('surum:liste'), don: v => ipcRenderer.invoke('surum:don', v), on: fn => ipcRenderer.on('surum:ilerle', (e, s) => fn(s)) },
   pickFolder: cur => ipcRenderer.invoke('fs:pickFolder', cur),
@@ -53,13 +52,8 @@ contextBridge.exposeInMainWorld('api', {
   iceaktar: { liste: () => ipcRenderer.invoke('iceaktar:liste'), tamam: (ad) => ipcRenderer.invoke('iceaktar:tamam', ad) },
   dokum: { sec: (yol) => ipcRenderer.invoke('dokum:sec', yol), veri: (o) => ipcRenderer.invoke('dokum:veri', o), yedek: () => ipcRenderer.invoke('dokum:yedek') },
   bordro: { oku: () => ipcRenderer.invoke('bordro:oku'), sec: (yol) => ipcRenderer.invoke('bordro:sec', yol), gorsel: (yol) => ipcRenderer.invoke('bordro:gorsel', yol), gorselVeri: (o) => ipcRenderer.invoke('bordro:gorselVeri', o) },
-  abonelik: {
-    status: () => ipcRenderer.invoke('abonelik:status'),
-    ayar: a => ipcRenderer.invoke('abonelik:ayar', a)
-  },
   surumNotlar: () => ipcRenderer.invoke('surum:notlar'),
   gelistirme: { oneriler: () => ipcRenderer.invoke('gelistirme:oneriler'), gonder: o => ipcRenderer.invoke('gelistirme:gonder', o), kuyruk: () => ipcRenderer.invoke('gelistirme:kuyruk') },
-  fikirTasarim: { hazirla: o => ipcRenderer.invoke('fikirTasarim:hazirla', o), durum: () => ipcRenderer.invoke('fikirTasarim:durum'), kopyala: ad => ipcRenderer.invoke('fikirTasarim:kopyala', ad), anaSekme: () => ipcRenderer.invoke('fikirTasarim:anaSekme') },
   // 0.9.53 · Şifre kasası: dar köprü. Liste yalnız başlık bilgisi taşır; parola yalnız "göster/kopyala" ile tek kayıt için main süreçte çözülür.
   kasa: {
     dogrula: x => ipcRenderer.invoke('kasa:dogrula', x), siteAc: id => ipcRenderer.invoke('kasa:siteAc', id), programSec: () => ipcRenderer.invoke('kasa:programSec'), ipucu: o => ipcRenderer.invoke('kasa:ipucu', o), esBaslat: () => ipcRenderer.invoke('kasa:esBaslat'), esDur: () => ipcRenderer.invoke('kasa:esDur'), esDurum: () => ipcRenderer.invoke('kasa:esDurum'),
@@ -79,17 +73,6 @@ contextBridge.exposeInMainWorld('api', {
   smoke: { boyut: (w, h) => ipcRenderer.invoke('smoke:boyut', { w, h }) },
   piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o), yilbasi: zorla => ipcRenderer.invoke('piyasa:yilbasi', zorla), hisseBul: q => ipcRenderer.invoke('piyasa:hissebul', q), hisseler: o => ipcRenderer.invoke('piyasa:hisseler', o), otomatik: () => ipcRenderer.invoke('piyasa:otomatik') },
   pencere: { bas: mod => ipcRenderer.send('pencere:bas', { mod }), bit: () => ipcRenderer.send('pencere:bit') },
-  // PocketBase oturumu: renderer token görmez, yalnız durum (giriş var mı, e-posta, adres, çevrimdışı mı)
-  pb: {
-    durum: () => ipcRenderer.invoke('pb:durum'),
-    giris: o => ipcRenderer.invoke('pb:giris', o),
-    yenile: () => ipcRenderer.invoke('pb:yenile'),
-    cikis: () => ipcRenderer.invoke('pb:cikis'),
-    config: c => ipcRenderer.invoke('pb:config', c),
-    liste: o => ipcRenderer.invoke('pb:liste', o),
-    yaz: o => ipcRenderer.invoke('pb:yaz', o),
-    degisti: fn => ipcRenderer.on('pb:degisti', (e, d) => fn(d))
-  },
   bulut: {
     status: () => ipcRenderer.invoke('bulut:status'),
     config: c => ipcRenderer.invoke('bulut:config', c),
@@ -100,23 +83,5 @@ contextBridge.exposeInMainWorld('api', {
     push: v => ipcRenderer.invoke('bulut:push', v),
     aileYayin: o => ipcRenderer.invoke('bulut:aileYayin', o),
     ailePull: s => ipcRenderer.invoke('bulut:ailePull', s)
-  },
-  sheets: {
-    status: () => ipcRenderer.invoke('sheets:status'),
-    config: p => ipcRenderer.invoke('sheets:config', p),
-    pickClient: () => ipcRenderer.invoke('sheets:pickClient'),
-    login: () => ipcRenderer.invoke('sheets:login'),
-    logout: () => ipcRenderer.invoke('sheets:logout'),
-    cancel: () => ipcRenderer.invoke('sheets:cancel'),
-    reopen: () => ipcRenderer.invoke('sheets:reopen'),
-    authUrl: () => ipcRenderer.invoke('sheets:authUrl'),
-    meta: () => ipcRenderer.invoke('sheets:meta'),
-    read: r => ipcRenderer.invoke('sheets:read', r),
-    add: r => ipcRenderer.invoke('sheets:add', r),
-    upd: o => ipcRenderer.invoke('sheets:upd', o),
-    del: o => ipcRenderer.invoke('sheets:del', o),
-    findLeave: o => ipcRenderer.invoke('sheets:findLeave', o),
-    upsert: o => ipcRenderer.invoke('sheets:upsert', o),
-    delKey: o => ipcRenderer.invoke('sheets:delKey', o)
   }
 });

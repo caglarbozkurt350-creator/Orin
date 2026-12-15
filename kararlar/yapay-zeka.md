@@ -8,3 +8,4 @@
 - Toplantılar kaldırıldı (0.8.2); kendiliğinden başlamaz.
 - Telegram tamamen kaldırıldı (0.9.2).
 - Altın/gümüşte Kapalıçarşı fiyatı tercih edilir; gram altın Truncgil (ücretsiz, yapay zekâ kapalıyken de). Kur: TCMB, ulaşılamazsa ECB (Frankfurter).
+- Claude aboneliği/headless hat (abonelik.js), eski fikir hattı (fikir-tasarim.js, orv-fikir.js, "Geliştirme fikri iste") ve `@anthropic-ai/sdk` bağımlılığı: kullanıcı onayıyla kaldırıldı, 2026-12-15 (0.9.94). Tek hat Geliştirme tablosu; eski fikirler `gelistirme/oneriler.json`'a "Senin fikrin" olarak taşındı, eski dosyalar `gelistirme/arsiv/`.

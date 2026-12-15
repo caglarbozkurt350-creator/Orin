@@ -11,3 +11,4 @@
 - 0.9.23: Ekip (Ekip, Hiyerarşi, Görevler, Onaylar) ve yapay zekâ çalışan altyapısı programdan tamamen kaldırıldı (Çağlar'ın isteği). Ailem sayfaları çalışansız; kartlar konuyla adlanır. Zamanlanmış işler programın kendi kontrolleri olarak kalır. Telefon özeti uyum için boş `ekip` gönderir; telefondaki Ekip sekmeleri telefon güncellemesinde kalkar.
 - 0.9.23: Sol menü sabit dar (fare üzerine gelince açılmaz); alt başlıklar simgenin yanında yelpazede çıkar. Açık sıvı cam tüm sayfalarda; üretici kuralları :where() ile kaynakla aynı özgüllükte yazar.
 - 0.9.24: Sol menünün altındaki Ç (profil) satırı kaldırıldı. Telefonda ekip kalıntıları (Ekip, Görevler, çalışan sayfaları, görsel ve fotoğraflar, görev/onay bildirimleri) tamamen kaldırıldı; Bildirim › Gözden kaçanlar artık azalan ilaç stoku ve eşitleme hatasını gösterir.
+- Haberler (Şirket haberleri, Google Haberler çekme): kullanıcı onayıyla kaldırıldı, 2026-12-15 (0.9.94).

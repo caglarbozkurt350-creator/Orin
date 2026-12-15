@@ -53,27 +53,4 @@ async function pdf(html, file) {
   w.destroy(); fs.writeFileSync(file, buf);
 }
 
-// --- Haberler: Google Haberler RSS (kaynak ve tarih yayıncınındır) ---
-const QS = [['"Sirena Marine"', 'tr', 'TR'], ['"Sirena Yachts"', 'tr', 'TR'], ['"Sirena Yachts"', 'en', 'US'], ['"Sirena Marine"', 'en', 'US']];
-const dec = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-const tag = (s, t) => { const m = new RegExp('<' + t + '[^>]*>([\\s\\S]*?)</' + t + '>').exec(s); return m ? dec(m[1]) : ''; };
-const W = /işçi|grev|maaş|ücret|sendika|işten|çıkarıl|ruhsat|fabrika|tesis|kaza|iş güvenliği|worker|strike|layoff|union|wage|factory|shipyard expansion/i;
-const SALE = /sat(ış|ıl|tı)|sipariş|teslim|lansman|fuar|boat show|yacht show|order|sold|sale|launch|deliver|ihracat|export|premiere|debut|dealer|broker|bayi|distribütör|showroom|tersane/i;
-async function news() {
-  const all = [], seen = new Set();
-  for (const [q, hl, gl] of QS) {
-    try {
-      const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=${hl}&gl=${gl}&ceid=${gl}:${hl}`, { headers: { 'User-Agent': 'Mozilla/5.0 Orin' } });
-      const xml = await r.text();
-      (xml.match(/<item>[\s\S]*?<\/item>/g) || []).forEach(it => {
-        const src = tag(it, 'source'); let title = tag(it, 'title'); if (src && title.endsWith(' - ' + src)) title = title.slice(0, -(src.length + 3));
-        const k = title.toLocaleLowerCase('tr').replace(/\W+/g, ' ').trim(); if (!title || seen.has(k)) return; seen.add(k);
-        const date = Date.parse(tag(it, 'pubDate')) || 0;
-        all.push({ title, link: tag(it, 'link'), src: src || 'Kaynak belirtilmemiş', date, g: W.test(title) ? 'İşçileri doğrudan ilgilendirenler' : SALE.test(title) ? 'Yat satışı ve siparişler (dolaylı)' : 'Diğer haberler' });
-      });
-    } catch (e) { /* bir sorgu düşerse diğerleri sürer */ }
-  }
-  if (!all.length) throw new Error('Haber bulunamadı veya internet yok');
-  return all.sort((a, b) => b.date - a.date).slice(0, 60);
-}
-module.exports = { xlsx, pdf, news, zip, crc32 };
+module.exports = { xlsx, pdf, zip, crc32 };

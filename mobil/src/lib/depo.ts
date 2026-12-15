@@ -133,6 +133,8 @@ export type Ozet = {
   gun: Record<string, Gun>; proj: string[]; ayar: { w1: number; w2: number }; bugun?: string;
   aile?: Aile;
   /** 0.9.11: masaüstündeki “Geliştirme fikri iste” işinin son durumu (Claude Design tuval linki ve fikir başlıkları) */
+  /** 0.9.92 · Uygulama Geliştirme tablosu: öneriler (oneriler.json + eski liste) ve gönderim geçmişi; bordro/şirket verisi yok */
+  gelistirme?: { oneriler: { id: string; baslik: string; aciklama: string; etki: string; zorluk: string; kategori: string; uygulandi: string; eski: number }[]; gecmis: { dosya: string; ts: number; n: number; m: number; durum: string; surum: string; kaynak: string }[] };
   fikirTasarim?: { durum: '' | 'calisiyor' | 'hazir' | 'tasarimsiz' | 'hata' | 'istem'; ts: number; link?: string; hata?: string; kaynak?: string; fikirler?: string[] };
   /** 'es': eşin telefonu (masaüstünün orvane_aile özeti; iş verisi yok, Çağlar'ın verileri salt okunur) */
   rol?: 'es';

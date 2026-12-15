@@ -50,6 +50,7 @@ OB.snYukle=function(){if(OB.sn.y||OB.sn.v)return;OB.sn.y=1;var a=window.API;if(!
 OB.gelKartlar=function(){OB.snYukle();var N=OB.sn.v,h='';
  h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#c4b0ff,#7c3aed)','gecmis'),'Son sürümler',OA.kp(N?N.length+' sürüm':'yükleniyor','n')),N?(N.length?N.map(function(x,i){return '<details class="gl-sn"'+(i==0?' open':'')+'><summary><b>'+esc(x.v)+'</b> · '+esc(x.baslik.replace(/^\d+\.\d+\.\d+\s*·\s*/,''))+'</summary><pre class="gl-not">'+esc(x.metin.replace(/^#.*\r?\n/,'').trim())+'</pre></details>'}).join(''):'<p class="oa-sub">Sürüm notu bulunamadı.</p>'):'<p class="oa-sub">Yükleniyor…</p>',0);
  h+=(typeof FT!='undefined'?FT.serit():'');
+ h+=(typeof GEL!='undefined'?GEL.kart():''); // 0.9.92 Geliştirme tablosu (öneriler, istekler, Geliştir, geçmiş)
  var s=typeof FT!='undefined'?FT.st():{olay:[]},son=s.son,tel=son&&son.kaynak=='telefon',n=(s.olay||[]).length;
  h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#9fdcff,#6366f1)','nabiz'),'Telefondan gelen istekler',OA.kp(n+' istek','n')),(tel?'<div class="gl-ist"><span>Son istek · '+esc(son.ts?OA.tarihSaat(son.ts):'')+'</span><b>'+esc((FT.DUR[son.durum]||son.durum||'').split(' · ')[0])+'</b></div>'+(son.hata&&son.durum!='calisiyor'?'<p class="oa-sub">'+esc(String(son.hata).slice(0,200))+'</p>':''):'<p class="oa-sub">Telefondan gelen istek yok. Telefonda Anasayfa › Geliştirme fikri iste ile gönderilir.</p>')+(n&&!tel?'<p class="oa-sub">'+n+' istek alındı; son durum yukarıdaki kartta.</p>':''),0);
  return h};

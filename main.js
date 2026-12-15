@@ -178,6 +178,10 @@ function belgeTests() {
     t('Geri yükle: eski klasör silinmişse yeniden oluşturulur', gy2.ok && gy2.eskiKlasor === 'Garanti' && fs.existsSync(path.join(BEL_KOK(), 'Garanti', 'Not (2).txt')), JSON.stringify(gy2));
     let h4 = 0; ['../x', 'a/b', '..', ''].forEach(ad => { try { belGeriYukle({ ad }); } catch (x) { h4++; } });
     t('Geri yükleme: yol kaçırma reddedilir', h4 === 4, h4);
+    { const gk = GEL_KOK(), r1 = gelGonder({ oneriler: ['t1'], istekler: ['  deneme isteği  ', ''], istekKategori: ['Görsel', ''], kaynak: 'telefon' }), r2 = gelGonder({ oneriler: [], istekler: [] }), kd = gelKuyruk();
+      t('Geliştirme kuyruğu: kayıt Veriler\\Gelistirme\\kuyruk\\<zaman>.json, durum gonderildi, boş gönderim reddedilir', r1.ok && /^\d{4}-\d\d-\d\dT[\d-]+Z\.json$/.test(r1.dosya) && r1.kayit.durum === 'gonderildi' && r1.kayit.istekler[0] === 'deneme isteği' && r1.kayit.kaynak === 'telefon' && !r2.ok && kd.ok && kd.v.some(x => x.dosya === r1.dosya), JSON.stringify([r1, r2]).slice(0, 200));
+      t('Geliştirme önerileri: bozuk giriş ayıklanır, kategori yoksa İşlevsel', (a => a.length === 1 && a[0].kategori === 'İşlevsel' && a[0].uygulandi === '0.9.1')(gelAyikla([{ id: 'a', baslik: 'B', uygulandi: '0.9.1' }, { id: 'a', baslik: 'Aynı' }, { baslik: 'idsiz' }, null, 5])));
+      if (r1.ok) { try { fs.unlinkSync(path.join(gk, 'kuyruk', r1.dosya)); } catch (e) { /* geçici smoke klasörü */ } } }
     const sn = surumNotlari(10); t('Sürüm notları: en çok 10, yeni üstte, ilk satır başlık', sn.ok && sn.notlar.length > 0 && sn.notlar.length <= 10 && sn.notlar.every(x => /^\d+\.\d+\.\d+$/.test(x.v) && x.metin.length) && sn.notlar.every((x, i) => i === 0 || x.v !== sn.notlar[i - 1].v) && typeof ipcHandlers['surum:notlar'] === 'function', JSON.stringify(sn.notlar && sn.notlar.map(x => x.v)));
     t('Kalıcı silme kanalı yok; yeni kanallar kayıtlı', ['belge:adDegis', 'belge:notEkle', 'belge:geriYukle', 'belge:icerik', 'belge:goster'].every(x => typeof ipcHandlers[x] === 'function') && !ipcHandlers['belge:sil'] && !ipcHandlers['belge:kalici']);
     t('İçerik: tam yol kök içinde', belIcerik({ klasor: 'Garanti' }).dosyalar.every(x => x.yol.indexOf(BEL_KOK()) === 0));
@@ -558,6 +562,51 @@ function surumNotlari(n) {
   return { ok: true, notlar: L.map(v => { const m = fs.readFileSync(path.join(dir, v + '.md'), 'utf8').slice(0, 4000), ilk = (m.split(/\r?\n/).find(x => x.trim()) || '').replace(/^#+\s*/, ''); return { v, baslik: ilk, metin: m }; }) };
 }
 ipcMain.handle('surum:notlar', (e, o) => { try { return surumNotlari(10); } catch (x) { return { ok: false, err: x.message }; } });
+// 0.9.92 · Uygulama Geliştirme tablosu. Öneriler: repodaki gelistirme/oneriler.json (GitHub main ham adresi; okunamazsa Veriler\Gelistirme\oneriler-son.json).
+// Geliştir: Veriler\Gelistirme\kuyruk\<zaman>.json {ts, oneriler:[id], istekler:[metin], durum:'gonderildi'}; durumu ana sekme değiştirir. Hiçbir kuyruk dosyası silinmez. Bordro/şirket verisi yazılmaz.
+const GEL_URL = 'https://raw.githubusercontent.com/caglarbozkurt350-creator/Orin/main/gelistirme/oneriler.json';
+const GEL_KOK = () => { const d = SMOKE ? DATA() : dataDir(); return d ? path.join(d, 'Gelistirme') : null; };
+const gelMetin = (v, n) => String(v == null ? '' : v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').slice(0, n);
+function gelAyikla(a) {
+  if (!Array.isArray(a)) return [];
+  const gor = new Set();
+  return a.filter(x => x && typeof x === 'object' && x.id != null && x.baslik).map(x => ({ id: gelMetin(x.id, 80), baslik: gelMetin(x.baslik, 200), aciklama: gelMetin(x.aciklama, 300), etki: gelMetin(x.etki, 20), zorluk: gelMetin(x.zorluk, 20), tarih: gelMetin(x.tarih, 30), kategori: gelMetin(x.kategori, 40) || 'İşlevsel', uygulandi: x.uygulandi ? gelMetin(x.uygulandi, 20) : '' }))
+    .filter(x => x.id && !gor.has(x.id) && gor.add(x.id));
+}
+async function gelOneriler() {
+  const kok = GEL_KOK(), onbellek = kok && path.join(kok, 'oneriler-son.json');
+  if (!SMOKE) {
+    try {
+      const r = await fetch(GEL_URL, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('GitHub ' + r.status);
+      const v = gelAyikla(JSON.parse((await r.text()).replace(/^\uFEFF/, '')));
+      if (onbellek) { fs.mkdirSync(kok, { recursive: true }); fs.writeFileSync(onbellek, JSON.stringify({ ts: Date.now(), v })); }
+      return { ok: true, v, kaynak: 'ag', ts: Date.now() };
+    } catch (e) { /* ağ yok ya da dosya okunamadı: son kopya */ }
+  }
+  try { const c = JSON.parse(fs.readFileSync(onbellek, 'utf8')); return { ok: true, v: gelAyikla(c.v), kaynak: 'kopya', ts: c.ts || 0 }; } catch (e) { return { ok: true, v: [], kaynak: 'yok', ts: 0 }; }
+}
+function gelGonder(o) {
+  const kok = GEL_KOK(); if (!kok) return { ok: false, err: 'Veri klasörü bulunamadı' };
+  const dz = (a, n) => Array.isArray(a) ? a.map(x => gelMetin(x, n)).slice(0, 60) : [];
+  const oneriler = dz(o.oneriler, 80).filter(Boolean), istekler = dz(o.istekler, 2000).map(x => x.trim()).filter(Boolean);
+  if (!oneriler.length && !istekler.length) return { ok: false, err: 'Seçili öneri ya da istek yok' };
+  const kayit = { ts: Date.now(), oneriler, istekler, durum: 'gonderildi', kaynak: o.kaynak === 'telefon' ? 'telefon' : 'masaustu' };
+  const ik = dz(o.istekKategori, 40); if (ik.some(Boolean)) kayit.istekKategori = istekler.map((_, i) => ik[i] || '');
+  if (o.basliklar && typeof o.basliklar === 'object') { const b = {}; oneriler.forEach(id => { if (o.basliklar[id]) b[id] = gelMetin(o.basliklar[id], 200); }); if (Object.keys(b).length) kayit.basliklar = b; }
+  const dir = path.join(kok, 'kuyruk'); fs.mkdirSync(dir, { recursive: true });
+  const ad0 = new Date(kayit.ts).toISOString().replace(/[:.]/g, '-');
+  for (let i = 0; i < 100; i++) { const dosya = ad0 + (i ? '-' + i : '') + '.json'; try { fs.writeFileSync(path.join(dir, dosya), JSON.stringify(kayit, null, 2), { flag: 'wx' }); return { ok: true, dosya, kayit }; } catch (e) { if (e.code !== 'EEXIST') return { ok: false, err: e.message }; } }
+  return { ok: false, err: 'Dosya adı alınamadı' };
+}
+function gelKuyruk() {
+  const kok = GEL_KOK(), dir = kok && path.join(kok, 'kuyruk'); if (!dir || !fs.existsSync(dir)) return { ok: true, v: [] };
+  const L = []; fs.readdirSync(dir).filter(f => /\.json$/.test(f)).sort().reverse().slice(0, 500).forEach(f => { try { const k = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8').replace(/^\uFEFF/, '')); L.push({ dosya: f, ts: k.ts || 0, durum: k.durum || 'gonderildi', surum: k.surum ? gelMetin(k.surum, 20) : '', oneriler: k.oneriler || [], istekler: k.istekler || [] }); } catch (e) { /* bozuk dosya yok sayılır, silinmez */ } });
+  return { ok: true, v: L };
+}
+ipcMain.handle('gelistirme:oneriler', async () => { try { return await gelOneriler(); } catch (x) { return { ok: false, err: x.message }; } });
+ipcMain.handle('gelistirme:gonder', (e, o) => { try { return gelGonder(o || {}); } catch (x) { return { ok: false, err: x.message }; } });
+ipcMain.handle('gelistirme:kuyruk', () => { try { return gelKuyruk(); } catch (x) { return { ok: false, err: x.message }; } });
 const belSar = fn => (e, o) => { try { return fn(o || {}, e); } catch (x) { return { ok: false, err: x.message }; } };
 ipcMain.handle('belge:liste', belSar(() => belListe()));
 ipcMain.handle('belge:kopyala', belSar(o => belKopyala(o.klasor, o.yollar)));

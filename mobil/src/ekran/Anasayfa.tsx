@@ -16,6 +16,7 @@ import { esitleSonra, hizliBekle } from '@/lib/senk';
 import { sekmeGit } from '@/lib/gezinti';
 import { bugunYazi, useVeri } from '@/lib/kullan';
 import { IZIN_AD } from '@/ekran/IzinGirisi';
+import { GelistirmeTablosu } from '@/ekran/GelistirmeTablosu';
 import { AD, useRol } from '@/lib/rol';
 import { R, saydam, rk } from '@/lib/tema';
 import { AY, ayaGore, ayin, ayinHaftalari, GK, gunAnahtari, gunEkle, haftaBasi, kisaTarih, tarihOf, tl } from '@/lib/zaman';
@@ -272,6 +273,7 @@ export function Anasayfa() {
         <SekerSatiri key={o.ts + '|' + (o.aile?.seker[Object.keys(o.aile?.seker || {}).sort().pop() || ''] ?? '')} o={o} />
       </KartK>
       {!es && <FikirTasarimKart o={o} />}
+      {!es && <GelistirmeTablosu o={o} />}
       {!o.ts && <Text style={[s.sub, { textAlign: 'center' }]}>Son eşitleme yok · veriler masaüstünden gelir · Ayarlar › Eşitleme</Text>}
     </View>
   );

@@ -58,6 +58,7 @@ contextBridge.exposeInMainWorld('api', {
     ayar: a => ipcRenderer.invoke('abonelik:ayar', a)
   },
   surumNotlar: () => ipcRenderer.invoke('surum:notlar'),
+  gelistirme: { oneriler: () => ipcRenderer.invoke('gelistirme:oneriler'), gonder: o => ipcRenderer.invoke('gelistirme:gonder', o), kuyruk: () => ipcRenderer.invoke('gelistirme:kuyruk') },
   fikirTasarim: { hazirla: o => ipcRenderer.invoke('fikirTasarim:hazirla', o), durum: () => ipcRenderer.invoke('fikirTasarim:durum'), kopyala: ad => ipcRenderer.invoke('fikirTasarim:kopyala', ad), anaSekme: () => ipcRenderer.invoke('fikirTasarim:anaSekme') },
   // 0.9.53 · Şifre kasası: dar köprü. Liste yalnız başlık bilgisi taşır; parola yalnız "göster/kopyala" ile tek kayıt için main süreçte çözülür.
   kasa: {

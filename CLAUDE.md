@@ -5,7 +5,7 @@ Bu kurallar her oturumda kendiliğinden yüklenir. Alt sekmeler `kararlar/` klas
 ## Temel kurallar
 
 1. Kullanıcıyla Türkçe konuş.
-2. Hiçbir özellik silinmez (kullanıcı açıkça istemedikçe).
+2. Kullanılmayan, ölü ya da çift özellik ve kod kaldırılabilir; önce kanıtla önerilir, kullanıcı onaylar (kaldırma sırasında sürüm notuna yazılır). Kullanıcı verisi bu kapsamda değildir: kural 3 geçerli.
 3. Kullanıcının girdiği veriler değiştirilmez, silinmez. Veri doğrudur; hata hesapta ve kuralda aranır. Yalnız programın ürettiği kayıtlar (otomatik maaş, kayıt dışı, devir) düzeltilebilir; eski değer nota yazılır.
 4. `durum.json`'a yazmadan önce Orvane kapalı olmalı ve `Veriler\Yedekler`'e yedek alınmalı.
 5. PR birleştirme, yayın, kurulum ve telefon OTA yalnız ana sekmede. Alt sekme PR açar; birleştirmez, yayınlamaz.

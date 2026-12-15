@@ -6,7 +6,7 @@ Son güncelleme: 2026-11-27 · Sürüm 0.9.11
 ## Genel kurallar
 
 1. Kullanıcıyla her zaman Türkçe konuş.
-2. Hiçbir eski özellik silinmez; yeni menüde yer bulur ya da "Diğer sayfalar"a gider.
+2. (Kaldırıldı, 2026-12-15) Eski "hiçbir özellik silinmez" kuralı iptal. Gereksiz özellik ve kod kanıtla önerilir, kullanıcı onaylayınca kaldırılır. Kullanıcı verisi silinmez.
 3. `durum.json`'a dışarıdan yazmadan önce Orvane kapalı mı bak ve Yedekler'e yedek al.
 4. PR birleştirme, derleme ve yayın yalnız ana sekmede: ana sekme denetler (testler, sürüm notu) ve yapar; alt sekmeler birleştirmez, yayınlamaz. Önemli olanlar kullanıcıya sorulur (gerçek veri, yeni APK, onaylı sürüm, özellik silme).
 5. Ana sekme kod yazmaz; işler alt sekmelerde yapılır, raporlar "Orvane · Raporlar"da toplanır.

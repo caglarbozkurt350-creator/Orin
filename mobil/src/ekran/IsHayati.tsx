@@ -10,6 +10,7 @@ import { PdfDugme } from '@/bilesen/Pdf';
 import { IZIN_AD, IzinAraligi, IzinGirisi } from '@/ekran/IzinGirisi';
 import { Kalem, olayEkle, useDurum } from '@/lib/depo';
 import { gunAnahtari, useGorunum } from '@/lib/ozet';
+import { RESMI_TATIL, tatilDegeri } from '@/lib/izinCumartesi';
 import { etiketOku } from '@/lib/etiket';
 import { birak } from '@/lib/birak';
 import { AD, useRol } from '@/lib/rol';
@@ -49,45 +50,131 @@ function izinAraliklari(gun: Record<string, { D?: string }>): IzinAraligi[] {
 /** Profil seçimi: eşte salt okunur izin görünümü, Çağlar’da kayıt ekranı */
 export function IsHayati() { return useRol() === 'es' ? <IsHayatiEs /> : <IsHayatiBen />; }
 
-/** Eş profili: Çağlar’ın izin günleri ay takviminde ve listede. Giriş, düzeltme, silme yok (yalnız Çağlar yapar). */
-function IsHayatiEs() {
-  const bolum = useGezinti((d) => d.kayitBolum), o = useGorunum(), bugunK = gunAnahtari(new Date()), [ay, setAy] = useState(0);
-  const izinler = useMemo(() => izinAraliklari(o.gun), [o.gun]);
+/** Eş profili (0.9.90): Özet · Günlük · İzinler ayrı, salt okunur ekranlar. Veri yalnız eşe zaten gelen aile.ortak.izin
+ *  (gün → izin türü) ve resmî tatil takvimidir; iş kaydı, süre ve proje eşe gitmez. Giriş, düzeltme, silme yok (yalnız Çağlar yapar). */
+const HAFTA_AD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+function esAyi(ay: number) {
   const b0 = new Date(), bas = new Date(b0.getFullYear(), b0.getMonth() + ay, 1), son = new Date(bas.getFullYear(), bas.getMonth() + 1, 0);
   const hucre: (Date | null)[] = []; for (let i = 0; i < (bas.getDay() + 6) % 7; i++) hucre.push(null); for (let d = 1; d <= son.getDate(); d++) hucre.push(new Date(bas.getFullYear(), bas.getMonth(), d));
-  const ayIzin = hucre.filter((d) => d && o.gun[gunAnahtari(d)]?.D).length;
-  const bugun = new Date(new Date().setHours(0, 0, 0, 0)), yak = izinler.filter((z) => tarihOf(z.s) >= bugun), gec = izinler.filter((z) => tarihOf(z.s) < bugun).reverse().slice(0, 4);
-  const Satir = ({ z, soluk }: { z: IzinAraligi; soluk?: boolean }) => { const n = Math.round((tarihOf(z.s).getTime() - tarihOf(z.b).getTime()) / 86400000) + 1; return (
+  return { bas, hucre };
+}
+function useEsVeri() {
+  const o = useGorunum(), iz = o.aile?.ortak?.izin, izin = useMemo(() => iz || {}, [iz]);
+  const aralik = useMemo(() => izinAraliklari(Object.fromEntries(Object.entries(izin).map(([k, t]) => [k, { D: t }]))), [izin]);
+  return { ts: o.ts, izin, aralik };
+}
+/** Günün durumu: izin > resmî tatil/arife > hafta sonu > iş günü */
+function esGunDurum(k: string, izin: Record<string, string>, aralik: IzinAraligi[]) {
+  const t = izin[k], w = tarihOf(k).getDay(), tv = tatilDegeri(k);
+  if (t) { const ar = aralik.find((z) => tarihOf(z.b) <= tarihOf(k) && tarihOf(k) <= tarihOf(z.s));
+    return { tur: 'izin' as const, baslik: (IZIN_AD[t] || 'İzin') + ' · tam gün', not: ar ? kisaTarih(ar.b) + (ar.s !== ar.b ? ' – ' + kisaTarih(ar.s) : '') + ' arası izin.' : 'İzin günü.' }; }
+  if (tv === 1) return { tur: 'tatil' as const, baslik: 'Resmî tatil', not: 'Resmî tatil; iş günü sayılmaz.' };
+  if (tv === 0.5) return { tur: 'is' as const, baslik: 'Arife · yarım iş günü', not: 'Arife günü yarım iş günüdür.' };
+  if (w === 0 || w === 6) return { tur: 'hs' as const, baslik: 'Hafta sonu', not: 'Hafta sonu; iş günü sayılmaz.' };
+  return { tur: 'is' as const, baslik: 'İş günü', not: 'İzin ya da tatil yok.' };
+}
+function AyBasi({ ay, setAy, bas, alt }: { ay: number; setAy: (f: (x: number) => number) => void; bas: Date; alt: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Yuvarlak ikon="sol" ad="Önceki ay" onPress={() => setAy((x) => x - 1)} kapali={ay <= -1} />
+      <View style={{ flex: 1, alignItems: 'center' }}><Text style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{AY[bas.getMonth()]} {bas.getFullYear()}</Text><Text style={s.sub}>{alt}</Text></View>
+      <Yuvarlak ikon="sag" ad="Sonraki ay" onPress={() => setAy((x) => x + 1)} kapali={ay >= 3} />
+    </View>
+  );
+}
+function EsTakvim({ hucre, izin, bugunK, sec, onSec }: { hucre: (Date | null)[]; izin: Record<string, string>; bugunK: string; sec?: string; onSec?: (k: string) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      {HAFTA_AD.map((x) => <Text key={x} style={[s.sub, { width: '14.28%', textAlign: 'center', fontSize: 11 }]}>{x}</Text>)}
+      {hucre.map((d, i) => { if (!d) return <View key={'b' + i} style={{ width: '14.28%', height: 46 }} />; const k = gunAnahtari(d), iz = izin[k], tt = !iz && tatilDegeri(k) === 1, on = k === sec;
+        const kutu = (
+          <View style={{ height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: on ? saydam(R.ana, 0.2) : iz ? saydam(IZIN_RENK, 0.18) : rk('rgba(255,255,255,0.04)'), borderWidth: 1, borderColor: on || k === bugunK ? R.ana : 'transparent' }}>
+            <Text style={{ color: d.getDay() % 6 === 0 ? R.yazi2 : R.yazi, fontSize: 13, fontWeight: '600' }}>{d.getDate()}</Text>
+            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: iz ? IZIN_RENK : tt ? R.turuncu : 'transparent' }} />
+          </View>);
+        return <View key={k} style={{ width: '14.28%', padding: 2 }}>{onSec
+          ? <Pressable onPress={() => onSec(k)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={uzunTarih(k) + (iz ? ', ' + (IZIN_AD[iz] || 'izin') : tt ? ', resmî tatil' : '')}>{kutu}</Pressable>
+          : <View accessible accessibilityLabel={uzunTarih(k) + (iz ? ', ' + (IZIN_AD[iz] || 'izin') : tt ? ', resmî tatil' : '')}>{kutu}</View>}</View>; })}
+    </View>
+  );
+}
+const EsBilgi = () => <Text style={[s.sub, { fontSize: 11.5 }]}>İzinleri yalnız {AD.cagla} girer ve düzeltir; burada görüntülenir. Randevu ve etkinlikleri Ailem › Aile takvimi’ne ekleyebilirsin.</Text>;
+
+function IsHayatiEs() {
+  const bolum = useGezinti((d) => d.kayitBolum);
+  return bolum === 'izin' ? <EsIzinler /> : bolum === 'ozet' ? <EsOzet /> : <EsGunluk />;
+}
+
+/** Özet: seçili ay için iş günü, izin ve resmî tatil sayıları */
+function EsOzet() {
+  const { ts, izin } = useEsVeri(), [ay, setAy] = useState(0), { bas, hucre } = esAyi(ay);
+  let isG = 0, izG = 0, tatG = 0, hs = 0;
+  hucre.forEach((d) => { if (!d) return; const k = gunAnahtari(d), w = d.getDay(), tv = tatilDegeri(k);
+    if (izin[k]) izG++; else if (w % 6 === 0) hs++; else if (tv === 1) tatG++; else isG++; });
+  const Kutu = ({ ad, n, renk }: { ad: string; n: number; renk: string }) => (
+    <View style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
+      <Text style={{ color: renk, fontSize: 24, fontWeight: '700' }}>{n}</Text><Text style={s.sub}>{ad}</Text>
+    </View>);
+  return (
+    <View style={{ gap: 12 }}>
+      <SayfaBasligi ust={AD.cagla + '’ın izin ve tatil günleri'} baslik="Özet" />
+      <View style={[s.cam, { gap: 12 }]}>
+        <AyBasi ay={ay} setAy={setAy} bas={bas} alt={hs + ' hafta sonu günü'} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Kutu ad="İş günü" n={isG} renk={R.yazi} /><Kutu ad="İzin" n={izG} renk={IZIN_RENK} /><Kutu ad="Resmî tatil" n={tatG} renk={R.turuncu} />
+        </View>
+        {!ts ? <Bos yazi="Eşitlenince izin günleri burada görünür." ikon="izin" /> : !izG && <Text style={s.soluk}>Bu ay izin günü yok.</Text>}
+        <Text style={[s.sub, { fontSize: 11.5 }]}>İş günü: hafta içi, izin ya da resmî tatil olmayan günler. Arife yarım gün olsa da iş günü sayılır.</Text>
+        <EsBilgi />
+      </View>
+    </View>
+  );
+}
+
+/** Günlük: takvimden seçilen günün durumu ve notu */
+function EsGunluk() {
+  const { ts, izin, aralik } = useEsVeri(), bugunK = gunAnahtari(new Date()), [ay, setAy] = useState(0), [sec, setSec] = useState(bugunK), { bas, hucre } = esAyi(ay);
+  const dr = esGunDurum(sec, izin, aralik), renk = dr.tur === 'izin' ? IZIN_RENK : dr.tur === 'tatil' ? R.turuncu : R.soluk;
+  return (
+    <View style={{ gap: 12 }}>
+      <SayfaBasligi ust={AD.cagla + '’ın izin ve tatil günleri'} baslik="Günlük" />
+      <View style={[s.cam, { gap: 10 }]}>
+        <AyBasi ay={ay} setAy={setAy} bas={bas} alt="Bir güne dokun" />
+        <EsTakvim hucre={hucre} izin={izin} bugunK={bugunK} sec={sec} onSec={setSec} />
+        {!ts && <Bos yazi="Eşitlenince izin günleri burada görünür." ikon="izin" />}
+      </View>
+      <View style={[s.cam, { gap: 8 }]}>
+        <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{uzunTarih(sec)}{sec === bugunK ? ' · bugün' : ''}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk }} /><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }}>{dr.baslik}</Text></View>
+        <Text style={s.soluk}>{dr.not}</Text>
+        <EsBilgi />
+      </View>
+    </View>
+  );
+}
+
+/** İzinler: izin ve tatil aralıklarının listesi */
+function EsIzinler() {
+  const { ts, aralik } = useEsVeri(), bugun = new Date(new Date().setHours(0, 0, 0, 0));
+  const yak = aralik.filter((z) => tarihOf(z.s) >= bugun), gec = aralik.filter((z) => tarihOf(z.s) < bugun).reverse().slice(0, 4);
+  const tatil = Array.from(RESMI_TATIL).filter((k) => tarihOf(k) >= bugun && tarihOf(k).getTime() - bugun.getTime() <= 120 * 86400000 && tarihOf(k).getDay() % 6 !== 0 && tatilDegeri(k) === 1).sort((a, b) => tarihOf(a).getTime() - tarihOf(b).getTime());
+  const Satir = ({ ad, b, s: so, renk, soluk }: { ad: string; b: string; s: string; renk: string; soluk?: boolean }) => { const n = Math.round((tarihOf(so).getTime() - tarihOf(b).getTime()) / 86400000) + 1; return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), opacity: soluk ? 0.6 : 1 }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: IZIN_RENK }} />
-      <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{IZIN_AD[z.t] || 'İzin'} · {kisaTarih(z.b)}{z.s !== z.b ? ' – ' + kisaTarih(z.s) : ''}</Text>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk }} />
+      <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{ad} · {kisaTarih(b)}{so !== b ? ' – ' + kisaTarih(so) : ''}</Text>
       <Text style={s.sub}>{n > 1 ? n + ' gün' : '1 gün'}</Text>
     </View>); };
   return (
     <View style={{ gap: 12 }}>
-      <SayfaBasligi ust={AD.cagla + '’ın izin ve tatil günleri'} baslik={bolum === 'izin' ? 'İzinler' : bolum === 'ozet' ? 'Özet' : 'Günlük'} />
-      <View style={[s.cam, { gap: 10 }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Yuvarlak ikon="sol" ad="Önceki ay" onPress={() => setAy((x) => x - 1)} kapali={ay <= -1} />
-          <View style={{ flex: 1, alignItems: 'center' }}><Text style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{AY[bas.getMonth()]} {bas.getFullYear()}</Text><Text style={s.sub}>{ayIzin ? ayIzin + ' izin günü' : 'izin yok'}</Text></View>
-          <Yuvarlak ikon="sag" ad="Sonraki ay" onPress={() => setAy((x) => x + 1)} kapali={ay >= 3} />
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((x) => <Text key={x} style={[s.sub, { width: '14.28%', textAlign: 'center', fontSize: 11 }]}>{x}</Text>)}
-          {hucre.map((d, i) => { if (!d) return <View key={'b' + i} style={{ width: '14.28%', height: 46 }} />; const k = gunAnahtari(d), iz = o.gun[k]?.D; return (
-            <View key={k} style={{ width: '14.28%', padding: 2 }} accessible accessibilityLabel={uzunTarih(k) + (iz ? ', ' + (IZIN_AD[iz] || 'izin') : '')}>
-              <View style={{ height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: iz ? saydam(IZIN_RENK, 0.18) : rk('rgba(255,255,255,0.04)'), borderWidth: 1, borderColor: k === bugunK ? R.ana : 'transparent' }}>
-                <Text style={{ color: d.getDay() % 6 === 0 ? R.yazi2 : R.yazi, fontSize: 13, fontWeight: '600' }}>{d.getDate()}</Text>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: iz ? IZIN_RENK : 'transparent' }} />
-              </View>
-            </View>); })}
-        </View>
-        {!o.ts && <Bos yazi="Eşitlenince izin günleri burada görünür." ikon="izin" />}
-      </View>
+      <SayfaBasligi ust={yak.length ? yak.length + ' yaklaşan izin' : 'yaklaşan izin yok'} baslik="İzinler" />
+      {!ts && <View style={s.cam}><Bos yazi="Eşitlenince izin günleri burada görünür." ikon="izin" /></View>}
       <KartK ad="izinEs" baslik="İZİNLER" ozet={yak.length ? yak.length + ' yaklaşan' : 'yaklaşan yok'}>
-        {yak.length ? yak.map((z) => <Satir key={z.b + z.t} z={z} />) : <Text style={s.soluk}>Yaklaşan izin günü yok.</Text>}
-        {gec.length > 0 && <><Text style={s.sub}>Geçen 30 gün</Text>{gec.map((z) => <Satir key={z.b + z.t} z={z} soluk />)}</>}
-        <Text style={[s.sub, { fontSize: 11.5 }]}>İzinleri yalnız {AD.cagla} girer ve düzeltir; burada görüntülenir. Randevu ve etkinlikleri Ailem › Aile takvimi’ne ekleyebilirsin.</Text>
+        {yak.length ? yak.map((z) => <Satir key={z.b + z.t} ad={IZIN_AD[z.t] || 'İzin'} b={z.b} s={z.s} renk={IZIN_RENK} />) : <Text style={s.soluk}>Yaklaşan izin günü yok.</Text>}
+        {gec.length > 0 && <><Text style={s.sub}>Geçen 30 gün</Text>{gec.map((z) => <Satir key={z.b + z.t} ad={IZIN_AD[z.t] || 'İzin'} b={z.b} s={z.s} renk={IZIN_RENK} soluk />)}</>}
+      </KartK>
+      <KartK ad="tatilEs" baslik="RESMÎ TATİLLER" ozet={tatil.length ? tatil.length + ' gün' : 'yok'}>
+        {tatil.length ? tatil.map((k) => <Satir key={k} ad="Resmî tatil" b={k} s={k} renk={R.turuncu} />) : <Text style={s.soluk}>Önümüzdeki 120 günde resmî tatil yok.</Text>}
+        <EsBilgi />
       </KartK>
     </View>
   );

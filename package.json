@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.97",
+  "version": "0.9.98",
   "description": "Orvane · iş günleri, aile bütçesi ve belgeler için masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
@@ -52,6 +52,8 @@
       "preload.js",
       "arka-plan.js",
       "widget-preload.js",
+      "ses-motor.js",
+      "ses-preload.js",
       "bordro-oku.js",
       "bordro-ocr-isci.js",
       "renderer/**",

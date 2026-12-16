@@ -1,0 +1,74 @@
+// Orvane 0.9.98 · Sesli komut (ana pencere tarafı). Konuşma tanıma ana süreçte (yerel Whisper); burada:
+//  - ORV.SES.coz(metin): metni kalıpla eşler, gezinme hedefi ya da soru cevabı üretir (YALNIZ OKUMA; veri yazmaz, yeni hesap kuralı yok:
+//    değerler mevcut GG.veri / kal() / tot() / lim() fonksiyonlarından okunur)
+//  - Ayarlar › Görünüm › "Ses modeli" kartı (indirme, ilerleme, seçim, silme)
+//  - Widget kapalıysa sonuç balonu bu pencerede
+(function(){
+ var K=ORV.SESK,SES=ORV.SES={durum:null,ilerleme:null,hata:'',uyari:''};
+ function para(v){return Math.round(+v||0).toLocaleString('tr-TR')+' ₺'}
+ function sure(dk){dk=Math.round(+dk||0);var s=Math.floor(dk/60),m=dk%60;return s?(s+' saat'+(m?' '+m+' dakika':'')):(m+' dakika')}
+ function bugunKey(){return key(new Date())}
+ var CEVAP={
+  'harcama-ay':function(){var v=GG.veri(GG.buAy());return 'Bu ay toplam giderin '+para(v.gd)+'.'},
+  'harcama-gecen':function(){var v=GG.veri(GG.buAy());return 'Geçen ay toplam giderin '+para(v.od)+'.'},
+  'gelir-ay':function(){var v=GG.veri(GG.buAy());return 'Bu ay toplam gelirin '+para(v.gl)+'.'},
+  'izin-kalan':function(){return 'Yıllık iznin '+f(kal())+' gün kaldı.'},
+  'bugun-calisma':function(){var m=tot(bugunKey());return m?'Bugün '+sure(m)+' iş yazdın.':'Bugün için henüz iş kaydı yok.'},
+  'bugun-hedef':function(){var L=lim(bugunKey());return L?'Bugün günlük çalışma süresi '+sure(L)+'.':'Bugün çalışma günü değil (hafta sonu ya da tatil).'},
+  'tarih':function(){return 'Bugün '+new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'},
+  'saat':function(){return 'Saat '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'.'}
+ };
+ SES.cevaplar=CEVAP;
+ // metin → {tur:'git'|'soru'|'yok', metin (balon), konus (okunacak), id?}
+ SES.coz=function(metin){
+  var r=K.esle(metin,ORV.KAT);
+  if(r.tur=='git')return {tur:'git',id:r.id,ad:r.ad,metin:r.ad+' açılıyor.',konus:r.ad+' açılıyor.'};
+  if(r.tur=='soru'){var c;try{c=CEVAP[r.kod]()}catch(e){c='Bu bilgi şu an okunamadı.'}return {tur:'soru',kod:r.kod,metin:c,konus:c}}
+  var m=r.duyulan?'Anlamadım: “'+r.duyulan+'”. Örnek: '+K.ORNEK.slice(0,4).join(', '):'Bir şey duyamadım. Örnek: '+K.ORNEK.slice(0,4).join(', ');
+  return {tur:'yok',metin:m,konus:'Anlamadım.'};
+ };
+ // ---- widget kapalıyken sonuç balonu (ana pencerede) ----
+ var bT=0;
+ function balon(m){
+  var b=document.getElementById('sesBalon');if(!b){b=document.createElement('div');b.id='sesBalon';b.setAttribute('role','status');b.style.cssText='position:fixed;right:18px;bottom:18px;max-width:360px;z-index:99999;padding:11px 16px;border-radius:18px;background:rgba(30,30,36,.92);color:#f4f4f8;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 28px rgba(0,0,0,.35);font:500 13.5px/1.35 "Segoe UI",system-ui,sans-serif;pointer-events:none;transition:opacity .25s';document.body.appendChild(b)}
+  b.textContent=m;b.style.opacity=m?1:0;clearTimeout(bT);if(m)bT=setTimeout(function(){b.style.opacity=0},9000);
+ }
+ function api(){return window.api&&window.api.ses}
+ function yenile(){try{if(typeof ORV.yenile=='function')ORV.yenile()}catch(e){}}
+ function bu(){var AP=ORV.AP;return AP&&AP.ayar&&AP.ayar.widget===false}
+ // ---- Ayarlar kartı ----
+ function mb(b){return Math.round(b/1048576)+' MB'}
+ function satir(k,m){
+  var d=SES.durum,v=d.modeller[k],on=d.aktif==k;
+  return '<div class="ob-ay"><div><b>'+m.ad+(on?' · kullanılıyor':'')+'</b><span class="oa-sub">'+mb(m.boyut)+' · '+m.not+(v?' · indirildi':'')+'</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+
+   (v?(on?'':'<button type="button" class="oa-in" onclick="ORV.SES.sec(\''+k+'\')">Bunu kullan</button>')+'<button type="button" class="oa-in" onclick="ORV.SES.sil(\''+k+'\')">Sil</button>'
+     :'<button type="button" class="oa-in" '+(SES.ilerleme?'disabled ':'')+'onclick="ORV.SES.indir(\''+k+'\')">İndir</button>')+'</div></div>';
+ }
+ SES.html=function(){
+  var d=SES.durum;
+  var h='<div class="oa-sub" style="margin:18px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Ses modeli (sesli komut)</div>'+
+   '<div class="ob-ay"><div><b>Yerel konuşma tanıma</b><span class="oa-sub">Konuşman bu bilgisayarda Whisper ile yazıya çevrilir; ses internete gönderilmez ve kaydedilmez. Widget’taki mikrofona tıkla ya da Ctrl+Boşluk’a bas (bas-konuş; ya da bir kez bas, konuş, tekrar bas). Yalnız okuma komutları: “Bordroyu aç”, “Kaç gün iznim kaldı”, “Bu ay ne kadar harcadım”… Kayıt yazan komut yok.</span></div></div>';
+  if(!d||!api())return h+'<div class="ob-ay"><div><span class="oa-sub">Ses modeli bilgisi bu ortamda yok.</span></div></div>';
+  Object.keys(d.modeller).forEach(function(k){h+=satir(k,d.bilgi[k])});
+  h+='<div class="ob-ay"><div><span class="oa-sub" id="sesIlerle" role="status">'+(SES.ilerleme?SES.ilerleme:(SES.hata?SES.hata:(d.hazir?'Hazır. Motor: whisper.cpp (yalnız bu bilgisayarda çalışır).':'İlk indirmede küçük bir motor (~'+mb(d.motorBoyut)+') da iner. İndirilen dosyalar SHA256 ile doğrulanır; yer: Kullanıcı verisi › ses.')))+(d.kisayolHata?' · '+d.kisayolHata:'')+'</span></div><div style="display:flex;gap:6px">'+
+   (SES.ilerleme?'<button type="button" class="oa-in" onclick="ORV.SES.iptal()">İptal</button>':'')+(d.hazir?'<button type="button" class="oa-in" onclick="ORV.SES.dene()">Dene (konuş)</button>':'')+'</div></div>';
+  return h;
+ };
+ function yukle(sessiz){var a=api();if(!a)return;a.durum().then(function(d){SES.durum=d;if(!sessiz)yenile()}).catch(function(){})}
+ SES.indir=function(k){var a=api();if(!a)return;SES.hata='';SES.ilerleme='Başlıyor…';yenile();a.indir(k).then(function(r){SES.ilerleme=null;if(r&&!r.ok)SES.hata=(r.err||'İndirilemedi');yukle()})};
+ SES.iptal=function(){var a=api();if(a)a.iptal()};
+ SES.sil=function(k){var a=api();if(a)a.sil(k).then(function(){yukle()})};
+ SES.sec=function(k){var a=api();if(a)a.sec(k).then(function(){yukle()})};
+ SES.dene=function(){var a=api();if(a)a.degistir()};
+ try{var a=api();if(a){
+  a.ilerleme(function(d){
+   if(d.asama=='hata'){SES.ilerleme=null;SES.hata=d.hata||'İndirilemedi';yenile();return}
+   if(d.asama=='bitti'){SES.ilerleme=null;return}
+   SES.ilerleme=(d.asama=='motor'?'Motor':'Model')+' indiriliyor… %'+d.yuzde+(d.toplam?' ('+mb(d.alinan)+' / '+mb(d.toplam)+')':'');
+   var e=document.getElementById('sesIlerle');if(e)e.textContent=SES.ilerleme;
+  });
+  a.olay(function(d){if(bu()&&(d.durum=='dinliyor'||d.durum=='cozuyor'||d.durum=='sonuc'||d.durum=='hata'))balon(d.metin||'')});
+  yukle(true);
+ }}catch(e){}
+ if(ORV.TS&&ORV.TS.html){var _h=ORV.TS.html;ORV.TS.html=function(){return _h.apply(this,arguments)+SES.html()}}
+})();

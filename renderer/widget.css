@@ -32,15 +32,29 @@ body.sag-ust #row{top:0}body.alt-orta #row{bottom:0}
 .lg{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
 .lg svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 #wg:not(.open) #glass:hover .lg svg{transform:scale(1.12)}
-#panel{position:absolute;width:300px;padding:6px 14px 14px;opacity:0;pointer-events:none;transition:opacity .25s}
-body.sag-ust #panel{top:56px;right:0}
-body.alt-orta #panel{bottom:56px;left:50%;transform:translateX(-50%)}
-#panel.on{opacity:1;pointer-events:auto;transition:opacity .35s .12s}
-#panel .hd{padding:10px 4px;border-top:1px solid var(--sep);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);font-weight:600}
-#panel .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 11px;border-radius:17px;background:var(--chip);border:1px solid var(--sep);color:var(--tx);font-size:13px;font-weight:500;opacity:0;transform:translateY(-8px) scale(.9);transition:background .2s,transform .5s cubic-bezier(.34,1.56,.64,1) var(--d),opacity .3s var(--d)}
-#panel.on .chip{opacity:1;transform:none}
-.chip:hover{background:var(--chip2)}
-.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+/* alt sekme çubuğu: ana dock'un altında, biraz küçük ikinci cam çubuk */
+#sub{position:absolute;display:flex;align-items:flex-start;gap:1px;height:52px;padding:0 10px;border-radius:26px;background:var(--gbg);border:1px solid var(--gbd);color:var(--tx);
+ box-shadow:inset 0 1px 0 var(--hl),0 12px 28px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+body.sag-ust #sub{top:64px;right:0;transform-origin:100% 0;transform:translateY(-18px) scale(.9)}
+body.alt-orta #sub{bottom:64px;left:0;transform-origin:50% 100%;transform:translateX(-50%) translateY(18px) scale(.9)}
+#sub.on{opacity:1;pointer-events:auto;transition:opacity .3s,transform .6s cubic-bezier(.34,1.56,.64,1)}
+body.sag-ust #sub.on{transform:none}body.alt-orta #sub.on{transform:translateX(-50%)}
+#sub::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--hl2),transparent 42%);pointer-events:none}
+#sub .it{width:62px;height:52px;font-size:9.5px;padding-top:3px;gap:1px}
+#sub.on .it{opacity:1;transform:none;transition:opacity .35s ease var(--d),transform .65s cubic-bezier(.34,1.56,.64,1) var(--d)}
+#sub .tile{width:29px;height:29px}
+/* 0.9.98 · sesli komut: dinleme nabzı + sonuç balonu (cam dock ile aynı renkler) */
+.it.dinle .tile{color:#fff;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:nabiz 1.1s ease-out infinite}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+#balon{position:absolute;max-width:380px;min-width:120px;padding:11px 16px;border-radius:18px;background:var(--gbg);border:1px solid var(--gbd);color:var(--tx);font-size:13.5px;font-weight:500;line-height:1.35;
+ box-shadow:inset 0 1px 0 var(--hl),0 12px 28px rgba(0,0,0,.3);opacity:0;transform:translateY(-6px) scale(.97);transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;overflow-wrap:anywhere}
+body.sag-ust #balon{top:84px;right:16px}
+body.sag-ust.sub-on #balon{top:146px}
+body.alt-orta.sub-on #balon{bottom:146px}
+body.alt-orta #balon{bottom:84px;left:50%;margin-left:-190px;max-width:380px}
+#balon.on{opacity:1;transform:none}
+#balon.dnl{color:var(--tx2)}
+#balon.yok{border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.it.dinle .tile{animation:none;box-shadow:0 0 0 3px var(--acc)}#balon{transition:none}}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.it,#wg.open .it,.chip,#panel.on .chip,.tile{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.it,#wg.open .it,#sub,#sub.on,#sub.on .it,.tile{transition:none!important}}

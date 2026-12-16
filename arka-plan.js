@@ -1,8 +1,9 @@
 // Orvane 0.9.97 · Arka plan çalışma + sağ üst widget (ana süreç)
-// Tepsi (Tray), pencere kapanınca tepside kalma, widget penceresi (çerçevesiz, saydam, her zaman üstte).
+// Tepsi (Tray), pencere kapanınca tepside kalma, widget penceresi (çerçevesiz, saydam; varsayılan: masaüstü katmanı, pencerelerin altında).
 // Ayarlar userData/arka-plan.json'da tutulur (durum.json'a YAZILMAZ). Widget'a kişisel veri/sayı gitmez:
 // yalnız sekme adları, tema adı ve vurgu rengi.
 const { Tray, Menu, BrowserWindow, screen, nativeImage, ipcMain, app } = require('electron');
+const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -10,7 +11,8 @@ const VARSAYILAN = {
   tepsi: true,        // ana pencere kapatılınca program kapanmaz, tepsiye küçülür
   widget: true,       // widget görünsün
   konum: 'sag-ust',   // 'sag-ust' | 'alt-orta'
-  ustte: true,        // her zaman üstte
+  ustte: false,       // false (varsayılan): masaüstü katmanında, pencerelerin altında; true: her zaman üstte
+  yer: 2,             // ayar sürümü: eski kayıtlardaki 'üstte' değeri bir kez masaüstü katmanına çevrilir (0.9.98)
   kapanma: 5,         // saniye; 0 = hiç
   acilis: 'hap',      // 'hap' | 'acik'
   baslat: false,      // Windows ile başlat (pencere açılmadan, tepside)
@@ -27,11 +29,52 @@ function dogrula(a) {
   if (!['hap', 'acik'].includes(b.acilis)) b.acilis = VARSAYILAN.acilis;
   return b;
 }
-function ayarOku(dosya) { let o = {}; try { o = JSON.parse(fs.readFileSync(dosya, 'utf8')); } catch (e) {} return dogrula(o); }
+function ayarOku(dosya) { let o = {}; try { o = JSON.parse(fs.readFileSync(dosya, 'utf8')); } catch (e) {} if (o && typeof o === 'object' && o.yer !== 2) o.ustte = false; return dogrula(o); }
+
+// Masaüstü katmanı (0.9.98): widget penceresi Progman'a (masaüstü penceresi) çocuk yapılır ve simgelerin üstüne alınır. Böylece diğer pencerelerin
+// ALTINDA kalır, Win+D (masaüstünü göster) yapılınca görünür, tıklayınca öne gelmez. Ek bağımlılık yok: tek seferlik PowerShell + user32 çağrısı.
+const KATMAN_PS = `
+$ErrorActionPreference='Stop'
+Add-Type @"
+using System; using System.Text; using System.Runtime.InteropServices;
+public class KW {
+ public delegate bool EnumProc(IntPtr h, IntPtr l);
+ [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc p, IntPtr l);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+ [DllImport("user32.dll")] public static extern IntPtr SetParent(IntPtr c, IntPtr p);
+ [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+ [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int cx, int cy, uint f);
+ [DllImport("user32.dll")] public static extern bool ScreenToClient(IntPtr h, ref POINT p);
+ [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+ [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")] public static extern IntPtr GetWL(IntPtr h, int i);
+ [DllImport("user32.dll", EntryPoint="SetWindowLongPtrW")] public static extern IntPtr SetWL(IntPtr h, int i, IntPtr v);
+ [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
+ [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x, y; }
+ public static IntPtr Progman(){ IntPtr f=IntPtr.Zero; EnumWindows((h,l)=>{ var s=new StringBuilder(64); GetClassName(h,s,64); if(s.ToString()=="Progman"){ f=h; return false; } return true; }, IntPtr.Zero); return f; }
+}
+"@
+[KW]::SetProcessDPIAware() | Out-Null
+$win=[IntPtr]$Hwnd; $prog=[KW]::Progman()
+if($prog -eq [IntPtr]::Zero){ throw 'Progman yok' }
+if([KW]::GetParent($win) -ne $prog){
+ $r=[IntPtr]::Zero; [KW]::SendMessageTimeout($prog,0x052C,[IntPtr]::Zero,[IntPtr]::Zero,0,1000,[ref]$r) | Out-Null
+ $st=[Int64][KW]::GetWL($win,-16); $st=($st -band (-bnot 0x80000000L)) -bor 0x40000000L -bor 0x10000000L
+ [KW]::SetWL($win,-16,[IntPtr]$st) | Out-Null
+ [KW]::SetParent($win,$prog) | Out-Null
+}
+$p=New-Object KW+POINT; $p.x=$X; $p.y=$Y; [KW]::ScreenToClient($prog,[ref]$p) | Out-Null
+[KW]::SetWindowPos($win,[IntPtr]::Zero,$p.x,$p.y,$WW,$WH,0x70) | Out-Null
+if([KW]::GetParent($win) -ne $prog){ throw 'bağlanamadı' }
+`;
+function katmanCalistir(hwnd, r) { // r: ekran (fiziksel piksel) dikdörtgeni; yalnız tamsayılar PowerShell'e gider
+  const n = v => Math.round(+v) | 0, pre = '$Hwnd=' + String(BigInt(hwnd)) + ';$X=' + n(r.x) + ';$Y=' + n(r.y) + ';$WW=' + n(r.width) + ';$WH=' + n(r.height) + ';';
+  const enc = Buffer.from(pre + KATMAN_PS, 'utf16le').toString('base64');
+  return new Promise(ok => execFile(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc], { windowsHide: true, timeout: 15000 }, e => ok(!e)));
+}
 
 // ctx: { dosya, ana: () => ana BrowserWindow | null, pencereAc: () => void, smoke, ikon, preload, html }
 function kur(ctx) {
-  const st = { ayar: ayarOku(ctx.dosya), cikis: false, tepsi: null, wg: null, ignore: true };
+  const st = { ayar: ayarOku(ctx.dosya), cikis: false, tepsi: null, wg: null, ignore: true, katmanHata: false, katmanSira: Promise.resolve() };
   // Gerçek çıkış her yoldan (tepsi › Çık, güncellemeyi kur/quitAndInstall, app.quit) pencere kapatma engelini kaldırır.
   app.on('before-quit', () => { st.cikis = true; });
   const kaydet = () => { try { fs.mkdirSync(path.dirname(ctx.dosya), { recursive: true }); fs.writeFileSync(ctx.dosya, JSON.stringify(st.ayar, null, 1)); } catch (e) {} };
@@ -61,15 +104,23 @@ function kur(ctx) {
     return { x: wa.x + wa.width - WG_W, y: wa.y };
   }
   const wgVar = () => st.wg && !st.wg.isDestroyed();
-  function wgYerlestir() { if (!wgVar()) return; const p = wgKonum(); st.wg.setBounds({ x: p.x, y: p.y, width: WG_W, height: WG_H }); }
-  function wgSeviye() { if (wgVar()) st.wg.setAlwaysOnTop(!!st.ayar.ustte, 'floating'); }
+  const katmanModu = () => process.platform === 'win32' && !st.ayar.ustte && !st.katmanHata && !ctx.smoke;
+  // Masaüstü katmanı: pencereyi Progman'a bağla/konumla (sıraya girer; hata olursa sıradan pencereye düşer, ama üstte kalmaz)
+  function katmanUygula() {
+    if (!wgVar() || !katmanModu()) return;
+    const p = wgKonum(), r = screen.dipToScreenRect(st.wg, { x: p.x, y: p.y, width: WG_W, height: WG_H }), hw = st.wg.getNativeWindowHandle().readBigUInt64LE(0);
+    st.katmanSira = st.katmanSira.then(() => katmanCalistir(hw, r)).then(ok => { if (!ok) { st.katmanHata = true; if (wgVar()) { st.wg.setAlwaysOnTop(false); wgYerlestirDuz(); } } });
+  }
+  function wgYerlestirDuz() { if (!wgVar()) return; const p = wgKonum(); st.wg.setBounds({ x: p.x, y: p.y, width: WG_W, height: WG_H }); }
+  function wgYerlestir() { if (!wgVar()) return; if (katmanModu()) katmanUygula(); else wgYerlestirDuz(); }
+  function wgSeviye() { if (wgVar() && !katmanModu()) st.wg.setAlwaysOnTop(!!st.ayar.ustte, 'floating'); }
   function wgAc() {
-    if (wgVar()) { wgYerlestir(); st.wg.showInactive(); return; }
+    if (wgVar()) { st.wg.showInactive(); wgYerlestir(); return; }
     const p = wgKonum();
     st.wg = new BrowserWindow({
       width: WG_W, height: WG_H, x: p.x, y: p.y, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
       resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, focusable: false, show: false,
-      alwaysOnTop: !!st.ayar.ustte, title: 'Orvane widget',
+      alwaysOnTop: !!st.ayar.ustte, title: 'Orvane widget', // ustte kapalıyken masaüstü katmanı (katmanUygula)
       webPreferences: { preload: ctx.preload, contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false, backgroundThrottling: false }
     });
     st.wg.setMenuBarVisibility(false);
@@ -78,7 +129,7 @@ function kur(ctx) {
     st.wg.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     st.wg.webContents.on('will-navigate', e => e.preventDefault());
     st.wg.loadFile(ctx.html);
-    st.wg.once('ready-to-show', () => { if (wgVar()) { wgYerlestir(); st.wg.showInactive(); } });
+    st.wg.once('ready-to-show', () => { if (wgVar()) { st.wg.showInactive(); wgYerlestir(); } });
     st.wg.on('closed', () => { st.wg = null; });
   }
   function wgKapat() { if (wgVar()) st.wg.destroy(); st.wg = null; }
@@ -116,6 +167,7 @@ function kur(ctx) {
     st.ayar = dogrula(Object.assign({}, eski, o && typeof o === 'object' ? o : {}));
     kaydet(); baslatUygula(); tepsiKur();
     if (st.ayar.widget !== eski.widget) wgGuncelle();
+    else if (st.ayar.ustte !== eski.ustte && wgVar()) { st.katmanHata = false; wgKapat(); wgAc(); } // katman ↔ üstte geçişi pencereyi yeniden kurar
     else { if (st.ayar.konum !== eski.konum) wgYerlestir(); wgSeviye(); wgAyarGonder(); }
     const w = ctx.ana(); if (w && !w.isDestroyed()) w.webContents.send('arkaplan:ayar', st.ayar);
     return st.ayar;
@@ -162,7 +214,7 @@ function kur(ctx) {
     tepsiKur(); wgGuncelle();
     ['display-metrics-changed', 'display-added', 'display-removed'].forEach(ev => screen.on(ev, wgYerlestir));
   }
-  return { basla, pencereBagla, tepsideKal, anaAc, cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
+  return { basla, pencereBagla, tepsideKal, anaAc, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
 }
 
 module.exports = { kur, VARSAYILAN, ayarOku, dogrula, WG_W, WG_H };

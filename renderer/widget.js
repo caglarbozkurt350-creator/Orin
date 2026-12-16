@@ -101,10 +101,11 @@
   document.addEventListener('mousemove', function (e) {
     var ust = !!(e.target && e.target.closest && e.target.closest('#glass,#sub'));
     S.over = ust; ign(!ust);
-    if (ust) { clearTimeout(S.timer); if (!S.open) open(); }
+    if (!ust) S.sus = false; // fare widget'tan çıkınca tıkla-kapat kilidi biter
+    if (ust) { clearTimeout(S.timer); if (!S.open && !S.sus) open(); } // 0.9.100: tıklayıp kapatınca fare hapın üstündeyken yeniden açma
     if (S.open && ust) magnify(e);
   });
-  document.addEventListener('mouseleave', function () { S.over = false; ign(true); later(); });
+  document.addEventListener('mouseleave', function () { S.over = false; S.sus = false; ign(true); later(); });
   function flat() { [].forEach.call(wg.querySelectorAll('.it'), function (b) { b.style.setProperty('--m', 0); }); }
   glass.addEventListener('mouseleave', function () { S.over = false; later(); flat(); });
   sub.addEventListener('mouseleave', function () { S.over = false; later(); flat(); });
@@ -115,8 +116,8 @@
   }
   sub.addEventListener('click', function (e) { var it = e.target.closest('.it'); if (it && it.dataset.s) git(it.dataset.s); });
   glass.addEventListener('click', function (e) {
-    if (!S.open) { open(); return; }
-    var it = e.target.closest('.it'); if (!it) { if (!S.dinle) close(); return; } // simge/çip olmayan boş alana tıklayınca dock kapanır (hap'a döner)
+    if (!S.open) { S.sus = false; open(); return; }
+    var it = e.target.closest('.it'); if (!it) { if (!S.dinle) { S.sus = true; close(); } return; } // simge/çip olmayan boş alana tıklayınca dock kapanır (hap'a döner)
     if (it.dataset.a == 'ara') { git('@ara'); return; }
     if (it.dataset.a == 'mik') { window.wapi.ses(); return; }
     if (it.dataset.a == 'zil') { git('bildirimler'); return; }

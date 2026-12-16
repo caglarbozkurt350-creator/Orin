@@ -225,6 +225,10 @@ async function widgetTests(ana) {
     w.webContents.send('widget:ayar', { konum: 'sag-ust', kapanma: 0.4, acilis: 'hap' }); await bekle(100);
     await ev('#glass', 'mousemove'); t('widget: fare gelince dock açılır', await ac());
     await ev('#row', 'click'); t('widget: açık dock\'ta simge olmayan boş alana tıklayınca kapanır (hap\'a döner)', !(await ac()));
+    await ev('#glass', 'mousemove'); await bekle(60); t('widget: tıklayıp kapatınca fare hapın üstünde oynasa da yeniden açılmaz (0.9.100)', !(await ac()));
+    await ev('#glass', 'click'); t('widget: kapalı hapa tıklayınca açılır', await ac());
+    await ev('#glass', 'click'); await ev('#glass', 'mousemove'); t('widget: hapa ikinci tıklama da kapatır, fare oynasa da kapalı kalır', !(await ac()));
+    await ayrildi(); await ev('#glass', 'mousemove'); t('widget: fare çıkıp tekrar gelince yine açılır', await ac());
     await ev('#glass', 'mousemove'); await ayrildi(); await bekle(900); t('widget: fare çekilince kapanma süresi sonra kapanır', !(await ac()));
     await ev('#glass', 'mousemove'); await ev('#row .it[data-k=finans]', 'click'); await bekle(120);
     const sb = await js("JSON.stringify({n:document.querySelectorAll('#sub .it[data-s]').length,on:document.getElementById('sub').classList.contains('on'),ad:[].map.call(document.querySelectorAll('#sub .it'),function(b){return b.textContent}).join('|')})");

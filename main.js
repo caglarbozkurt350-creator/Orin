@@ -1,5 +1,5 @@
 // Orvane · ana süreç
-const { app, BrowserWindow, ipcMain, shell, dialog, Menu, powerMonitor, screen, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Menu, powerMonitor, screen, clipboard, net, session, globalShortcut } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -50,7 +50,7 @@ if (!SMOKE && !SEED && !app.requestSingleInstanceLock()) app.exit(0); // 0.7.20 
 app.setAppUserModelId('com.caglar.orin'); // Windows bildirimleri için
 const exp = require('./export');
 const ARKA_BASLA = process.argv.includes('--arka-plan'); // 0.9.97: Windows ile başlatma → pencere açılmadan tepside
-let ANA = null, ARKA = null; // ana pencere, arka plan/widget modülü (arka-plan.js)
+let ANA = null, ARKA = null, SES = null; // ana pencere, arka plan/widget modülü (arka-plan.js), sesli komut motoru (ses-motor.js)
 let updater = null; try { updater = require('electron-updater').autoUpdater; } catch (e) {}
 
 function readJSON(f, def) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } }
@@ -116,7 +116,7 @@ function smoke(win) {
       }
       if (process.env.ORV_SMOKE_KONTRAST) fs.writeFileSync(path.join(out, 'kontrast.json'), JSON.stringify(kontrastTum, null, 1));
       const t = await win.webContents.executeJavaScript('window.__selfTest ? window.__selfTest() : []');
-      mainTests().forEach(x => t.push(x));
+      (await mainTests()).forEach(x => t.push(x));
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
@@ -208,12 +208,21 @@ async function pdfKlasorTests() {
 }
 
 // Ana süreç testleri (yalnız smoke; geçici userData içinde): konum.json koruması, güncelleme öncesi yedek, duraklatma
-function mainTests() {
+async function mainTests() {
+  const os = require('os'), crypto = require('crypto');
   const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
   // 0.9.97 · arka plan ayarları: bozuk/yabancı değerler varsayılana döner; widget penceresi smoke'ta kurulmaz
   try { const AP = require('./arka-plan'), d = AP.dogrula({ konum: 'x', kapanma: 7, acilis: 'y', tepsi: 0, widget: 1 }), v = AP.dogrula(null);
     t('arka plan ayarı: geçersiz değerler varsayılana döner', d.konum === 'sag-ust' && d.kapanma === 5 && d.acilis === 'hap' && d.tepsi === false && d.widget === true && v.baslat === false && v.tepsi === true);
     t('arka plan ayar dosyası durum.json değil', !!ARKA && !fs.existsSync(path.join(DATA(), 'arka-plan.json')) && ARKA.ayar().kapanma === 5); } catch (e) { t('arka plan ayarı', false, e.message); }
+  // 0.9.98 · sesli komut motoru (mikrofon/Whisper/ağ yok): model yokken uyarı, wav başlığı, çıktı temizliği, SHA256, indirme smoke'ta kapalı
+  try { const SM = require('./ses-motor'), pcm = Buffer.alloc(3200), w = SM.wavYap(pcm, 16000), tmp = path.join(os.tmpdir(), 'orvane-ses-test-' + process.pid + '.bin');
+    t('ses: model/motor yokken mikrofon "önce ses modelini indir" der (kayıt başlamaz)', !!SES && (k => !k.ok && /Önce ses modelini indir/.test(k.mesaj) && SM.UYARI_MODEL_YOK === k.mesaj)(SES.baslatKontrol()) && !SES.durum().hazir && !fs.existsSync(SM.sesDizin(app.getPath('userData'))));
+    t('ses: wav başlığı 16 kHz mono 16-bit, veri boyutu doğru', w.length === 44 + 3200 && w.toString('latin1', 0, 4) === 'RIFF' && w.toString('latin1', 8, 12) === 'WAVE' && w.readUInt32LE(24) === 16000 && w.readUInt16LE(22) === 1 && w.readUInt16LE(34) === 16 && w.readUInt32LE(40) === 3200);
+    t('ses: whisper çıktısı temizlenir (etiketler/boş sesler atılır)', SM.ciktiTemizle('\n [BLANK_AUDIO]\n Bordroyu aç. \n(müzik)\n') === 'Bordroyu aç.' && SM.ciktiTemizle('  ') === '');
+    fs.writeFileSync(tmp, 'orvane'); const sha = await SM.shaDosya(tmp); try { fs.unlinkSync(tmp); } catch (e) { /* geçici */ }
+    t('ses: SHA256 hesabı doğru ve model/motor özetleri sabit (64 hane hex)', sha === crypto.createHash('sha256').update('orvane').digest('hex') && [SM.MOTOR.sha256, SM.MODELLER.small.sha256, SM.MODELLER.base.sha256].every(x => /^[0-9a-f]{64}$/.test(x)));
+    const ind = await SES.indir('small'); t('ses: smoke\'ta indirme yapılmaz (ağ yok, userData/ses oluşmaz)', ind && ind.ok === false && ind.err === 'smoke' && !fs.existsSync(SM.sesDizin(app.getPath('userData')))); } catch (e) { t('ses motoru', false, e.message); }
   const bkK = KONUM_OK, bkW = DWARN, def = path.join(DATA(), 'durum.json'), cus = path.join(DATA(), 'test-secili'), save = st => ipcHandlers['state:save'](null, st);
   try {
     try { fs.unlinkSync(def); } catch (e) {}
@@ -929,7 +938,9 @@ function ecbAyikla(j) { const t = j && j.rates && +j.rates.TRY; if (!t) throw ne
 app.on('second-instance', () => { if (ARKA) ARKA.anaAc(); else { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } } });
 app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog();
   ARKA = require('./arka-plan').kur({ dosya: path.join(DATA(), 'arka-plan.json'), ana: () => ANA, pencereAc: () => { if (!ANA) createWindow(); else ANA.show(); }, smoke: SMOKE || SEED, ikon: path.join(__dirname, 'assets', 'icon.png'), preload: path.join(__dirname, 'widget-preload.js'), html: path.join(__dirname, 'renderer', 'widget.html') });
-  createWindow(); ARKA.basla();
+  try { SES = require('./ses-motor').kur({ ud: () => app.getPath('userData'), net, BrowserWindow, session, globalShortcut, ana: () => ANA, widget: () => ARKA.widgetWc(), ac: id => ARKA.anaAc(id), smoke: SMOKE || SEED, dir: __dirname }); SES.ipcBagla(ipcMain); } catch (e) { SES = null; }
+  createWindow(); ARKA.basla(); if (SES) SES.basla();
   if (ARKA_BASLA && !ARKA.tepsideKal() && ANA) ANA.show(); // tepsi kurulamadıysa pencere görünmez kalmasın
   if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
+app.on('will-quit', () => { if (SES) SES.kapat(); });
 app.on('window-all-closed', () => { if (ARKA && ARKA.tepsideKal()) return; app.quit(); });

@@ -42,5 +42,16 @@ body.alt-orta #panel{bottom:56px;left:50%;transform:translateX(-50%)}
 #panel.on .chip{opacity:1;transform:none}
 .chip:hover{background:var(--chip2)}
 .chip i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+/* 0.9.98 · sesli komut: dinleme nabzı + sonuç balonu (cam dock ile aynı renkler) */
+.it.dinle .tile{color:#fff;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:nabiz 1.1s ease-out infinite}
+@keyframes nabiz{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+#balon{position:absolute;max-width:380px;min-width:120px;padding:11px 16px;border-radius:18px;background:var(--gbg);border:1px solid var(--gbd);color:var(--tx);font-size:13.5px;font-weight:500;line-height:1.35;
+ box-shadow:inset 0 1px 0 var(--hl),0 12px 28px rgba(0,0,0,.3);opacity:0;transform:translateY(-6px) scale(.97);transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;overflow-wrap:anywhere}
+body.sag-ust #balon{top:84px;right:16px}
+body.alt-orta #balon{bottom:84px;left:50%;margin-left:-190px;max-width:380px}
+#balon.on{opacity:1;transform:none}
+#balon.dnl{color:var(--tx2)}
+#balon.yok{border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.it.dinle .tile{animation:none;box-shadow:0 0 0 3px var(--acc)}#balon{transition:none}}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.it,#wg.open .it,.chip,#panel.on .chip,.tile{transition:none!important}}

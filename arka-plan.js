@@ -162,7 +162,7 @@ function kur(ctx) {
     tepsiKur(); wgGuncelle();
     ['display-metrics-changed', 'display-added', 'display-removed'].forEach(ev => screen.on(ev, wgYerlestir));
   }
-  return { basla, pencereBagla, tepsideKal, anaAc, cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
+  return { basla, pencereBagla, tepsideKal, anaAc, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
 }
 
 module.exports = { kur, VARSAYILAN, ayarOku, dogrula, WG_W, WG_H };

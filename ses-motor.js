@@ -1,0 +1,260 @@
+// Orvane 0.9.98 · Sesli komut motoru (ana süreç). Yerel Whisper (whisper.cpp) ile konuşma tanıma; ses buluta GİTMEZ, diske kalıcı yazılmaz.
+// - Model/motor kurulum paketinde YOK: Ayarlar › Ses modeli düğmesiyle userData/ses/ altına indirilir (SHA256 doğrulanır).
+// - Kayıt gizli bir sayfada (renderer/ses.html) yapılır; wav geçici dosyaya yazılır, tanıma bitince silinir.
+// - Yalnız OKUMA komutları; durum.json'a yazılmaz. Ayar (seçili model) userData/ses/ayar.json'da.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+// Sabitlenmiş kaynaklar (resmî whisper.cpp Windows sürümü + ggml modelleri). Boyut/SHA256 indirmede doğrulanır.
+const MOTOR = {
+  url: 'https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip',
+  sha256: 'ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b', boyut: 9168428, ad: 'whisper.cpp b5907 (Windows x64)'
+};
+const MODELLER = {
+  base: { ad: 'Hafif (base)', dosya: 'ggml-base.bin', boyut: 147951465, sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin', not: 'Hızlı, Türkçede daha çok hata yapar' },
+  small: { ad: 'Önerilen (small)', dosya: 'ggml-small.bin', boyut: 487601967, sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin', not: 'Türkçe için önerilen; birkaç sn sürer' }
+};
+const UYARI_MODEL_YOK = 'Önce ses modelini indir (Ayarlar › Görünüm › Ses modeli).';
+const MAX_KAYIT_MS = 20000, MIN_KAYIT_MS = 400;
+
+const sesDizin = ud => path.join(ud, 'ses');
+const motorDizin = ud => path.join(sesDizin(ud), 'motor');
+const modelYol = (ud, m) => path.join(sesDizin(ud), MODELLER[m].dosya);
+function bulExe(dizin) { // motor klasöründe whisper-cli.exe (zip içindeki alt klasör ne olursa olsun)
+  try {
+    for (const e of fs.readdirSync(dizin, { withFileTypes: true })) {
+      const p = path.join(dizin, e.name);
+      if (e.isDirectory()) { const r = bulExe(p); if (r) return r; } else if (e.name.toLowerCase() === 'whisper-cli.exe') return p;
+    }
+  } catch (e) { /* klasör yok */ }
+  return null;
+}
+function ayarOku(ud) { try { const a = JSON.parse(fs.readFileSync(path.join(sesDizin(ud), 'ayar.json'), 'utf8')); return { model: MODELLER[a.model] ? a.model : 'small' }; } catch (e) { return { model: 'small' }; } }
+function ayarYaz(ud, a) { try { fs.mkdirSync(sesDizin(ud), { recursive: true }); fs.writeFileSync(path.join(sesDizin(ud), 'ayar.json'), JSON.stringify(a)); } catch (e) { /* yoksay */ } }
+function modelVar(ud, m) { try { return fs.statSync(modelYol(ud, m)).size === MODELLER[m].boyut; } catch (e) { return false; } }
+function durum(ud) {
+  const kur = {}; Object.keys(MODELLER).forEach(m => { kur[m] = modelVar(ud, m); });
+  const sec = ayarOku(ud).model;
+  const aktif = kur[sec] ? sec : Object.keys(MODELLER).find(m => kur[m]) || null; // seçili yoksa inen modelden biri
+  return { motor: !!bulExe(motorDizin(ud)), modeller: kur, secili: sec, aktif, hazir: !!aktif && !!bulExe(motorDizin(ud)) };
+}
+// Bilgi kartı için boyutlar/adlar (arayüz)
+function bilgi() { const o = {}; Object.keys(MODELLER).forEach(m => { o[m] = { ad: MODELLER[m].ad, boyut: MODELLER[m].boyut, not: MODELLER[m].not }; }); return { bilgi: o, motorBoyut: MOTOR.boyut }; }
+
+// 16 kHz tek kanal 16-bit PCM → WAV
+function wavYap(pcm16, hz) {
+  hz = hz || 16000; const n = pcm16.length, b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(hz, 24); b.writeUInt32LE(hz * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  Buffer.from(pcm16.buffer ? pcm16 : Buffer.from(pcm16)).copy(b, 44); return b;
+}
+// whisper-cli çıktısı: "-nt" ile her satır düz metin; köşeli/parantezli etiketler atılır
+function ciktiTemizle(s) {
+  return String(s || '').split(/\r?\n/).map(x => x.trim()).filter(x => x && !/^(whisper_|system_info|main:|ggml_|output_)/i.test(x)).join(' ')
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function shaDosya(yol) {
+  return new Promise((ok, hata) => { const h = crypto.createHash('sha256'); fs.createReadStream(yol).on('data', d => h.update(d)).on('end', () => ok(h.digest('hex'))).on('error', hata); });
+}
+
+function kur(ctx) {
+  // ctx: { ud: () => userData, net, BrowserWindow, session, globalShortcut, ana: () => ana pencere, widget: () => widget webContents|null,
+  //        ac: (id) => ana pencereyi açıp sekmeye git, smoke, dir (__dirname) }
+  const st = { durum: 'bos', kayit: null, kayitTimer: 0, indiriyor: false, iptal: false, rec: null, recHazir: null, bekleyen: null, sonKisayol: 0, tutma: false, baslangic: 0, tutmaTimer: 0 };
+  const ud = () => ctx.ud();
+  const ana = () => { const w = ctx.ana(); return w && !w.isDestroyed() ? w : null; };
+  function yayin(kanal, d) {
+    const w = ana(); if (w) { try { w.webContents.send(kanal, d); } catch (e) { /* kapanmış */ } }
+    const wg = ctx.widget && ctx.widget(); if (wg && !wg.isDestroyed()) { try { wg.send(kanal, d); } catch (e) { /* kapanmış */ } }
+  }
+  const dur = (d, metin, ek) => { st.durum = d; yayin('ses:durum', Object.assign({ durum: d, metin: metin || '' }, ek || {})); };
+
+  // ---- kayıt penceresi (gizli; mikrofon + konuşma sentezi burada) ----
+  function recKur() {
+    if (st.recHazir) return st.recHazir;
+    st.recHazir = new Promise((ok, hata) => {
+      const w = new ctx.BrowserWindow({
+        show: false, width: 320, height: 200, skipTaskbar: true, focusable: false,
+        webPreferences: { preload: path.join(ctx.dir, 'ses-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' }
+      });
+      st.rec = w;
+      w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+      w.webContents.on('will-navigate', e => e.preventDefault());
+      w.on('closed', () => { st.rec = null; st.recHazir = null; });
+      w.webContents.once('did-finish-load', () => ok(w));
+      w.webContents.once('did-fail-load', (e, c, m) => hata(new Error(m)));
+      w.loadFile(path.join(ctx.dir, 'renderer', 'ses.html'));
+    });
+    return st.recHazir;
+  }
+  const recWc = () => (st.rec && !st.rec.isDestroyed() ? st.rec.webContents : null);
+
+  // ---- komut akışı ----
+  // Başlatma kontrolü (test edilebilir): model/motor yoksa uyarı
+  function baslatKontrol() {
+    const d = durum(ud());
+    if (!d.hazir) return { ok: false, mesaj: UYARI_MODEL_YOK };
+    if (st.indiriyor) return { ok: false, mesaj: 'Ses modeli indiriliyor; bitince tekrar dene.' };
+    return { ok: true };
+  }
+  const bosMu = () => st.durum === 'bos' || st.durum === 'hata' || st.durum === 'sonuc';
+  async function baslat() {
+    if (!bosMu()) return { ok: false, mesaj: 'Meşgul' };
+    const k = baslatKontrol();
+    if (!k.ok) { dur('hata', k.mesaj); sonraBos(6000); return k; }
+    try {
+      const w = await recKur();
+      st.baslangic = Date.now(); dur('dinliyor', 'Dinleniyor…');
+      w.webContents.send('ses:kmd', { k: 'basla' });
+      st.kayitTimer = setTimeout(() => bitir(), MAX_KAYIT_MS);
+      return { ok: true };
+    } catch (e) { dur('hata', 'Mikrofon başlatılamadı: ' + e.message); sonraBos(6000); return { ok: false, mesaj: e.message }; }
+  }
+  function bitir() {
+    if (st.durum !== 'dinliyor') return;
+    clearTimeout(st.kayitTimer);
+    const sure = Date.now() - st.baslangic;
+    const wc = recWc(); if (!wc) { dur('bos'); return; }
+    if (sure < MIN_KAYIT_MS) { wc.send('ses:kmd', { k: 'iptal' }); dur('hata', 'Çok kısa; basılı tutup konuş ya da bir kez bas, konuş, tekrar bas.'); sonraBos(4000); return; }
+    dur('cozuyor', 'Çözümleniyor…');
+    wc.send('ses:kmd', { k: 'bitir' });
+    st.bekleyen = setTimeout(() => { if (st.durum === 'cozuyor') { dur('hata', 'Kayıt alınamadı.'); sonraBos(5000); } }, 8000);
+  }
+  function degistir() { if (bosMu()) return baslat(); if (st.durum === 'dinliyor') { bitir(); return { ok: true }; } return { ok: false }; }
+  let bosT = 0;
+  function sonraBos(ms) { clearTimeout(bosT); bosT = setTimeout(() => { if (st.durum === 'hata' || st.durum === 'sonuc') st.durum = 'bos'; }, ms); }
+
+  // wav → whisper-cli → metin. Geçici wav iş bitince silinir (finally).
+  function tani(pcm16) {
+    return new Promise((ok, hata) => {
+      const d = durum(ud()); if (!d.hazir) return hata(new Error(UYARI_MODEL_YOK));
+      const exe = bulExe(motorDizin(ud())), model = modelYol(ud(), d.aktif);
+      const wav = path.join(os.tmpdir(), 'orvane-ses-' + crypto.randomBytes(6).toString('hex') + '.wav');
+      try { fs.writeFileSync(wav, wavYap(pcm16, 16000)); } catch (e) { return hata(e); }
+      const sil = () => { try { fs.unlinkSync(wav); } catch (e) { /* yok */ } };
+      const th = Math.max(2, Math.min(8, os.cpus().length - 1));
+      execFile(exe, ['-m', model, '-f', wav, '-l', 'tr', '-nt', '-np', '-t', String(th)], { windowsHide: true, timeout: 120000, maxBuffer: 4 << 20, cwd: path.dirname(exe) }, (err, out) => {
+        sil();
+        if (err) return hata(new Error('Ses çözümlenemedi: ' + (err.killed ? 'zaman aşımı' : err.message)));
+        ok(ciktiTemizle(out));
+      });
+    });
+  }
+  async function wavGeldi(buf) {
+    clearTimeout(st.bekleyen);
+    if (st.durum !== 'cozuyor') return;
+    try {
+      const pcm = Buffer.from(buf);
+      const metin = await tani(pcm);
+      const w = ana(); let sonuc = { tur: 'yok', metin: 'Anlamadım.', konus: 'Anlamadım.' };
+      if (w) { try { sonuc = await w.webContents.executeJavaScript('ORV.SES.coz(' + JSON.stringify(metin) + ')'); } catch (e) { sonuc = { tur: 'yok', metin: 'Anlamadım: ' + metin, konus: 'Anlamadım.' }; } }
+      if (sonuc && sonuc.tur === 'git' && sonuc.id && /^[\w-]+$/.test(sonuc.id)) ctx.ac(sonuc.id);
+      dur('sonuc', sonuc.metin || '', { tur: sonuc.tur, duyulan: metin });
+      const wc = recWc(); if (wc && sonuc.konus) wc.send('ses:kmd', { k: 'konus', metin: sonuc.konus });
+      sonraBos(100);
+    } catch (e) { dur('hata', e.message); sonraBos(5000); }
+  }
+
+  // ---- model/motor indirme ----
+  async function indirDosya(url, hedef, sha, boyut, ilerle) {
+    const r = await ctx.net.fetch(url, { redirect: 'follow' });
+    if (!r.ok) throw new Error('İndirme hatası ' + r.status);
+    const toplam = +r.headers.get('content-length') || boyut, h = crypto.createHash('sha256'), part = hedef + '.part';
+    fs.mkdirSync(path.dirname(hedef), { recursive: true });
+    const ws = fs.createWriteStream(part); let alinan = 0, son = 0;
+    const rd = r.body.getReader();
+    try {
+      for (;;) {
+        if (st.iptal) throw new Error('İptal edildi');
+        const { done, value } = await rd.read(); if (done) break;
+        h.update(value); alinan += value.length;
+        if (!ws.write(value)) await new Promise(o => ws.once('drain', o));
+        const t = Date.now(); if (t - son > 250) { son = t; ilerle(alinan, toplam); }
+      }
+      await new Promise((o, x) => { ws.end(); ws.on('finish', o); ws.on('error', x); });
+    } catch (e) { try { ws.destroy(); } catch (x) { /* kapalı */ } try { rd.cancel(); } catch (x) { /* kapalı */ } try { fs.unlinkSync(part); } catch (x) { /* yok */ } throw e; }
+    ilerle(alinan, toplam);
+    if (h.digest('hex') !== sha) { try { fs.unlinkSync(part); } catch (x) { /* yok */ } throw new Error('SHA256 uyuşmadı; dosya silindi (bozuk ya da değiştirilmiş indirme).'); }
+    fs.renameSync(part, hedef);
+  }
+  function zipAc(zip, hedef) {
+    return new Promise((ok, hata) => {
+      fs.mkdirSync(hedef, { recursive: true });
+      execFile(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', hedef], { windowsHide: true, timeout: 120000 }, e => e ? hata(new Error('Motor açılamadı: ' + e.message)) : ok());
+    });
+  }
+  async function indir(m) {
+    if (ctx.smoke) return { ok: false, err: 'smoke' };
+    if (!MODELLER[m]) return { ok: false, err: 'Bilinmeyen model' };
+    if (st.indiriyor) return { ok: false, err: 'Zaten indiriliyor' };
+    st.indiriyor = true; st.iptal = false;
+    const bildir = (asama, a, t) => yayin('ses:ilerleme', { model: m, asama, alinan: a, toplam: t, yuzde: t ? Math.min(100, Math.round(a / t * 100)) : 0 });
+    try {
+      if (!bulExe(motorDizin(ud()))) {
+        const zip = path.join(sesDizin(ud()), 'motor.zip');
+        await indirDosya(MOTOR.url, zip, MOTOR.sha256, MOTOR.boyut, (a, t) => bildir('motor', a, t));
+        await zipAc(zip, motorDizin(ud())); try { fs.unlinkSync(zip); } catch (e) { /* yok */ }
+        if (!bulExe(motorDizin(ud()))) throw new Error('Motor dosyası bulunamadı (whisper-cli.exe).');
+      }
+      if (!modelVar(ud(), m)) { const M = MODELLER[m]; await indirDosya(M.url, modelYol(ud(), m), M.sha256, M.boyut, (a, t) => bildir('model', a, t)); }
+      ayarYaz(ud(), { model: m });
+      st.indiriyor = false; yayin('ses:ilerleme', { model: m, asama: 'bitti', yuzde: 100 });
+      return { ok: true, durum: durum(ud()) };
+    } catch (e) { st.indiriyor = false; yayin('ses:ilerleme', { model: m, asama: 'hata', hata: e.message }); return { ok: false, err: e.message }; }
+  }
+  function sil(m) { // yalnız kendi indirdiğimiz model dosyası (kullanıcı verisi değil)
+    if (!MODELLER[m]) return { ok: false };
+    try { fs.unlinkSync(modelYol(ud(), m)); } catch (e) { /* yok */ }
+    return { ok: true, durum: durum(ud()) };
+  }
+
+  // ---- genel kısayol: Ctrl+Space ----
+  // Tutma algılanırsa (otomatik tekrar < 120 ms aralıkla): bırakınca biter. Aksi halde: bir bas başlat, tekrar bas bitir.
+  function kisayol() {
+    const t = Date.now(), aralik = t - st.sonKisayol; st.sonKisayol = t;
+    if (bosMu()) { st.tutma = false; baslat(); return; }
+    if (st.durum !== 'dinliyor') return;
+    if (aralik < 120) { st.tutma = true; } // otomatik tekrar: tuş basılı
+    else if (!st.tutma) { if (t - st.baslangic < 800) return; bitir(); return; } // ilk tekrar gecikmesi değilse ikinci basış
+    clearTimeout(st.tutmaTimer);
+    if (st.tutma) st.tutmaTimer = setTimeout(() => { if (st.durum === 'dinliyor') bitir(); }, 220);
+  }
+  function izinKur() {
+    // Mikrofon izni yalnız kendi kayıt sayfamıza; diğer izinler eskisi gibi (varsayılan) kalır.
+    const kendi = (wc, url) => { const w = recWc(); return !!w && wc === w && String(url || '').startsWith('file://') && /\/renderer\/ses\.html$/i.test(decodeURI(String(url).split('?')[0]).replace(/\\/g, '/')); };
+    ctx.session.defaultSession.setPermissionRequestHandler((wc, izin, cb, d) => {
+      if (izin === 'media') return cb(kendi(wc, d && d.requestingUrl) && (!d.mediaTypes || d.mediaTypes.every(x => x === 'audio')));
+      cb(true);
+    });
+    ctx.session.defaultSession.setPermissionCheckHandler((wc, izin, origin, d) => {
+      if (izin === 'media') return kendi(wc, (d && d.requestingUrl) || origin);
+      return true;
+    });
+  }
+  let kisayolHata = null;
+  function basla() {
+    if (ctx.smoke) return;
+    izinKur();
+    try { if (!ctx.globalShortcut.register('Control+Space', kisayol)) kisayolHata = 'Ctrl+Space başka bir program tarafından kullanılıyor.'; } catch (e) { kisayolHata = e.message; }
+  }
+  function kapat() { try { ctx.globalShortcut.unregisterAll(); } catch (e) { /* yok */ } clearTimeout(st.kayitTimer); }
+
+  // ---- IPC ----
+  function ipcBagla(ipcMain) {
+    ipcMain.handle('ses:durum', () => Object.assign(durum(ud()), bilgi(), { indiriyor: st.indiriyor, kisayolHata, anlik: st.durum }));
+    ipcMain.handle('ses:indir', (e, m) => indir(String(m)));
+    ipcMain.handle('ses:iptal', () => { st.iptal = true; return true; });
+    ipcMain.handle('ses:sil', (e, m) => sil(String(m)));
+    ipcMain.handle('ses:sec', (e, m) => { if (MODELLER[m] && modelVar(ud(), m)) ayarYaz(ud(), { model: m }); return durum(ud()); });
+    ipcMain.handle('ses:degistir', () => degistir());
+    ipcMain.on('widget:ses', e => { const wg = ctx.widget && ctx.widget(); if (wg && e.sender === wg) degistir(); });
+    ipcMain.on('ses:wav', (e, buf) => { if (e.sender === recWc()) wavGeldi(buf); });
+    ipcMain.on('ses:hata', (e, m) => { if (e.sender === recWc() && (st.durum === 'dinliyor' || st.durum === 'cozuyor')) { clearTimeout(st.kayitTimer); clearTimeout(st.bekleyen); dur('hata', /denied|izin|NotAllowed/i.test(String(m)) ? 'Mikrofona izin yok (Windows › Gizlilik › Mikrofon).' : 'Mikrofon hatası: ' + String(m).slice(0, 120)); sonraBos(6000); } });
+  }
+  return { basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
+}
+
+module.exports = { kur, durum, wavYap, ciktiTemizle, shaDosya, bulExe, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };

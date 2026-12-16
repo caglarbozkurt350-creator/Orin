@@ -7,6 +7,7 @@
     isgunu: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
     merkez: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
     ara: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>',
+    mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
     zil: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     diger: '<circle cx="12" cy="12" r="8"/>'
   };
@@ -45,6 +46,7 @@
   function kur(v) {
     S.kat = v.kat || [];
     var h = '<button type="button" class="it sm" data-a="ara" aria-label="Ara" style="--d:0ms"><span class="tile">' + svg('ara', 18, 'currentColor') + '</span><span>Ara</span></button>';
+    h += '<button type="button" class="it sm" data-a="mik" aria-label="Sesli komut (Ctrl+Boşluk)" title="Sesli komut · Ctrl+Boşluk" style="--d:30ms"><span class="tile">' + svg('mik', 18, 'currentColor') + '</span><span>Konuş</span></button>';
     S.kat.forEach(function (c, i) {
       var r = RENK[c.id] || ['#d4d4d8', '#8e8f97'];
       h += '<button type="button" class="it" data-k="' + esc(c.id) + '" aria-label="' + esc(c.ad) + '" style="--d:' + ((i + 1) * 55) + 'ms"><span class="tile" style="background:linear-gradient(160deg,' + r[0] + ',' + r[1] + ')">' + svg(c.id, 19, '#fff') + '</span><span>' + esc(c.ad) + '</span></button>';
@@ -105,6 +107,7 @@
     if (chip) { git(chip.dataset.s); return; }
     var it = e.target.closest('.it'); if (!it) return;
     if (it.dataset.a == 'ara') { git('@ara'); return; }
+    if (it.dataset.a == 'mik') { window.wapi.ses(); return; }
     if (it.dataset.a == 'zil') { git('bildirimler'); return; }
     var c = S.kat.filter(function (x) { return x.id == it.dataset.k; })[0]; if (!c) return;
     if (c.alt.length < 2) { setPanel(null); git(c.giris); return; }
@@ -112,6 +115,18 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key == 'Escape') close(); });
 
+  // ---- sesli komut (0.9.98): dinleme nabzı + küçük balon. Ses işleme ana süreçte; burada yalnız durum ve metin gösterilir ----
+  var balon = $('balon'), balonT = 0;
+  function balonGoster(m, ek, kal) { clearTimeout(balonT); balon.className = 'on' + (ek ? ' ' + ek : ''); balon.textContent = m; if (kal) balonT = setTimeout(function () { balon.className = ''; later(); }, kal); }
+  window.wapi.sesDinle(function (d) {
+    var mk = row.querySelector('.it[data-a="mik"]');
+    if (mk) mk.classList.toggle('dinle', d.durum == 'dinliyor');
+    if (d.durum == 'dinliyor') { open(); clearTimeout(S.timer); balonGoster('Dinleniyor…', 'dnl'); }
+    else if (d.durum == 'cozuyor') { clearTimeout(S.timer); balonGoster('Çözümleniyor…', 'dnl'); }
+    else if (d.durum == 'sonuc') { balonGoster(d.metin || '', d.tur == 'yok' ? 'yok' : '', 9000); }
+    else if (d.durum == 'hata') { balonGoster(d.metin || 'Hata', 'yok', 7000); }
+    else { balon.className = ''; }
+  });
   window.wapi.ayarDinle(ayar);
   window.wapi.veri().then(kur);
   draw();

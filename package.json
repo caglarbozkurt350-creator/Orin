@@ -50,6 +50,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "arka-plan.js",
+      "widget-preload.js",
       "bordro-oku.js",
       "bordro-ocr-isci.js",
       "renderer/**",

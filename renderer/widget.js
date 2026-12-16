@@ -93,13 +93,13 @@
   function open() { clearTimeout(S.timer); if (S.open) return; S.open = true; wg.classList.add('open'); sw.t = S.W; go(); }
   function close() { clearTimeout(S.timer); if (!S.open) return; S.open = false; setPanel(null); wg.classList.remove('open'); sw.t = PILL; sh.t = ROWH; go(); }
   // Otomatik kapanma: fare çekilince kapanma süresi sonra; alt menü açıkken ya da mikrofon dinlerken/çözerken bekler
-  function later() { clearTimeout(S.timer); if (S.kapanma > 0) S.timer = setTimeout(function () { if (S.over || S.cat || S.dinle) return; close(); }, S.kapanma * 1000); }
+  function later() { clearTimeout(S.timer); if (S.kapanma > 0) S.timer = setTimeout(function () { if (S.over || S.cat || S.dinle || S.kart) return; close(); }, S.kapanma * 1000); }
   function git(id) { window.wapi.git(id); }
 
   // ---- fare: boş saydam alan tıklamayı geçirir ----
   function ign(v) { if (S.ignore !== v) { S.ignore = v; window.wapi.ignore(v); } }
   document.addEventListener('mousemove', function (e) {
-    var ust = !!(e.target && e.target.closest && e.target.closest('#glass,#sub'));
+    var ust = !!(e.target && e.target.closest && e.target.closest('#glass,#sub,#kart.on'));
     S.over = ust; ign(!ust);
     if (!ust) S.sus = false; // fare widget'tan çıkınca tıkla-kapat kilidi biter
     if (ust) { clearTimeout(S.timer); if (!S.open && !S.sus) open(); } // 0.9.100: tıklayıp kapatınca fare hapın üstündeyken yeniden açma
@@ -130,14 +130,30 @@
   // ---- sesli komut (0.9.98): dinleme nabzı + küçük balon. Ses işleme ana süreçte; burada yalnız durum ve metin gösterilir ----
   var balon = $('balon'), balonT = 0;
   function balonGoster(m, ek, kal) { clearTimeout(balonT); balon.className = 'on' + (ek ? ' ' + ek : ''); balon.textContent = m; if (kal) balonT = setTimeout(function () { balon.className = ''; later(); }, kal); }
+  // ---- sesle kayıt (0.9.99): onay kartı (Kaydet / Düzelt / İptal) ve kaydettikten sonra 10 sn "Geri al" ----
+  var kart = $('kart'), kartT = 0;
+  function kx(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function kartKapat() { clearTimeout(kartT); kart.className = ''; kart.innerHTML = ''; if (S.kart) { S.kart = false; if (!S.over) later(); } }
+  function kartGoster(d) {
+    clearTimeout(kartT); clearTimeout(balonT); balon.className = '';
+    var k = d.kart, id = k ? k.id : d.geri.id, sn = (k ? k.sn : d.geri.sn) || 10;
+    kart.innerHTML = (k ? '<b>' + kx(k.baslik) + '</b>' + k.satirlar.map(function (x) { return '<div class="kv"><span>' + kx(x[0]) + '</span><i>' + kx(x[1]) + '</i></div>'; }).join('') +
+        '<div class="kb"><button type="button" class="ok" data-e="kaydet">Kaydet</button><button type="button" data-e="duzelt">Düzelt</button><button type="button" data-e="iptal">İptal</button></div>'
+      : '<div>' + kx(d.metin) + '</div><div class="kb"><button type="button" data-e="geri">Geri al</button></div>') +
+      '<div class="sn"><i style="animation-duration:' + sn + 's"></i></div>';
+    kart.className = 'on'; S.kart = true; clearTimeout(S.timer);
+    kartT = setTimeout(kartKapat, sn * 1000);
+    [].forEach.call(kart.querySelectorAll('button[data-e]'), function (b) { b.onclick = function (ev) { ev.stopPropagation(); kartKapat(); window.wapi.kart(b.dataset.e, id); }; });
+  }
   window.wapi.sesDinle(function (d) {
+    if (d.durum == 'dinliyor' || d.durum == 'cozuyor') kartKapat();
     var mk = row.querySelector('.it[data-a="mik"]');
     S.dinle = d.durum == 'dinliyor' || d.durum == 'cozuyor';
     if (mk) mk.classList.toggle('dinle', d.durum == 'dinliyor');
     if (!S.dinle && !S.over) later();
     if (d.durum == 'dinliyor') { open(); clearTimeout(S.timer); balonGoster('Dinleniyor…', 'dnl'); }
     else if (d.durum == 'cozuyor') { clearTimeout(S.timer); balonGoster('Çözümleniyor…', 'dnl'); }
-    else if (d.durum == 'sonuc') { balonGoster(d.metin || '', d.tur == 'yok' ? 'yok' : '', 9000); }
+    else if (d.durum == 'sonuc') { if (d.kart || d.geri) kartGoster(d); else { kartKapat(); balonGoster(d.metin || '', d.tur == 'yok' ? 'yok' : '', 9000); } }
     else if (d.durum == 'hata') { balonGoster(d.metin || 'Hata', 'yok', 7000); }
     else { balon.className = ''; }
   });

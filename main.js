@@ -240,6 +240,19 @@ async function widgetTests(ana) {
     await ev('#glass', 'mousemove'); w.webContents.send('ses:durum', { durum: 'dinliyor', metin: 'Dinleniyor…' }); await bekle(80); await ayrildi(); await bekle(900);
     t('widget: mikrofon dinlerken otomatik kapanma bekler', await ac());
     w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await bekle(900); t('widget: dinleme bitince otomatik kapanma devam eder', !(await ac()));
+    // 0.9.99: sesle kayıt onay kartı
+    const kart = () => js("JSON.stringify({on:document.getElementById('kart').classList.contains('on'),b:[].map.call(document.querySelectorAll('#kart button'),function(b){return b.textContent}).join('|'),t:document.getElementById('kart').textContent})");
+    await ev('#glass', 'mousemove'); w.webContents.send('ses:durum', { durum: 'sonuc', tur: 'kayit', metin: 'x', kart: { id: 'k1_t', baslik: 'Kilo kaydı', satirlar: [['Kilo', '78 kg'], ['Tarih', '17 Aralık 2026 Perşembe']], sn: 60 } }); await bekle(120);
+    const kk = JSON.parse(await kart());
+    t('widget: sesle kayıt onay kartı — başlık, değer, tarih ve Kaydet | Düzelt | İptal düğmeleri', kk.on && kk.b === 'Kaydet|Düzelt|İptal' && /Kilo kaydı/.test(kk.t) && /78 kg/.test(kk.t) && /17 Aralık 2026/.test(kk.t), JSON.stringify(kk));
+    await ayrildi(); await bekle(900); t('widget: onay kartı açıkken dock otomatik kapanmaz', await ac());
+    const tikla = new Promise(r => { const h = (e, eylem, id) => r([eylem, id]); ipcMain.once('widget:kart', h); setTimeout(() => r(null), 1500); });
+    await js("document.querySelector('#kart button[data-e=kaydet]').click()"); const tk = await tikla;
+    t('widget: Kaydet düğmesi ana sürece (kaydet, kart kimliği) gönderir ve kart kapanır', tk && tk[0] === 'kaydet' && tk[1] === 'k1_t' && !JSON.parse(await kart()).on, JSON.stringify(tk));
+    w.webContents.send('ses:durum', { durum: 'sonuc', tur: 'kayit-ok', metin: 'Kilo 78 kg kaydedildi.', geri: { id: 'gk1_t', sn: 10 } }); await bekle(120);
+    const gk = JSON.parse(await kart()); t('widget: kaydettikten sonra 10 sn "Geri al" düğmesi', gk.on && gk.b === 'Geri al' && /kaydedildi/.test(gk.t), JSON.stringify(gk));
+    w.webContents.send('ses:durum', { durum: 'dinliyor', metin: 'Dinleniyor…' }); await bekle(100); t('widget: yeni dinleme başlayınca kart kapanır', !JSON.parse(await kart()).on);
+    w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await bekle(900);
   } catch (e) { t('widget davranışları', false, e.message); }
   try { if (w && !w.isDestroyed()) w.destroy(); } catch (e) { /* kapalı */ }
   return R;
@@ -260,6 +273,7 @@ async function mainTests() {
     t('ses: whisper çıktısı temizlenir (etiketler/boş sesler atılır)', SM.ciktiTemizle('\n [BLANK_AUDIO]\n Bordroyu aç. \n(müzik)\n') === 'Bordroyu aç.' && SM.ciktiTemizle('  ') === '');
     fs.writeFileSync(tmp, 'orvane'); const sha = await SM.shaDosya(tmp); try { fs.unlinkSync(tmp); } catch (e) { /* geçici */ }
     t('ses: SHA256 hesabı doğru ve model/motor özetleri sabit (64 hane hex)', sha === crypto.createHash('sha256').update('orvane').digest('hex') && [SM.MOTOR.sha256, SM.MODELLER.small.sha256, SM.MODELLER.base.sha256].every(x => /^[0-9a-f]{64}$/.test(x)));
+    t('ses: onay kartı düğmesi yalnız ana pencere/widget\'tan kabul edilir (yabancı gönderen reddedilir)', !!SES && (await SES.kartEylem({}, 'kaydet', 'k1_x')).ok === false);
     const ind = await SES.indir('small'); t('ses: smoke\'ta indirme yapılmaz (ağ yok, userData/ses oluşmaz)', ind && ind.ok === false && ind.err === 'smoke' && !fs.existsSync(SM.sesDizin(app.getPath('userData')))); } catch (e) { t('ses motoru', false, e.message); }
   const bkK = KONUM_OK, bkW = DWARN, def = path.join(DATA(), 'durum.json'), cus = path.join(DATA(), 'test-secili'), save = st => ipcHandlers['state:save'](null, st);
   try {

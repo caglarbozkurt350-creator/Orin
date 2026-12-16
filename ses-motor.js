@@ -152,10 +152,25 @@ function kur(ctx) {
       const w = ana(); let sonuc = { tur: 'yok', metin: 'Anlamadım.', konus: 'Anlamadım.' };
       if (w) { try { sonuc = await w.webContents.executeJavaScript('ORV.SES.coz(' + JSON.stringify(metin) + ')'); } catch (e) { sonuc = { tur: 'yok', metin: 'Anlamadım: ' + metin, konus: 'Anlamadım.' }; } }
       if (sonuc && sonuc.tur === 'git' && sonuc.id && /^[\w-]+$/.test(sonuc.id)) ctx.ac(sonuc.id);
-      dur('sonuc', sonuc.metin || '', { tur: sonuc.tur, duyulan: metin });
+      dur('sonuc', sonuc.metin || '', { tur: sonuc.tur, duyulan: metin, kart: sonuc.kart || null }); // kart: 0.9.99 onay kartı (yazma ancak kullanıcı Kaydet deyince)
       const wc = recWc(); if (wc && sonuc.konus) wc.send('ses:kmd', { k: 'konus', metin: sonuc.konus });
       sonraBos(100);
     } catch (e) { dur('hata', e.message); sonraBos(5000); }
+  }
+
+  // ---- 0.9.99: onay kartı düğmeleri (Kaydet / Düzelt / İptal / Geri al). Yazma işi ana pencere renderer'ında (mevcut ekleme fonksiyonları) ----
+  const KART_EYLEM = ['kaydet', 'duzelt', 'iptal', 'geri'];
+  async function kartEylem(sender, eylem, id) {
+    const w = ana(), wg = ctx.widget && ctx.widget();
+    if (!w || !(sender === w.webContents || (wg && sender === wg))) return { ok: false };
+    eylem = String(eylem); id = String(id || '');
+    if (!KART_EYLEM.includes(eylem) || !/^[\w-]{1,48}$/.test(id)) return { ok: false };
+    let r = { tur: 'yok', metin: 'Yapılamadı.' };
+    try { r = await w.webContents.executeJavaScript('ORV.SESY.eylem(' + JSON.stringify(eylem) + ',' + JSON.stringify(id) + ')'); } catch (e) { r = { tur: 'yok', metin: 'Yapılamadı.' }; }
+    if (r && r.tur === 'git' && /^[\w-]+$/.test(r.id || '')) ctx.ac(r.id);
+    yayin('ses:durum', { durum: 'sonuc', metin: r.metin || '', tur: r.tur, geri: r.geri || null, kart: null }); // st.durum'a dokunma: mikrofon akışı sürebilir
+    const wc = recWc(); if (wc && r.konus) wc.send('ses:kmd', { k: 'konus', metin: r.konus });
+    return { ok: true };
   }
 
   // ---- model/motor indirme ----
@@ -250,11 +265,13 @@ function kur(ctx) {
     ipcMain.handle('ses:sil', (e, m) => sil(String(m)));
     ipcMain.handle('ses:sec', (e, m) => { if (MODELLER[m] && modelVar(ud(), m)) ayarYaz(ud(), { model: m }); return durum(ud()); });
     ipcMain.handle('ses:degistir', () => degistir());
+    ipcMain.handle('ses:kart', (e, eylem, id) => kartEylem(e.sender, eylem, id));
+    ipcMain.on('widget:kart', (e, eylem, id) => { kartEylem(e.sender, eylem, id); });
     ipcMain.on('widget:ses', e => { const wg = ctx.widget && ctx.widget(); if (wg && e.sender === wg) degistir(); });
     ipcMain.on('ses:wav', (e, buf) => { if (e.sender === recWc()) wavGeldi(buf); });
     ipcMain.on('ses:hata', (e, m) => { if (e.sender === recWc() && (st.durum === 'dinliyor' || st.durum === 'cozuyor')) { clearTimeout(st.kayitTimer); clearTimeout(st.bekleyen); dur('hata', /denied|izin|NotAllowed/i.test(String(m)) ? 'Mikrofona izin yok (Windows › Gizlilik › Mikrofon).' : 'Mikrofon hatası: ' + String(m).slice(0, 120)); sonraBos(6000); } });
   }
-  return { basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
+  return { kartEylem, basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
 }
 
 module.exports = { kur, durum, wavYap, ciktiTemizle, shaDosya, bulExe, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };

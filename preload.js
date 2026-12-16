@@ -72,7 +72,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   smoke: { boyut: (w, h) => ipcRenderer.invoke('smoke:boyut', { w, h }) },
   piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o), yilbasi: zorla => ipcRenderer.invoke('piyasa:yilbasi', zorla), hisseBul: q => ipcRenderer.invoke('piyasa:hissebul', q), hisseler: o => ipcRenderer.invoke('piyasa:hisseler', o), otomatik: () => ipcRenderer.invoke('piyasa:otomatik') },
-  ses: { durum: () => ipcRenderer.invoke('ses:durum'), indir: m => ipcRenderer.invoke('ses:indir', m), iptal: () => ipcRenderer.invoke('ses:iptal'), sil: m => ipcRenderer.invoke('ses:sil', m), sec: m => ipcRenderer.invoke('ses:sec', m), degistir: () => ipcRenderer.invoke('ses:degistir'),
+  ses: { durum: () => ipcRenderer.invoke('ses:durum'), indir: m => ipcRenderer.invoke('ses:indir', m), iptal: () => ipcRenderer.invoke('ses:iptal'), sil: m => ipcRenderer.invoke('ses:sil', m), sec: m => ipcRenderer.invoke('ses:sec', m), degistir: () => ipcRenderer.invoke('ses:degistir'), kart: (e, id) => ipcRenderer.invoke('ses:kart', e, id),
     ilerleme: fn => ipcRenderer.on('ses:ilerleme', (e, d) => fn(d)), olay: fn => ipcRenderer.on('ses:durum', (e, d) => fn(d)) }, // 0.9.98: sesli komut (ses-motor.js)
   arkaPlan: { oku: () => ipcRenderer.invoke('arkaplan:oku'), ayarla: o => ipcRenderer.invoke('arkaplan:ayarla', o) }, // 0.9.97: tepsi + widget ayarları (arka-plan.js)
   pencere: { bas: mod => ipcRenderer.send('pencere:bas', { mod }), bit: () => ipcRenderer.send('pencere:bit') },

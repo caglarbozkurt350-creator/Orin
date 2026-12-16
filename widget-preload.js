@@ -1,0 +1,8 @@
+// Orvane widget · dar köprü: yalnız sekme listesi, gezinme ve fare geçirgenliği. Kişisel veri yok.
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('wapi', {
+  veri: () => ipcRenderer.invoke('widget:veri'),
+  git: id => ipcRenderer.send('widget:git', String(id || '')),
+  ignore: v => ipcRenderer.send('widget:ignore', !!v),
+  ayarDinle: fn => ipcRenderer.on('widget:ayar', (e, a) => fn(a))
+});

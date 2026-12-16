@@ -49,6 +49,8 @@ const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp)$/i;
 if (!SMOKE && !SEED && !app.requestSingleInstanceLock()) app.exit(0); // 0.7.20 (Ada): ikinci kopya hemen çıkar, veri klasörüne dokunmaz
 app.setAppUserModelId('com.caglar.orin'); // Windows bildirimleri için
 const exp = require('./export');
+const ARKA_BASLA = process.argv.includes('--arka-plan'); // 0.9.97: Windows ile başlatma → pencere açılmadan tepside
+let ANA = null, ARKA = null; // ana pencere, arka plan/widget modülü (arka-plan.js)
 let updater = null; try { updater = require('electron-updater').autoUpdater; } catch (e) {}
 
 function readJSON(f, def) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } }
@@ -70,7 +72,7 @@ function createWindow() {
     // Windows 11: yerel yuvarlak köşe + buzlu cam (acrylic). Diğer sistemlerde düz koyu zemin.
     backgroundColor: IS_WIN ? '#00000000' : '#181818',
     ...(IS_WIN ? { backgroundMaterial: 'acrylic', roundedCorners: true } : {}),
-    title: 'Orvane', show: !SMOKE && !SEED,
+    title: 'Orvane', show: !SMOKE && !SEED && !ARKA_BASLA,
     icon: path.join(__dirname, 'assets', IS_WIN ? 'icon.ico' : 'icon.png'),
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#00000000', symbolColor: '#d6d6db', height: 58 },
@@ -79,6 +81,8 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  ANA = win; win.on('closed', () => { if (ANA === win) ANA = null; });
+  if (ARKA) ARKA.pencereBagla(win); // 0.9.97: kapatınca tepside kal (ayar açıksa)
   if (KASA) KASA.pencereBagla(win); // 0.9.54: pencere küçülünce şifre kasası kilitlenir (ayar açıksa)
   if (SMOKE) smoke(win);
   if (SEED) win.webContents.on('did-finish-load', () => setTimeout(() => win.close(), 2500));
@@ -206,6 +210,10 @@ async function pdfKlasorTests() {
 // Ana süreç testleri (yalnız smoke; geçici userData içinde): konum.json koruması, güncelleme öncesi yedek, duraklatma
 function mainTests() {
   const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
+  // 0.9.97 · arka plan ayarları: bozuk/yabancı değerler varsayılana döner; widget penceresi smoke'ta kurulmaz
+  try { const AP = require('./arka-plan'), d = AP.dogrula({ konum: 'x', kapanma: 7, acilis: 'y', tepsi: 0, widget: 1 }), v = AP.dogrula(null);
+    t('arka plan ayarı: geçersiz değerler varsayılana döner', d.konum === 'sag-ust' && d.kapanma === 5 && d.acilis === 'hap' && d.tepsi === false && d.widget === true && v.baslat === false && v.tepsi === true);
+    t('arka plan ayar dosyası durum.json değil', !!ARKA && !fs.existsSync(path.join(DATA(), 'arka-plan.json')) && ARKA.ayar().kapanma === 5); } catch (e) { t('arka plan ayarı', false, e.message); }
   const bkK = KONUM_OK, bkW = DWARN, def = path.join(DATA(), 'durum.json'), cus = path.join(DATA(), 'test-secili'), save = st => ipcHandlers['state:save'](null, st);
   try {
     try { fs.unlinkSync(def); } catch (e) {}
@@ -918,6 +926,10 @@ function ecbAyikla(j) { const t = j && j.rates && +j.rates.TRY; if (!t) throw ne
   if (j.rates.EUR) kur.eur = { alis: null, satis: Math.round(t / j.rates.EUR * 10000) / 10000 }; if (j.rates.GBP) kur.gbp = { alis: null, satis: Math.round(t / j.rates.GBP * 10000) / 10000 };
   const d = String(j.date || ''); return { tarih: d.split('-').reverse().join('.'), kur, kaynak: 'ECB (Frankfurter)', alindi: Date.now() }; }
 
-app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
-app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog(); createWindow(); if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
-app.on('window-all-closed', () => app.quit());
+app.on('second-instance', () => { if (ARKA) ARKA.anaAc(); else { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } } });
+app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog();
+  ARKA = require('./arka-plan').kur({ dosya: path.join(DATA(), 'arka-plan.json'), ana: () => ANA, pencereAc: () => { if (!ANA) createWindow(); else ANA.show(); }, smoke: SMOKE || SEED, ikon: path.join(__dirname, 'assets', 'icon.png'), preload: path.join(__dirname, 'widget-preload.js'), html: path.join(__dirname, 'renderer', 'widget.html') });
+  createWindow(); ARKA.basla();
+  if (ARKA_BASLA && !ARKA.tepsideKal() && ANA) ANA.show(); // tepsi kurulamadıysa pencere görünmez kalmasın
+  if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
+app.on('window-all-closed', () => { if (ARKA && ARKA.tepsideKal()) return; app.quit(); });

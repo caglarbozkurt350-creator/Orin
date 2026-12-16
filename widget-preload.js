@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('wapi', {
   git: id => ipcRenderer.send('widget:git', String(id || '')),
   ignore: v => ipcRenderer.send('widget:ignore', !!v),
   ses: () => ipcRenderer.send('widget:ses'),
+  kart: (e, id) => ipcRenderer.send('widget:kart', String(e || ''), String(id || '')),
   sesDinle: fn => ipcRenderer.on('ses:durum', (e, d) => fn(d)),
   ayarDinle: fn => ipcRenderer.on('widget:ayar', (e, a) => fn(a))
 });

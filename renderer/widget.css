@@ -55,6 +55,24 @@ body.alt-orta #balon{bottom:84px;left:50%;margin-left:-190px;max-width:380px}
 #balon.on{opacity:1;transform:none}
 #balon.dnl{color:var(--tx2)}
 #balon.yok{border-color:var(--acc)}
+/* 0.9.99 · sesle kayıt onay kartı (Kaydet / Düzelt / İptal) ve 10 sn "Geri al" */
+#kart{position:absolute;width:300px;padding:13px 16px 14px;border-radius:20px;background:var(--gbg);border:1px solid var(--gbd);color:var(--tx);font-size:13.5px;line-height:1.4;
+ box-shadow:inset 0 1px 0 var(--hl),0 14px 32px rgba(0,0,0,.32);opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .25s,transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+#kart.on{opacity:1;transform:none;pointer-events:auto}
+#kart b{display:block;font-size:14px;margin-bottom:5px}
+#kart .kv{display:flex;gap:8px}#kart .kv span{color:var(--tx2);min-width:74px}#kart .kv i{font-style:normal;font-weight:600;overflow-wrap:anywhere}
+#kart .kb{display:flex;gap:7px;margin-top:11px}
+#kart button{flex:1;border:1px solid var(--gbd);background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx);border-radius:12px;padding:7px 4px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+#kart button:hover{background:color-mix(in srgb,var(--tx) 16%,transparent)}
+#kart button.ok{background:var(--acc);border-color:var(--acc);color:#fff}
+#kart .sn{height:3px;border-radius:2px;margin-top:10px;background:color-mix(in srgb,var(--tx) 14%,transparent);overflow:hidden}
+#kart .sn i{display:block;height:100%;background:var(--acc);width:100%;transform-origin:left;animation:kartSn linear forwards}
+@keyframes kartSn{to{transform:scaleX(0)}}
+body.sag-ust #kart{top:84px;right:16px}
+body.sag-ust.sub-on #kart{top:146px}
+body.alt-orta #kart{bottom:84px;left:50%;margin-left:-150px}
+body.alt-orta.sub-on #kart{bottom:146px}
+@media (prefers-reduced-motion:reduce){#kart{transition:none}#kart .sn i{animation:none}}
 @media (prefers-reduced-motion:reduce){.it.dinle .tile{animation:none;box-shadow:0 0 0 3px var(--acc)}#balon{transition:none}}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.it,#wg.open .it,#sub,#sub.on,#sub.on .it,.tile{transition:none!important}}

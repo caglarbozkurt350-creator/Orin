@@ -19,9 +19,6 @@ html[data-gorunum^="mac"] .orv-pop{animation:orvMacPop var(--t-orta) cubic-bezie
 .orv-m-menu{animation:orvMacMenu var(--t-orta,200ms) var(--ease-mac,cubic-bezier(.2,.8,.2,1)) backwards}
 .orv-m-pop{animation:orvMacPop var(--t-orta,200ms) cubic-bezier(.34,1.7,.64,1) backwards}
 .orv-m-sheet{animation:orvMacSheet 320ms cubic-bezier(.65,0,.35,1) backwards}
-html[data-gorunum^="mac"] .orv-dock8 .orv-it{transition:transform .35s cubic-bezier(.34,1.56,.64,1);transform-origin:50% 100%;will-change:transform}
-html[data-gorunum^="mac"] .orv-dock8 .orv-it:hover{transform:translateY(-12px) scale(1.45)}
-html[data-gorunum^="mac"] .orv-dock8 .orv-it:hover + .orv-it,html[data-gorunum^="mac"] .orv-dock8 .orv-it:has(+ .orv-it:hover){transform:translateY(-5px) scale(1.2)}
 /* ışıltı: kart üzerinde süpüren parlama (yalnız transform) */
 .orv-m-shine{position:relative;overflow:hidden}
 .orv-m-shine::after{content:'';position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.17),transparent);transform:translateX(-160%) skewX(-18deg);animation:orvMacSupur 7s ease-in-out infinite;pointer-events:none}

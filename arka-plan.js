@@ -32,6 +32,8 @@ function ayarOku(dosya) { let o = {}; try { o = JSON.parse(fs.readFileSync(dosya
 // ctx: { dosya, ana: () => ana BrowserWindow | null, pencereAc: () => void, smoke, ikon, preload, html }
 function kur(ctx) {
   const st = { ayar: ayarOku(ctx.dosya), cikis: false, tepsi: null, wg: null, ignore: true };
+  // Gerçek çıkış her yoldan (tepsi › Çık, güncellemeyi kur/quitAndInstall, app.quit) pencere kapatma engelini kaldırır.
+  app.on('before-quit', () => { st.cikis = true; });
   const kaydet = () => { try { fs.mkdirSync(path.dirname(ctx.dosya), { recursive: true }); fs.writeFileSync(ctx.dosya, JSON.stringify(st.ayar, null, 1)); } catch (e) {} };
   const halk = () => ({ konum: st.ayar.konum, kapanma: st.ayar.kapanma, acilis: st.ayar.acilis });
 
@@ -122,6 +124,7 @@ function kur(ctx) {
   // Ana pencere kapanışı: tepside kal (ayar açık ve tepsi simgesi varsa). Gerçek çıkış: tepsi › Çık.
   function pencereBagla(win) {
     win.on('closed', () => { if (!ctx.smoke) app.quit(); }); // gerçekten kapandıysa (tepsi kapalı/çık) widget tek başına kalmasın
+    win.on('session-end', () => { st.cikis = true; }); // Windows kapanışı/oturum kapatma engellenmesin
     win.on('close', e => {
       if (st.cikis || ctx.smoke || !st.ayar.tepsi || !st.tepsi) return;
       e.preventDefault();

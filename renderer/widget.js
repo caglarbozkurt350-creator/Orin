@@ -1,4 +1,4 @@
-// Orvane 0.9.97 · masaüstü widget (hap ↔ dock ↔ alt sekme paneli). Veri: yalnız sekme adları, tema adı, vurgu rengi, gerçek saat.
+// Orvane 0.9.97 · masaüstü widget (hap ↔ dock ↔ alt sekme çubuğu). Veri: yalnız sekme adları, tema adı, vurgu rengi, gerçek saat.
 (function () {
   var ICO = {
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -8,6 +8,14 @@
     merkez: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
     ara: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>',
     mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
+    saglik: '<path d="M3 12h4l2-5 4 10 2-5h6"/>', ilac: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="m9.5 14.5 5-5"/>',
+    market: '<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M3 4h2l2.5 11h11l2-8H6.5"/>', satinalma: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    evisleri: '<path d="M4 20h16M6 20V10l6-5 6 5v10"/>', butce: '<path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 1 1 9 3.5"/>', aylikbutce: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+    bordro: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>', yatirim: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', altin: '<circle cx="12" cy="12" r="8"/><path d="M9 12h6M12 9v6"/>',
+    ozet: '<path d="M5 20V11M12 20V5M19 20v-7"/>', gunluk: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>', projeler: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    gorseller: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>', izinler: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/>',
+    esitleme: '<path d="M20 11a8 8 0 0 0-14-4M4 5v3h3M4 13a8 8 0 0 0 14 4M20 19v-3h-3"/>', guncellemeler: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    kasa: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', zamanlanmis: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     zil: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     diger: '<circle cx="12" cy="12" r="8"/>'
   };
@@ -22,7 +30,7 @@
     'mac-grafit-acik': [1, 'rgba(247,247,249,.98)', 'rgba(20,22,28,.1)', '#1c1c1e', '#6b6c74', 'rgba(255,255,255,.9)', 'rgba(20,22,28,.12)', 'rgba(20,22,28,.05)', 'rgba(20,22,28,.1)']
   };
   var $ = function (i) { return document.getElementById(i); };
-  var wg = $('wg'), glass = $('glass'), row = $('row'), panel = $('panel');
+  var wg = $('wg'), glass = $('glass'), row = $('row'), sub = $('sub');
   var ROWH = 56, PILL = 56, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   var S = { open: false, cat: null, W: 560, timer: 0, kat: [], kapanma: 5, ignore: true };
   function svg(k, s, c) { return '<svg aria-hidden="true" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + (ICO[k] || ICO.diger) + '</svg>'; }
@@ -66,46 +74,49 @@
     if (a.acilis === 'acik' && !S.ilk) { S.ilk = true; setTimeout(function () { open(); later(); }, 300); }
     S.ilk = true;
   }
-  function fit() { S.W = row.offsetWidth; panel.style.width = S.W + 'px'; if (S.open) { sw.t = S.W; go(); } }
+  function fit() { S.W = row.offsetWidth; if (S.open) { sw.t = S.W; go(); } }
   function saat() { var d = new Date(), a = $('saat'), b = $('tarih'); if (!a) return; a.textContent = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); b.textContent = d.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' }); }
   setInterval(saat, 20000);
 
   function mark() { [].forEach.call(row.querySelectorAll('.it'), function (b) { b.classList.toggle('on', b.dataset.k == S.cat); }); }
+  // Alt sekmeler: ana dock'un altında ikinci, biraz küçük cam çubuk (renkli simge karesi + etiket); yay hareketiyle aşağı akar, simgeler sırayla belirir
+  function altSvg(id) { return svg(ICO[id] ? id : (id == 'anasayfa' || id == 'fuzulev' ? 'home' : id == 'ayarlar' ? 'merkez' : id == 'bildirimler' ? 'zil' : 'diger'), 17, '#fff'); }
   function setPanel(k) {
     var c = S.kat.filter(function (x) { return x.id == k; })[0];
-    panel.classList.remove('on');
-    if (!k || !c || c.alt.length < 2) { S.cat = null; sh.t = ROWH; mark(); go(); return; }
+    sub.classList.remove('on'); document.body.classList.remove('sub-on');
+    if (!k || !c || c.alt.length < 2) { S.cat = null; sub.innerHTML = ''; mark(); return; }
     S.cat = k;
-    panel.innerHTML = '<div class="hd">' + esc(c.ad) + ' · alt sekmeler</div><div class="chips">' + c.alt.map(function (a, i) { return '<button type="button" class="chip" data-s="' + esc(a.id) + '" style="--c:' + esc(a.renk || '#d4d4d8') + ';--d:' + (i * 45 + 80) + 'ms"><i></i>' + esc(a.ad) + '</button>'; }).join('') + '</div>';
-    panel.style.width = S.W + 'px'; sh.t = ROWH + panel.offsetHeight; mark(); go();
-    requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add('on'); }); });
+    sub.innerHTML = c.alt.map(function (a, i) { var r = a.renk || '#d4d4d8'; return '<button type="button" class="it sb" data-s="' + esc(a.id) + '" aria-label="' + esc(a.ad) + '" style="--d:' + (i * 50 + 60) + 'ms"><span class="tile" style="background:linear-gradient(160deg,color-mix(in srgb,' + esc(r) + ' 94%,#000),color-mix(in srgb,' + esc(r) + ' 64%,#000))">' + altSvg(a.id) + '</span><span>' + esc(a.ad) + '</span></button>'; }).join('');
+    mark(); document.body.classList.add('sub-on');
+    setTimeout(function () { if (S.cat == k) sub.classList.add('on'); }, 30);
   }
   function open() { clearTimeout(S.timer); if (S.open) return; S.open = true; wg.classList.add('open'); sw.t = S.W; go(); }
-  function close() { clearTimeout(S.timer); if (!S.open) return; S.open = false; panel.classList.remove('on'); S.cat = null; mark(); wg.classList.remove('open'); sw.t = PILL; sh.t = ROWH; go(); }
-  function later() { clearTimeout(S.timer); if (S.kapanma > 0) S.timer = setTimeout(close, S.kapanma * 1000); }
+  function close() { clearTimeout(S.timer); if (!S.open) return; S.open = false; setPanel(null); wg.classList.remove('open'); sw.t = PILL; sh.t = ROWH; go(); }
+  // Otomatik kapanma: fare çekilince kapanma süresi sonra; alt menü açıkken ya da mikrofon dinlerken/çözerken bekler
+  function later() { clearTimeout(S.timer); if (S.kapanma > 0) S.timer = setTimeout(function () { if (S.over || S.cat || S.dinle) return; close(); }, S.kapanma * 1000); }
   function git(id) { window.wapi.git(id); }
 
   // ---- fare: boş saydam alan tıklamayı geçirir ----
   function ign(v) { if (S.ignore !== v) { S.ignore = v; window.wapi.ignore(v); } }
   document.addEventListener('mousemove', function (e) {
-    var ust = !!(e.target && e.target.closest && e.target.closest('#glass'));
-    ign(!ust);
+    var ust = !!(e.target && e.target.closest && e.target.closest('#glass,#sub'));
+    S.over = ust; ign(!ust);
     if (ust) { clearTimeout(S.timer); if (!S.open) open(); }
     if (S.open && ust) magnify(e);
   });
-  document.addEventListener('mouseleave', function () { ign(true); later(); });
-  glass.addEventListener('mouseleave', function () { later(); [].forEach.call(row.querySelectorAll('.it'), function (b) { b.style.setProperty('--m', 0); }); });
-  var cx = [];
+  document.addEventListener('mouseleave', function () { S.over = false; ign(true); later(); });
+  function flat() { [].forEach.call(wg.querySelectorAll('.it'), function (b) { b.style.setProperty('--m', 0); }); }
+  glass.addEventListener('mouseleave', function () { S.over = false; later(); flat(); });
+  sub.addEventListener('mouseleave', function () { S.over = false; later(); flat(); });
   function magnify(e) {
-    var its = [].slice.call(row.querySelectorAll('.it')); if (!cx.length) cx = its.map(function (b) { var r = b.getBoundingClientRect(); return r.left + r.width / 2; });
-    its.forEach(function (b, i) { var d = e.clientX - cx[i], m = Math.exp(-(d * d) / (2 * 46 * 46)); b.style.setProperty('--m', m.toFixed(3)); });
+    var box = e.target.closest('#sub') ? sub : row;
+    [].forEach.call(wg.querySelectorAll('.it'), function (b) { if (b.parentNode !== box) b.style.setProperty('--m', 0); });
+    [].forEach.call(box.querySelectorAll('.it'), function (b) { var r = b.getBoundingClientRect(), d = e.clientX - (r.left + r.width / 2), m = Math.exp(-(d * d) / (2 * 46 * 46)); b.style.setProperty('--m', m.toFixed(3)); });
   }
-  glass.addEventListener('transitionend', function () { cx = []; });
+  sub.addEventListener('click', function (e) { var it = e.target.closest('.it'); if (it && it.dataset.s) git(it.dataset.s); });
   glass.addEventListener('click', function (e) {
     if (!S.open) { open(); return; }
-    var chip = e.target.closest('.chip');
-    if (chip) { git(chip.dataset.s); return; }
-    var it = e.target.closest('.it'); if (!it) return;
+    var it = e.target.closest('.it'); if (!it) { if (!S.dinle) close(); return; } // simge/çip olmayan boş alana tıklayınca dock kapanır (hap'a döner)
     if (it.dataset.a == 'ara') { git('@ara'); return; }
     if (it.dataset.a == 'mik') { window.wapi.ses(); return; }
     if (it.dataset.a == 'zil') { git('bildirimler'); return; }
@@ -120,7 +131,9 @@
   function balonGoster(m, ek, kal) { clearTimeout(balonT); balon.className = 'on' + (ek ? ' ' + ek : ''); balon.textContent = m; if (kal) balonT = setTimeout(function () { balon.className = ''; later(); }, kal); }
   window.wapi.sesDinle(function (d) {
     var mk = row.querySelector('.it[data-a="mik"]');
+    S.dinle = d.durum == 'dinliyor' || d.durum == 'cozuyor';
     if (mk) mk.classList.toggle('dinle', d.durum == 'dinliyor');
+    if (!S.dinle && !S.over) later();
     if (d.durum == 'dinliyor') { open(); clearTimeout(S.timer); balonGoster('Dinleniyor…', 'dnl'); }
     else if (d.durum == 'cozuyor') { clearTimeout(S.timer); balonGoster('Çözümleniyor…', 'dnl'); }
     else if (d.durum == 'sonuc') { balonGoster(d.metin || '', d.tur == 'yok' ? 'yok' : '', 9000); }

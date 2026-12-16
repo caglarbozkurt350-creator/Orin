@@ -117,6 +117,7 @@ function smoke(win) {
       if (process.env.ORV_SMOKE_KONTRAST) fs.writeFileSync(path.join(out, 'kontrast.json'), JSON.stringify(kontrastTum, null, 1));
       const t = await win.webContents.executeJavaScript('window.__selfTest ? window.__selfTest() : []');
       (await mainTests()).forEach(x => t.push(x));
+      (await widgetTests(win)).forEach(x => t.push(x));
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
@@ -208,12 +209,45 @@ async function pdfKlasorTests() {
 }
 
 // Ana süreç testleri (yalnız smoke; geçici userData içinde): konum.json koruması, güncelleme öncesi yedek, duraklatma
+
+// 0.9.98 · Widget davranışları (yalnız smoke; gizli widget penceresi, ağ yok): boş alana tıklayınca kapanma, fare çekilince otomatik kapanma,
+// alt menü açıkken/mikrofon dinlerken bekleme, alt sekme çubuğu. Tıklamalar DOM olaylarıyla simüle edilir; gerçek sayfa açılmaz.
+async function widgetTests(ana) {
+  const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') }), bekle = ms => new Promise(r => setTimeout(r, ms));
+  let w = null;
+  try {
+    w = new BrowserWindow({ show: false, width: 660, height: 330, webPreferences: { preload: path.join(__dirname, 'widget-preload.js'), contextIsolation: true, backgroundThrottling: false } });
+    await w.loadFile(path.join(__dirname, 'renderer', 'widget.html'));
+    const js = c => w.webContents.executeJavaScript(c);
+    for (let i = 0; i < 40 && !(await js("document.querySelectorAll('#row .it[data-k]').length")); i++) await bekle(100);
+    const ev = (sel, tip) => js("document.querySelector(" + JSON.stringify(sel) + ").dispatchEvent(new MouseEvent(" + JSON.stringify(tip) + ",{bubbles:true}))"), ac = () => js("document.getElementById('wg').classList.contains('open')");
+    const ayrildi = () => js("document.dispatchEvent(new MouseEvent('mouseleave'))");
+    w.webContents.send('widget:ayar', { konum: 'sag-ust', kapanma: 0.4, acilis: 'hap' }); await bekle(100);
+    await ev('#glass', 'mousemove'); t('widget: fare gelince dock açılır', await ac());
+    await ev('#row', 'click'); t('widget: açık dock\'ta simge olmayan boş alana tıklayınca kapanır (hap\'a döner)', !(await ac()));
+    await ev('#glass', 'mousemove'); await ayrildi(); await bekle(900); t('widget: fare çekilince kapanma süresi sonra kapanır', !(await ac()));
+    await ev('#glass', 'mousemove'); await ev('#row .it[data-k=finans]', 'click'); await bekle(120);
+    const sb = await js("JSON.stringify({n:document.querySelectorAll('#sub .it[data-s]').length,on:document.getElementById('sub').classList.contains('on'),ad:[].map.call(document.querySelectorAll('#sub .it'),function(b){return b.textContent}).join('|')})");
+    const k = JSON.parse(sb);
+    t('widget: Finans\'a tıklayınca alt sekmeler ana dock\'un altında ikinci cam çubukta açılır (renkli simge karesi + etiket)', k.n >= 3 && k.on && /Bordro/.test(k.ad) && (await js("document.querySelectorAll('#sub .tile svg').length")) === k.n && !(await js("!!document.getElementById('panel')")), sb);
+    await ayrildi(); await bekle(900); t('widget: alt menü açıkken otomatik kapanma bekler', await ac());
+    await ev('#row .it[data-k=finans]', 'click'); await bekle(60); t('widget: ana simgeye tekrar tıklayınca alt çubuk kapanır', !(await js("document.getElementById('sub').classList.contains('on')")) && (await ac()));
+    await ayrildi(); await bekle(900); t('widget: alt çubuk kapanınca fare çekilmişse dock da kapanır', !(await ac()));
+    await ev('#glass', 'mousemove'); w.webContents.send('ses:durum', { durum: 'dinliyor', metin: 'Dinleniyor…' }); await bekle(80); await ayrildi(); await bekle(900);
+    t('widget: mikrofon dinlerken otomatik kapanma bekler', await ac());
+    w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await bekle(900); t('widget: dinleme bitince otomatik kapanma devam eder', !(await ac()));
+  } catch (e) { t('widget davranışları', false, e.message); }
+  try { if (w && !w.isDestroyed()) w.destroy(); } catch (e) { /* kapalı */ }
+  return R;
+}
 async function mainTests() {
   const os = require('os'), crypto = require('crypto');
   const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
   // 0.9.97 · arka plan ayarları: bozuk/yabancı değerler varsayılana döner; widget penceresi smoke'ta kurulmaz
   try { const AP = require('./arka-plan'), d = AP.dogrula({ konum: 'x', kapanma: 7, acilis: 'y', tepsi: 0, widget: 1 }), v = AP.dogrula(null);
     t('arka plan ayarı: geçersiz değerler varsayılana döner', d.konum === 'sag-ust' && d.kapanma === 5 && d.acilis === 'hap' && d.tepsi === false && d.widget === true && v.baslat === false && v.tepsi === true);
+    { const tf = path.join(os.tmpdir(), 'orvane-ap-' + process.pid + '.json'); fs.writeFileSync(tf, JSON.stringify({ ustte: true })); const eski = AP.ayarOku(tf); fs.writeFileSync(tf, JSON.stringify({ ustte: true, yer: 2 })); const yeni = AP.ayarOku(tf); try { fs.unlinkSync(tf); } catch (e) { /* geçici */ }
+      t('arka plan: varsayılan masaüstü katmanı (üstte kapalı); eski "üstte" kaydı bir kez katmana çevrilir, sonra seçim korunur', v.ustte === false && eski.ustte === false && yeni.ustte === true && eski.yer === 2); }
     t('arka plan ayar dosyası durum.json değil', !!ARKA && !fs.existsSync(path.join(DATA(), 'arka-plan.json')) && ARKA.ayar().kapanma === 5); } catch (e) { t('arka plan ayarı', false, e.message); }
   // 0.9.98 · sesli komut motoru (mikrofon/Whisper/ağ yok): model yokken uyarı, wav başlığı, çıktı temizliği, SHA256, indirme smoke'ta kapalı
   try { const SM = require('./ses-motor'), pcm = Buffer.alloc(3200), w = SM.wavYap(pcm, 16000), tmp = path.join(os.tmpdir(), 'orvane-ses-test-' + process.pid + '.bin');

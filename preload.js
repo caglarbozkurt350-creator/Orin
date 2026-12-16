@@ -72,6 +72,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   smoke: { boyut: (w, h) => ipcRenderer.invoke('smoke:boyut', { w, h }) },
   piyasa: { tcmb: zorla => ipcRenderer.invoke('piyasa:tcmb', zorla), gecmis: () => ipcRenderer.invoke('piyasa:gecmis'), altin: zorla => ipcRenderer.invoke('piyasa:altin', zorla), alimGucu: o => ipcRenderer.invoke('piyasa:alimgucu', o), yilbasi: zorla => ipcRenderer.invoke('piyasa:yilbasi', zorla), hisseBul: q => ipcRenderer.invoke('piyasa:hissebul', q), hisseler: o => ipcRenderer.invoke('piyasa:hisseler', o), otomatik: () => ipcRenderer.invoke('piyasa:otomatik') },
+  arkaPlan: { oku: () => ipcRenderer.invoke('arkaplan:oku'), ayarla: o => ipcRenderer.invoke('arkaplan:ayarla', o) }, // 0.9.97: tepsi + widget ayarları (arka-plan.js)
   pencere: { bas: mod => ipcRenderer.send('pencere:bas', { mod }), bit: () => ipcRenderer.send('pencere:bit') },
   bulut: {
     status: () => ipcRenderer.invoke('bulut:status'),

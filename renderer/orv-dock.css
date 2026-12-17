@@ -19,16 +19,19 @@ html.orv-ust-acik #orvUstIc,html.orv-ust-sabit #orvUstIc{transform:none;opacity:
 html.orv-ust-acik #orvUstIc>*,html.orv-ust-sabit #orvUstIc>*{pointer-events:auto}
 html:not(.orv) #orvUstK{display:none}
 
+/* Arama paleti / pencereler (.ov, z-index 10) üst bölgenin (#orvUstK, z-index 39) altında kalıyordu: palet açıkken dock ve hap paletin üstünde görünüp arama kutusunu kapatıyordu */
+html.orv .ov{z-index:60}
+
 /* ---------- Dock ---------- */
 html.orv #orvNav.orv-dock8{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:100%;height:auto;transform:none;z-index:auto;flex:none;display:flex;flex-direction:row;align-items:flex-end;gap:0;padding:5px 7px;box-sizing:border-box;border-radius:24px;
   background:linear-gradient(180deg,rgba(64,64,72,.46),rgba(30,30,34,.6));backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.13);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px rgba(0,0,0,.36),0 2px 6px rgba(0,0,0,.2);font-family:var(--font-ana);color:#e9e9ec;-webkit-app-region:no-drag}
 html.orv #orvNav.orv-dock8.gizli{display:none}
 .orv-dock8 .orv-ig{margin:0!important;flex:none}
-.orv-dock8 .orv-it{width:60px;height:56px;padding:3px 0 0;flex-direction:column;justify-content:flex-start;align-items:center;gap:3px;border-radius:18px;font:500 10.5px var(--font-ana);letter-spacing:.01em;color:#c9c9cf;text-align:center}
+html.orv #orvNav.orv-dock8 .orv-it{width:60px;height:64px;padding:3px 0 0;flex-direction:column;justify-content:flex-start;align-items:center;gap:3px;border-radius:18px;font:500 10.5px var(--font-ana);letter-spacing:.01em;color:#c9c9cf;text-align:center}
 .orv-dock8 .orv-it:hover{background:none}
 .orv-dock8 .orv-it.act{color:#fff}
-.orv-dock8 .orv-it.act::before{left:50%;top:auto;bottom:1px;margin:0 0 0 -2.5px;box-shadow:0 0 8px #fff}
+.orv-dock8 .orv-it.act::before{left:50%;top:auto;bottom:-5px;margin:0 0 0 -2.5px;box-shadow:0 0 8px #fff}
 .orv-dock8 .orv-sq{--bs:36px;border-radius:30%;transition:transform .35s var(--ease-yay)}
 .orv-dock8 .orv-it.act .orv-sq:not([style*="transform"]){transform:translateY(-3px) scale(1.06)}
 .orv-dock8 .orv-sq.duz{background:linear-gradient(160deg,#5fe0f5,#0e7fa8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px rgba(0,0,0,.28)}

@@ -5,7 +5,7 @@ var GK=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 var GN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 var AREAS=['home','msg','cal','img','set'];
 var DG=['Tezgah Düzenleme','Atölye Temizliği','Yarı Mamül Üretimi','Diğer'];
-var HN={gel:'Uygulama Geliştirme',bil:'Uygulama Bildirimleri',sir:'Şirket Haberleri'};
+var HN={gel:'Uygulama Geliştirme',bil:'Uygulama Bildirimleri'};
 // Gün türü ata listesi (Yarım gün kaldırıldı)
 var SO=[['tam','İş Günü'],['mesai','Mesai'],['yillik','Yıllık İzin'],['ucretsiz','Ücretsiz İzin'],['rapor13','Rapor 1–3. Gün'],['rapor4','Rapor 4. Gün ve Sonrası'],['mazeret','Mazeret İzni (ücretli)'],['refakat','Refakat İzni'],['sevk','İş Yeri Sevki']];
 var SPECIAL=['Diğer','Standart dışı'];

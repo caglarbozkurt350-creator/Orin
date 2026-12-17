@@ -105,7 +105,6 @@ ORV.ESKI=[
  ['Ayarlar · Sunucu oturumu',ad('set','oturum')],
  ['Belgeler',ad('set','belge')],
  ['Klavye kısayolları',ad('set','kisa')],
- ['Yenilikler',ad('set','yenilik')],
  ['Sorun giderme',ad('set','sorun')]
 ];
 

@@ -19,6 +19,9 @@ var tl=function(n){return (Math.round((+n||0)*100)/100).toLocaleString('tr-TR',{
 var tutarOku=function(x){var t=Math.round((+String(x==null?'':x).replace(',','.')||0)*100)/100;return t>0?t:0};
 var bugun=function(){return OA.bugunKey()};
 var ayAd=function(ay){return typeof GG!='undefined'&&GG.ayAd?GG.ayAd(ay):ay};
+BKK.r2=r2;BKK.tl=tl;BKK.ayAd=ayAd;
+// 0.9.101 (K4): fnKaydet, OA.ayDuzelt, BR.butceEkle, AH/FE.guncelle, FE.sozKaydet korumaları ilgili asıl işlevlere katlandı (davranış aynı).
+// Aradaki başka sarmalayıcılar yüzünden katlanmayanlar burada kalır (sıra değişirse davranış değişir).
 var kaydet=function(){try{if(typeof save=='function')save()}catch(e){}};
 
 // ---------- Kalıcı olay izi (cep isteği, reddedilen telefon geliri) ----------
@@ -33,7 +36,6 @@ BKK.DIS={banka:1,telefon:1,'es-telefon':1};
 BKK.silinen=function(){var f=fnS();if(!Array.isArray(f.silinen))f.silinen=[];return f.silinen};
 BKK.silindi=function(id){return !!id&&BKK.silinen().indexOf(String(id))>=0};
 BKK.isaretle=function(r){if(!r||!r.id||!BKK.DIS[r.kaynak]||BKK.silindi(r.id))return;var L=BKK.silinen();L.push(String(r.id));if(L.length>2000)L.splice(0,L.length-2000)};
-if(typeof fnKaydet=='function'){var _fk=fnKaydet;fnKaydet=function(o,id){if(id&&BKK.silindi(id))return null;return _fk(o,id)}}
 if(typeof GG!='undefined'&&GG.silKayit){var _gs=GG.silKayit;GG.silKayit=function(id){var r=GG.bul(id),c=r?{id:r.id,kaynak:r.kaynak}:null,ok=_gs(id);if(ok&&c){BKK.isaretle(c);kaydet()}return ok}}
 
 // ---------- 2) Telefondan gelen gelir de Bordro sınırına uyar ----------
@@ -51,12 +53,6 @@ if(typeof OAI!='undefined'&&OAI.uygula){var _ou=OAI.uygula;OAI.uygula=function(e
   var t=OAI.tutar(v.tutar),y=BKK.telefonGelir(OAI.tarihOk&&OAI.tarihOk(v.tarih)?v.tarih:'',t,v.kat);if(y){BKK.telefonRed(e.id,'Eşinin',t,y,v);return false}}
  return _ou.apply(this,arguments)}}
 
-// ---------- 3) Aylık tablo "Elle düzeltme" ----------
-if(OA.ayDuzelt){var _ad=OA.ayDuzelt;OA.ayDuzelt=function(ay,tur,yeni){var T=OA.ayToplam(ay),eski=tur=='gelir'?T.gelir:T.gider;
- // Tablo tutarı tam liraya yuvarlayarak gösterir: değiştirilmemiş satır kuruş farkı yazmaz
- if(isFinite(yeni)&&Math.round(eski)==r2(yeni)&&Math.abs(r2(yeni)-eski)<1)return 0;
- if(tur=='gelir'&&isFinite(yeni)&&yeni>eski+0.005&&typeof BKR!='undefined'&&BKR.gelirOk){var c=BKR.gelirOk(ay,r2(yeni-eski));if(!c.ok){try{toast(BKR.asimYazi(c))}catch(e){}return 0}}
- return _ad(ay,tur,yeni)}}
 
 // ---------- 4) Cep harçlığı isteği bir kez ----------
 if(OA.cepIste){var _ci=OA.cepIste;OA.cepIste=function(k,t,kim,olay){if(olay&&BKK.izVar('ci'+olay))return null;var b=_ci(k,t,kim,olay);if(olay){BKK.izEkle('ci'+olay);if(b)kaydet()}return b}}
@@ -75,10 +71,6 @@ if(OA.bakKaydet){var _bk=OA.bakKaydet;OA.bakKaydet=function(k,onay){var r=_bk.ap
 
 // ---------- 6) Çift maaş ----------
 BKK.maasVar=function(ay,haric){return (typeof GG!='undefined'?GG.kayitlar():[]).filter(function(k){return k.id!=haric&&ayK(k.tarih)==ay&&BKD.maas(k)})[0]||null};
-if(typeof BR!='undefined'&&BR.butceEkle){var _be=BR.butceEkle;BR.butceEkle=function(m,zorla){
- if(m&&m.v&&!m.butce&&!(typeof GG!='undefined'&&GG.bul('br'+m.ay))&&+m.v.net>0&&BR.odemeTarih){var es=BKK.maasVar(ayK(BR.odemeTarih(m.ay)),'br'+m.ay);
-  if(es){if(zorla&&BR.ui)BR.ui.er=ayAd(ayK(es.tarih))+' ayında zaten maaş geliri var ('+tl(es.tutar)+' ₺ · '+(es.kalem||'Maaş')+'). İkinci kez eklenmedi.';return false}}
- return _be(m,zorla)}}
 
 // ---------- 5) İçe Aktar: bakiye artışı yalnız dosyadaki yeni gelirle ----------
 BKK.iceSuz=function(o){if(!o||typeof o!='object')return {o:o,red:[],cift:0};var red=[],cift=0,g=Object.assign({},o),var0={};
@@ -101,12 +93,6 @@ if(OA.iceUygula){var _iu=OA.iceUygula;OA.iceUygula=function(o){var s=BKK.iceSuz(
 BKK.doldur=function(o,eski){var y={};Object.keys(eski).forEach(function(k){if(eski[k]!==undefined)y[k]=eski[k]});Object.keys(o||{}).forEach(function(k){if(o[k]!==undefined)y[k]=o[k]});return y};
 if(typeof GG!='undefined'&&GG.guncelle){var _gg=GG.guncelle;GG.guncelle=function(id,o){var r=GG.bul(id);if(!r)return _gg(id,o);
  return _gg(id,BKK.doldur(o,{tur:r.tur,tutar:String(r.tutar),kalem:r.kalem,tarih:r.tarih,not:r.not,kisi:r.kisi,kasa:GG.kasa(r)}))}}
-if(typeof AH!='undefined'&&AH.guncelle){var _ag=AH.guncelle;AH.guncelle=function(id,o){var k=AH.st().kalem.filter(function(x){return x.id==id})[0];if(!k)return _ag(id,o);
- return _ag(id,BKK.doldur(o,{tur:k.tur,miktar:k.miktar,alis:k.alis,tarih:k.tarih,not:k.not,gram:k.gram,ayar:k.ayar}))}}
-if(typeof FE!='undefined'&&FE.guncelle){var _fg=FE.guncelle;FE.guncelle=function(id,o){var t=FE.bul(id);if(!t)return _fg(id,o);
- return _fg(id,BKK.doldur(o,{no:t.no,tur:t.tur,vade:t.vade,tutar:t.tutar,odendi:t.odendi,odenen:t.odenen,odemeTarih:t.odemeTarih}))}}
-// Sözleşme: dosyada / pencerede gelmeyen alan silinmez (eskiden FE.SOZ'daki her eksik alan silinirdi)
-if(typeof FE!='undefined'&&FE.sozKaydet){var _fs=FE.sozKaydet;FE.sozKaydet=function(o){var s=FE.st().soz||{},y={};(FE.SOZ||[]).forEach(function(d){var k=d[0];y[k]=o&&o[k]!==undefined?o[k]:s[k]});return _fs(y)}}
 // Bakiye bildirimi: bakiye nesnesindeki diğer alanlar korunur
 if(OA.bakBildir){var _bb2=OA.bakBildir;OA.bakBildir=function(k){var b0=OA.st().bak&&OA.st().bak[k],ek=b0?JSON.parse(JSON.stringify(b0)):null,r=_bb2.apply(this,arguments),b1=OA.st().bak&&OA.st().bak[k];
  if(ek&&b1&&b1!==b0)Object.keys(ek).forEach(function(x){if(b1[x]===undefined)b1[x]=ek[x]});return r}}

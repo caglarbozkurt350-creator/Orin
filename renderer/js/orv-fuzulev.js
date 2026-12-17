@@ -161,14 +161,15 @@ FE.dogrula=function(o){var no=Math.round(+o.no);if(!(no>=1&&no<=600))return{hata
  return{no:no,tur:FE.TUR.indexOf(o.tur)>=0?o.tur:'Finansman',vade:vade,tutar:tutar,odendi:!!o.odendi,odenen:od,odemeTarih:FE.tarihOku(o.odemeTarih)}};
 FE.ekle=function(o){var v=FE.dogrula(o);if(v.hata){toast(v.hata);return null}if(FE.st().taksit.some(function(t){return t.no==v.no})){toast(v.no+'. taksit zaten var');return null}
  var t=Object.assign({id:FE.yeniId()},v);FE.st().taksit.push(t);FE.sirala();FE.st().ts=Date.now();OA.kaydet();return t};
-FE.guncelle=function(id,o){var t=FE.bul(id);if(!t)return null;var v=FE.dogrula(o);if(v.hata){toast(v.hata);return null}if(FE.st().taksit.some(function(x){return x.no==v.no&&x.id!=id})){toast(v.no+'. taksit zaten var');return null}
+FE.guncelle=function(id,o){var t=FE.bul(id);if(!t)return null;o=BKK.doldur(o,{no:t.no,tur:t.tur,vade:t.vade,tutar:t.tutar,odendi:t.odendi,odenen:t.odenen,odemeTarih:t.odemeTarih});var v=FE.dogrula(o);if(v.hata){toast(v.hata);return null}if(FE.st().taksit.some(function(x){return x.no==v.no&&x.id!=id})){toast(v.no+'. taksit zaten var');return null}
  var kl=FE.tutarKilidi(t,v);if(kl){toast(kl);return null}if(v.odendi)FE.eskiNot(t,v);
  var sil=false;if(t.odendi&&!v.odendi&&t.butceId)sil=FE.butceGeriAl(t);
  t.no=v.no;t.tur=v.tur;t.vade=v.vade;t.tutar=v.tutar;t.odendi=v.odendi;t.odenen=v.odenen;if(v.odendi)t.odemeTarih=v.odemeTarih||t.odemeTarih||'';else delete t.odemeTarih;
  if(t.odendi&&t.butceId)FE.butceGuncelle(t);FE.sirala();FE.st().ts=Date.now();OA.kaydet();t._sil=sil;return t};
 // Taksit silinir; bütçeye yazılmış gider kalır (para ödendi), yalnız bağ kalkar
 FE.silTaksit=function(id){var f=FE.st(),n=f.taksit.length;f.taksit=f.taksit.filter(function(t){return t.id!=id});if(f.taksit.length==n)return false;f.ts=Date.now();OA.kaydet();return true};
-FE.sozKaydet=function(o){var f=FE.st(),s=FE.temizSoz(o);FE.SOZ.forEach(function(d){if(s[d[0]]!=null)f.soz[d[0]]=s[d[0]];else delete f.soz[d[0]]});f.ts=Date.now();OA.kaydet();return f.soz};
+FE.sozKaydet=function(o){{var s0=FE.st().soz||{},y0={};FE.SOZ.forEach(function(d){var k=d[0];y0[k]=o&&o[k]!==undefined?o[k]:s0[k]});o=y0}
+ var f=FE.st(),s=FE.temizSoz(o);FE.SOZ.forEach(function(d){if(s[d[0]]!=null)f.soz[d[0]]=s[d[0]];else delete f.soz[d[0]]});f.ts=Date.now();OA.kaydet();return f.soz};
 // Taksit sayısı kadar boş satır üret (vade: sözleşme tarihinden itibaren her ay aynı gün). Var olan numaralara dokunmaz.
 FE.planUret=function(){var f=FE.st(),n=+f.soz.taksitSay||0,t0=f.soz.tarih;if(!n||!FE.tarihOk(t0))return 0;var y=0,tn=+f.soz.teslimat||0;
  for(var i=1;i<=n;i++){if(f.taksit.some(function(t){return t.no==i}))continue;var d=new Date(+t0.slice(0,4),+t0.slice(5,7)-1+(i-1),1),gun=Math.min(+t0.slice(8,10),new Date(d.getFullYear(),d.getMonth()+1,0).getDate());

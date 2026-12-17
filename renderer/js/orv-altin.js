@@ -86,7 +86,7 @@ AH.dogrula=function(o){var d=AH.tur(o&&o.tur);if(!d)return{hata:'Altın türün�
  return{tur:d[0],miktar:m,alis:al,gram:gr,ayar:ay,tarih:/^\d{4}-\d{2}-\d{2}$/.test(o.tarih||'')?o.tarih:'',not:String(o.not||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,80)}};
 AH.ekle=function(o){var v=AH.dogrula(o);if(v.hata){toast(v.hata);return null}var k={id:'au'+(typeof uid=='function'?uid():Date.now().toString(36)),tur:v.tur,miktar:v.miktar,tarih:v.tarih,not:v.not,ts:Date.now()};if(v.alis)k.alis=v.alis;if(v.gram)k.gram=v.gram;if(v.ayar)k.ayar=v.ayar;
  AH.st().kalem.push(k);OA.kaydet();return k};
-AH.guncelle=function(id,o){var k=AH.st().kalem.filter(function(x){return x.id==id})[0];if(!k)return null;var v=AH.dogrula(o);if(v.hata){toast(v.hata);return null}
+AH.guncelle=function(id,o){var k=AH.st().kalem.filter(function(x){return x.id==id})[0];if(!k)return null;o=BKK.doldur(o,{tur:k.tur,miktar:k.miktar,alis:k.alis,tarih:k.tarih,not:k.not,gram:k.gram,ayar:k.ayar});var v=AH.dogrula(o);if(v.hata){toast(v.hata);return null}
  k.tur=v.tur;k.miktar=v.miktar;k.tarih=v.tarih;k.not=v.not;if(v.alis)k.alis=v.alis;else delete k.alis;if(v.gram)k.gram=v.gram;else delete k.gram;if(v.ayar)k.ayar=v.ayar;else delete k.ayar;k.ts=Date.now();OA.kaydet();return k};
 AH.silKayit=function(id){var x=AH.st(),n=x.kalem.length;x.kalem=x.kalem.filter(function(k){return k.id!=id});if(x.kalem.length==n)return false;OA.kaydet();return true};
 

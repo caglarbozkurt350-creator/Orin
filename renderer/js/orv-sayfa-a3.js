@@ -64,7 +64,11 @@ OA.ayToplam=function(ay){var t=BKD.ayToplam({finans:{kayit:typeof fnS=='function
 OA.ayOnce=function(ay){var y=+ay.slice(0,4),m=+ay.slice(5,7)-1;if(!m){y--;m=12}return y+'-'+String(m).padStart(2,'0')};
 OA.aileUst=function(){var ay=OA.bugunKey().slice(0,7),o=OA.ayToplam(OA.ayOnce(ay)),b=OA.ayToplam(ay);return Math.round((Math.max(0,o.kalan)+b.gelir)*100)/100};
 // Aylık rakam düzenleme: fark kadar 'Elle düzeltme' kaydı (eksiye inerken tutar eksi). Bakiyeye işlenmez (bakEk), yalnız ayın gelir/gider rakamını düzeltir.
-OA.ayDuzelt=function(ay,tur,yeni){var T=OA.ayToplam(ay),eski=tur=='gelir'?T.gelir:T.gider,fark=Math.round((yeni-eski)*100)/100;if(!isFinite(yeni)||yeni<0||!fark)return 0;
+OA.ayDuzelt=function(ay,tur,yeni){{var T0=OA.ayToplam(ay),e0=tur=='gelir'?T0.gelir:T0.gider;
+ // Tablo tutarı tam liraya yuvarlayarak gösterir: değiştirilmemiş satır kuruş farkı yazmaz (BKK 0.9.13, katlandı)
+ if(isFinite(yeni)&&Math.round(e0)==BKK.r2(yeni)&&Math.abs(BKK.r2(yeni)-e0)<1)return 0;
+ if(tur=='gelir'&&isFinite(yeni)&&yeni>e0+0.005&&typeof BKR!='undefined'&&BKR.gelirOk){var c0=BKR.gelirOk(ay,BKK.r2(yeni-e0));if(!c0.ok){try{toast(BKR.asimYazi(c0))}catch(e){}return 0}}}
+ var T=OA.ayToplam(ay),eski=tur=='gelir'?T.gelir:T.gider,fark=Math.round((yeni-eski)*100)/100;if(!isFinite(yeni)||yeni<0||!fark)return 0;
  var bu=OA.bugunKey(),tarih=ay==bu.slice(0,7)?bu:ay+'-'+String(new Date(+ay.slice(0,4),+ay.slice(5,7),0).getDate()).padStart(2,'0');
  fnS().kayit.push({id:'ed'+uid(),tur:tur,kim:'cagla',tutar:fark,kalem:'Elle düzeltme',tarih:tarih,not:(tur=='gelir'?'Gelir':'Gider')+' '+OA.tl(eski)+' → '+OA.tl(yeni),ts:Date.now(),kaynak:'masaustu',bakEk:'duzeltme'});save();return fark};
 OA.ayKaydet=function(ay){var g=OA.okuTL(document.getElementById('oaAg'+ay).value),c=OA.okuTL(document.getElementById('oaAc'+ay).value);if(isNaN(g)||isNaN(c)||g<0||c<0){toast('Rakamları 24.440 ya da 24.440,50 gibi yaz');return}

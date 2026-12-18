@@ -5,7 +5,12 @@ const fs = require('fs');
 
 const SMOKE = process.argv.includes('--smoke');
 const SEED = process.argv.includes('--seed'); // gizli açılış: kişisel geçmişi yerel veriye yazar ve kapanır
-if (SMOKE) app.setPath('userData', path.join(app.getPath('temp'), 'orin-smoke-' + process.pid)); // testler gerçek veriye dokunmaz
+if (SMOKE) { // testler gerçek veriye dokunmaz
+  // 0.9.106: Windows süreç numaralarını yeniden kullanır ve çıkışta klasör kilitli kalıp silinemiyordu; eski 'orin-smoke-<pid>' içindeki Yedekler yeni koşuya karışıp Kasa yedek testlerini ara sıra düşürüyordu. Artık her koşu zaman damgalı, kendi boş klasörünü kullanır; bir saatten eski artıklar silinir (yalnız bu önek).
+  const tmp = app.getPath('temp');
+  try { fs.readdirSync(tmp).filter(n => /^orin-smoke-/.test(n)).forEach(n => { const p = path.join(tmp, n); try { if (Date.now() - fs.statSync(p).mtimeMs > 36e5) fs.rmSync(p, { recursive: true, force: true }); } catch (e) { /* kilitli: sonra */ } }); } catch (e) { /* temp okunamadı */ }
+  app.setPath('userData', path.join(tmp, 'orin-smoke-' + process.pid + '-' + Date.now()));
+}
 else app.setPath('userData', path.join(app.getPath('appData'), 'Orin')); // ad Orvane oldu ama ayar, token ve konum.json eski klasörde kalır
 const DATA = () => app.getPath('userData');
 const LOC = () => path.join(DATA(), 'konum.json'); // seçilen veri klasörü (yalnız yol)
@@ -282,6 +287,7 @@ async function mainTests() {
   const bkK = KONUM_OK, bkW = DWARN, def = path.join(DATA(), 'durum.json'), cus = path.join(DATA(), 'test-secili'), save = st => ipcHandlers['state:save'](null, st);
   try {
     try { fs.unlinkSync(def); } catch (e) {}
+    try { fs.rmSync(cus, { recursive: true, force: true }); } catch (e) { /* testin kendi klasörü: her koşuda boş başlar */ }
     fs.mkdirSync(cus, { recursive: true }); fs.writeFileSync(LOC(), JSON.stringify({ dir: cus }));
     t('konum.json okunur', dataDir() === cus, dataDir());
     fs.writeFileSync(LOC(), '{bozuk');

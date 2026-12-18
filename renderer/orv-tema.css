@@ -36,7 +36,7 @@ html:not(.orv-3d) .orv-m-tilt,html:not(.orv-3d) .orv-m-genie{animation:none!impo
 .orv-halka{position:relative}
 :is(.orv-halka,.orv-dock8 .orv-it.act,.orv-zilb)::after,.orv-halka::before{pointer-events:none}
 .orv-halka::before,.orv-halka::after{content:'';position:absolute;inset:-4px;border-radius:50%;opacity:0}
-.orv-dock8 .orv-it.act::after{content:'';position:absolute;inset:-2px;border-radius:16px;opacity:0;pointer-events:none}
+.orv-dock8 .orv-it.act::after{content:none;display:none} /* 0.9.107: dock'ta etkin sekme çerçevesi/parlaması yok; yalnız alttaki nokta */
 .orv-zilb::after{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none}
 @keyframes orvEkDon{to{transform:rotate(360deg)}}
 @keyframes orvEkYumusak{from{opacity:.45}to{opacity:1}}
@@ -44,8 +44,6 @@ html:not(.orv-3d) .orv-m-tilt,html:not(.orv-3d) .orv-m-genie{animation:none!impo
 @keyframes orvEkCift{from{transform:scale(1);opacity:1}to{transform:scale(1.1);opacity:.7}}
 @keyframes orvEkPing{from{transform:scale(1);opacity:.9}to{transform:scale(2.4);opacity:0}}
 .orv-ek-m{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
-/* aktif sekme: tüm efektlerde yalnız yumuşak parlama (Kapalı hariç) */
-html:not([data-efekt="kapali"]) .orv-dock8 .orv-it.act::after{box-shadow:0 0 14px var(--e1);border:2px solid var(--e1);animation:orvEkYumusak 3s ease-in-out infinite alternate}
 /* bildirim noktası: okunmamış varken nabız atar */
 html:not([data-efekt="kapali"]) .orv-zilb::after{border:2px solid var(--e1);animation:orvEkPing 1.6s ease-out infinite}
 /* halka (profil fotoğrafı, eşitleme, hedef): efekte göre */

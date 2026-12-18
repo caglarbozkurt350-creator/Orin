@@ -38,12 +38,12 @@ html.orv #orvNav.orv-dock8 .orv-it{width:60px;height:64px;padding:3px 0 0;flex-d
 .orv-dock8 .orv-sq.duz span:last-child{color:#fff!important}
 .orv-dock8 .orv-sq.duz span:first-child{color:#fff!important;opacity:.85}
 .orv-dock8 .orv-dl{white-space:nowrap;line-height:12px}
-.orv-dock8 .orv-dyan{width:36px;height:36px;flex:none;align-self:center;justify-content:center;padding:0;border-radius:13px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);color:#e6e6ea}
+.orv-dock8 .orv-dyan{width:36px;height:36px;flex:none;align-self:center;justify-content:center;padding:0;border-radius:13px;border:0;background:none;color:#e6e6ea}
 .orv-dock8 .orv-dyan:hover{background:rgba(255,255,255,.14)}
 .orv-dock8 .orv-dyan::before{display:none}
 .orv-dock8 .orv-dyan .orv-bdg{top:-5px;right:-5px}
 .orv-dock8 .orv-dsep{width:1px;height:28px;align-self:center;margin:0 5px;background:rgba(255,255,255,.14);flex:none}
-.orv-dock8 .orv-it:focus-visible,.orv-hb:focus-visible,.orv-sgb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.orv-dock8 .orv-it:focus-visible,.orv-dock8 .orv-dyan:focus-visible,.orv-hb:focus-visible,.orv-sgb:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
 /* gizliyken (Ctrl+Shift+S) geri çağırma düğmesi: üst çubuğun altında ortada */
 html.orv #orvEdge{position:fixed;left:50%;top:var(--orv-ust,64px);bottom:auto;width:72px;height:20px;margin:0 0 0 -36px;border-radius:0 0 14px 14px;border:1px solid var(--cam-kenar);border-top:0;z-index:39}
 html.orv #orvEdge svg{transform:rotate(180deg)}
@@ -83,7 +83,7 @@ html.orv.orv-acik .orv-dock8 .orv-it,html.orv.orv-acik .orv-hb,html.orv.orv-acik
 html.orv.orv-acik .orv-dock8 .orv-it.act,html.orv.orv-acik .orv-hb.on,html.orv.orv-acik .orv-sgb.on{color:#0d0f14}
 html.orv.orv-acik .orv-hb.on,html.orv.orv-acik .orv-sgb.on{background:rgba(20,22,28,.08)}
 html.orv.orv-acik #orvHapCizgi{background:rgba(20,22,28,.3)}
-html.orv.orv-acik .orv-dock8 .orv-dyan{background:rgba(20,22,28,.05);border-color:rgba(20,22,28,.1);color:#2a2c33}
+html.orv.orv-acik .orv-dock8 .orv-dyan{background:none;color:#2a2c33}
 html.orv.orv-acik .orv-dock8 .orv-dsep{background:rgba(20,22,28,.14)}
 html.orv.orv-acik .orv-dock8 .orv-it.act::before{background:#14161c;box-shadow:none}
 html.orv.orv-acik .orv-seg{background:rgba(20,22,28,.04);border-color:rgba(20,22,28,.1)}

@@ -285,7 +285,7 @@ ORV.baslat=function(){
  nav8.addEventListener('mouseover',function(e){var g=e.target.closest&&e.target.closest('.orv-ig');if(g&&d.mod=='dock'&&d.hov!=g.getAttribute('data-k'))navHov(g.getAttribute('data-k'))});
  nav8.addEventListener('focusin',function(e){var g=e.target.closest&&e.target.closest('.orv-ig');if(g)navHov(g.getAttribute('data-k'))});
  hap.addEventListener('click',function(e){var b=e.target.closest('.orv-hb');if(b){d.hov=null;ORV.git(b.getAttribute('data-id'))}});
- document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.orv-sgb');if(b)ORV.git(b.getAttribute('data-git'))});
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.orv-sgb');if(b)ORV.git(b.getAttribute('data-git'),undefined,{tam:1})});
  document.addEventListener('click',function(e){if(!e.target.closest('.orv-pw'))ORV.popAc(false)});
  document.addEventListener('keydown',function(e){if(e.key=='Escape'){ORV.popAc(false)}});
  var lg=document.getElementById('orvLogo');if(lg)lg.innerHTML=ORV.logo(30);

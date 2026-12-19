@@ -83,7 +83,8 @@ GRF.saglikUygula=function(){var on=!!(ORV.yd&&ORV.yd());if(!ORV.KAT)return;ORV.K
 (function(){var g0=ORV.grup;if(typeof g0=='function'&&!g0.__yg){ORV.grup=function(id){var L=g0.apply(this,arguments);if(!L||!(ORV.yd&&ORV.yd())||!L.some(function(a){return a.id=='saglik'})||!L.some(function(a){return a.id=='ilac'}))return L;
    var c=function(a,kisa){var o={};Object.keys(a).forEach(function(k){o[k]=a[k]});o.kisa=kisa;o.ad=kisa;return o},il=L.filter(function(a){return a.id=='ilac'})[0],sg=L.filter(function(a){return a.id=='saglik'})[0],ek=L.filter(function(a){return a.id!='ilac'&&a.id!='saglik'});
    return [c(il,'İlaç'),c(sg,'Sağlık')].concat(ek)};ORV.grup.__yg=1}
- var t0=ORV.git;if(typeof t0=='function'&&!t0.__yg){ORV.git=function(id,ar,o){if(id=='saglik'&&ORV.yd&&ORV.yd())id='ilac';return t0.call(this,id,ar,o)};ORV.git.__yg=1}
+ var t0=ORV.git;if(typeof t0=='function'&&!t0.__yg){ORV.git=function(id,ar,o){if(id=='saglik'&&ORV.yd&&ORV.yd()&&!(o&&o.tam))id='ilac';return t0.call(this,id,ar,o)};ORV.git.__yg=1}
+ var y0=ORV.yol;if(typeof y0=='function'&&!y0.__yg){ORV.yol=function(){var p=y0.apply(this,arguments);if(ORV.aktif&&ORV.aktif()=='saglik'&&ORV.yd&&ORV.yd())p=[p[0],'Sağlık'];return p};ORV.yol.__yg=1} // 0.9.111: Sağlık sayfasında yol 'İlaç planı' demesin
  var u0=ORV.ydUygula;if(typeof u0=='function'&&!u0.__yg){ORV.ydUygula=function(){var x=u0.apply(this,arguments);try{GRF.saglikUygula()}catch(e){}return x};ORV.ydUygula.__yg=1}
  try{GRF.saglikUygula()}catch(e){}})();
 window.GRF=GRF;

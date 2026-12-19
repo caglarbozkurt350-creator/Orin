@@ -262,6 +262,44 @@ async function widgetTests(ana) {
     const gk = JSON.parse(await kart()); t('widget: kaydettikten sonra 10 sn "Geri al" düğmesi', gk.on && gk.b === 'Geri al' && /kaydedildi/.test(gk.t), JSON.stringify(gk));
     w.webContents.send('ses:durum', { durum: 'dinliyor', metin: 'Dinleniyor…' }); t('widget: yeni dinleme başlayınca kart kapanır', await kosul(async () => !JSON.parse(await kart()).on));
     w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await uyku(300);
+    // 0.9.114 · tema izleme, tek cam, klavye, kart odak tuzağı, ışık yansıması
+    const tx = () => js("getComputedStyle(document.body).getPropertyValue('--tx').trim()");
+    w.webContents.send('widget:tema', { tema: 'mac-acik', acc: '#123456' });
+    t('widget: tema değişince widget anında değişir (Mac Açık → koyu yazı, yeni vurgu)', await kosul(async () => (await tx()) === '#1b1d25' && (await js("document.body.dataset.tema")) === 'mac-acik' && (await js("document.body.style.getPropertyValue('--acc')")) === '#123456'));
+    w.webContents.send('widget:tema', { tema: 'mac-grafit-koyu', acc: '#ff5b37' });
+    t('widget: tema Mac Grafit Koyu\'ya dönünce açık yazı geri gelir', await kosul(async () => (await tx()) === '#f2f2f4' && (await js("document.body.dataset.tema")) === 'mac-grafit-koyu'));
+    w.webContents.send('widget:tema', { tema: 'yok-boyle-tema', acc: '#ff5b37' });
+    t('widget: bilinmeyen tema adı Mac Koyu\'ya düşer', await kosul(async () => (await js("document.body.dataset.tema")) === 'mac-koyu'));
+    await ev('#glass', 'mousemove'); await kosul(ac);
+    await ev('#row .it[data-k=finans]', 'click'); await kosul(subAcik);
+    t('widget: alt sekme çubuğu ana dock ile tek cam şeklin içinde, cam alt çubuk kadar uzar', await kosul(async () => (await js("document.getElementById('sub').parentNode.id")) === 'glass' && (await js("window.__wgHedef().h")) >= 105 && (await js("window.__wgHedef().w")) >= 300));
+    t('widget: tek camda kenarlık/gölge ikinci kutu yok (alt çubuk kendi arka planı olmadan)', (await js("getComputedStyle(document.getElementById('sub')).backgroundImage")) === 'none' && (await js("parseFloat(getComputedStyle(document.getElementById('sub')).borderTopWidth)")) === 0);
+    // klavye: ok tuşları, roving tabindex
+    const tus = (sel, key) => js("(function(){var e=document.querySelector(" + JSON.stringify(sel) + ");e.focus();e.dispatchEvent(new KeyboardEvent('keydown',{key:" + JSON.stringify(key) + ",bubbles:true}));return document.activeElement.getAttribute('data-k')||document.activeElement.getAttribute('data-a')||document.activeElement.getAttribute('data-s')||''})()");
+    const sonra = await tus('#row .it[data-a=ara]', 'ArrowRight');
+    t('widget: Sağ ok sonraki simgeye geçer (roving tabindex: yalnız odaktaki tabindex 0)', sonra === 'mik' && (await js("document.querySelectorAll('#row button.it[tabindex=\"0\"]').length")) === 1);
+    t('widget: Sol ok baştan sona sarar', (await tus('#row .it[data-a=ara]', 'ArrowLeft')) === 'zil');
+    t('widget: Aşağı ok alt sekme satırına geçer', /./.test(await tus('#row .it[data-k=finans]', 'ArrowDown')) && (await js("!!document.activeElement.closest('#sub')")));
+    t('widget: Yukarı ok ana dock\'a döner', (await js("(function(){document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));return !!document.activeElement.closest('#row')})()")));
+    t('widget: odak halkası (focus-visible) kuralı tanımlı', (await js("[].some.call(document.styleSheets[0].cssRules,function(r){return /focus-visible/.test(r.selectorText||'')&&/tile/.test(r.selectorText||'')})")));
+    // ışık yansıması
+    await js("document.querySelector('#row').dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:400,clientY:20}))");
+    const az = await js("matchMedia('(prefers-reduced-motion:reduce)').matches"), sp = await js("document.getElementById('glass').style.getPropertyValue('--sp')");
+    t('widget: fareyle ışık yansıması açılır; "hareketi azalt" açıksa kapalı', az ? sp === '0' : (sp === '1' && /px/.test(await js("document.getElementById('glass').style.getPropertyValue('--lx')"))));
+    t('widget: ışık yansıması hareketi azaltta CSS ile de kapalı', await js("[].some.call(document.styleSheets[0].cssRules,function(r){return r.type===4&&/reduce/.test(r.conditionText||r.media.mediaText)&&[].some.call(r.cssRules,function(x){return /#glass::after/.test(x.selectorText)&&x.style.display==='none'})})"));
+    await ev('#row .it[data-k=finans]', 'click'); await uyku(200);
+    // onay kartı: odak kartın içinde, Tab kartın içinde döner, Esc İptal sayılır
+    w.webContents.send('ses:durum', { durum: 'sonuc', tur: 'kayit', metin: 'x', kart: { id: 'k2_t', baslik: 'Kilo kaydı', satirlar: [['Kilo', '78 kg']], sn: 30 } });
+    await kosul(async () => JSON.parse(await kart()).on);
+    t('widget: onay kartı açılınca odak kartın içindeki düğmeye gider', await js("!!document.activeElement.closest('#kart')"));
+    const dev = k => js("(function(){document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:" + k + ",bubbles:true}));return !!document.activeElement.closest('#kart')})()");
+    let icinde = true; for (let i = 0; i < 5; i++) icinde = icinde && await dev(false); icinde = icinde && await dev(true);
+    t('widget: Tab/Shift+Tab odağı kartın dışına çıkarmaz (odak tuzağı)', icinde);
+    const esc = new Promise(r => { ipcMain.once('widget:kart', (e, eylem, id) => r([eylem, id])); setTimeout(() => r(null), 1500); });
+    await js("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))"); const te = await esc;
+    t('widget: kartta Esc = İptal (ana sürece iptal gider) ve kart kapanır', te && te[0] === 'iptal' && te[1] === 'k2_t' && !JSON.parse(await kart()).on, JSON.stringify(te));
+    t('widget: tıklama alanı: küçük düğmeler 44 px ve üstü', (await js("Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(b){return b.offsetWidth}))")) >= 44);
+    w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await uyku(200);
   } catch (e) { t('widget davranışları', false, e.message); }
   try { if (w && !w.isDestroyed()) w.destroy(); } catch (e) { /* kapalı */ }
   return R;

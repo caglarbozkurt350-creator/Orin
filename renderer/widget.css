@@ -6,6 +6,8 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 body{--acc:#ff5b37;--gbg:linear-gradient(180deg,rgba(66,66,76,.9),rgba(30,30,36,.94));--gbd:rgba(255,255,255,.16);--tx:#ececf1;--tx2:#b9bac6;--hl:rgba(255,255,255,.24);--hl2:rgba(255,255,255,.12);--sep:rgba(255,255,255,.16);--chip:rgba(255,255,255,.08);--chip2:rgba(255,255,255,.16)}
 #wg{position:absolute;width:0;height:0}
+/* 0.9.116: tema ve ölçü hazır olana kadar hiçbir şey çizilmez (ilk karede kutu görünmesin) */
+body.bekle #wg,body.bekle #balon,body.bekle #kart{visibility:hidden}
 body.sag-ust #wg{top:16px;right:16px}
 body.alt-orta #wg{bottom:20px;left:50%}
 #glass{position:absolute;overflow:hidden;width:56px;height:56px;border-radius:28px;background:var(--gbg);border:1px solid var(--gbd);

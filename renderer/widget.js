@@ -54,10 +54,15 @@
     h += '<button type="button" class="it sm" data-a="zil" aria-label="Bildirimler" style="--d:' + ((S.kat.length + 1) * 55) + 'ms"><span class="tile">' + svg('zil', 18, 'currentColor') + '</span><span>Bildirim</span></button>';
     h += '<span class="sep" aria-hidden="true"></span><div class="info" aria-label="Saat ve tarih"><b id="saat"></b><span id="tarih"></span></div>';
     h += '<div class="lg" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9.5" stroke="var(--acc)" stroke-width="4"/><circle cx="15" cy="15" r="2.4" fill="var(--tx)"/></svg></div>';
-    row.innerHTML = h; saat(); fit(); rove();
+    row.innerHTML = h; saat(); rove();
+    sw.x = sw.t = PILL; sh.x = sh.t = ROWH; sw.v = sh.v = 0; draw(); fit(); // açılış her zaman kapalı hap ölçüsünde (açık başlama ayar() ile, tema geldikten sonra)
     tema(v);
     ayar(v.ayar);
+    hazir();
   }
+  // Pencere: tema + hap ölçüsü uygulandıktan sonra bir kare bekleyip ana sürece 'hazır' der; pencere o zaman gösterilir
+  function hazir() { if (S.hazir) return; S.hazir = true; requestAnimationFrame(function () { requestAnimationFrame(function () { document.body.classList.remove('bekle'); window.wapi.hazir(); }); }); }
+  setTimeout(function () { if (!S.hazir) { S.hazir = true; document.body.classList.remove('bekle'); window.wapi.hazir(); } }, 4000); // veri gelmezse de pencere açılır
   // Seçili Mac teması + vurgu rengi (0.9.114: tema değişince ana süreç 'widget:tema' yollar; widget anında değişir)
   function tema(v) { window.OrvMacTema.uygula(v, document.body); }
   function ayar(a) {

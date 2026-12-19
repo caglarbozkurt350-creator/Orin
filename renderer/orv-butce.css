@@ -162,3 +162,17 @@
 @media (max-width:760px){.gg-sek{order:3}.gg-g2b{grid-template-columns:1fr}}
 /* 0.9.12: gelir kartında Bordro sınırı (Net Ödenen + SGK ödeneği) */
 .gg-sn{display:block;margin-top:4px;font-size:11px;font-weight:600;color:var(--yazi3)}.gg-sn.asim{color:#ff9a85}
+/* 0.9.111 · A6: Cep harçlığı kartı (gs-mini) Sade görünümün .gs/.gs-b kurallarından ayrıldı; diğer kartlar gibi cam kart */
+html.yd .gg-k.gs-mini .gs{background:none;border:0;box-shadow:none;border-radius:0;padding:0;gap:0;color:inherit;font-family:inherit;width:100%}
+html.yd .gg-k.gs-mini .gs-c{padding:6px 4px;gap:10px;flex-wrap:nowrap}
+html.yd .gg-k.gs-mini .gs-ad{font-size:12px;letter-spacing:0;text-transform:none;opacity:.7;white-space:nowrap}
+html.yd .gg-k.gs-mini .gs-b{height:auto;border:0;background:none;padding:0;border-radius:0;color:inherit;font-size:15px;font-weight:600;white-space:nowrap}
+html.yd .gg-k.gs-mini .gs-bar{flex:1 1 40px;min-width:40px}
+html.yd .gg-k.gs-mini{justify-content:flex-start}
+html.yd .gg-k.gs-mini.gg-k{padding:20px;min-height:0}
+html.yd .gg-k.gs-mini .gs-c{flex-direction:column;align-items:flex-start;gap:10px;padding:0;background:none;border:0;position:relative}
+html.yd .gg-k.gs-mini .gs-c:hover,html.yd .gg-k.gs-mini .gs:focus-within>.gs-c{background:none;transform:none}
+html.yd .gg-k.gs-mini .gs-ad{font-size:13px;opacity:.8}
+html.yd .gg-k.gs-mini .gs-b{font-size:30px;font-weight:800;letter-spacing:-.02em}
+html.yd .gg-k.gs-mini .gs-bar{flex:none;width:100%;height:8px;border-radius:4px}
+html.yd .gg-k.gs-mini .gs-ok{position:absolute;top:0;right:0;margin:0}

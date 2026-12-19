@@ -1,5 +1,5 @@
 /* Orvane 0.9.30–0.9.32 · Finans › Yatırım (Piyasa). Tasarım: Claude Design tuvali › "Finans › Yatırım". */
-.yt-pg{display:flex;flex-direction:column;gap:16px;max-width:1240px}
+.yt-pg{display:flex;flex-direction:column;gap:16px}
 .yt-kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .yt-kart{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);animation:ytGir .45s var(--ease-akis,ease) backwards}
 .yt-kart:nth-child(2){animation-delay:.05s}.yt-kart:nth-child(3){animation-delay:.1s}
@@ -189,3 +189,50 @@ html .yt-term .yt-gs.tufe .yt-ga b,html .yt-term .yt-gs.tufe .yt-gy,html .yt-ter
 html .yt-term .yt-gz u,html .yt-term .yt-gl i{border-color:#ff6b80!important}
 html .yt-term .oa-btn{background:var(--yt-or)!important;color:#000!important}
 html .yt-term .oa-btn.ghost{background:#000!important;color:var(--yt-cy)!important}
+/* 0.9.111 · A7: Piyasa sayfası terminal görünümünden çıktı; diğer sayfalarla aynı cam kart, aynı yazı tipi, tam genişlik.
+   Veri ve işlev aynı (kayan şerit, çubuklar, tablolar yerinde). Eski terminal kuralları yukarıda durur; burada ezilir. */
+html.orv .yt-term{--yt-or:var(--yazi);--yt-cy:var(--acc);--yt-gr:#7cf096;--yt-rd:#ff8a7a;--yt-tx:var(--yazi);--yt-dm:var(--yazi3);--yt-ln:var(--cam-kenar);
+ background:var(--cam);border:1px solid var(--cam-kenar);border-radius:24px;overflow:hidden;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
+html.orv .yt-term *{font-family:inherit}
+html.orv .yt-term .yt-band{background:transparent;color:var(--yazi2);font-weight:600;letter-spacing:0;padding:12px 18px;text-transform:none;border-bottom:1px solid var(--cam-kenar)}
+html.orv .yt-term .yt-serit{border-bottom:1px solid var(--cam-kenar);padding:8px 0}
+html.orv .yt-term .yt-si b{color:var(--yazi)}
+html.orv .yt-term .yt-kart,html.orv .yt-term .yt-kart.altin,html.orv .yt-term .yt-kutu,html.orv .yt-term .yt-hs,html.orv .yt-term .yt-gr,html.orv .yt-term .yt-hsb,html.orv .yt-term .yt-cip{background:transparent}
+html.orv .yt-term .yt-kart{padding:16px 18px;gap:6px;border-right-color:var(--cam-kenar)}
+html.orv .yt-term .yt-kb,html.orv .yt-term .yt-kb span{color:var(--yazi2);font-weight:600}
+html.orv .yt-term .yt-kd{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--yazi)}
+html.orv .yt-term .yt-ust{padding:16px 18px}
+html.orv .yt-term .yt-ust h2{font-size:17px;font-weight:800;color:var(--yazi);text-transform:none;letter-spacing:0}
+html.orv .yt-term .yt-ust small,html.orv .yt-term .yt-gir label,html.orv .yt-term .yt-hgir label{color:var(--yazi2)}
+html.orv .yt-term .yt-hs{padding:14px 18px}html.orv .yt-term .yt-gr{padding:4px 18px}
+html.orv .yt-term .yt-hsb,html.orv .yt-term .yt-cip{border-radius:12px;border-color:rgba(255,255,255,.14)}
+html.orv .yt-term .yt-hsb b,html.orv .yt-term .yt-cip b,html.orv .yt-term .yt-ga b,html.orv .yt-term .yt-t td b{color:var(--yazi)}
+html.orv .yt-term .yt-gb,html.orv .yt-term .yt-t th,html.orv .yt-term .yt-sec{color:var(--yazi3);font-weight:600}
+html.orv .yt-term .yt-gz{border-radius:10px;background:rgba(255,255,255,.05)}
+html.orv .yt-term .yt-gz i{border-radius:10px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+html.orv .yt-term .yt-gz i.ng{background:linear-gradient(90deg,#ff8a7a,rgba(255,138,122,.55))}
+html.orv .yt-term .yt-gs.kayip .yt-gz i{background:linear-gradient(90deg,rgba(255,138,122,.55),#ff8a7a)}
+html.orv .yt-term .yt-gd,html.orv .yt-term .yt-t td.yt-dg,html.orv .yt-term .yt-tv,html.orv .yt-kv b{color:var(--yazi)}
+html.orv .yt-term .yt-rk,html.orv .yt-term .yt-oto,html.orv .yt-term .yt-sabit,html.orv .yt-term .yt-huy{border-radius:999px}
+html.orv .yt-term .yt-oto{color:#fff;background:var(--acc);border-color:var(--acc)}
+html.orv .yt-term .yt-sabit{color:var(--acc);border-color:var(--acc)}
+html.orv .yt-term .yt-huy{color:#ffb4a8;background:rgba(255,138,122,.12);border-color:rgba(255,138,122,.25)}
+html.orv .yt-term .yt-gl,html.orv .yt-term .yt-not,html.orv .yt-term .yt-bn{padding-left:18px;padding-right:18px}
+html.orv .yt-term .yt-tw{border-bottom-color:var(--cam-kenar)}
+html.orv .yt-term .yt-t th{padding:10px 18px}html.orv .yt-term .yt-t td{padding:12px 18px;border-color:rgba(255,255,255,.06)}
+html.orv .yt-term .yt-tr,html.orv .yt-term .yt-sec,html.orv .yt-term .yt-tbos{padding-left:18px;padding-right:18px}
+html.orv .yt-term .yt-tr b{color:var(--yazi)}
+html.orv .yt-term .yt-kv{margin:0 18px;border-bottom-color:rgba(255,255,255,.08)}
+html.orv .yt-term .yt-kv span{color:var(--yazi2)}
+html.orv .yt-term .yt-git{color:var(--acc)}
+html.orv .yt-term .yt-tt{color:var(--acc)}
+html.orv .yt-term input{border-radius:14px!important;background:rgba(0,0,0,.25)!important;color:var(--yazi)!important;border:1px solid rgba(255,255,255,.18)!important;font-weight:600!important}
+html.orv .yt-term .oa-btn{border-radius:999px}
+html.orv .yt-term .oa-btn.ghost{background:transparent!important;color:var(--yazi)!important}
+html.orv.orv-acik .yt-term{--yt-gr:#0f7a3a;--yt-rd:#b42318;--yt-dm:#454955;background:var(--cam);border-color:var(--cam-kenar)}
+html.orv.orv-acik .yt-term b,html.orv.orv-acik .yt-term .yt-git,html.orv.orv-acik .yt-term .yt-tt{color:var(--yazi)}
+html.orv.orv-acik .yt-term .yt-git{color:#454955}
+html.orv.orv-acik .yt-term .yt-gs.tufe .yt-ga b,html.orv.orv-acik .yt-term .yt-gs.tufe .yt-gy,html.orv.orv-acik .yt-term .yt-gs.tufe .yt-gk{color:#b42318!important}
+html.orv.orv-acik .yt-term .yt-gs.bos .yt-gy,html.orv.orv-acik .yt-term .yt-gs.bos .yt-gk,html.orv.orv-acik .yt-term .yt-gs.bos .yt-gd,html.orv.orv-acik .yt-term .yt-gs.bos .yt-ga b{color:#454955!important}
+html.orv.orv-acik .yt-term .yt-kart,html.orv.orv-acik .yt-term .yt-kutu,html.orv.orv-acik .yt-term .yt-hs,html.orv.orv-acik .yt-term .yt-gr,html.orv.orv-acik .yt-term .yt-hsb,html.orv.orv-acik .yt-term .yt-cip{background:transparent}
+html.orv .yt-term .oa-btn:not(.ghost){background:#ffa028!important;color:#000!important}

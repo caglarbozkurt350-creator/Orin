@@ -1,0 +1,74 @@
+/* Orvane 0.9.117 · Finans › Tasarruf (Claude Design önizlemesi). Renkler tema değişkenlerinden; açık temalarda koyu tonlar. */
+.tsr-pg{display:flex;flex-direction:column;gap:16px;font-variant-numeric:tabular-nums;min-width:0}
+.tsr-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.tsr-hl{display:flex;align-items:center;gap:12px}
+.tsr-hl h1{margin:0;font-size:20px;font-weight:800}
+.tsr-hr{display:flex;flex-wrap:wrap;gap:8px}
+.tsr-ik{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#a7f3d0,#2fbf8a);color:#053b28}
+.tsr-b,.tsr-b2{height:40px;border-radius:var(--r-dugme,20px);padding:0 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tsr-b{border:0;background:#15803d;color:#fff}
+.tsr-b2{border:1px solid var(--cam-kenar,rgba(255,255,255,.14));background:var(--cam,rgba(255,255,255,.06));color:var(--yazi,inherit);font-weight:600}
+.tsr-b2.sm{height:34px;font-size:12.5px;padding:0 14px}
+.tsr-b:focus-visible,.tsr-b2:focus-visible,.tsr-seg button:focus-visible,.tsr-in:focus-visible{outline:2px solid var(--acc,#2fbf8a);outline-offset:2px}
+.tsr-not0{margin:0;font-size:12px;color:var(--yazi2)}
+.tsr-c{background:var(--cam,rgba(255,255,255,.06));border:1px solid var(--cam-kenar,rgba(255,255,255,.10));border-radius:var(--r-kart,20px);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.tsr-ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.tsr-ch h2{margin:0;font-size:15px;font-weight:700}
+.tsr-bos{margin:0;font-size:13px;color:var(--yazi2);line-height:1.5}
+.tsr-hedef{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.tsr-hg{position:relative;width:120px;height:120px;flex:none}
+.tsr-halka{width:120px;height:120px}
+.tsr-halka circle{fill:none;stroke-width:10}
+.tsr-halka .iz{stroke:var(--cam-kenar,rgba(255,255,255,.12))}
+.tsr-halka .dol{stroke:var(--acc,#2fbf8a);stroke-linecap:round;transition:stroke-dasharray var(--t-uzun,.3s) var(--ease-mac,ease)}
+.tsr-hm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tsr-hm b{font-size:22px;font-weight:800}
+.tsr-hs{flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px}
+.tsr-hs p{margin:0;font-size:13px}
+.tsr-hf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tsr-in{height:40px;border-radius:12px;border:1px solid var(--cam-kenar,rgba(255,255,255,.14));background:var(--cam,rgba(255,255,255,.05));color:var(--yazi,inherit);font:inherit;font-size:13px;padding:0 12px;min-width:0;flex:1 1 140px}
+.tsr-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tsr-liste li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--cam-kenar,rgba(255,255,255,.08))}
+.tsr-ls{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.tsr-tu{font-weight:700;font-size:14px}
+.tsr-sw{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}
+.tsr-sw input{width:18px;height:18px;accent-color:var(--acc,#2fbf8a)}
+.tsr-uy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;font-size:12.5px;background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.30)}
+.tsr-oz{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tsr-oneri{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--cam-kenar,rgba(255,255,255,.10));background:var(--cam,rgba(255,255,255,.04))}
+.tsr-oneri.d-yoksay{opacity:.6}
+.tsr-oneri.d-ise{border-color:rgba(47,191,138,.5)}
+.tsr-ob{display:flex;flex-direction:column;gap:4px}
+.tsr-ob h3{margin:0;font-size:14px;font-weight:700}
+.tsr-ob p{margin:0;font-size:12.5px;color:var(--yazi2);line-height:1.45}
+.tsr-et{font-size:11px;font-weight:700;color:var(--acc,#2fbf8a);text-transform:none}
+.tsr-seg{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:var(--cam,rgba(255,255,255,.05));border:1px solid var(--cam-kenar,rgba(255,255,255,.10));align-self:flex-start;flex-wrap:wrap}
+.tsr-seg button{height:32px;border-radius:16px;border:0;padding:0 12px;background:transparent;color:var(--yazi2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.tsr-seg button[aria-pressed="true"]{background:#15803d;color:#fff}
+.tsr-nas summary{cursor:pointer;font-size:12px;color:var(--yazi2)}
+.tsr-nas p,.tsr-kn{font-size:12px;color:var(--yazi2);line-height:1.5;margin:6px 0 0}
+.tsr-kn{padding-left:18px}
+.tsr-sil{align-self:flex-start}
+.tsr-bar{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tsr-bar li{display:grid;grid-template-columns:minmax(90px,150px) 1fr minmax(90px,auto);gap:10px;align-items:center;font-size:13px}
+.tsr-ba{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsr-bk{height:10px;border-radius:5px;background:var(--cam-kenar,rgba(255,255,255,.08));overflow:hidden}
+.tsr-bk i{display:block;height:100%;border-radius:5px;background:var(--acc,#2fbf8a)}
+.tsr-bt{text-align:right;font-weight:600}
+.tsr-guven{font-size:11.5px;font-weight:700;color:#8a4300;background:rgba(255,176,32,.16);border-radius:999px;padding:3px 10px}
+.tsr-uy2{margin:0;font-size:12.5px;color:var(--yazi2);line-height:1.5}
+.tsr-ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.tsr-ot{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.tsr-dm{font-weight:700;font-size:12.5px}
+.tsr-or.asiyor .tsr-dm{color:#e0443a}
+.tsr-or.sinirda .tsr-dm{color:#b45309}
+.tsr-or.altinda .tsr-dm{color:#17803d}
+.tsr-ob2{position:relative;height:12px;border-radius:6px;background:var(--cam-kenar,rgba(255,255,255,.08));margin:6px 0}
+.tsr-ob2 .sen{position:absolute;left:0;top:0;height:100%;border-radius:6px;background:var(--acc,#2fbf8a)}
+.tsr-ob2 .asan{position:absolute;top:0;height:100%;background:#e0443a;border-radius:0 6px 6px 0}
+.tsr-rf{position:absolute;top:-3px;height:18px;background:rgba(120,120,140,.28);border-radius:4px}
+.tsr-rl{position:absolute;top:-4px;width:2px;height:20px;background:var(--yazi,#fff);opacity:.8}
+html[data-gorunum$="acik"] .tsr-guven{color:#8a4300}
+html[data-gorunum$="acik"] .tsr-or.asiyor .tsr-dm{color:#b3261e}
+html[data-gorunum$="acik"] .tsr-or.altinda .tsr-dm{color:#17663a}
+@media (prefers-reduced-motion:reduce){.tsr-halka .dol{transition:none}}

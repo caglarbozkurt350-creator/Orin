@@ -280,6 +280,22 @@ async function mainTests() {
     t('ses: model/motor yokken mikrofon "önce ses modelini indir" der (kayıt başlamaz)', !!SES && (k => !k.ok && /Önce ses modelini indir/.test(k.mesaj) && SM.UYARI_MODEL_YOK === k.mesaj)(SES.baslatKontrol()) && !SES.durum().hazir && !fs.existsSync(SM.sesDizin(app.getPath('userData'))));
     t('ses: wav başlığı 16 kHz mono 16-bit, veri boyutu doğru', w.length === 44 + 3200 && w.toString('latin1', 0, 4) === 'RIFF' && w.toString('latin1', 8, 12) === 'WAVE' && w.readUInt32LE(24) === 16000 && w.readUInt16LE(22) === 1 && w.readUInt16LE(34) === 16 && w.readUInt32LE(40) === 3200);
     t('ses: whisper çıktısı temizlenir (etiketler/boş sesler atılır)', SM.ciktiTemizle('\n [BLANK_AUDIO]\n Bordroyu aç. \n(müzik)\n') === 'Bordroyu aç.' && SM.ciktiTemizle('  ') === '');
+    // 0.9.112: sessizlik algısı, ipucu yankısı, açık hata mesajları
+    const ses1 = Buffer.alloc(400); ses1.writeInt16LE(9000, 10);
+    t('ses: sessiz kayıt (tepe < eşik) ayırt edilir; gerçek ses geçer', SM.sesTepe(Buffer.alloc(3200)) === 0 && SM.sesTepe(ses1) === 9000);
+    t('ses: Whisper kelime ipucunu geri okursa boş sayılır; tek komut sözcüğü ("Bordro") silinmez', SM.ipucuYankisi(SM.IPUCU) === true && SM.ipucuYankisi('Bordro') === false && SM.ipucuYankisi('Bordroyu aç') === false && !/\d/.test(SM.IPUCU));
+    t('ses: motor hataları açık Türkçe mesaj verir (bulunamadı / zaman aşımı / model bozuk)', /bulunamadı/.test(SM.hataMetni({ code: 'ENOENT' })) && /zaman aşımı/.test(SM.hataMetni({ killed: true })) && /bozuk/.test(SM.hataMetni(new Error('failed to load model'))));
+    // 0.9.112 · sessizlik algılama (VAD): SENTETİK seviye dizileri (gerçek ses/veri değil). Her adım 100 ms.
+    try { const V = require('./renderer/ses-vad.js');
+      const kos = (parcalar, o) => { const v = V.yarat(o); let t = 0; for (const [ms, rms] of parcalar) for (let i = 0; i < ms / 100; i++) { t += 100; const r = v.besle(rms, 100); if (r) return { r, t, v }; } return { r: null, t, v }; };
+      const a1 = kos([[500, 0.004], [1000, 0.12], [3000, 0.004]]), a2 = kos([[9000, 0.004]]), a3 = kos([[500, 0.04], [8000, 0.04]]), a4 = kos([[500, 0.04], [1000, 0.25], [3000, 0.04]]);
+      const a5 = kos([[500, 0.004], [30000, 0.2]]), a6 = kos([[500, 0.004], [100, 0.3], [8000, 0.004]]), a7 = kos([[500, 0.004], [800, 0.12], [1500, 0.004], [800, 0.12], [3000, 0.004]]);
+      t('vad: konuşma bitince ~2 sn sessizlikte "bitir" (1,5 sn konuşma + 3 sn sessizlik → ~3,5 sn)', a1.r === 'bitir' && a1.t >= 3400 && a1.t <= 3700, JSON.stringify([a1.r, a1.t]));
+      t('vad: hiç konuşulmazsa ~7 sn\'de "iptal" (boş ses Whisper\'a gitmez)', a2.r === 'iptal' && a2.t >= 6900 && a2.t <= 7100, JSON.stringify([a2.r, a2.t]));
+      t('vad: gürültülü ortamda taban ölçülür, eşik yükselir; yalnız gürültü konuşma sayılmaz, yüksek ses sayılır', a3.r === 'iptal' && a3.v.esik > 0.09 && a4.r === 'bitir', JSON.stringify([a3.r, a3.v.esik, a4.r]));
+      t('vad: kayıt süresi üst sınırı (sürekli ses → "sinir", ~20 sn)', a5.r === 'sinir' && a5.t >= 19900 && a5.t <= 20100, JSON.stringify([a5.r, a5.t]));
+      t('vad: 100 ms\'lik tık/patlama konuşma sayılmaz; konuşma içi 1,5 sn duraklama kaydı bitirmez', a6.r === 'iptal' && a7.r === 'bitir' && a7.t >= 5500 && a7.t <= 5700, JSON.stringify([a6.r, a7.r, a7.t]));
+    } catch (e) { t('vad testleri', false, e.message); }
     fs.writeFileSync(tmp, 'orvane'); const sha = await SM.shaDosya(tmp); try { fs.unlinkSync(tmp); } catch (e) { /* geçici */ }
     t('ses: SHA256 hesabı doğru ve model/motor özetleri sabit (64 hane hex)', sha === crypto.createHash('sha256').update('orvane').digest('hex') && [SM.MOTOR.sha256, SM.MODELLER.small.sha256, SM.MODELLER.base.sha256].every(x => /^[0-9a-f]{64}$/.test(x)));
     t('ses: onay kartı düğmesi yalnız ana pencere/widget\'tan kabul edilir (yabancı gönderen reddedilir)', !!SES && (await SES.kartEylem({}, 'kaydet', 'k1_x')).ok === false);

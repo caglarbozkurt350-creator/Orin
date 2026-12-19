@@ -44,7 +44,21 @@
   var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   var GN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   Y.tarihYazi = function (k) { var a = k.split('-'), d = new Date(+a[0], +a[1] - 1, +a[2]); return +a[2] + ' ' + AY[+a[1] - 1] + ' ' + a[0] + ' ' + GN[d.getDay()]; };
-  function tarihBul(n, bugun) { return /\bdun\b/.test(n) ? gunEkle(bugun, -1) : bugun; }
+  // 0.9.112: bugün · dün · evvelsi/önceki gün · "N gün önce" (1–31) · "geçen salı" / "salı günü" (en yakın GEÇMİŞ salı; bugün sayılmaz). Anlaşılmazsa bugün.
+  var GUNAD = { pazar: 0, pazartesi: 1, sali: 2, carsamba: 3, persembe: 4, cuma: 5, cumartesi: 6 };
+  function tarihBul(n, bugun) {
+    var m = n.match(/\b(\d{1,2}) gun once\b/);
+    if (m && +m[1] >= 1 && +m[1] <= 31) return gunEkle(bugun, -(+m[1]));
+    if (/\b(evvelki gun|evvelsi gun|onceki gun|dunden once)\b/.test(n)) return gunEkle(bugun, -2);
+    if (/\bdun\b/.test(n)) return gunEkle(bugun, -1);
+    var g = n.match(/\b(pazartesi|sali|carsamba|persembe|cumartesi|cuma|pazar)\w*\b/);
+    if (g && /\b(gecen|gunu|gunku)\b/.test(n)) {
+      var a = bugun.split('-'), bd = new Date(+a[0], +a[1] - 1, +a[2]).getDay(), fark = (bd - GUNAD[g[1]] + 7) % 7 || 7;
+      return gunEkle(bugun, -fark);
+    }
+    return bugun;
+  }
+  Y.tarihBul = tarihBul;
   Y.sureYazi = function (dk) { dk = Math.round(dk); var s = Math.floor(dk / 60), m = dk % 60; return s ? (s + ' saat' + (m ? ' ' + m + ' dakika' : '')) : (m + ' dakika'); };
   var TL = function (v) { return (Math.round(v * 100) / 100).toLocaleString('tr-TR') + ' ₺'; };
 
@@ -122,7 +136,7 @@
     }
 
     // 3) Fazla mesai
-    if (/\bmesai\w*\b/.test(n)) {
+    if (/\b(mesai\w*|fazla calis\w*)\b/.test(n)) {
       var dk = 0, ok = false, mm;
       if ((mm = n.match(new RegExp(NUM + '\\s*(?:saat|sa)\\b')))) { dk += sayi(mm[1]) * 60; ok = true; }
       if ((mm = n.match(new RegExp(NUM + '\\s*(?:dakika|dk)\\b')))) { dk += sayi(mm[1]); ok = true; }
@@ -138,7 +152,7 @@
 
     // 4) Harcama (tutar + para birimi zorunlu)
     var hm = n.match(new RegExp(NUM + '\\s*(?:lira\\w*|tl|try)\\b'));
-    if (hm && /\b(harca\w*|odedim|verdim|masraf\w*|gider\w*)\b/.test(n) && !YASAK.test(n)) {
+    if (hm && /\b(harca\w*|odedim|odeme\w*|verdim|masraf\w*|gider\w*|cikti|tuttu|yaptim)\b/.test(n) && !YASAK.test(n)) {
       var tutar = sayi(hm[1]);
       if (!(tutar > 0 && tutar < 10000000)) return rt('Tutar anlaşılamadı.', 'Tutarı anlayamadım.');
       var kalem = '', bel = false;

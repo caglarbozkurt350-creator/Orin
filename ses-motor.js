@@ -17,7 +17,7 @@ const MODELLER = {
   base: { ad: 'Hafif (base)', dosya: 'ggml-base.bin', boyut: 147951465, sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin', not: 'Hızlı, Türkçede daha çok hata yapar' },
   small: { ad: 'Önerilen (small)', dosya: 'ggml-small.bin', boyut: 487601967, sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin', not: 'Türkçe için önerilen; birkaç sn sürer' }
 };
-const UYARI_MODEL_YOK = 'Önce ses modelini indir (Ayarlar › Görünüm › Ses modeli).';
+const UYARI_MODEL_YOK = 'Önce ses modelini indir (Ayarlar › Görünüm › Sesli komut).';
 const MAX_KAYIT_MS = 20000, MIN_KAYIT_MS = 400;
 
 const sesDizin = ud => path.join(ud, 'ses');
@@ -52,6 +52,27 @@ function wavYap(pcm16, hz) {
   Buffer.from(pcm16.buffer ? pcm16 : Buffer.from(pcm16)).copy(b, 44); return b;
 }
 // whisper-cli çıktısı: "-nt" ile her satır düz metin; köşeli/parantezli etiketler atılır
+// 0.9.112: Whisper'a verilen kelime ipucu (yalnız komut sözcükleri; yazım/ad tutarlılığı için). Gerçek veri, ad ya da tutar İÇERMEZ.
+const IPUCU = 'Orvane komutları: bordro, izin, harcama, kilo, ilaç, fazla mesai, market, yatırım, ayarlar.';
+// Whisper sessizlikte ipucunu geri okuyabilir: çıktı ipucunun parçasıysa boş sayılır.
+function ipucuYankisi(metin) {
+  const n = x => String(x || '').toLowerCase().replace(/[^a-zçğıöşü0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = n(metin); return m.length >= 14 && n(IPUCU).indexOf(m) >= 0;
+}
+// 16-bit PCM (little-endian) tepe genliği 0..32768: kayıtta hiç ses yoksa mikrofon sessiz/yanlış cihaz demektir.
+function sesTepe(pcm) {
+  let t = 0; for (let i = 0; i + 1 < pcm.length; i += 2) { const v = Math.abs(pcm.readInt16LE(i)); if (v > t) t = v; } return t;
+}
+const SESSIZ_ESIK = 150;
+// Motor hatalarını kullanıcıya açık Türkçe mesaja çevirir.
+function hataMetni(err) {
+  const m = String((err && err.message) || err || ''), c = err && err.code;
+  if (err && err.killed) return 'Ses çözümlenemedi: zaman aşımı (bilgisayar yoğun olabilir ya da model büyük). Hafif modeli dene.';
+  if (c === 'ENOENT' || /ENOENT/.test(m)) return 'Konuşma motoru bulunamadı. Ayarlar › Görünüm › Sesli komut\'tan modeli yeniden indir.';
+  if (/EPERM|EACCES/.test(c || m)) return 'Konuşma motoru çalıştırılamadı (virüs koruması engelliyor olabilir). Ayarlar › Görünüm › Sesli komut\'tan yeniden indir.';
+  if (/model|ggml/i.test(m)) return 'Ses modeli açılamadı (dosya bozuk olabilir). Ayarlar › Görünüm › Sesli komut\'tan modeli silip yeniden indir.';
+  return 'Ses çözümlenemedi. ' + m.slice(0, 100);
+}
 function ciktiTemizle(s) {
   return String(s || '').split(/\r?\n/).map(x => x.trim()).filter(x => x && !/^(whisper_|system_info|main:|ggml_|output_)/i.test(x)).join(' ')
     .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -123,6 +144,15 @@ function kur(ctx) {
     wc.send('ses:kmd', { k: 'bitir' });
     st.bekleyen = setTimeout(() => { if (st.durum === 'cozuyor') { dur('hata', 'Kayıt alınamadı.'); sonraBos(5000); } }, 8000);
   }
+  // 0.9.112: kayıt sayfası sessizlik algıladı: 'bitir' (konuşma bitti → hemen çöz) · 'sinir' (azami süre → çöz) · 'iptal' (hiç konuşulmadı → boş ses Whisper'a GİTMEZ)
+  function vadKarar(k) {
+    if (st.durum !== 'dinliyor') return;
+    if (k === 'bitir' || k === 'sinir') return bitir();
+    if (k === 'iptal') {
+      clearTimeout(st.kayitTimer); const wc = recWc(); if (wc) wc.send('ses:kmd', { k: 'iptal' });
+      dur('hata', 'Konuşma duyulmadı; kayıt kapatıldı. Tekrar dene.'); sonraBos(4000);
+    }
+  }
   function degistir() { if (bosMu()) return baslat(); if (st.durum === 'dinliyor') { bitir(); return { ok: true }; } return { ok: false }; }
   let bosT = 0;
   function sonraBos(ms) { clearTimeout(bosT); bosT = setTimeout(() => { if (st.durum === 'hata' || st.durum === 'sonuc') st.durum = 'bos'; }, ms); }
@@ -136,10 +166,10 @@ function kur(ctx) {
       try { fs.writeFileSync(wav, wavYap(pcm16, 16000)); } catch (e) { return hata(e); }
       const sil = () => { try { fs.unlinkSync(wav); } catch (e) { /* yok */ } };
       const th = Math.max(2, Math.min(8, os.cpus().length - 1));
-      execFile(exe, ['-m', model, '-f', wav, '-l', 'tr', '-nt', '-np', '-t', String(th)], { windowsHide: true, timeout: 120000, maxBuffer: 4 << 20, cwd: path.dirname(exe) }, (err, out) => {
+      execFile(exe, ['-m', model, '-f', wav, '-l', 'tr', '-nt', '-np', '-t', String(th), '-bs', '1', '-bo', '1', '--prompt', IPUCU], { windowsHide: true, timeout: 120000, maxBuffer: 4 << 20, cwd: path.dirname(exe) }, (err, out) => {
         sil();
-        if (err) return hata(new Error('Ses çözümlenemedi: ' + (err.killed ? 'zaman aşımı' : err.message)));
-        ok(ciktiTemizle(out));
+        if (err) return hata(new Error(hataMetni(err)));
+        const c = ciktiTemizle(out); ok(ipucuYankisi(c) ? '' : c);
       });
     });
   }
@@ -148,6 +178,7 @@ function kur(ctx) {
     if (st.durum !== 'cozuyor') return;
     try {
       const pcm = Buffer.from(buf);
+      if (sesTepe(pcm) < SESSIZ_ESIK) { dur('hata', 'Mikrofondan hiç ses gelmedi. Windows › Ses › Giriş cihazını ve mikrofonun kapalı/sessiz olmadığını kontrol et.'); sonraBos(6000); return; }
       const metin = await tani(pcm);
       const w = ana(); let sonuc = { tur: 'yok', metin: 'Anlamadım.', konus: 'Anlamadım.' };
       if (w) { try { sonuc = await w.webContents.executeJavaScript('ORV.SES.coz(' + JSON.stringify(metin) + ')'); } catch (e) { sonuc = { tur: 'yok', metin: 'Anlamadım: ' + metin, konus: 'Anlamadım.' }; } }
@@ -270,9 +301,10 @@ function kur(ctx) {
     ipcMain.on('widget:kart', (e, eylem, id) => { kartEylem(e.sender, eylem, id); });
     ipcMain.on('widget:ses', e => { const wg = ctx.widget && ctx.widget(); if (wg && e.sender === wg) degistir(); });
     ipcMain.on('ses:wav', (e, buf) => { if (e.sender === recWc()) wavGeldi(buf); });
+    ipcMain.on('ses:vad', (e, k) => { if (e.sender === recWc() && ['bitir', 'sinir', 'iptal'].includes(k)) vadKarar(k); });
     ipcMain.on('ses:hata', (e, m) => { if (e.sender === recWc() && (st.durum === 'dinliyor' || st.durum === 'cozuyor')) { clearTimeout(st.kayitTimer); clearTimeout(st.bekleyen); dur('hata', /denied|izin|NotAllowed/i.test(String(m)) ? 'Mikrofona izin yok (Windows › Gizlilik › Mikrofon).' : 'Mikrofon hatası: ' + String(m).slice(0, 120)); sonraBos(6000); } });
   }
   return { kartEylem, basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
 }
 
-module.exports = { kur, durum, wavYap, ciktiTemizle, shaDosya, bulExe, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };
+module.exports = { kur, durum, wavYap, ciktiTemizle, ipucuYankisi, sesTepe, hataMetni, IPUCU, shaDosya, bulExe, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };

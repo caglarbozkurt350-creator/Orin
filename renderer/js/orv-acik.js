@@ -42,6 +42,5 @@
  // her çizimden ve menü güncellemesinden sonra
  var r0=window.render;if(typeof r0=='function')window.render=function(){var x=r0.apply(this,arguments);try{ORV.acikUygula()}catch(e){}return x};
  var n0=ORV.navGuncelle;if(typeof n0=='function')ORV.navGuncelle=function(){var x=n0.apply(this,arguments);try{ORV.acikUygula()}catch(e){}return x};
- if(window.OB)OB.acikTog=function(){ORV.ayar('orvAcik',!S.orvAcik);ORV.acikUygula();if(typeof ORV.yenile=='function')ORV.yenile()};
  try{ORV.acikUygula()}catch(e){}
 })();

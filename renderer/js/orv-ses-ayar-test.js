@@ -1,0 +1,9 @@
+// Orvane 0.9.108 · Ayarlar sayfasında "Sesli komut" kartı, GERÇEK sayfa HTML'inde (ORV.git0('ayarlar') çıktısı) var mı (yalnız smoke).
+// Eski kod bölümü tema kartının TS.html'ine ekliyordu; sayfa OB.ayarlar'ın ilk işlevini yakaladığı için bölüm hiç görünmüyordu.
+window.__sesAyarTest=function(){var R=[],t=function(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(typeof m=='function'?m():(m||'beklenmeyen sonuç'))})}catch(e){R.push({n:n,ok:false,m:e.message})}};
+ var sayfa=function(){ORV.git0('ayarlar');var h=document.getElementById('ct').innerHTML;ORV.git0('anasayfa');return h};
+ t('Ayarlar sayfası (gerçek HTML): "Sesli komut" kartı Görünüm sekmesinde; Ctrl+Boşluk, mikrofon durumu ve model indirme düğmeleri var',function(){var h=sayfa();return /<span class="oa-tl">Sesli komut<\/span>/.test(h)&&/Ctrl\+Boşluk/.test(h)&&/Mikrofon:/.test(h)&&/Ses modeli/.test(h)},function(){var h=sayfa();return 'sesli:'+/Sesli komut/.test(h)+' ctrl:'+/Ctrl\+Boşluk/.test(h)+' uzunluk:'+h.length});
+ t('Ayarlar sayfası: "Sesli komut" kartı Tema kartından sonra, ikinci kart olarak (kolay görülür) ve yalnız bir kez',function(){var h=sayfa(),k=h.split('<section class="oa-card'),s=h.split('id="sesKart"').length-1;return s==1&&/Tema rengi/.test(k[1])&&/Sesli komut/.test(k[2])});
+ t('Ayarlar sayfası: diğer sekmelerde (Hakkında) "Sesli komut" kartı çıkmaz',function(){ORV.git0('ayarlar');var a=ORV.sayfalar.ayarlar.ciz;var onceArg=arg;try{arg='hakkinda';var h=ORV.sayfalar.ayarlar.ciz()}finally{arg=onceArg}ORV.git0('anasayfa');return h.indexOf('id="sesKart"')<0});
+ return R};
+(function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__sesAyarTest()}catch(e){y=[{n:'Ses ayar testi çöktü',ok:false,m:String(e&&e.stack||e)}]}return x.concat(y)})}})();

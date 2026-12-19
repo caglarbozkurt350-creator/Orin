@@ -193,7 +193,8 @@ function kur(ctx) {
   const KART_EYLEM = ['kaydet', 'duzelt', 'iptal', 'geri'];
   async function kartEylem(sender, eylem, id) {
     const w = ana(), wg = ctx.widget && ctx.widget();
-    if (!w || !(sender === w.webContents || (wg && sender === wg))) return { ok: false };
+    const yz = ctx.yazili && ctx.yazili(); // 0.9.115: yazılı giriş çubuğu penceresi
+    if (!w || !(sender === w.webContents || (wg && sender === wg) || (yz && sender === yz))) return { ok: false };
     eylem = String(eylem); id = String(id || '');
     if (!KART_EYLEM.includes(eylem) || !/^[\w-]{1,48}$/.test(id)) return { ok: false };
     let r = { tur: 'yok', metin: 'Yapılamadı.' };
@@ -201,7 +202,20 @@ function kur(ctx) {
     if (r && r.tur === 'git' && /^[\w-]+$/.test(r.id || '')) ctx.ac(r.id);
     yayin('ses:durum', { durum: 'sonuc', metin: r.metin || '', tur: r.tur, geri: r.geri || null, kart: null }); // st.durum'a dokunma: mikrofon akışı sürebilir
     const wc = recWc(); if (wc && r.konus) wc.send('ses:kmd', { k: 'konus', metin: r.konus });
-    return { ok: true };
+    return { ok: true, sonuc: { tur: r.tur, metin: r.metin || '', geri: r.geri || null } };
+  }
+
+  // 0.9.115: YAZILI komut (ses tanıma atlanır): metin doğrudan ana penceredeki çözücüden geçer. Çözücü veri yazmaz; kayıt yalnız onay kartından sonra.
+  async function metinCoz(metin) {
+    metin = String(metin == null ? '' : metin).slice(0, 200).trim();
+    const w = ana();
+    if (!metin) return { tur: 'yok', metin: 'Bir şey yazmadın.' };
+    if (!w) return { tur: 'yok', metin: 'Orvane penceresi hazır değil.' };
+    let sonuc;
+    try { sonuc = await w.webContents.executeJavaScript('ORV.SES.coz(' + JSON.stringify(metin) + ')'); } catch (e) { sonuc = { tur: 'yok', metin: 'Anlaşılamadı.' }; }
+    if (!sonuc || typeof sonuc !== 'object') sonuc = { tur: 'yok', metin: 'Anlaşılamadı.' };
+    if (sonuc.tur === 'git' && sonuc.id && /^[\w-]+$/.test(sonuc.id)) ctx.ac(sonuc.id);
+    return { tur: sonuc.tur, metin: sonuc.metin || '', id: sonuc.id || null, kart: sonuc.kart || null };
   }
 
   // ---- model/motor indirme ----
@@ -291,7 +305,7 @@ function kur(ctx) {
 
   // ---- IPC ----
   function ipcBagla(ipcMain) {
-    ipcMain.handle('ses:durum', () => Object.assign(durum(ud()), bilgi(), { indiriyor: st.indiriyor, kisayolHata, anlik: st.durum, mikrofon: mikDurum() }));
+    ipcMain.handle('ses:durum', () => Object.assign(durum(ud()), bilgi(), { indiriyor: st.indiriyor, kisayolHata, anlik: st.durum, mikrofon: mikDurum(), yaziliHata: (ctx.yaziliHata && ctx.yaziliHata()) || null }));
     ipcMain.handle('ses:indir', (e, m) => indir(String(m)));
     ipcMain.handle('ses:iptal', () => { st.iptal = true; return true; });
     ipcMain.handle('ses:sil', (e, m) => sil(String(m)));
@@ -304,7 +318,7 @@ function kur(ctx) {
     ipcMain.on('ses:vad', (e, k) => { if (e.sender === recWc() && ['bitir', 'sinir', 'iptal'].includes(k)) vadKarar(k); });
     ipcMain.on('ses:hata', (e, m) => { if (e.sender === recWc() && (st.durum === 'dinliyor' || st.durum === 'cozuyor')) { clearTimeout(st.kayitTimer); clearTimeout(st.bekleyen); dur('hata', /denied|izin|NotAllowed/i.test(String(m)) ? 'Mikrofona izin yok (Windows › Gizlilik › Mikrofon).' : 'Mikrofon hatası: ' + String(m).slice(0, 120)); sonraBos(6000); } });
   }
-  return { kartEylem, basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
+  return { metinCoz, kartEylem, basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
 }
 
 module.exports = { kur, durum, wavYap, ciktiTemizle, ipucuYankisi, sesTepe, hataMetni, IPUCU, shaDosya, bulExe, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };

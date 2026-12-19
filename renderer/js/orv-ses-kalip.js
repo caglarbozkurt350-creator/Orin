@@ -103,6 +103,14 @@
     [/\b(kilo\w*)\b/, 'kilo-son', 'Son kilom kaç?'],
     [/\b(tarih\w*|gunlerden)\b/, 'tarih', 'Bugün günlerden ne?']
   ];
+  // 0.9.115: yazılı giriş çubuğunun öneri listesi için örnek soru cümleleri (kod → cümle) ve kayıt komutu şablonları. Değer içermez.
+  SES.SORU_METIN = { 'bugun-hedef': 'Bugün kaç saat çalışmalıyım?', 'bugun-calisma': 'Bugün ne kadar çalıştım?', 'dun-calisma': 'Dün ne kadar çalıştım?', 'hafta-calisma': 'Bu hafta ne kadar çalıştım?', 'bugun-kalan': 'Bugün çalışmam ne kadar kaldı?', 'izin-kalan': 'Kaç gün iznim kaldı?', 'harcama-gecen': 'Geçen ay ne kadar harcadım?', 'gelir-ay': 'Bu ay gelirim ne kadar?', 'ay-net': 'Bu ay gelir gider farkı ne kadar?', 'harcama-ay': 'Bu ay ne kadar harcadım?', 'ilac-bekleyen': 'Bugün hangi ilaçlarım kaldı?', 'kilo-son': 'Son kilom kaç?', 'tarih': 'Bugün günlerden ne?', 'saat': 'Saat kaç?' };
+  SES.KAYIT_SABLON = [
+    { ad: 'Kilo kaydı', yaz: 'Kilomu ', son: ' kaydet', ipucu: 'kilo kaydet tartı', ornek: 'Kilomu ‹değer› kaydet' },
+    { ad: 'İlaç alındı', yaz: 'İlacımı aldım', son: '', ipucu: 'ilaç aldım içtim hap', ornek: 'İlacımı aldım' },
+    { ad: 'Harcama', yaz: '', son: ' lira harcadım', ipucu: 'harcama harcadım market masraf', ornek: '‹tutar› lira harcadım' },
+    { ad: 'Fazla mesai', yaz: 'Bugün ', son: ' saat fazla mesai', ipucu: 'fazla mesai', ornek: 'Bugün ‹süre› saat fazla mesai' }
+  ];
   SES.ORNEK = ['“Bordroyu aç”', '“Ailem’e git”', '“Yıllık izinleri göster”', '“Bu ay ne kadar harcadım”', '“Kaç gün iznim kaldı”', '“Bugün ne kadar çalıştım”', '“Bugün hangi ilaçlarım kaldı”', '“Son kilom kaç”', '“Bu hafta ne kadar çalıştım”'];
   SES.SORULAR = SORU.map(function (s) { return s[0]; });
   // Whisper boş/uydurma çıktıları ("[BLANK_AUDIO]", "(müzik)", altyazı kalıntıları) boş sayılır

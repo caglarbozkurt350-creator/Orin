@@ -330,9 +330,9 @@
     "giris": "#2a3045",
     "secili": "rgba(255,255,255,.16)",
     "yazi": "#f5f7fb",
-    "yazi2": "#aab2c6",
-    "soluk": "#aab2c6",
-    "solukk": "#aab2c6",
+    "yazi2": "#bdc3d3",
+    "soluk": "#bdc3d3",
+    "solukk": "#bdc3d3",
     "cizgi": "rgba(255,255,255,.14)",
     "cam": "rgba(70,82,115,.34)",
     "camKenar": "rgba(255,255,255,.22)"
@@ -432,9 +432,9 @@
     "giris": "#2a2c36",
     "secili": "rgba(255,255,255,.14)",
     "yazi": "#f5f5f7",
-    "yazi2": "#b9b9c2",
-    "soluk": "#a2a2ad",
-    "solukk": "#a2a2ad",
+    "yazi2": "#c0c0c8",
+    "soluk": "#c0c0c7",
+    "solukk": "#c0c0c7",
     "cizgi": "rgba(255,255,255,.10)",
     "cam": "rgba(38,40,50,.58)",
     "camKenar": "rgba(255,255,255,.13)"
@@ -478,7 +478,7 @@
    "aile": "mac",
    "mod": "koyu",
    "arsiv": false,
-   "surum": 1
+   "surum": 2
   },
   {
    "id": "mac-grafit-acik",
@@ -502,7 +502,7 @@
    "aile": "mac",
    "mod": "koyu",
    "arsiv": false,
-   "surum": 1
+   "surum": 2
   }
  ]
 }

@@ -1,0 +1,33 @@
+/* Orvane 0.9.113 · Cila + tek belirteç seti. En son yüklenir; widget.* dosyalarına dokunmaz.
+   Renk belirteçleri tasarim/temalar/*.json'dan üretilir (tema.uretilen.css); bu dosya ölçü, hareket ve etkileşim belirteçlerini tek yerde toplar. */
+:root{
+ /* boşluk ölçeği (4 tabanlı) */
+ --bos-1:4px;--bos-2:8px;--bos-3:12px;--bos-4:16px;--bos-5:24px;--bos-6:32px;
+ /* eşmerkezli yarıçap: iç = dış − aradaki boşluk (en az 10px). Kart 22, boşluk 16 → iç öğe 10 */
+ --r-ic:max(calc(var(--r-kart,22px) - var(--bos-4)),10px);
+ /* etkileşim */
+ --dokun-min:32px;--basis:.97;--odak:2px solid var(--acc,#4d8dff);--odak-bosluk:2px;
+ --sure-kisa:.12s;--sure-orta:.2s}
+
+/* 1) Sayılar hizalı: tutar, tarih, saat, sayaç sütunları kaymaz */
+html.orv #ct,html.orv #mb,html.orv .ov,html.orv #orvNav{font-variant-numeric:tabular-nums}
+
+/* 2) Basış hissi: tüm düğmeler basılınca hafifçe küçülür (kendi basış kuralı olanlar ve dock hariç) */
+html.orv :is(button,[role=button],.oa-btn):not(:disabled):not(.orv-it):not(.orv-hb):not(.orv-ib):not(.orv-btn):not(.orv-chip):active{transform:scale(var(--basis))}
+
+/* 3) Odak halkası: klavyeyle gezerken her etkileşimli öğede görünür, aynı biçimde */
+html.orv :is(button,a,[role=button],[role=tab],summary,select,input,textarea,[tabindex]):focus-visible{outline:var(--odak);outline-offset:var(--odak-bosluk)}
+html.orv :is(input,select,textarea):focus-visible{outline-offset:0}
+
+/* 4) Dokunma/tıklama alanı: küçük öğeler görsel boyutu değiştirmeden en az 32px'e çıkar */
+html.orv .ob-wl,html.orv #ct button.pill{position:relative}
+html.orv .ts-yildiz::after,html.orv .ob-wl::after,html.orv #ct button.pill::after{content:"";position:absolute;inset:-4px;min-height:var(--dokun-min)}
+html.orv #ct input[type=checkbox],html.orv #ct input[type=radio]{width:18px;height:18px}
+
+/* 5) Eşmerkezli yarıçap: kartın içindeki alanlar kartın köşesine uyar */
+html.orv :is(.oa-card,.gg-k,.yt-kutu) :is(.oa-in,input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--r-ic)}
+
+/* 6) Metin kırılması: başlıklar dengeli, açıklamalar yetim sözcük bırakmaz */
+html.orv :is(h1,h2,h3,.oa-tl,.gg-bas2){text-wrap:balance}
+html.orv :is(.oa-sub,.gg-alt,p){text-wrap:pretty}
+@media (prefers-reduced-motion:reduce){html.orv :is(button,[role=button]):active{transform:none!important}}

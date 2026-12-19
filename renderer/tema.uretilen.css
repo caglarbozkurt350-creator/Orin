@@ -16,7 +16,7 @@ html[data-gorunum="mac-cam-acik"]{color-scheme:light;--zemin:#eceff5;--yazi:#161
 --r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%);
 --t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
 /* Mac Cam Koyu (tasarim/temalar/mac-cam-koyu.json) */
-html[data-gorunum="mac-cam-koyu"]{color-scheme:dark;--zemin:#14151a;--yazi:#f5f7fb;--yazi2:#aab2c6;--yazi3:#aab2c6;
+html[data-gorunum="mac-cam-koyu"]{color-scheme:dark;--zemin:#14151a;--yazi:#f5f7fb;--yazi2:#bdc3d3;--yazi3:#bdc3d3;
 --cam:rgba(70,82,115,.34);--cam-kenar:rgba(255,255,255,.22);--cam-bulanik:40px;--mac-doygun:2;--cam-golge:0 18px 50px rgba(0,0,0,.4);--mac-golge-kart:0 8px 24px rgba(0,0,0,.28);
 --r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%);
 --t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
@@ -31,7 +31,7 @@ html[data-gorunum="mac-grafit-koyu"]{color-scheme:dark;--zemin:#121214;--yazi:#f
 --r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:none;
 --t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
 /* Mac Koyu (tasarim/temalar/mac-koyu.json) */
-html[data-gorunum="mac-koyu"]{color-scheme:dark;--zemin:#14151a;--yazi:#f5f5f7;--yazi2:#b9b9c2;--yazi3:#a2a2ad;
+html[data-gorunum="mac-koyu"]{color-scheme:dark;--zemin:#14151a;--yazi:#f5f5f7;--yazi2:#c0c0c8;--yazi3:#c0c0c7;
 --cam:rgba(38,40,50,.58);--cam-kenar:rgba(255,255,255,.13);--cam-bulanik:24px;--mac-doygun:1.6;--cam-golge:0 24px 60px rgba(0,0,0,.45);--mac-golge-kart:0 8px 24px rgba(0,0,0,.28);
 --r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%);
 --t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}

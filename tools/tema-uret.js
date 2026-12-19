@@ -113,6 +113,8 @@ function main() {
     if (bak(CSS_CIKTI) !== css) sap.push('renderer/tema.uretilen.css kaynaktan farklı');
     if (bak(TEL_CIKTI) !== tel) sap.push('mobil/src/veri/tema.json kaynaktan farklı');
     if (sap.length) { console.error('TEMA DRIFT: ' + sap.join('; ') + ' → npm run tema'); process.exit(1); }
+    const kk = require('./tema-kontrast.js').ölc().filter(x => x.k < x.esik && !x.bilgi); // 0.9.113: 6 Mac temasında yazı/zemin WCAG AA (yazı, yazı2, yazı3 ve düğme; zemin lekeleri ve yüzey dahil)
+    if (kk.length) { console.error('TEMA KONTRAST (AA altı): ' + kk.map(x => x.tema + ' ' + x.ne + ' ' + x.renk + ' ' + x.k.toFixed(2) + '<' + x.esik).join('; ')); process.exit(1); }
     console.log('tema: kaynak ve çıktılar aynı (' + temalar.length + ' tema, ' + vurgu.sira.length + ' vurgu)');
     return;
   }

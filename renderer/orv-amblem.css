@@ -1,0 +1,22 @@
+/* Orvane 0.9.118 · Amblem animasyonları (orv-amblem.js sınıfları). Açılış ~2,2 sn: çizim → parlama → nefes. Hareketi azalt: durağan. */
+.am-glow,.am-sw,.am-fl{opacity:0}
+.am-anim .am-dr{stroke-dasharray:1;stroke-dashoffset:1;animation:amDr var(--d,1s) cubic-bezier(.3,.6,.2,1) var(--t,0s) forwards}
+.am-anim .am-fd{opacity:0;animation:amFd .5s ease var(--t,0s) forwards}
+.am-anim .am-glow{animation:amGl .9s ease 1.3s forwards}
+.am-anim .am-sw{stroke-dasharray:.14 .86;animation:amSw .7s ease-in-out 1.3s forwards}
+.am-anim .am-nf{transform-origin:512px 512px;animation:amNf .35s ease-in-out 1.9s}
+.am-azalt .am-nf{animation:amAz .4s ease both}
+.am-amb .am-fl{opacity:.9;stroke-dasharray:.06 .94;animation:amFl 5s linear infinite}
+.am-anim.am-amb .am-fl{animation:amFl 5s linear 1.6s infinite,amFlo .5s ease 1.6s backwards}
+.am-amb .am-gp{animation:amGp 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.am-amb .am-tw{animation:amTw 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes amDr{to{stroke-dashoffset:0}}
+@keyframes amFd{to{opacity:1}}
+@keyframes amGl{0%{opacity:0}40%{opacity:1}100%{opacity:.3}}
+@keyframes amSw{0%{opacity:0;stroke-dashoffset:0}15%{opacity:.9}85%{opacity:.9}100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes amNf{50%{transform:scale(1.035)}}
+@keyframes amAz{from{opacity:0}to{opacity:1}}
+@keyframes amFl{to{stroke-dashoffset:-1}}
+@keyframes amFlo{from{opacity:0}}
+@keyframes amGp{50%{filter:brightness(1.35)}}
+@keyframes amTw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}

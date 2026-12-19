@@ -100,6 +100,7 @@ ORV.tarihKutu=function(d,boyut){d=d||new Date();var G=['PAZ','PZT','SAL','ÇAR',
 // ORVANE simgesi: tema renginde degradeli kutucuk + beyaz "O" halkası + süzülen nokta
 ORV._lg=0;
 ORV.logo=function(boyut){var id='orvlg'+(++ORV._lg);boyut=boyut||32;
+ if(window.AMB)return AMB.svg('sade',boyut,'',true); // 0.9.118: yeni amblem (küçük boyutta sade altın O); eski tema renkli kutucuk yedek olarak durur
  return '<svg width="'+boyut+'" height="'+boyut+'" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc2,#ffb020)"/><stop offset="1" style="stop-color:var(--acc,#ff5b37)"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="26" fill="url(#'+id+')"/><path d="M 14 40 Q 14 14 40 14 H 60 Q 86 14 86 40 V 44 Q 50 34 14 50 Z" fill="#fff" opacity=".18"/><circle cx="50" cy="52" r="21" fill="none" stroke="#fff" stroke-width="9"/><circle r="5.5" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1" path="M 82 52 A 32 32 0 1 1 18 52 A 32 32 0 1 1 82 52"/></circle></svg>'};
 
 // ---------- Sayfa geçişleri ----------

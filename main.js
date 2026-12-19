@@ -280,6 +280,11 @@ async function mainTests() {
     t('ses: model/motor yokken mikrofon "önce ses modelini indir" der (kayıt başlamaz)', !!SES && (k => !k.ok && /Önce ses modelini indir/.test(k.mesaj) && SM.UYARI_MODEL_YOK === k.mesaj)(SES.baslatKontrol()) && !SES.durum().hazir && !fs.existsSync(SM.sesDizin(app.getPath('userData'))));
     t('ses: wav başlığı 16 kHz mono 16-bit, veri boyutu doğru', w.length === 44 + 3200 && w.toString('latin1', 0, 4) === 'RIFF' && w.toString('latin1', 8, 12) === 'WAVE' && w.readUInt32LE(24) === 16000 && w.readUInt16LE(22) === 1 && w.readUInt16LE(34) === 16 && w.readUInt32LE(40) === 3200);
     t('ses: whisper çıktısı temizlenir (etiketler/boş sesler atılır)', SM.ciktiTemizle('\n [BLANK_AUDIO]\n Bordroyu aç. \n(müzik)\n') === 'Bordroyu aç.' && SM.ciktiTemizle('  ') === '');
+    // 0.9.112: sessizlik algısı, ipucu yankısı, açık hata mesajları
+    const ses1 = Buffer.alloc(400); ses1.writeInt16LE(9000, 10);
+    t('ses: sessiz kayıt (tepe < eşik) ayırt edilir; gerçek ses geçer', SM.sesTepe(Buffer.alloc(3200)) === 0 && SM.sesTepe(ses1) === 9000);
+    t('ses: Whisper kelime ipucunu geri okursa boş sayılır; tek komut sözcüğü ("Bordro") silinmez', SM.ipucuYankisi(SM.IPUCU) === true && SM.ipucuYankisi('Bordro') === false && SM.ipucuYankisi('Bordroyu aç') === false && !/\d/.test(SM.IPUCU));
+    t('ses: motor hataları açık Türkçe mesaj verir (bulunamadı / zaman aşımı / model bozuk)', /bulunamadı/.test(SM.hataMetni({ code: 'ENOENT' })) && /zaman aşımı/.test(SM.hataMetni({ killed: true })) && /bozuk/.test(SM.hataMetni(new Error('failed to load model'))));
     fs.writeFileSync(tmp, 'orvane'); const sha = await SM.shaDosya(tmp); try { fs.unlinkSync(tmp); } catch (e) { /* geçici */ }
     t('ses: SHA256 hesabı doğru ve model/motor özetleri sabit (64 hane hex)', sha === crypto.createHash('sha256').update('orvane').digest('hex') && [SM.MOTOR.sha256, SM.MODELLER.small.sha256, SM.MODELLER.base.sha256].every(x => /^[0-9a-f]{64}$/.test(x)));
     t('ses: onay kartı düğmesi yalnız ana pencere/widget\'tan kabul edilir (yabancı gönderen reddedilir)', !!SES && (await SES.kartEylem({}, 'kaydet', 'k1_x')).ok === false);

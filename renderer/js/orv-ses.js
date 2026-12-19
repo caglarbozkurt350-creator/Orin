@@ -4,7 +4,7 @@
 //  - Ayarlar › Görünüm › "Ses modeli" kartı (indirme, ilerleme, seçim, silme)
 //  - Widget kapalıysa sonuç balonu bu pencerede
 (function(){
- var K=ORV.SESK,SES=ORV.SES={durum:null,ilerleme:null,hata:'',uyari:''};
+ var K=ORV.SESK,SES=ORV.SES={durum:null,ilerleme:null,hata:'',uyari:'',oneri:null};
  function para(v){return Math.round(+v||0).toLocaleString('tr-TR')+' ₺'}
  function sure(dk){dk=Math.round(+dk||0);var s=Math.floor(dk/60),m=dk%60;return s?(s+' saat'+(m?' '+m+' dakika':'')):(m+' dakika')}
  function bugunKey(){return key(new Date())}
@@ -15,16 +15,38 @@
   'izin-kalan':function(){return 'Yıllık iznin '+f(kal())+' gün kaldı.'},
   'bugun-calisma':function(){var m=tot(bugunKey());return m?'Bugün '+sure(m)+' iş yazdın.':'Bugün için henüz iş kaydı yok.'},
   'bugun-hedef':function(){var L=lim(bugunKey());return L?'Bugün günlük çalışma süresi '+sure(L)+'.':'Bugün çalışma günü değil (hafta sonu ya da tatil).'},
-  'tarih':function(){return 'Bugün '+new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'},
+  'dun-calisma':function(){var d=new Date();d.setDate(d.getDate()-1);var m=tot(key(d));return m?'Dün '+sure(m)+' iş yazdın.':'Dün için iş kaydı yok.'},
+ 'hafta-calisma':function(){var d=new Date(),g=(d.getDay()+6)%7,top=0;for(var i=0;i<=g;i++){var x=new Date();x.setDate(x.getDate()-i);top+=tot(key(x))||0}return top?'Bu hafta şimdiye kadar '+sure(top)+' iş yazdın.':'Bu hafta henüz iş kaydı yok.'},
+ 'bugun-kalan':function(){var L=lim(bugunKey());if(!L)return 'Bugün çalışma günü değil (hafta sonu ya da tatil).';var k=L-(tot(bugunKey())||0);return k>0?'Bugünkü hedefe '+sure(k)+' kaldı.':'Bugünkü hedefi tamamladın.'},
+ 'ilac-bekleyen':function(){var il=[];try{var a=OA.st(),bk=OA.bugunKey();il=IP.bugunL().filter(function(i){return !a.ilacAl[bk+'|'+i.id]})}catch(e){return 'İlaç planı okunamadı.'}return il.length?'Bugün henüz almadığın ilaç: '+il.map(function(i){return i.ad}).join(', ')+'.':'Bugünkü ilaçların hepsi işaretli ya da planlı ilaç yok.'},
+ 'kilo-son':function(){var h=KB.hesap('cagla'),s=h.son;if(!s)return 'Kayıtlı kilo yok.';return 'Son kaydın '+String(s.kg).replace('.',',')+' kg ('+s.k.split('-').reverse().join('.')+').'},
+ 'ay-net':function(){var v=GG.veri(GG.buAy());var f=Math.round((+v.gl||0)-(+v.gd||0));return 'Bu ay gelir '+para(v.gl)+', gider '+para(v.gd)+'; fark '+(f<0?'−':'')+para(Math.abs(f))+'.'},
+ 'tarih':function(){return 'Bugün '+new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'},
   'saat':function(){return 'Saat '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'.'}
  };
  SES.cevaplar=CEVAP;
+ // 0.9.112: öneriye "evet/tamam/olur" → öneri okuma komutuysa uygulanır (gezinme ya da soru; veri yazılmaz). 25 sn geçerli.
+ function oneriEvet(metin){
+  var o=SES.oneri;if(!o)return null;
+  var n=K.norm(K.temizle(metin));
+  if(Date.now()-o.t>25000){SES.oneri=null;return null}
+  if(/^(evet|evet oyle|aynen|tamam|olur|dogru|he|hee|evet evet)$/.test(n)){
+   SES.oneri=null;
+   if(o.id){var h=ORV.altBul&&ORV.altBul(o.id);var ad=h&&h.ad||'';return {tur:'git',id:o.id,ad:ad,metin:(ad||'Ekran')+' açılıyor.',konus:(ad||'Ekran')+' açılıyor.'}}
+   if(o.kod&&CEVAP[o.kod]){var c;try{c=CEVAP[o.kod]()}catch(e){c='Bu bilgi şu an okunamadı.'}return {tur:'soru',kod:o.kod,metin:c,konus:c}}
+  }
+  if(/^(hayir|yok|iptal|vazgectim|bos ver|olmaz)$/.test(n)){SES.oneri=null;return {tur:'yok',metin:'Tamam, vazgeçtim.',konus:'Tamam.'}}
+  return null;
+ };
  // metin → {tur:'git'|'soru'|'yok', metin (balon), konus (okunacak), id?}
  SES.coz=function(metin){
+  var ev=oneriEvet(metin);if(ev)return ev; // 0.9.112: "Şunu mu demek istedin?" → "evet"
   var ky=ORV.SESY&&ORV.SESY.hazirla(metin);if(ky)return ky; // 0.9.99: kayıt komutu → onay kartı / "ekranı açayım"
   var r=K.esle(metin,ORV.KAT);
   if(r.tur=='git')return {tur:'git',id:r.id,ad:r.ad,metin:r.ad+' açılıyor.',konus:r.ad+' açılıyor.'};
   if(r.tur=='soru'){var c;try{c=CEVAP[r.kod]()}catch(e){c='Bu bilgi şu an okunamadı.'}return {tur:'soru',kod:r.kod,metin:c,konus:c}}
+  if(r.tur=='oner'){SES.oneri={id:r.id,kod:r.kod,t:Date.now()};var o=r.ad||r.ornek,mo='Şunu mu demek istedin: “'+o+'”? “Evet” de ya da komutu tekrar söyle.';return {tur:'oner',metin:mo,konus:'Şunu mu demek istedin? '+o}}
+  SES.oneri=null;
   var m=r.duyulan?'Anlamadım: “'+r.duyulan+'”. Örnek: '+K.ORNEK.slice(0,4).join(', '):'Bir şey duyamadım. Örnek: '+K.ORNEK.slice(0,4).join(', ');
   return {tur:'yok',metin:m,konus:'Anlamadım.'};
  };

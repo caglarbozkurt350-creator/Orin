@@ -55,7 +55,7 @@ if (!SMOKE && !SEED && !app.requestSingleInstanceLock()) app.exit(0); // 0.7.20 
 app.setAppUserModelId('com.caglar.orin'); // Windows bildirimleri için
 const exp = require('./export');
 const ARKA_BASLA = process.argv.includes('--arka-plan'); // 0.9.97: Windows ile başlatma → pencere açılmadan tepside
-let ANA = null, ARKA = null, SES = null; // ana pencere, arka plan/widget modülü (arka-plan.js), sesli komut motoru (ses-motor.js)
+let ANA = null, ARKA = null, SES = null, YAZ = null; // YAZ: yazılı giriş çubuğu (yazili-giris.js, 0.9.115); // ana pencere, arka plan/widget modülü (arka-plan.js), sesli komut motoru (ses-motor.js)
 let updater = null; try { updater = require('electron-updater').autoUpdater; } catch (e) {}
 
 function readJSON(f, def) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } }
@@ -128,6 +128,7 @@ function smoke(win) {
       (await pdfKlasorTests()).forEach(x => t.push(x));
       belgeTests().forEach(x => t.push(x));
       (await kasaTests()).forEach(x => t.push(x));
+      (await yaziliTests()).forEach(x => t.push(x));
       t.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); });
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
     } catch (e) { errors.push('smoke ' + e.message); fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors }, null, 1)); }
@@ -304,6 +305,61 @@ async function widgetTests(ana) {
   try { if (w && !w.isDestroyed()) w.destroy(); } catch (e) { /* kapalı */ }
   return R;
 }
+// 0.9.115 · yazılı giriş çubuğu: gerçek pencere + gerçek çözücü (ORV.SES.coz), geçici veri klasöründe. Pencere smoke'ta gösterilmez; durum pencere/renderer'dan okunur.
+async function yaziliTests() {
+  const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') }), uyku = ms => new Promise(r => setTimeout(r, ms));
+  const kosul = async (f, ms = 4000) => { const b0 = Date.now(); while (Date.now() - b0 < ms) { try { if (await f()) return true; } catch (e) { /* hazır değil */ } await uyku(40); } return false; };
+  try {
+    if (!YAZ || !ANA) { t('yazılı giriş: modül kurulu', false, 'YAZ yok'); return R; }
+    const Y = require('./yazili-giris'), js = c => YAZ.pencere().webContents.executeJavaScript(c), ana = c => ANA.webContents.executeJavaScript(c);
+    const durum = async () => JSON.parse(await js('JSON.stringify(window.__yazili.durum())'));
+    const yaz = async m => { await js("(function(){var g=document.getElementById('gi');g.value=" + JSON.stringify(m) + ";g.dispatchEvent(new Event('input',{bubbles:true}))})()"); };
+    const tus = k => js("document.getElementById('gi').dispatchEvent(new KeyboardEvent('keydown',{key:" + JSON.stringify(k) + ",bubbles:true,cancelable:true}))");
+    const panelMetni = () => js("document.getElementById('pni').textContent");
+    const kiloAnahtar = () => ana("JSON.stringify(Object.keys(KB.st().kilo).sort())");
+    t('yazılı giriş: kısayol Ctrl+Shift+Boşluk', Y.KISAYOL === 'Control+Shift+Space');
+    // 1) açılır: pencere kurulu, hep üstte, odak yazı alanında
+    t('yazılı giriş: kısayolla açılır; pencere hep üstte, odak hemen yazı alanında, çubuk "açık"', await YAZ.ac() && YAZ.acikMi() && YAZ.pencere().isAlwaysOnTop() && await kosul(async () => { const d = await durum(); return d.acik && d.odak; }));
+    t('yazılı giriş: yer tutucu "Bugün size ne konuda yardımcı olabilirim?"', (await js("document.getElementById('gi').placeholder")) === 'Bugün size ne konuda yardımcı olabilirim?');
+    t('yazılı giriş: seçili Mac teması uygulanır (widget ile ortak mac-tema.js)', ['mac-koyu', 'mac-acik', 'mac-cam-koyu', 'mac-cam-acik', 'mac-grafit-koyu', 'mac-grafit-acik'].includes(await js('document.body.dataset.tema')) && /gradient|rgba/.test(await js("document.body.style.getPropertyValue('--gbg')")));
+    // 2) yazarken öneri + klavye
+    await yaz('bord'); await kosul(async () => (await durum()).items > 0);
+    t('yazılı giriş: yazarken öneri listesi açılır ("bord" → Bordro), Ok tuşu seçer', /Bordro/.test(await panelMetni()) && (await tus('ArrowDown'), true) && (await js("document.querySelectorAll('#pni .row[aria-selected=true]').length")) === 1);
+    await tus('Tab'); t('yazılı giriş: Tab seçili öneriyi kutuya yazar (göndermez)', /bordro/i.test(await js("document.getElementById('gi').value")) && YAZ.acikMi());
+    // 3) soru → cevap çubuğun altında (gerçek çözücü)
+    await yaz('Kaç gün iznim kaldı'); await tus('Enter');
+    t('yazılı giriş: metin sesli komut çözücüsüne gider; soru cevabı çubuğun altında görünür', await kosul(async () => /gün kaldı/.test(await panelMetni())), await panelMetni());
+    // 4) kayıt → onay kartı, onaysız yazılmaz
+    const k0 = await kiloAnahtar();
+    await yaz('Kilomu 78 kaydet'); await tus('Enter');
+    t('yazılı giriş: kayıt komutu onay kartı çıkarır (Kaydet/Düzelt/İptal) ve ONAYSIZ hiçbir şey yazılmaz', await kosul(async () => (await js("document.querySelectorAll('#pni [data-a]').length")) === 3) && await kiloAnahtar() === k0 && /78/.test(await panelMetni()), await panelMetni());
+    await js("document.querySelector('#pni [data-a=iptal]').click()"); await kosul(async () => !YAZ.acikMi());
+    t('yazılı giriş: İptal sonrası kayıt yazılmadı ve pencere kapandı', await kiloAnahtar() === k0 && !YAZ.acikMi() && (await ana('ORV.SESY.bekleyen()')) == null);
+    // 5) bordro/şirket sesle yazılmaz: kart yok
+    await YAZ.ac(); await yaz('Bordroya 5000 lira yaz'); const b0 = await ana('JSON.stringify(S).length'); await tus('Enter');
+    t('yazılı giriş: bordro yazma komutu kart çıkarmaz, veri yazmaz (ekranı açar, pencere kapanır)', await kosul(async () => !YAZ.acikMi()) && (await ana('JSON.stringify(S).length')) === b0 && (await ana('ORV.SESY.bekleyen()')) == null);
+    // 6) anlaşılmayan → "Şunu mu demek istedin?"
+    await YAZ.ac(); await yaz('Bordo aç'); await tus('Enter');
+    t('yazılı giriş: yanlış/eksik yazılan komut "Şunu mu demek istedin?" önerir, onaysız açmaz', await kosul(async () => /Şunu mu demek istedin/.test(await panelMetni()) && /Bordro/.test(await panelMetni())) && YAZ.acikMi());
+    // 7) Esc / dışa tık / odak kaybı kapatır
+    await tus('Escape'); t('yazılı giriş: Esc çubuğu kapatır', await kosul(async () => !YAZ.acikMi()));
+    await YAZ.ac(); await js("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
+    t('yazılı giriş: saydam alana (dışa) tıklayınca kapanır', await kosul(async () => !YAZ.acikMi()));
+    await YAZ.ac(); await uyku(450); YAZ.pencere().emit('blur');
+    t('yazılı giriş: odak kaybı kapatır', await kosul(async () => !YAZ.acikMi()));
+    t('yazılı giriş: kısayol ikinci kez basılınca kapatır (aç/kapa)', (await YAZ.degistir(), YAZ.acikMi()) && (await YAZ.degistir(), !YAZ.acikMi()));
+    // 8) hareketi azalt
+    await ana("document.documentElement.classList.add('oh-az')"); await YAZ.ac();
+    t('yazılı giriş: "Hareketi azalt" açıkken animasyon kapalı', await kosul(async () => (await js("document.body.classList.contains('az')")) === true));
+    await ana("document.documentElement.classList.remove('oh-az')"); YAZ.kapat();
+    // 9) yabancı gönderen reddedilir
+    t('yazılı giriş: kart eylemi yabancı gönderenden reddedilir', (await SES.kartEylem({}, 'kaydet', 'k1_t')).ok === false);
+    t('yazılı giriş: motor yazılı komutu da çözer (ses tanıma atlanır)', (await SES.metinCoz('Kaç gün iznim kaldı')).tur === 'soru' && (await SES.metinCoz('')).tur === 'yok');
+  } catch (e) { t('yazılı giriş testleri', false, e.stack || e.message); }
+  try { if (YAZ) YAZ.kapat(); } catch (e) { /* kapalı */ }
+  return R;
+}
+
 async function mainTests() {
   const os = require('os'), crypto = require('crypto');
   const R = [], t = (n, ok, m) => R.push({ n, ok: !!ok, m: ok ? '' : String(m || 'beklenmeyen sonuç') });
@@ -1054,8 +1110,9 @@ function ecbAyikla(j) { const t = j && j.rates && +j.rates.TRY; if (!t) throw ne
 app.on('second-instance', () => { if (ARKA) ARKA.anaAc(); else { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } } });
 app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog();
   ARKA = require('./arka-plan').kur({ dosya: path.join(DATA(), 'arka-plan.json'), ana: () => ANA, pencereAc: () => { if (!ANA) createWindow(); else ANA.show(); }, smoke: SMOKE || SEED, ikon: path.join(__dirname, 'assets', 'icon.png'), preload: path.join(__dirname, 'widget-preload.js'), html: path.join(__dirname, 'renderer', 'widget.html') });
-  try { SES = require('./ses-motor').kur({ ud: () => app.getPath('userData'), net, BrowserWindow, session, globalShortcut, ana: () => ANA, widget: () => ARKA.widgetWc(), ac: id => ARKA.anaAc(id), smoke: SMOKE || SEED, dir: __dirname }); SES.ipcBagla(ipcMain); } catch (e) { SES = null; }
-  createWindow(); ARKA.basla(); if (SES) SES.basla();
+  try { SES = require('./ses-motor').kur({ ud: () => app.getPath('userData'), net, BrowserWindow, session, globalShortcut, ana: () => ANA, widget: () => ARKA.widgetWc(), ac: id => ARKA.anaAc(id), smoke: SMOKE || SEED, dir: __dirname, yazili: () => (YAZ ? YAZ.wc() : null), yaziliHata: () => (YAZ ? YAZ.hata() : null) }); SES.ipcBagla(ipcMain); } catch (e) { SES = null; }
+  try { if (SES) { YAZ = require('./yazili-giris').kur({ BrowserWindow, globalShortcut, screen, ipcMain, ana: () => ANA, ses: SES, dir: __dirname, smoke: SMOKE || SEED }); YAZ.ipcBagla(); } } catch (e) { YAZ = null; }
+  createWindow(); ARKA.basla(); if (SES) SES.basla(); if (YAZ) YAZ.basla();
   if (ARKA_BASLA && !ARKA.tepsideKal() && ANA) ANA.show(); // tepsi kurulamadıysa pencere görünmez kalmasın
   if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
 app.on('will-quit', () => { if (SES) SES.kapat(); });

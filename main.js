@@ -301,6 +301,19 @@ async function widgetTests(ana) {
     t('widget: kartta Esc = İptal (ana sürece iptal gider) ve kart kapanır', te && te[0] === 'iptal' && te[1] === 'k2_t' && !JSON.parse(await kart()).on, JSON.stringify(te));
     t('widget: tıklama alanı: küçük düğmeler 44 px ve üstü', (await js("Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(b){return b.offsetWidth}))")) >= 44);
     w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await uyku(200);
+    // 0.9.116 · gerçek açılış sırası: pencere oluşur → sayfa yüklenir → veri + tema gelir → "hazır" → ölçü kapalı hap (56x56) olmalı, ilk karede kutu çizilmemeli
+    try { w.destroy(); } catch (e) { /* kapalı */ }
+    const hz = new Promise(r => { ipcMain.once('widget:hazir', () => r(true)); setTimeout(() => r(false), 8000); });
+    w = new BrowserWindow({ show: false, width: 660, height: 330, transparent: true, webPreferences: { preload: path.join(__dirname, 'widget-preload.js'), contextIsolation: true, backgroundThrottling: false } });
+    await w.loadFile(path.join(__dirname, 'renderer', 'widget.html'));
+    const ilk = JSON.parse(await js("JSON.stringify({gizli:document.body.classList.contains('bekle')||!!window.__wgHedef,st:document.getElementById('glass').getAttribute('style')})"));
+    t('widget açılış: sayfa yüklenince cam hap ölçüsünde (inline 56x56), kapalı', /width:\s*56px/.test(ilk.st) && /height:\s*56px/.test(ilk.st), ilk.st);
+    w.webContents.send('widget:tema', { tema: 'mac-cam-acik', acc: '#00aaff' });
+    const geldi = await hz;
+    const ol = JSON.parse(await js("JSON.stringify({w:document.getElementById('glass').offsetWidth,h:document.getElementById('glass').offsetHeight,bekle:document.body.classList.contains('bekle'),acik:document.getElementById('wg').classList.contains('open'),it:document.querySelectorAll('#row .it').length})"));
+    t('widget açılış: pencere "hazır" der (ölçü + tema uygulandıktan sonra gösterilir)', geldi && !ol.bekle && ol.it > 0, JSON.stringify(ol));
+    t('widget açılış: hazır olduğunda widget kapalı hap boyutunda (56x56), açık değil', ol.w === 56 && ol.h === 56 && !ol.acik, JSON.stringify(ol));
+    t('widget açılış: tema gelse de boyut değişmez', await kosul(async () => (await js("document.body.dataset.tema")) === 'mac-cam-acik') && (await js("document.getElementById('glass').offsetWidth")) === 56);
   } catch (e) { t('widget davranışları', false, e.message); }
   try { if (w && !w.isDestroyed()) w.destroy(); } catch (e) { /* kapalı */ }
   return R;

@@ -129,7 +129,9 @@ function kur(ctx) {
     st.wg.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     st.wg.webContents.on('will-navigate', e => e.preventDefault());
     st.wg.loadFile(ctx.html);
-    st.wg.once('ready-to-show', () => { if (wgVar()) { st.wg.showInactive(); wgYerlestir(); } });
+    // 0.9.116: pencere ancak widget sayfası tema + ölçüyü uyguladığında ('widget:hazir') gösterilir; gelmezse 6 sn sonra yine gösterilir
+    let gosterildi = false; const goster = () => { if (gosterildi || !wgVar()) return; gosterildi = true; st.wg.showInactive(); wgYerlestir(); };
+    st.wgGoster = goster; setTimeout(goster, 6000).unref();
     st.wg.on('closed', () => { st.wg = null; });
   }
   function wgKapat() { if (wgVar()) st.wg.destroy(); st.wg = null; }
@@ -199,8 +201,10 @@ function kur(ctx) {
         if (r) { kat = r.kat || []; tema = r.tema || tema; acc = r.acc || acc; acc2 = r.acc2 || acc2; }
       } catch (e) {}
     }
+    sonTema = JSON.stringify({ tema, acc, acc2 }); // widget'a giden başlangıç teması; yoklama bundan farklıysa 'widget:tema' yollar
     return { kat, tema, acc, acc2, ayar: halk() };
   });
+  ipcMain.on('widget:hazir', e => { if (wgVar() && e.sender === st.wg.webContents && st.wgGoster) st.wgGoster(); });
   ipcMain.on('widget:git', (e, id) => { if (typeof id === 'string') anaAc(id); });
   ipcMain.on('widget:ignore', (e, v) => { if (wgVar() && e.sender === st.wg.webContents && st.ignore !== !!v) { st.ignore = !!v; st.wg.setIgnoreMouseEvents(!!v, { forward: true }); } });
   ipcMain.handle('arkaplan:oku', () => st.ayar);
@@ -217,7 +221,7 @@ function kur(ctx) {
     try {
       const r = await w.webContents.executeJavaScript('(function(){var v=ORV.TEMA[ORV.temaAl()]||{};return {tema:(S.tema&&S.tema.ad)||"mac-koyu",acc:v.acc,acc2:v.acc2}})()');
       const j = JSON.stringify(r);
-      if (r && j !== sonTema) { const ilk = sonTema === ''; sonTema = j; if (!ilk && wgVar()) st.wg.webContents.send('widget:tema', r); }
+      if (r && j !== sonTema) { sonTema = j; if (wgVar()) st.wg.webContents.send('widget:tema', r); }
     } catch (e) {}
   }
   function basla() {

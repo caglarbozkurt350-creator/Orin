@@ -22,6 +22,16 @@ window.__orvTest=function(){var R=[],bk={tema:S.orvTema,gecis:S.orvGecis,gizli:S
   if(/Özet ›/.test(ac('gunluk','')))throw new Error('Günlük: Özet ›');
   if(/gg-hal/.test(ac('butce','')))throw new Error('Aylık Bütçe: boş daire');
   ORV.git0('anasayfa');return true});
+ t('Ailem › Sağlık (0.9.111): hap İlaç planı → ilaç bölümü; şeritte Sağlık → Sağlık sayfası ve yol "Sağlık"',function(){var y0=S.arayuz;try{S.arayuz='gece';ORV.ydUygula();
+  ORV.git('saglik');if(ORV.aktif()!='ilac')throw new Error('hap İlaç planı ilaç sayfasını açmadı: '+ORV.aktif());
+  var b=document.querySelector('.orv-sgb[data-git="saglik"]');if(!b)throw new Error('şeritte Sağlık yok');b.click();
+  if(ORV.aktif()!='saglik')throw new Error('şerit Sağlık kendi sayfasını açmadı: '+ORV.aktif());
+  if(ORV.yol()[1]!='Sağlık')throw new Error('yol: '+ORV.yol().join('/'));return true}finally{S.arayuz=y0;ORV.ydUygula();ORV.git0('anasayfa')}});
+ t('Dar sayfalar (0.9.111): Sigortalar, Emeklilik, Belgeler tekrar eden yol yazısı yok; içerik sınırsız genişlikte',function(){var y0=S.arayuz;try{S.arayuz='gece';ORV.ydUygula();
+  var bak=function(id,k){ORV.git0(id);var e=document.querySelector('#ct .'+k);if(!e)throw new Error(id+': .'+k+' yok');if(document.querySelector('#ct .gn-yol'))throw new Error(id+': yol yazısı duruyor');var m=getComputedStyle(e).maxWidth;if(m!='none')throw new Error(id+': max-width '+m)};
+  bak('sigortalar','sg');bak('emeklilik','em');bak('belgeler','bl');
+  ORV.git0('yatirim');var y=document.querySelector('#ytKok');if(!y||getComputedStyle(y).maxWidth!='none')throw new Error('Yatırım dar');
+  if(/monospace|Consolas/i.test(getComputedStyle(y).fontFamily))throw new Error('Yatırım hâlâ monospace');return true}finally{S.arayuz=y0;ORV.ydUygula();ORV.git0('anasayfa')}});
  t('Dock: Bordro artık ana sekme değil, Finans içinde alt sekme',function(){return !ORV.katBul('bordro')&&ORV.altKat('bordro').id=='finans'});
  t('Menü (0.9.30): alt sekmeler yeni sınıflandırmayla aynı; gizli olanlar sayfa içi bölüm şeridinde',function(){var j=function(k){return ORV.altGor(ORV.katBul(k)).map(function(a){return a.ad}).join('|')};
   var g=function(id){return (ORV.grup(id)||[]).map(function(a){return a.id}).join(',')};return j('aile')=='Sağlık|Menü & Market|Satın Alma|Ev İşleri'&&j('finans')=='Aile Bütçesi|Aylık Bütçe|Bordro|Birikim|Yatırım|Sigortalar'&&j('isgunu')=='Özet|Günlük|Projeler|Görseller|İzinler|Emeklilik'&&j('merkez')=='Bildirimler|Eşitleme|Güncellemeler|Ayarlar|Şifre Kasası|Zamanlanmış işler'&&j('home')=='Anasayfa'&&!ORV.katBul('gorev')&&!ORV.katBul('izin')&&!ORV.katBul('ekip')&&g('yatirim')=='yatirim,altin,fuzulev'&&g('fuzulev')=='yatirim,altin,fuzulev'&&g('saglik')=='saglik,ilac,kilo'},function(){return ['aile','finans','isgunu','merkez'].map(function(k){return k+':'+ORV.katBul(k).alt.map(function(a){return a.id+(a.ust?'^'+a.ust:'')}).join(',')}).join(' ; ')}());

@@ -133,7 +133,7 @@ html.oh-az .of-hap.cik{transition:none}
 html.oh-az .gn-cip.of-ustu{transform:none}
 
 /* ===== 0.9.70 · Belgeler (yalnız Gece) ===== */
-html.yd .bl{padding:22px 26px;max-width:1100px}
+html.yd .bl{padding:22px 26px}
 html.yd .bl-bas{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
 html.yd .bl-bas h1{margin:2px 0 4px;font-size:26px}
 html.yd .bl-izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
@@ -206,7 +206,7 @@ html.orv-acik .of-kart:hover,html.orv-acik .of-kart:focus-visible{background:rgb
 html.orv-acik .of-kart.on{background:rgba(77,141,255,.12)}
 
 /* ===== 0.9.75 · Emeklilik (pano 15): iki temada aynı yerleşim; renkler ortak değişkenlerden ===== */
-.em{display:flex;flex-direction:column;gap:14px;max-width:1100px}
+.em{display:flex;flex-direction:column;gap:14px}
 .em-bas{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .em-bas h1{margin:0;font-size:22px;font-weight:600}
 .em-yerel{margin-left:auto;font-size:11px;opacity:.7;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px}
@@ -240,7 +240,7 @@ html.orv-acik .em-bar{background:rgba(20,22,28,.1)}
 html.oh-az .em-bar i{transition:none}
 
 /* ===== 0.9.76 · Sigortalar (pano 16) ===== */
-.sg{display:flex;flex-direction:column;gap:14px;max-width:1100px}
+.sg{display:flex;flex-direction:column;gap:14px}
 .sg-bas{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .sg-bas h1{margin:0;font-size:22px;font-weight:600}
 .sg-yerel{margin-left:auto;font-size:11px;opacity:.7;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px}

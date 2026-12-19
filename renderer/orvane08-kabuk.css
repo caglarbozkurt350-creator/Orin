@@ -170,24 +170,18 @@ html.orv.orv-gizli #orvEdge{display:flex}
 .pn.orv-out.tr-sol #ct>*{animation:orvOutSol .3s ease forwards}
 .pn.orv-out #ct>*:nth-child(2){animation-delay:.04s}.pn.orv-out #ct>*:nth-child(3){animation-delay:.08s}.pn.orv-out #ct>*:nth-child(n+4){animation-delay:.1s}
 
-/* ---------- Açılış ekranı (~2,5 sn) ---------- */
-.orv-spl{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--fs) * .2);
-  background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--acc,#ff5b37) 14%,transparent),transparent 70%),#19191b;animation:orvSplOut .6s 2.5s cubic-bezier(.65,0,.35,1) forwards}
+/* ---------- Açılış ekranı (--sp = kapanış başlangıcı; ses açıkken ses süresi − 0,6 sn): amblem çizilir, "O" parlar, ORVANE yazısı belirir; sonra program açılır ---------- */
+.orv-spl{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--fs) * .28);
+  background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--acc,#ff5b37) 10%,transparent),transparent 70%),#19191b;animation:orvSplOut .6s var(--sp,2.5s) cubic-bezier(.65,0,.35,1) forwards}
 @keyframes orvSplOut{to{opacity:0;transform:scale(1.04);filter:blur(12px);visibility:hidden}}
-.orv-spl-in{display:flex;align-items:center;font-family:var(--font-marka);font-weight:700;font-size:var(--fs);line-height:1;letter-spacing:.06em;color:#f2f2f3}
-.orv-sp-o{position:relative;display:inline-flex;width:.86em;height:.86em;margin-right:.05em;animation:orvSpO .9s .55s cubic-bezier(.65,0,.35,1) both}
-@keyframes orvSpO{from{transform:scale(1.3)}to{transform:scale(1)}}
-.orv-sp-o svg{position:relative;width:100%;height:100%;overflow:visible;animation:orvSpSpin 1.3s .35s cubic-bezier(.65,0,.35,1) both}
-@keyframes orvSpSpin{from{transform:rotate(-120deg)}to{transform:rotate(240deg)}}
-.orv-sp-sq{position:absolute;inset:-34%;border-radius:30%;background:linear-gradient(160deg,var(--acc2,#ffb020),var(--acc,#ff5b37));box-shadow:0 18px 50px color-mix(in srgb,var(--acc,#ff5b37) 45%,transparent),inset 0 2px 0 rgba(255,255,255,.45);animation:orvSpSqIn .45s cubic-bezier(.16,1,.3,1) both,orvSpSq .65s .5s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes orvSpSqIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@keyframes orvSpSq{to{opacity:0;transform:scale(.55) rotate(-25deg)}}
-.orv-sp-w{display:inline-flex;overflow:hidden;max-width:0;animation:orvSpW .8s .9s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes orvSpW{to{max-width:4.2em}}
-.orv-sp-l{display:inline-block;opacity:0;animation:orvSpL .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.95s + var(--i) * .09s)}
-@keyframes orvSpL{from{opacity:0;transform:translateX(-.5em) scale(.6);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
-.orv-sp-t{opacity:0;font-size:calc(var(--fs) * .12);letter-spacing:.7em;font-weight:600;color:#c9c9cf;font-family:var(--font-ana);animation:orvSpT .8s 1.55s cubic-bezier(.16,1,.3,1) forwards}
+.orv-spl-em{width:min(300px,40vh);height:min(300px,40vh);filter:drop-shadow(0 22px 40px rgba(0,0,0,.55))}
+.orv-spl-em svg{width:100%;height:100%;display:block}
+.orv-sp-wm{display:inline-flex;font-family:var(--font-marka);font-weight:700;font-size:var(--fs);line-height:1;letter-spacing:.18em;color:#f2f2f3;padding-left:.18em}
+.orv-sp-l{display:inline-block;opacity:0;animation:orvSpL .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(1.55s + var(--i) * .08s)}
+@keyframes orvSpL{from{opacity:0;transform:translateY(.3em) scale(.8);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.orv-sp-t{opacity:0;font-size:calc(var(--fs) * .2);letter-spacing:.7em;font-weight:600;color:#c9c9cf;font-family:var(--font-ana);animation:orvSpT .8s 2s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes orvSpT{from{opacity:0;transform:translateY(10px);letter-spacing:1.1em}to{opacity:1;transform:none;letter-spacing:.7em}}
+.orv-spl.azalt{animation:none}
 
 /* alçak pencerelerde (≤ 900 px yükseklik) panel alt bloğu sıkışık: gezinme listesine yer kalsın */
 @media (max-height:900px){

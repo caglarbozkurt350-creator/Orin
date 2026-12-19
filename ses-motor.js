@@ -144,6 +144,15 @@ function kur(ctx) {
     wc.send('ses:kmd', { k: 'bitir' });
     st.bekleyen = setTimeout(() => { if (st.durum === 'cozuyor') { dur('hata', 'Kayıt alınamadı.'); sonraBos(5000); } }, 8000);
   }
+  // 0.9.112: kayıt sayfası sessizlik algıladı: 'bitir' (konuşma bitti → hemen çöz) · 'sinir' (azami süre → çöz) · 'iptal' (hiç konuşulmadı → boş ses Whisper'a GİTMEZ)
+  function vadKarar(k) {
+    if (st.durum !== 'dinliyor') return;
+    if (k === 'bitir' || k === 'sinir') return bitir();
+    if (k === 'iptal') {
+      clearTimeout(st.kayitTimer); const wc = recWc(); if (wc) wc.send('ses:kmd', { k: 'iptal' });
+      dur('hata', 'Konuşma duyulmadı; kayıt kapatıldı. Tekrar dene.'); sonraBos(4000);
+    }
+  }
   function degistir() { if (bosMu()) return baslat(); if (st.durum === 'dinliyor') { bitir(); return { ok: true }; } return { ok: false }; }
   let bosT = 0;
   function sonraBos(ms) { clearTimeout(bosT); bosT = setTimeout(() => { if (st.durum === 'hata' || st.durum === 'sonuc') st.durum = 'bos'; }, ms); }
@@ -292,6 +301,7 @@ function kur(ctx) {
     ipcMain.on('widget:kart', (e, eylem, id) => { kartEylem(e.sender, eylem, id); });
     ipcMain.on('widget:ses', e => { const wg = ctx.widget && ctx.widget(); if (wg && e.sender === wg) degistir(); });
     ipcMain.on('ses:wav', (e, buf) => { if (e.sender === recWc()) wavGeldi(buf); });
+    ipcMain.on('ses:vad', (e, k) => { if (e.sender === recWc() && ['bitir', 'sinir', 'iptal'].includes(k)) vadKarar(k); });
     ipcMain.on('ses:hata', (e, m) => { if (e.sender === recWc() && (st.durum === 'dinliyor' || st.durum === 'cozuyor')) { clearTimeout(st.kayitTimer); clearTimeout(st.bekleyen); dur('hata', /denied|izin|NotAllowed/i.test(String(m)) ? 'Mikrofona izin yok (Windows › Gizlilik › Mikrofon).' : 'Mikrofon hatası: ' + String(m).slice(0, 120)); sonraBos(6000); } });
   }
   return { kartEylem, basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };

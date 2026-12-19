@@ -1,7 +1,7 @@
 // Orvane 0.9.98 · gizli kayıt sayfası: mikrofon → 16 kHz tek kanal PCM16 (bellekte) → ana sürece. Ses diske yazılmaz.
 // Konuşma sentezi (speechSynthesis) de burada: tr-TR ses varsa okur, yoksa sessiz kalır.
 (function () {
-  var S = { ctx: null, stream: null, node: null, src: null, parca: [], on: false };
+  var S = { vad: null, ctx: null, stream: null, node: null, src: null, parca: [], on: false };
   function birles(parcalar) { var n = 0; parcalar.forEach(function (p) { n += p.length; }); var o = new Float32Array(n), k = 0; parcalar.forEach(function (p) { o.set(p, k); k += p.length; }); return o; }
   function indir(f32, kaynakHz) { // kutu ortalamasıyla 16 kHz'e
     var oran = kaynakHz / 16000, n = Math.floor(f32.length / oran), o = new Int16Array(n);
@@ -16,14 +16,22 @@
     S.node = S.src = S.stream = S.ctx = null;
   }
   async function basla() {
-    S.parca = []; S.on = true;
+    S.parca = []; S.on = true; S.vad = null;
     try {
       S.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
       if (!S.on) { birak(); return; }
       S.ctx = new AudioContext(); if (S.ctx.state === 'suspended') await S.ctx.resume();
       S.src = S.ctx.createMediaStreamSource(S.stream);
       S.node = S.ctx.createScriptProcessor(4096, 1, 1);
-      S.node.onaudioprocess = function (e) { if (S.on) S.parca.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+      if (window.OrvVad) S.vad = window.OrvVad.yarat();
+      S.node.onaudioprocess = function (e) {
+        if (!S.on) return;
+        var d = e.inputBuffer.getChannelData(0); S.parca.push(new Float32Array(d));
+        if (!S.vad) return;
+        var q = 0; for (var i = 0; i < d.length; i++) q += d[i] * d[i];
+        var r = S.vad.besle(Math.sqrt(q / d.length), d.length / e.inputBuffer.sampleRate * 1000); // konuşma bitince ~2 sn sonra kendiliğinden durur (yerel, ses dışarı çıkmaz)
+        if (r) { S.vad = null; window.sapi.vad(r); }
+      };
       S.src.connect(S.node); S.node.connect(S.ctx.destination); // çıkış sessiz (yazılmıyor)
     } catch (e) { S.on = false; birak(); window.sapi.hata(e && (e.name + ' ' + e.message)); }
   }

@@ -13,10 +13,14 @@ body.alt-orta #wg{bottom:20px;left:50%}
 body.sag-ust #glass{top:0;right:0}
 body.alt-orta #glass{bottom:0;left:0;transform:translateX(-50%)}
 #glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--hl2),transparent 42%);pointer-events:none}
-#row{position:absolute;right:0;height:56px;display:flex;align-items:flex-start;gap:1px;padding:0 0 0 10px;width:max-content}
+/* 0.9.114 · ışık yansıması: fare konumunda yumuşak parıltı (JS --lx/--ly/--sp). "Hareketi azalt" açıksa kapalı */
+#glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--sp,0);transition:opacity .35s;
+ background:radial-gradient(150px circle at var(--lx,50%) var(--ly,0),var(--hl3,rgba(255,255,255,.2)),transparent 70%)}
+@media (prefers-reduced-motion:reduce){#glass::after{display:none}}
+#row{z-index:1;position:absolute;right:0;height:56px;display:flex;align-items:flex-start;gap:1px;padding:0 0 0 10px;width:max-content}
 body.sag-ust #row{top:0}body.alt-orta #row{bottom:0}
 .it{position:relative;width:60px;height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px;font-size:10px;font-weight:500;color:var(--tx2);white-space:nowrap;opacity:0;transform:translateX(16px) scale(.6);transition:opacity .15s,transform .2s}
-.it.sm{width:40px}
+.it.sm{width:46px}
 #wg.open .it{opacity:1;transform:none;transition:opacity .35s ease var(--d),transform .65s cubic-bezier(.34,1.56,.64,1) var(--d)}
 .tile{width:34px;height:34px;border-radius:30%;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;transform:translateY(calc(var(--m,0)*-1px)) scale(calc(1 + var(--m,0)*.22));transition:transform .14s ease-out;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px rgba(0,0,0,.25)}
 .sm .tile{background:var(--chip);box-shadow:inset 0 0 0 1px var(--sep);color:var(--tx)}
@@ -32,14 +36,14 @@ body.sag-ust #row{top:0}body.alt-orta #row{bottom:0}
 .lg{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
 .lg svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 #wg:not(.open) #glass:hover .lg svg{transform:scale(1.12)}
-/* alt sekme çubuğu: ana dock'un altında, biraz küçük ikinci cam çubuk */
-#sub{position:absolute;display:flex;align-items:flex-start;gap:1px;height:52px;padding:0 10px;border-radius:26px;background:var(--gbg);border:1px solid var(--gbd);color:var(--tx);
- box-shadow:inset 0 1px 0 var(--hl),0 12px 28px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-body.sag-ust #sub{top:64px;right:0;transform-origin:100% 0;transform:translateY(-18px) scale(.9)}
-body.alt-orta #sub{bottom:64px;left:0;transform-origin:50% 100%;transform:translateX(-50%) translateY(18px) scale(.9)}
-#sub.on{opacity:1;pointer-events:auto;transition:opacity .3s,transform .6s cubic-bezier(.34,1.56,.64,1)}
-body.sag-ust #sub.on{transform:none}body.alt-orta #sub.on{transform:translateX(-50%)}
-#sub::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--hl2),transparent 42%);pointer-events:none}
+/* alt sekme çubuğu (0.9.114): ana dock ile TEK cam şekil; #sub #glass'ın içinde, glass yay hareketiyle uzar, çubuk içinde akar */
+#sub{position:absolute;display:flex;align-items:flex-start;gap:1px;height:52px;padding:0 10px;width:max-content;color:var(--tx);opacity:0;pointer-events:none;transition:opacity .15s,transform .2s;z-index:1}
+#sub::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--sep)}
+body.sag-ust #sub{top:56px;right:0;transform:translateY(-14px)}
+body.alt-orta #sub{bottom:56px;right:0;transform:translateY(14px)}
+#sub.on{opacity:1;pointer-events:auto;transition:opacity .3s .08s,transform .6s cubic-bezier(.34,1.56,.64,1)}
+body.sag-ust #sub.on,body.alt-orta #sub.on{transform:none}
+body.alt-orta #sub::before{top:auto;bottom:0}
 #sub .it{width:62px;height:52px;font-size:9.5px;padding-top:3px;gap:1px}
 #sub.on .it{opacity:1;transform:none;transition:opacity .35s ease var(--d),transform .65s cubic-bezier(.34,1.56,.64,1) var(--d)}
 #sub .tile{width:29px;height:29px}
@@ -75,4 +79,7 @@ body.alt-orta.sub-on #kart{bottom:146px}
 @media (prefers-reduced-motion:reduce){#kart{transition:none}#kart .sn i{animation:none}}
 @media (prefers-reduced-motion:reduce){.it.dinle .tile{animation:none;box-shadow:0 0 0 3px var(--acc)}#balon{transition:none}}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.it:focus-visible{outline:none}
+.it:focus-visible .tile{box-shadow:0 0 0 2px var(--tx),0 0 0 4px var(--acc)}
+#kart button:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.it,#wg.open .it,#sub,#sub.on,#sub.on .it,.tile{transition:none!important}}

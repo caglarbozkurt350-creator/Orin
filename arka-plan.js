@@ -209,9 +209,21 @@ function kur(ctx) {
     return ayarla(izin);
   });
 
+  // 0.9.114: widget seçili Mac temasını izler. Ana penceredeki tema/vurgu değişince widget'a 'widget:tema' gider (yoklama, 1,2 sn; yalnız ad + renk okunur)
+  let sonTema = '';
+  async function temaYokla() {
+    const w = ctx.ana();
+    if (!wgVar() || !w || w.isDestroyed()) return;
+    try {
+      const r = await w.webContents.executeJavaScript('(function(){var v=ORV.TEMA[ORV.temaAl()]||{};return {tema:(S.tema&&S.tema.ad)||"mac-koyu",acc:v.acc,acc2:v.acc2}})()');
+      const j = JSON.stringify(r);
+      if (r && j !== sonTema) { const ilk = sonTema === ''; sonTema = j; if (!ilk && wgVar()) st.wg.webContents.send('widget:tema', r); }
+    } catch (e) {}
+  }
   function basla() {
     if (ctx.smoke) return;
     tepsiKur(); wgGuncelle();
+    setInterval(temaYokla, 1200).unref();
     ['display-metrics-changed', 'display-added', 'display-removed'].forEach(ev => screen.on(ev, wgYerlestir));
   }
   return { basla, pencereBagla, tepsideKal, anaAc, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };

@@ -1,10 +1,10 @@
-{
+﻿{
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.113",
-  "description": "Orvane · iş günleri, aile bütçesi ve belgeler için masaüstü uygulaması",
+  "version": "0.9.114",
+  "description": "Orvane Â· iÅŸ gÃ¼nleri, aile bÃ¼tÃ§esi ve belgeler iÃ§in masaÃ¼stÃ¼ uygulamasÄ±",
   "main": "main.js",
-  "author": "Çağlar",
+  "author": "Ã‡aÄŸlar",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {

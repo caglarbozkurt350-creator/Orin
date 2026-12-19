@@ -249,6 +249,7 @@ function kur(ctx) {
       return true;
     });
   }
+  const mikDurum = () => { try { return require('electron').systemPreferences.getMediaAccessStatus('microphone'); } catch (e) { return 'bilinmiyor'; } }; // Windows: granted | denied | not-determined…
   let kisayolHata = null;
   function basla() {
     if (ctx.smoke) return;
@@ -259,7 +260,7 @@ function kur(ctx) {
 
   // ---- IPC ----
   function ipcBagla(ipcMain) {
-    ipcMain.handle('ses:durum', () => Object.assign(durum(ud()), bilgi(), { indiriyor: st.indiriyor, kisayolHata, anlik: st.durum }));
+    ipcMain.handle('ses:durum', () => Object.assign(durum(ud()), bilgi(), { indiriyor: st.indiriyor, kisayolHata, anlik: st.durum, mikrofon: mikDurum() }));
     ipcMain.handle('ses:indir', (e, m) => indir(String(m)));
     ipcMain.handle('ses:iptal', () => { st.iptal = true; return true; });
     ipcMain.handle('ses:sil', (e, m) => sil(String(m)));

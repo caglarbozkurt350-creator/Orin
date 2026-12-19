@@ -60,9 +60,11 @@
  }
  SES.html=function(){
   var d=SES.durum;
-  var h='<div class="oa-sub" style="margin:18px 0 6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Ses modeli (sesli komut)</div>'+
-   '<div class="ob-ay"><div><b>Yerel konuşma tanıma</b><span class="oa-sub">Konuşman bu bilgisayarda Whisper ile yazıya çevrilir; ses internete gönderilmez ve kaydedilmez. Widget’taki mikrofona tıkla ya da Ctrl+Boşluk’a bas (bas-konuş; ya da bir kez bas, konuş, tekrar bas). Yalnız okuma komutları: “Bordroyu aç”, “Kaç gün iznim kaldı”, “Bu ay ne kadar harcadım”… Kayıt komutları (“Kilomu 78 kaydet”, “İlacımı aldım”, “Markete 350 lira harcadım”, “Bugün 2 saat fazla mesai”) önce onay kartı çıkarır; Kaydet’e basmadan hiçbir şey yazılmaz, kaydettikten sonra 10 sn Geri al vardır.</span></div></div>';
+  var h='<div class="ob-ay"><div><b>Yerel konuşma tanıma</b><span class="oa-sub">Konuşman bu bilgisayarda Whisper ile yazıya çevrilir; ses internete gönderilmez ve kaydedilmez. Widget’taki mikrofona tıkla ya da Ctrl+Boşluk’a bas (bas-konuş; ya da bir kez bas, konuş, tekrar bas). Yalnız okuma komutları: “Bordroyu aç”, “Kaç gün iznim kaldı”, “Bu ay ne kadar harcadım”… Kayıt komutları (“Kilomu 78 kaydet”, “İlacımı aldım”, “Markete 350 lira harcadım”, “Bugün 2 saat fazla mesai”) önce onay kartı çıkarır; Kaydet’e basmadan hiçbir şey yazılmaz, kaydettikten sonra 10 sn Geri al vardır.</span></div></div>';
   if(!d||!api())return h+'<div class="ob-ay"><div><span class="oa-sub">Ses modeli bilgisi bu ortamda yok.</span></div></div>';
+  var mk={granted:'izin verildi','not-determined':'ilk kullanımda sorulur',denied:'engellenmiş (Windows › Gizlilik › Mikrofon)',restricted:'kısıtlı'}[d.mikrofon]||'bilinmiyor';
+  h+='<div class="ob-ay"><div><b>Kısayol ve mikrofon</b><span class="oa-sub">Kısayol: <b>Ctrl+Boşluk</b>'+(d.kisayolHata?' (kullanılamıyor: '+d.kisayolHata+')':' (basılı tut-konuş)')+' · Mikrofon: '+mk+'. Mikrofon yalnız sen başlatınca açılır.</span></div></div>';
+  h+='<div class="oa-sub" style="margin:10px 0 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Ses modeli</div>';
   Object.keys(d.modeller).forEach(function(k){h+=satir(k,d.bilgi[k])});
   h+='<div class="ob-ay"><div><span class="oa-sub" id="sesIlerle" role="status">'+(SES.ilerleme?SES.ilerleme:(SES.hata?SES.hata:(d.hazir?'Hazır. Motor: whisper.cpp (yalnız bu bilgisayarda çalışır).':'İlk indirmede küçük bir motor (~'+mb(d.motorBoyut)+') da iner. İndirilen dosyalar SHA256 ile doğrulanır; yer: Kullanıcı verisi › ses.')))+(d.kisayolHata?' · '+d.kisayolHata:'')+'</span></div><div style="display:flex;gap:6px">'+
    (SES.ilerleme?'<button type="button" class="oa-in" onclick="ORV.SES.iptal()">İptal</button>':'')+(d.hazir?'<button type="button" class="oa-in" onclick="ORV.SES.dene()">Dene (konuş)</button>':'')+'</div></div>';
@@ -84,5 +86,14 @@
   a.olay(function(d){if(!bu())return;if(d.durum=='sonuc'&&(d.kart||d.geri)){kartGoster(d);return}if(d.durum=='dinliyor'||d.durum=='cozuyor'||d.durum=='sonuc'||d.durum=='hata')balon(d.metin||'')});
   yukle(true);
  }}catch(e){}
- if(ORV.TS&&ORV.TS.html){var _h=ORV.TS.html;ORV.TS.html=function(){return _h.apply(this,arguments)+SES.html()}}
+ // 0.9.108: kendi "Sesli komut" kartı (Ayarlar › Görünüm, Tema kartının hemen altı). Eskiden TS.html'e ekleniyordu; ancak Ayarlar sayfası
+ // OB.ayarlar'ın ilk işlevini ORV.sayfa('ayarlar',{ciz:…}) ile yakaladığı için tema sarmalayıcısı sayfaya hiç ulaşmıyor, bölüm görünmüyordu.
+ SES.kart=function(){return OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#a78bfa,#6366f1)','mikrofon'),'Sesli komut',OA.kp(SES.durum&&SES.durum.hazir?'Hazır':'Model yok',SES.durum&&SES.durum.hazir?'g':'n')),'<div id="sesKart">'+SES.html()+'</div>',.02)};
+ SES.ayarSarmala=function(){
+  var sy=ORV.sayfalar&&ORV.sayfalar.ayarlar;if(!sy||typeof sy.ciz!='function'||sy.ciz.__ses)return false;
+  var ciz=sy.ciz;sy.ciz=function(){var h=ciz.apply(this,arguments);
+   try{if(h.indexOf('id="obTema"')>=0&&h.indexOf('id="sesKart"')<0){var a=h.indexOf('<section class="oa-card'),b=a>=0?h.indexOf('<section class="oa-card',a+10):-1;var k=SES.kart();h=b>0?h.slice(0,b)+k+h.slice(b):h.replace(/<\/div>$/,k+'</div>')}}catch(e){}
+   return h};
+  sy.ciz.__ses=1;return true};
+ SES.ayarSarmala();
 })();

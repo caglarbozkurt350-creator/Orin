@@ -67,7 +67,7 @@
 .ob-tg{width:46px;height:28px;border-radius:14px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none;transition:background .25s}
 .ob-tg span{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .3s var(--ease-yay)}
 .ob-tg.on{background:var(--acc)}.ob-tg.on span{transform:translateX(18px)}
-.ob-ay{display:flex;align-items:center;gap:12px;padding:6px 0}.ob-ay>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ob-ay b{font-size:13.5px;font-weight:600}
+.ob-ay{display:flex;align-items:center;gap:12px;padding:6px 0}.ob-ay>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ob-ay b{font-size:13.5px;font-weight:600}.ob-ay>.ob-satir{flex:none;flex-direction:row;flex-wrap:nowrap;margin-left:auto}
 .ob-huk{padding:12px 14px;border-radius:14px;font-size:13px;line-height:19px;display:flex;gap:10px;align-items:flex-start}
 .ob-huk.k{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);color:#fecaca}.ob-huk.t{background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.5);color:#fde4b0}
 .ob-spin svg{animation:obdon 1s linear infinite}@keyframes obdon{to{transform:rotate(360deg)}}

@@ -78,7 +78,6 @@
 /* Ay sonuna kalan (yay) */
 .gg-yay{position:relative;width:200px;height:150px;align-self:center}.gg-yay svg{width:200px;height:150px}
 .gg-yi{position:absolute;inset:40px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px}.gg-yi>span{font-size:12px;color:var(--yazi2)}.gg-yi b{font-size:28px;font-variant-numeric:tabular-nums}.gg-yi small{font-size:11px;color:#7ee2a0}
-.gg-hal{width:26px;height:26px;border-radius:13px;border:2px solid #f2f2f3}
 .gg-ok{position:absolute;right:16px;bottom:16px;width:30px;height:30px;border-radius:15px;background:#d9f99d;color:#1a2e05;display:flex;align-items:center;justify-content:center;font-weight:800}
 /* Cep harçlığı: silindir + bilgi kutusu */
 .gg-cep{flex:1;display:flex;align-items:center;justify-content:center;gap:22px;min-height:170px;flex-wrap:wrap}

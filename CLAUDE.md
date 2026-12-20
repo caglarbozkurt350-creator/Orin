@@ -13,7 +13,7 @@ Bu kurallar her oturumda kendiliğinden yüklenir. Alt sekmeler `kararlar/` klas
 7. Hiçbir denemede gerçek dışı veri kullanılmaz: uydurma/örnek kayıt programa, `durum.json`'a, telefona, buluta ve kullanıcıya gösterilen ekran/tasarıma girmez. Otomatik testler yalnız geçici, ayrı veri klasöründe çalışır ve iz bırakmaz. Masaüstü `npm run smoke`, telefon `cd mobil && npx tsc --noEmit`.
 8. Her değişikliğe kısa Türkçe sürüm notu: `surum-notlari/<sürüm>.md`.
 9. Tamamen yeni ekran önce Claude Design'da tasarlanır; ana sekme onaylamadan kodlanmaz. Var olan ekrandaki küçük değişiklik (düğme, alan, metin, tema ayarı) tasarımsız doğrudan kodlanır.
-10. Bordro, şirket verisi, aile bütçesi, sağlık gibi kişisel önemli veriler buluta gitmez (eşe de bulut üzerinden gitmez).
+10. Bordro, şirket verisi, sağlık gibi kişisel önemli veriler buluta gitmez (eşe de bulut üzerinden gitmez). Aile bütçesi bu kuralın dışındadır: eşle bulut üzerinden paylaşılabilir (kullanıcı kararı 2026-12-20).
 
 ## Çalışma düzeni
 

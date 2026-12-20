@@ -57,8 +57,7 @@ ORV.KAT=[
   {id:'satinalma',ad:'Satın Alma',kisa:'Satın Alma',renk:'#f9a8d4',ikon:'cantaA'},
   {id:'evisleri',ad:'Ev İşleri',kisa:'Ev İşleri',renk:'#e9d5ff',ikon:'supurge',hedef:['cal','takvim','']}]},
  {id:'finans',ad:'Finans',ikon:'cuzdan',renk:['#7cf096','#16a34a'],sinif:'ic-finans',alt:[
-  {id:'butce',ad:'Aile Bütçesi',kisa:'Aile Bütçesi',renk:'#ff9ad4',ikon:'pasta'},
-  {id:'aylikbutce',ad:'Aylık Bütçe',kisa:'Aylık Bütçe',renk:'#ffb35b',ikon:'takvimA'},
+  {id:'butce',ad:'Bütçe',kisa:'Bütçe',renk:'#ffb35b',ikon:'takvimA'}, // 0.9.121: Aile Bütçesi + Aylık Bütçe tek giriş; eski 'aylikbutce' id'si ESKI_ID ile buraya yönlenir
   {id:'bordro',ad:'Bordro',kisa:'Bordro',renk:'#7cf096',ikon:'bordroA',hedef:['home','gun','']},
   {id:'yatirim',ad:'Yatırım',kisa:'Yatırım',seg:'Piyasa',renk:'#fde68a',ikon:'trend'},
   {id:'altin',ad:'Altın Hesabım',kisa:'Altın Hesabım',renk:'#fde68a',ust:'yatirim'}]}, // FuzulEv: orv-fuzulev.js ekler (ust:'yatirim')
@@ -85,7 +84,7 @@ ORV.altGor=function(k){return (k&&k.alt||[]).filter(function(a){return !a.ust})}
 ORV.grupBas=function(id){var a=ORV.altBul(id);return a&&a.ust?a.ust:id};
 ORV.grup=function(id){var b=ORV.grupBas(id),k=ORV.altKat(b);if(!k)return null;var L=k.alt.filter(function(a){return a.id==b||a.ust==b});return L.length>1?L:null};
 // 0.9.30: eski sayfa kimlikleri / yolları yeni yerlerine (hiçbiri silinmedi)
-ORV.ESKI_ID={bordro:'bordro',altin:'altin',fuzulev:'fuzulev',ilac:'ilac',zp:'zamanlanmis',zamanlanmisisler:'zamanlanmis'};
+ORV.ESKI_ID={aylikbutce:'butce',bordro:'bordro',altin:'altin',fuzulev:'fuzulev',ilac:'ilac',zp:'zamanlanmis',zamanlanmisisler:'zamanlanmis'};
 
 // Yeni menüde yeri olmayan ESKİ sayfalar: "Diğer sayfalar" (Ctrl K). Sayfa ajanları taşıdıkça buradan çıkarılır. Hiçbir özellik silinmez.
 function ad(a,p,g){return function(){nav(a,p,g||'')}}

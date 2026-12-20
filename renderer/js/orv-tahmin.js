@@ -65,7 +65,7 @@ TH.hesap=function(){try{return OA.ayTahmin()}catch(e){return null}};
 // Anasayfa: üst özet satırının önüne küçük kart
 (function(){if(typeof OA=='undefined'||typeof OA.anasayfa!='function')return;var _a=OA.anasayfa;OA.anasayfa=function(){var h=_a.apply(this,arguments),i=h.indexOf('<div class="oa-grid5');if(i<0)return h;try{var T=TH.hesap();if(!T)return h;return h.slice(0,i)+'<section class="ts-cam ts-kart ts-ana" id="thAna">'+TH.ic(T)+'</section>'+h.slice(i)}catch(e){return h}}})();
 // Aile Bütçesi: aylık tablonun / son hareketlerin önüne
-(function(){if(typeof OA=='undefined'||typeof OA.butce!='function')return;var _b=OA.butce;OA.butce=function(){var h=_b.apply(this,arguments),i=h.indexOf('<div class="oa-grid21');if(i<0)return h;try{var T=TH.hesap();if(!T)return h;return h.slice(0,i)+'<section class="ts-cam ts-kart" id="thAile">'+TH.ic(T)+'</section>'+h.slice(i)}catch(e){return h}}})();
+// 0.9.121: ikinci telefon özeti (#thAile) kaldırıldı; Bütçe sayfasında tek özet (#thGG) kalır.
 // Aylık Bütçe: içinde bulunulan ayda Dashboard'un, Sade ve Gün gün görünümlerinin üstüne
 (function(){if(typeof GG=='undefined'||typeof GG.govde!='function')return;var _g=GG.govde;GG.govde=function(){var h=_g.apply(this,arguments),u=GG.ui;if(GG.ay()!=GG.buAy()||(u.gor=='sekmeli'&&u.sek!='pano'))return h;try{var T=TH.hesap();if(!T)return h;return '<section class="gg-k ts-kart ts-gg" id="thGG">'+TH.ic(T)+'</section>'+h}catch(e){return h}}})();
 })();

@@ -111,7 +111,7 @@ BRK.butceKart=function(){var ay=bugun().slice(0,7),net=BRK.ayNet(ay),T=OA.ayTopl
  return '<section class="brk-butce" aria-label="Birikime aktarılan"><div class="brk-bb"><span class="oa-sub">Birikime aktarılan · '+ayAd(ay)+'</span><b class="oa-num">'+tl(net)+'</b><span class="oa-sub">Ay içi net aktarım; kalandan düşer, gider ve gelir değildir. Sonraki aya devretmez.</span></div>'+
   '<div class="brk-bb"><span class="oa-sub">Bu ay kalan · birikim sonrası</span><b class="oa-num">'+tl(r2(T.kalan-net))+'</b><span class="oa-sub">Gelir '+tl(T.gelir)+' − gider '+tl(T.gider)+' − birikim '+tl(net)+'</span></div>'+
   '<div class="brk-bb"><span class="oa-sub">Birikim kartlarında</span><b class="oa-num">'+tl(top)+'</b><button type="button" class="oa-btn ghost sm" onclick="ORV.git0(\'birikim\')">Birikim’e git</button></div></section>'};
-if(OA.butce){var _ob=OA.butce;OA.butce=function(){var h=_ob.apply(this,arguments);try{var k=BRK.butceKart();if(k){var i=h.lastIndexOf('</div>');if(i>0)h=h.slice(0,i)+k+h.slice(i)}}catch(e){if(window.console)console.warn('[birikim] bütçe kartı',e)}return h}}
+// 0.9.121: Aile Bütçesi sayfası Bütçe'ye birleşti; birikim kartı orv-butce-birlesim.js ile Özet sekmesine girer (BRK.butceKart).
 
 // ---------- Telefon özeti ----------
 // es=true: yalnız ortak kartlar (eşin özeti). Arşivdeki kartlar gitmez.

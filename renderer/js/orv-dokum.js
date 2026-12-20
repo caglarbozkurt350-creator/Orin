@@ -132,11 +132,7 @@ BD.onizleme=function(){var o=BD.ui.on,R=o.rows,bu=buAy(),AYL={};R.forEach(functi
 
 // ---- Aile Bütçesi sayfasına bağlan ----
 (function(){var d=ORV.sayfalar&&ORV.sayfalar.butce;if(!d||d.__bd)return;var eski=d.ciz;d.__bd=1;
- d.ciz=function(){if(BD.ui.on)return BD.onizleme();var h=eski.apply(this,arguments);
-  var b='<button type="button" class="oa-btn ghost sm" onclick="BD.sec()"'+(BD.ui.okunuyor?' disabled':'')+'>'+(BD.ui.okunuyor?'Okunuyor…':'Döküm içe aktar')+'</button>';
-  h=h.replace('onclick="OA.transferDlg()">Transfer</button>','onclick="OA.transferDlg()">Transfer</button>'+b);
-  var m=(BD.ui.er?'<div class="ob-uy" role="alert">'+E(BD.ui.er)+'</div>':'')+(BD.ui.ok?'<div class="ob-ok" role="status">'+E(BD.ui.ok)+'</div>':'');
-  return m?h.replace(/(<div class="oa-grid3">)/,m+'$1'):h}})();
+ d.ciz=function(){if(BD.ui.on)return BD.onizleme();return eski.apply(this,arguments)}})(); // 0.9.121: 'Döküm içe aktar' düğmesi ve iletiler Bütçe bakiye şeridinde (OA.bakSerit)
 
 // ---- Ayarlar › Veri ve yedek › Kendi hesaplarım / iç transfer ----
 BD.ayarKart=function(){var L=BD.liste(),H=Object.keys(BD.hafiza()).length;

@@ -1,0 +1,5 @@
+/* Orvane 0.9.121 · Bütçe birleşik sayfa ek bölümleri */
+.gg-ek{margin:14px 0 0}.gg-ek:first-child{margin-top:0}
+.oa-kural{border:1px solid var(--cam-kenar,rgba(255,255,255,.12));border-radius:14px;padding:10px 14px;background:var(--cam,rgba(255,255,255,.05))}
+.oa-kural summary{cursor:pointer;font-weight:600;color:var(--yazi,#f2f2f3)}
+.oa-kural .oa-lis{margin:10px 0 2px}

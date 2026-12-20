@@ -28,7 +28,7 @@ window.__tahminTest=function(){var R=[];
   K.splice(K.length-2,2);sinir=20000;
   t('Yalnız gösterim: hesap ve kart veri değiştirmez',snap()==once);
   t('Anasayfa: tahmin kartı üst satırdan önce',function(){var a=OA.anasayfa();return /id="thAna"/.test(a)&&a.indexOf('thAna')<a.indexOf('oa-grid5')});
-  t('Aile Bütçesi: tahmin kartı var',/id="thAile"/.test(OA.butce()));
+  GG.ui.ay=null;GG.ui.gor='sekmeli';GG.ui.sek='pano';t('Bütçe (tek sayfa): tek telefon özeti #thGG, ikinci kart #thAile yok (0.9.121)',function(){var h=OA.butce();return /id="thGG"/.test(h)&&!/id="thAile"/.test(h)});
   GG.ui.ay=null;GG.ui.gor='sekmeli';GG.ui.sek='pano';t('Aylık Bütçe Dashboard: tahmin kartı var',/id="thGG"/.test(GG.govde()));
   GG.ui.sek='detay';t('Aylık Bütçe Detaylar: tahmin kartı yok',!/id="thGG"/.test(GG.govde()));
   GG.ui.sek='pano';GG.ui.ay=GG.ayKay(GG.buAy(),-1);t('Aylık Bütçe geçmiş ay: tahmin kartı yok',!/id="thGG"/.test(GG.govde()));

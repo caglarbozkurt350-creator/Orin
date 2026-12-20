@@ -139,6 +139,8 @@ function kur(ctx) {
   function wgAyarGonder() { if (wgVar()) st.wg.webContents.send('widget:ayar', halk()); }
 
   // ---- Tepsi ----
+  // 0.9.120: widget'a sağ tık → küçük menü (Çık = tepsideki Çık ile aynı yol: cikis bayrağı + app.quit; kapanış/yedek akışı değişmez)
+  function widgetMenuSablon() { return [{ label: 'Çık', click: () => { st.cikis = true; app.quit(); } }]; }
   function tepsiMenu() {
     const a = st.ayar;
     return Menu.buildFromTemplate([
@@ -204,6 +206,7 @@ function kur(ctx) {
     sonTema = JSON.stringify({ tema, acc, acc2 }); // widget'a giden başlangıç teması; yoklama bundan farklıysa 'widget:tema' yollar
     return { kat, tema, acc, acc2, ayar: halk() };
   });
+  ipcMain.on('widget:sagtik', e => { if (wgVar() && e.sender === st.wg.webContents) { try { Menu.buildFromTemplate(widgetMenuSablon()).popup({ window: st.wg }); } catch (x) {} } });
   ipcMain.on('widget:hazir', e => { if (wgVar() && e.sender === st.wg.webContents && st.wgGoster) st.wgGoster(); });
   ipcMain.on('widget:git', (e, id) => { if (typeof id === 'string') anaAc(id); });
   ipcMain.on('widget:ignore', (e, v) => { if (wgVar() && e.sender === st.wg.webContents && st.ignore !== !!v) { st.ignore = !!v; st.wg.setIgnoreMouseEvents(!!v, { forward: true }); } });
@@ -230,7 +233,7 @@ function kur(ctx) {
     setInterval(temaYokla, 1200).unref();
     ['display-metrics-changed', 'display-added', 'display-removed'].forEach(ev => screen.on(ev, wgYerlestir));
   }
-  return { basla, pencereBagla, tepsideKal, anaAc, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
+  return { widgetMenuSablon, basla, pencereBagla, tepsideKal, anaAc, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
 }
 
 module.exports = { kur, VARSAYILAN, ayarOku, dogrula, WG_W, WG_H };

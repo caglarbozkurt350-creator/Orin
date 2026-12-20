@@ -112,6 +112,8 @@
     if (mq.matches || !ust || !S.open) { s.setProperty('--sp', 0); return; }
     var r = glass.getBoundingClientRect(); s.setProperty('--lx', (e.clientX - r.left).toFixed(0) + 'px'); s.setProperty('--ly', (e.clientY - r.top).toFixed(0) + 'px'); s.setProperty('--sp', 1);
   }
+  // sağ tık (0.9.120): dock/alt sekme üstünde küçük menü (Çık); boş saydam alan zaten tıklamayı geçirir
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); if (e.target && e.target.closest && e.target.closest('#glass,#sub')) window.wapi.sagtik(); });
   document.addEventListener('mouseleave', function () { S.over = false; S.sus = false; ign(true); later(); });
   function flat() { [].forEach.call(wg.querySelectorAll('.it'), function (b) { b.style.setProperty('--m', 0); }); }
   glass.addEventListener('mouseleave', function () { S.over = false; later(); flat(); glass.style.setProperty('--sp', 0); });

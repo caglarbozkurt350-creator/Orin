@@ -301,6 +301,12 @@ async function widgetTests(ana) {
     t('widget: kartta Esc = İptal (ana sürece iptal gider) ve kart kapanır', te && te[0] === 'iptal' && te[1] === 'k2_t' && !JSON.parse(await kart()).on, JSON.stringify(te));
     t('widget: tıklama alanı: küçük düğmeler 44 px ve üstü', (await js("Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(b){return b.offsetWidth}))")) >= 44);
     w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await uyku(200);
+    // 0.9.120 · sağ tık menüsü
+    { const sg = new Promise(r => { ipcMain.once('widget:sagtik', () => r(true)); setTimeout(() => r(false), 2000); });
+      await js("document.getElementById('glass').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))");
+      t('widget: sağ tık ana sürece menü isteği gönderir', await sg);
+      const mt = ARKA.widgetMenuSablon();
+      t('widget: sağ tık menüsünde yalnız "Çık" var ve app.quit yoluna bağlı', mt.length === 1 && mt[0].label === 'Çık' && typeof mt[0].click === 'function'); }
     // 0.9.116 · gerçek açılış sırası: pencere oluşur → sayfa yüklenir → veri + tema gelir → "hazır" → ölçü kapalı hap (56x56) olmalı, ilk karede kutu çizilmemeli
     try { w.destroy(); } catch (e) { /* kapalı */ }
     const hz = new Promise(r => { ipcMain.once('widget:hazir', () => r(true)); setTimeout(() => r(false), 8000); });

@@ -117,7 +117,7 @@ html.orv :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* ---------- Hareketi azalt ---------- */
 @media (prefers-reduced-motion:reduce){
   html.orv *,html.orv *::before,html.orv *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
-  .orv-spl{display:none!important}
+  html.orv .orv-spl.azalt{animation:none!important}
 }
 
 /* smoke penceresi gizli çalışır: geçişler/animasyonlar ilerlemez, ekran görüntüleri kararlı olsun diye kapatılır */

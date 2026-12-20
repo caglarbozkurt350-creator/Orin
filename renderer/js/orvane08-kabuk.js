@@ -228,13 +228,17 @@ ORV.ara=function(){if(typeof openPal=='function')openPal()};
 // Ctrl K (komut paleti) üst bölgeyi de kısa süre açar
 if(typeof openPal=='function'){var _openPal=openPal;openPal=function(){try{ORV.ustGoster(2500)}catch(e){}return _openPal.apply(this,arguments)}}
 
-// ---------- Açılış ekranı (~2,5 sn; Ayarlar'dan kapatılabilir: S.orvAcilis=false) ----------
+// ---------- Açılış ekranı (ses açıkken ses süresi ≈6 sn, aksi halde ≈3 sn; Ayarlar'dan kapatılabilir: S.orvAcilis=false; ses: S.orvAcilisSes) ----------
+// Amblem (orv-amblem.js) çizilir, "O" parlar, ORVANE yazısı belirir, açılış sesi çalar (orv-acilis-ses.js). Hareketi azalt: durağan amblem ~1 sn, ses yok.
 ORV.acilis=function(zorla){if(document.getElementById('orvSpl'))return null;
- if(!zorla&&(INFO.smoke||ORV.ayarAl('orvAcilis',true)===false||ORV.azalt()))return null;
- var e=document.createElement('div');e.id='orvSpl';e.className='orv-spl';e.setAttribute('aria-label','ORVANE açılıyor');e.setAttribute('role','img');e.style.setProperty('--fs','min(120px,13vw)');
- e.innerHTML='<div class="orv-spl-in"><span class="orv-sp-o"><span class="orv-sp-sq"></span><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="orvSpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" style="stop-color:var(--acc2,#ffc24a)"/></linearGradient></defs><circle cx="50" cy="50" r="33" fill="none" stroke="url(#orvSpG)" stroke-width="15"/><circle r="6" fill="#fff"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 96 50 A 46 46 0 1 1 4 50 A 46 46 0 1 1 96 50"/></circle></svg></span><span class="orv-sp-w">'+
-  ['R','V','A','N','E'].map(function(c,i){return '<span class="orv-sp-l" style="--i:'+(i+1)+'">'+c+'</span>'}).join('')+'</span></div><span class="orv-sp-t">KİŞİSEL ASİSTAN EKİBİN</span>';
- document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},3300);return e};
+ if(!zorla&&(INFO.smoke||ORV.ayarAl('orvAcilis',true)===false))return null;
+ // Süre ses süresiyle eşit: ses açıksa ekran dosya bitene dek (~6 sn) durur, son 0,6 sn kapanış; ses kapalı/azalt: ~3,3 sn (azalt ~1 sn)
+ var az=ORV.azalt(),ses=!az&&!!window.AMS&&AMS.acik(),sure=ses?AMS.SURE:3.1,sp=(sure-.6).toFixed(2),e=document.createElement('div');
+ e.id='orvSpl';e.className='orv-spl'+(az?' azalt':'');e.setAttribute('aria-label','ORVANE açılıyor');e.setAttribute('role','img');e.style.setProperty('--fs','min(64px,8vw)');e.style.setProperty('--sp',sp+'s');
+ e.innerHTML='<div class="orv-spl-em">'+(window.AMB?AMB.svg('orta',300,az?'azalt':'anim'):'')+'</div><span class="orv-sp-wm" aria-hidden="true">'+
+  ['O','R','V','A','N','E'].map(function(c,i){return '<span class="orv-sp-l" style="--i:'+(i+1)+'">'+c+'</span>'}).join('')+'</span><span class="orv-sp-t">KİŞİSEL ASİSTAN EKİBİN</span>';
+ document.body.appendChild(e);if(ses){try{AMS.cal()}catch(x){}}
+ setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},az?1100:Math.round(sure*1000)+150);return e};
 
 // ---------- Sayfa içi bölüm şeridi (Yatırım: Piyasa · Altın Hesabım · FuzulEv; Sağlık: Sağlık · İlaç Planı) ----------
 ORV.segH=function(id){var L=ORV.grup(id);if(!L)return '';return '<nav class="orv-seg" aria-label="'+E2((ORV.altBul(ORV.grupBas(id))||{}).ad)+' bölümleri">'+L.map(function(a){var on=a.id==id;return '<button type="button" class="orv-sgb'+(on?' on':'')+'" data-git="'+a.id+'"'+(on?' aria-current="page"':'')+'>'+E2(a.seg||a.kisa||a.ad)+'</button>'}).join('')+'</nav>'};

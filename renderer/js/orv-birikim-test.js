@@ -45,7 +45,7 @@ window.__birikimTest=function(){var R=[];
   t('Çağlar’ın telefonu para ekler; aynı olay ikinci kez işlenmez',function(){var r=BRK.olay(ev1,'ben'),r2=BRK.olay(ev1,'ben');return r&&r2&&BRK.bakiye(k1.id)==4750&&BRK.st().har.filter(function(h){return h.kaynak=='telefon'}).length==1});
   t('Eş yalnız ortak karta para ekler',function(){var a=OAI.uygula({id:'tst2',tur:'birikim_ekle',veri:{kart:kOz.id,tutar:'10'},ts:Date.now()},'es'),b=OAI.uygula({id:'tst3',tur:'birikim_ekle',veri:{kart:k1.id,tutar:'10'},ts:Date.now()},'es');return !a&&b&&BRK.bakiye(kOz.id)==0&&BRK.bakiye(k1.id)==4760&&!!OAI.ES_TUR.birikim_ekle});
   t('Gelir ve ay toplamı hiçbir adımda değişmedi',function(){return JSON.stringify(OA.ayToplam(ay))==T0&&fnS().kayit.length==kayit0&&bak('aile')==10000});
-  t('Aile Bütçesi sayfasında “Birikime aktarılan” satırı',function(){var h=OA.butce();return /Birikime aktarılan/.test(h)&&/brk-butce/.test(h)});
+  t('Bütçe sayfasında (Özet) “Birikime aktarılan” satırı',function(){GG.ui.gor='sekmeli';GG.ui.sek='pano';GG.ui.ay=null;var h=OA.butce();return /Birikime aktarılan/.test(h)&&/brk-butce/.test(h)});
 
   // Ekran
   t('Masaüstü ekranı ve pencereler açılır',function(){BRK.ui.kart=null;BRK.ui.suz='aktif';var h=BRK.sayfa(),ok=/brk-kart/.test(h)&&/Toplam biriken/.test(h);BRK.ui.kart=k1.id;var dh=BRK.sayfa();ok=ok&&/Hareket geçmişi/.test(dh)&&/Para ekleme/.test(dh);BRK.ui.kart=null;

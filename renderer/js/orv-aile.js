@@ -39,7 +39,7 @@ OAI.ortak=function(){var a=OAI.st(),F=OA.fin(),f=F.f,bugun=OT9.pad(new Date()),a
  // önceden yalnız bu ayın gelir − gideri gidiyordu, devreden / bildirilen bakiye telefonda yoktu.
  var ab=null;try{var B=(OA.st().bak||{}).aile;if(B&&isFinite(+B.t))ab={t:Math.round((+B.t)*100)/100,ts:+B.ts||0}}catch(e){}
  return{ad:OAI.AD,trend:trend,kasa:kasa,kat:kat,cep:cp,hareket:hareket,aile:ab,
-  odeme:(a.odeme||[]).filter(function(o){return !o.odendi}).map(function(o){return{ad:OAI.metin(o.ad,40),tutar:+o.tutar||0,tarih:o.tarih||''}}).sort(function(x,y){return x.tarih<y.tarih?-1:1}).slice(0,12),
+  odeme:(a.odeme||[]).filter(function(o){return !o.odendi&&!o.grup}).map(function(o){return{ad:OAI.metin(o.ad,40),tutar:+o.tutar||0,tarih:o.tarih||''}}).sort(function(x,y){return x.tarih<y.tarih?-1:1}).slice(0,12),
   takvim:a.takvim.filter(function(t){return t.tarih>=bas}).sort(function(x,y){return (x.tarih+(x.saat||''))<(y.tarih+(y.saat||''))?-1:1}).slice(0,80),
   ozel:a.ozel.slice(0,60),izin:izin}};
 

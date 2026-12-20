@@ -3,6 +3,7 @@ window.__amblemTest=function(){var R=[];
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:'Amblem: '+n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}catch(e){R.push({n:'Amblem: '+n,ok:false,m:e.message})}}
  var s0=S.orvAcilisSes,had=Object.prototype.hasOwnProperty.call(S,'orvAcilisSes'),sv=window.save,AC0=window.AudioContext,wk0=window.webkitAudioContext;window.save=function(){};
  try{
+  t('Seçilen amblem Orta: açılış ve simgeler orta sürümle (kaynakta süslü/sade de durur)',function(){var o=AMB.svg('orta',300,'anim');return /am-anim/.test(o)&&(o.match(/am-dr/g)||[]).length>=5&&ORV.logo(30).indexOf('am-')>=0});
   t('Üç seçenek de çizilir; SVG geçerli ve harici görsel yok',function(){return ['sade','orta','suslu'].every(function(v){var h=AMB.svg(v,256);return /^<svg/.test(h)&&/viewBox="0 0 1024 1024"/.test(h)&&!/<image|href="http/.test(h)})});
   t('≤32 px: küçük (sade O) sürüm; örgü, rün ve çerçeve yok. ≥64: süslüde örgü ve rün var',function(){var k=AMB.svg('suslu',32),b=AMB.svg('suslu',256);return k.length<5000&&!/am-gp|am-tw|stroke-linejoin/.test(k)&&b.length>30000&&(b.match(/stroke-linejoin="round"/g)||[]).length>=24});
   t('Rünler ORVANE yazar (6 harf, üstte ve altta)',function(){var b=AMB.svg('suslu',256);return (b.match(/<path d="M5 1L1 5L5 9L9 5Z/g)||[]).length>=3&&/M2 15V1L6 6L10 1V15/.test(b)});

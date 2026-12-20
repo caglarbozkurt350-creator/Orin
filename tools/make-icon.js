@@ -1,5 +1,5 @@
 // Orvane 0.9.118 · Uygulama simgeleri yeni amblemden (renderer/js/orv-amblem.js) üretilir:  node tools/make-icon.js
-//  assets/icon.png (512), assets/logo.png (64), assets/icon.ico (16–256; ≤32 px sade "O" küçük sürümü), assets/amblem-suslu.svg, assets/amblem-sade.svg
+//  assets/icon.png (512), assets/logo.png (64), assets/icon.ico (16–256; ≤32 px sade "O" küçük sürümü), assets/amblem-orta.svg, assets/amblem-sade.svg
 //  Çizim için bilgisayardaki Chrome ya da Edge (başsız, saydam zemin) kullanılır; ek paket gerekmez. Eski kaynak (assets/kaynak-ikon.jpg) silinmez, artık kullanılmaz.
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const AMB = require('../renderer/js/orv-amblem.js');
@@ -14,11 +14,11 @@ function yaz(px, v) {
   if (!fs.existsSync(png)) throw new Error('çizilemedi ' + px + ': ' + (r.stderr || '').toString().slice(0, 200));
   return fs.readFileSync(png);
 }
-fs.writeFileSync(path.join(A, 'amblem-suslu.svg'), AMB.svg('suslu', 1024, '', true).replace(/ class="[^"]*"/g, ''));
+fs.writeFileSync(path.join(A, 'amblem-orta.svg'), AMB.svg('orta', 1024, '', true).replace(/ class="[^"]*"/g, ''));
 fs.writeFileSync(path.join(A, 'amblem-sade.svg'), AMB.svg('sade', 1024, '', true).replace(/ class="[^"]*"/g, ''));
-fs.writeFileSync(path.join(A, 'icon.png'), yaz(512, 'suslu'));
-fs.writeFileSync(path.join(A, 'logo.png'), yaz(64, 'suslu'));
-const boyutlar = [16, 24, 32, 48, 64, 128, 256], pngler = boyutlar.map(n => yaz(n, 'suslu'));
+fs.writeFileSync(path.join(A, 'icon.png'), yaz(512, 'orta'));
+fs.writeFileSync(path.join(A, 'logo.png'), yaz(64, 'orta'));
+const boyutlar = [16, 24, 32, 48, 64, 128, 256], pngler = boyutlar.map(n => yaz(n, 'orta'));
 const baslik = Buffer.alloc(6 + 16 * boyutlar.length);
 baslik.writeUInt16LE(1, 2); baslik.writeUInt16LE(boyutlar.length, 4);
 let ofs = baslik.length;

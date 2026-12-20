@@ -235,7 +235,7 @@ ORV.acilis=function(zorla){if(document.getElementById('orvSpl'))return null;
  // Süre ses süresiyle eşit: ses açıksa ekran dosya bitene dek (~6 sn) durur, son 0,6 sn kapanış; ses kapalı/azalt: ~3,3 sn (azalt ~1 sn)
  var az=ORV.azalt(),ses=!az&&!!window.AMS&&AMS.acik(),sure=ses?AMS.SURE:3.1,sp=(sure-.6).toFixed(2),e=document.createElement('div');
  e.id='orvSpl';e.className='orv-spl'+(az?' azalt':'');e.setAttribute('aria-label','ORVANE açılıyor');e.setAttribute('role','img');e.style.setProperty('--fs','min(64px,8vw)');e.style.setProperty('--sp',sp+'s');
- e.innerHTML='<div class="orv-spl-em">'+(window.AMB?AMB.svg('suslu',300,az?'azalt':'anim'):'')+'</div><span class="orv-sp-wm" aria-hidden="true">'+
+ e.innerHTML='<div class="orv-spl-em">'+(window.AMB?AMB.svg('orta',300,az?'azalt':'anim'):'')+'</div><span class="orv-sp-wm" aria-hidden="true">'+
   ['O','R','V','A','N','E'].map(function(c,i){return '<span class="orv-sp-l" style="--i:'+(i+1)+'">'+c+'</span>'}).join('')+'</span><span class="orv-sp-t">KİŞİSEL ASİSTAN EKİBİN</span>';
  document.body.appendChild(e);if(ses){try{AMS.cal()}catch(x){}}
  setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},az?1100:Math.round(sure*1000)+150);return e};

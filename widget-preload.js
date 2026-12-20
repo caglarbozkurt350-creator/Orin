@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('wapi', {
   kart: (e, id) => ipcRenderer.send('widget:kart', String(e || ''), String(id || '')),
   sesDinle: fn => ipcRenderer.on('ses:durum', (e, d) => fn(d)),
   temaDinle: fn => ipcRenderer.on('widget:tema', (e, d) => fn(d)),
+  sagtik: () => ipcRenderer.send('widget:sagtik'),
   hazir: () => ipcRenderer.send('widget:hazir'),
   ayarDinle: fn => ipcRenderer.on('widget:ayar', (e, a) => fn(a))
 });

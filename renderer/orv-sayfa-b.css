@@ -91,3 +91,28 @@
 @media (max-width:1100px){.ob-kan,.ob-g2{grid-template-columns:minmax(0,1fr)}.ob-tem{grid-template-columns:repeat(3,minmax(0,1fr))}.ob-gc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.ob-pg,.ob-wf,.ob-ibu,.ob-ibk,.ob-izg,.ob-zi,.ob-mini i,.ob-bn.yeni .nk,.ob-spin svg{animation:none!important}}
 html.orv-smoke .ob-pg,html.orv-smoke .ob-wf,html.orv-smoke .ob-ibu,html.orv-smoke .ob-ibk,html.orv-smoke .ob-izg,html.orv-smoke .ob-mini i,html.orv-smoke .ob-bn.yeni .nk,html.orv-smoke .ob-spin svg{animation:none!important}
+/* 0.9.122 · Özet › Aylık Takvim (üstte) + seçili günün kayıtları */
+.otk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1050px){.otk{grid-template-columns:minmax(0,1fr)}}
+.otk-nav{margin-left:auto;display:inline-flex;gap:6px}
+.otk-takv .ob-tk{aspect-ratio:auto;min-height:52px;flex-direction:column;gap:1px;position:relative}
+.ob-tk.otk-gun b{font-size:14px;font-weight:700}.ob-tk.otk-gun small{font-size:10.5px;font-weight:600;opacity:.9}
+.ob-tk.otk-gun.on{outline:2px solid var(--yazi,#fff);outline-offset:2px}
+.ob-tk.otk-gun.bg::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#fff}
+.ob-tk.otk-gun.hedef{outline:2px dashed var(--acc);outline-offset:2px;transform:scale(1.06)}
+.otk-tbl{display:flex;flex-direction:column;border:1px solid var(--cam-kenar);border-radius:var(--r-ic,12px);overflow:hidden}
+.otk-th,.otk-sat{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(0,2fr) 56px 64px;gap:8px;align-items:center;padding:8px 12px}
+.otk-th{font-size:11.5px;font-weight:600;color:var(--yazi3);border-bottom:1px solid var(--cam-kenar)}
+.otk-sat{font-size:13.5px;cursor:grab;border-bottom:1px solid rgba(255,255,255,.06)}.otk-sat:last-child{border-bottom:0}
+.otk-sat:hover{background:rgba(255,255,255,.05)}.otk-sat.on{background:rgba(255,255,255,.09)}
+.otk-sat span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.otk-sat em{font-style:normal;color:var(--yazi3)}
+.otk-dk,.otk-th span:nth-child(3){text-align:right}
+.otk-ek{display:inline-flex;gap:4px;justify-content:flex-end}
+.otk-form{display:flex;flex-direction:column;gap:8px}
+.otk-alan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 90px;gap:8px}
+.otk-dugme{display:flex;gap:8px}.otk-dugme .oa-btn{flex:1;justify-content:center}
+.otk-geri{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:var(--r-ic,12px);background:rgba(255,255,255,.08);font-size:13px}
+.otk-bos{padding:10px 0}
+.otk-menu{position:fixed;z-index:200;min-width:140px;padding:6px;border-radius:14px;background:var(--cam-koyu,rgba(40,40,44,.95));border:1px solid var(--cam-kenar);box-shadow:var(--cam-golge);backdrop-filter:blur(24px);display:flex;flex-direction:column;gap:2px}
+.otk-menu button{border:0;background:none;color:var(--yazi);font:500 13.5px var(--font-ana);text-align:left;padding:8px 12px;border-radius:9px;cursor:pointer}
+.otk-menu button:hover,.otk-menu button:focus-visible{background:rgba(255,255,255,.1)}.otk-menu button.yik{color:#ff8a7a}

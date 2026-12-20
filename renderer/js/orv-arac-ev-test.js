@@ -31,7 +31,7 @@ window.__aracEvTest=function(){var R=[];
   var k1=fnS().kayit.length;VR.giderDlg('arac',A.id);dlgDoldur({vrTur:'Ceza',vrTut:'300',vrTar:bugun(0),vrTek:'yillik'});VR.giderKaydet('arac',A.id,1);
   var ceza=VR.odemeler().filter(function(o){return o.tur=='Ceza'})[0],ck=fnS().kayit.filter(function(k){return k.odemeId&&ceza&&k.odemeId==ceza.id})[0];
   t('“Ödendi olarak yaz”: doğrudan Bütçe gideri (Ulaşım), araca bağlı geçmiş kaydı; tekrar yok sayılır',ceza&&ceza.odendi===true&&ceza.tekrar===''&&ck&&ck.kalem=='Ulaşım'&&fnS().kayit.length==k1+1&&ck.varlikId==A.id);
-  t('Eş telefon özeti: araç/ev giderleri eklenmez (karar bekliyor); gruplu olmayan beklenen ödeme eskisi gibi',function(){OA.st().odeme.push({id:'eski1',ad:'Deneme kira',tutar:5,tarih:bugun(2),odendi:false});var oz=OAI.ortak().odeme||[],ad=oz.map(function(o){return o.ad});return ad.indexOf('Deneme kira')>=0&&!ad.some(function(x){return /Aidat|Muayene|MTV/.test(x)})});
+  t('Eş telefon özeti: gruplu olmayan beklenen ödeme eskisi gibi (araç/ev ayrıntısı orv-es-ozet-test.js’de)',function(){OA.st().odeme.push({id:'eski1',ad:'Deneme kira',tutar:5,tarih:bugun(2),odendi:false});var oz=OAI.ortak().odeme||[];return oz.some(function(o){return o.ad=='Deneme kira'&&!o.grup&&!o.gecikti})});
   var od0=VR.odemeler().length;
   S.sigortalar=[{id:'tstp1',tur:'Kasko',urun:'Deneme kasko',sirket:'Şirket',bit:bugun(12),prim:'1000',sik:'Yıllık',arsiv:false},{id:'tstp2',tur:'Konut-DASK',urun:'Deneme DASK',bit:bugun(-2),arsiv:false},{id:'tstp3',tur:'Hayat',urun:'Arşivli',bit:bugun(3),arsiv:true}];
   VR.polBagla('arac',A.id);dlgDoldur({vrPol:'tstp1'});VR.polKaydet('arac',A.id);VR.polBagla('ev',V.id);dlgDoldur({vrPol:'tstp2'});VR.polKaydet('ev',V.id);

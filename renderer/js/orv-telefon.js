@@ -21,7 +21,7 @@ OT9.aile=function(){var a=OA.st(),f=typeof fnS=='function'?fnS():{kayit:[],piyas
  Object.keys(a.ilacAl||{}).forEach(function(k){if(k.slice(0,10)>=sin)al[k]=1});
  Object.keys(a.seker||{}).forEach(function(k){if(k>=sin){sk[k]=a.seker[k];if(a.sekerSaat&&a.sekerSaat[k])ss[k]=a.sekerSaat[k]}});
  var islem=f.kayit.filter(function(k){var y=String(k.tarih||'').slice(0,7);return k.kim!='sirket'&&(y==bu||y==once)}).sort(function(x,y){return x.tarih<y.tarih?1:x.tarih>y.tarih?-1:(y.ts||0)-(x.ts||0)}).slice(0,60)
-  .map(function(k){return[k.tarih,k.kalem||'Diğer',String(k.not||'').slice(0,60),k.tur=='gelir'?1:0,+k.tutar||0]});
+  .map(function(k){var br=/^br\d/.test(String(k.id||''));/* 0.9.125: bordro maaşı yalnız Maaş + net + tarih */return[k.tarih,br?'Maaş':(k.kalem||'Diğer'),br?'':String(k.not||'').slice(0,60),k.tur=='gelir'?1:0,+k.tutar||0]});
  var p=f.piyasa&&f.piyasa.tcmb;
  return{fin:{bu:OT9.butceAy(bu),once:OT9.butceAy(once),islem:islem},
   ilac:(a.ilac||[]).map(function(i){return{id:i.id,ad:i.ad,miktar:i.miktar||'',saat:i.saat||'',tekrar:i.tekrar||'gun',actok:i.actok||'',not:i.not||'',stok:i.stok==null?null:+i.stok,stokTs:i.stokTs||0,eklendi:i.eklendi||0,kim:i.kim||'cagla'}}),

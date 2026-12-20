@@ -33,7 +33,7 @@ OAI.ortak=function(){var a=OAI.st(),F=OA.fin(),f=F.f,bugun=OT9.pad(new Date()),a
  kisisel.forEach(function(k){if(k.tur=='gelir'||String(k.tarih||'').slice(0,7)!=ay)return;var t=+k.tutar||0;if(k.hk=='c'||k.hk=='e')kasa[k.hk]+=t;else{kasa.ortak+=t;kat[k.kalem||'Diğer']=(kat[k.kalem||'Diğer']||0)+t}});
  var cp={};try{var C=OA.cep(F);['c','e'].forEach(function(k){var x=C[k];cp[k]={oran:x.oran,har:x.har==null?null:Math.round(x.har),harcanan:Math.round(x.harcanan),kal:x.kal==null?null:Math.round(x.kal),gunluk:x.limit==null?null:Math.round(x.limit)}});cp.kalanGun=C.kalanGun;cp.bek=Math.round(C.bek||0);cp.mod=a.cep&&a.cep.mod=='bakiye'?'bakiye':'yuzde'}catch(e){}
  var hareket=kisisel.filter(function(k){return (k.tarih||'')>=son35}).sort(function(x,y){return x.tarih<y.tarih?1:x.tarih>y.tarih?-1:(y.ts||0)-(x.ts||0)}).slice(0,40)
-  .map(function(k){return[k.tarih,k.tur=='gelir'?1:0,OAI.metin(k.kalem||'Diğer',30),OAI.metin(k.not,40),+k.tutar||0,k.hk=='c'?'c':k.hk=='e'?'e':'o',/^es-/.test(k.kaynak||'')?'kubra':'cagla']});
+  .map(function(k){var br=/^br\d/.test(String(k.id||''));/* 0.9.125: bordro maaş kaydı eşe yalnız ad (Maaş), net tutar ve tarih; ay adı/not/kasa ayrıntısı gitmez (kullanıcı kararı 2026-12-21) */return[k.tarih,k.tur=='gelir'?1:0,br?'Maaş':OAI.metin(k.kalem||'Diğer',30),br?'':OAI.metin(k.not,40),+k.tutar||0,k.hk=='c'?'c':k.hk=='e'?'e':'o',/^es-/.test(k.kaynak||'')?'kubra':'cagla']});
  var izin={},d=new Date();d.setDate(d.getDate()-30);for(var i=0;i<150;i++){var gk=key(d);if(D[gk])izin[gk]=D[gk];d.setDate(d.getDate()+1)}
  var bas=OT9.pad(new Date(Date.now()-30*864e5));
  // 0.9.16: Aile Bütçesi güncel bakiyesi (masaüstü "Aile Bütçesi · güncel bakiye" ile aynı değer). Telefon "Kalan"ı bundan gösterir;

@@ -13,15 +13,16 @@ window.__esOzetTest=function(){var R=[];
   a.odeme.push({id:'o1',ad:'MTV · Deneme araç',tutar:1250,tarih:g(-3),odendi:false,grup:'arac',varlikId:'v1',tur:'MTV',tekrar:'yillik'});
   a.odeme.push({id:'o2',ad:'Aidat · Deneme ev',tutar:900,tarih:g(5),odendi:false,grup:'ev',varlikId:'v2',tur:'Aidat'});
   a.odeme.push({id:'o3',ad:'Ödenmiş araç gideri',tutar:300,tarih:g(-9),odendi:true,grup:'arac',varlikId:'v1'});
-  S.finans.kayit=[{id:'s1',tur:'gider',kim:'sirket',tutar:'111',kalem:'SIRKETISARET',tarih:OA.bugunKey()},{id:'c1',tur:'gider',kim:'cagla',tutar:'20',kalem:'Market',tarih:OA.bugunKey()}];
+  S.finans.kayit=[{id:'s1',tur:'gider',kim:'sirket',tutar:'111',kalem:'SIRKETISARET',tarih:OA.bugunKey()},{id:'br2026-12',tur:'gelir',kim:'cagla',tutar:'7777',kalem:'Maaş · BORDROAYISARET',not:'Bordrodan otomatik (Net Ödenen) BORDRONOTISARET',tarih:OA.bugunKey(),bakEk:'KASAISARET'},{id:'c1',tur:'gider',kim:'cagla',tutar:'20',kalem:'Market',tarih:OA.bugunKey()}];
   var ort=OAI.ortak(),od=ort.odeme||[],by=function(ad){return od.filter(function(o){return o.ad==ad})[0]};
   t('Araç gideri özette: ad, tutar, vade, geciken işareti, grup',function(){var m=by('MTV · Deneme araç');return m&&m.tutar==1250&&m.tarih==g(-3)&&m.gecikti==1&&m.grup=='arac'});
   t('Ev gideri özette: geciken değil, grup ev',function(){var m=by('Aidat · Deneme ev');return m&&m.tutar==900&&!m.gecikti&&m.grup=='ev'});
   t('Ödenmiş gider özete girmez; eski beklenen ödeme aynen (grupsuz)',function(){var k=by('Deneme kira');return !by('Ödenmiş araç gideri')&&k&&!k.grup&&!k.gecikti});
   t('Sıra: vadeye göre (geciken önce); en çok 20 kayıt',function(){var tr=od.map(function(o){return o.tarih});return tr.join()==tr.slice().sort().join()&&od.length<=20});
   var js=JSON.stringify(OAI.esOzet()),js2=JSON.stringify(OAI.ortak());
-  ['SIRKETISARET','BORDRONETISARET','BORDROISARET','CAGLARILACISARET','PLAKAISARET','ADRESISARET','POLICEISARET','POLSIRKETISARET','POLNOISARET'].forEach(function(m){
+  ['SIRKETISARET','BORDRONETISARET','BORDROISARET','CAGLARILACISARET','PLAKAISARET','ADRESISARET','POLICEISARET','POLSIRKETISARET','POLNOISARET','BORDROAYISARET','BORDRONOTISARET','KASAISARET'].forEach(function(m){
    t('Eşin özetine ve ortak bloğa girmez: '+m,js.indexOf(m)<0&&js2.indexOf(m)<0)});
+  t('Bordro maaş kaydı eşe yalnız Maaş + net tutar + tarih gider',function(){var h=(OAI.esOzet().aile.ortak.hareket||[]).filter(function(x){return x[4]==7777})[0];return h&&h[0]==OA.bugunKey()&&h[1]==1&&h[2]=='Maaş'&&h[3]==''&&h[4]==7777});
   t('Şirket (kim:sirket) kaydı ortak blokta yok; kişisel kayıt var',function(){var h=(ort.hareket||[]).map(function(x){return x[2]}).join();return h.indexOf('SIRKETISARET')<0&&h.indexOf('Market')>=0});
  }catch(e){t('test',false,e.stack)}
  finally{window.save=sv;S.orvA=JSON.parse(y.oa)||{};if(y.fn!='null')S.finans=JSON.parse(y.fn);else delete S.finans;if(y.br!='null')S.bordro=JSON.parse(y.br);else delete S.bordro;if(y.sg!='null')S.sigortalar=JSON.parse(y.sg);else delete S.sigortalar}

@@ -106,7 +106,7 @@ OB.ozet=function(){var V=OB.ozetVeri(OB.hf),kf=OB.kf,tk=kf.t||OB.ymd(TODAY),son=
  var stat=function(ad,deger,renk,gec,altm){return OA.kart('','<span class="oa-sub">'+ad+'</span><b class="oa-num"'+(renk?' style="color:'+renk+'"':'')+'>'+deger+'</b>'+(altm?'<span class="oa-sub">'+altm+'</span>':''),gec)};
  var ayAd=AY[pk(V.g[3]).getMonth()];
  var stats='<div class="oa-grid2" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+stat(ayAd+' toplam',OA.sayi(V.ayT)+' <span class="oa-sub" style="font-weight:500">dk</span>','',.12)+stat('Kayıtlı gün',V.ayK+' <span class="oa-sub" style="font-weight:500">/ '+V.ayI+'</span>','',.16)+stat('Eksik gün',String(V.ayE),V.ayE?'#fca5a5':'',.2)+stat('Fazla mesai','Askıda','#f7bd55',.24,'10 Kas’tan beri')+'</div>';
- return '<div class="ob-pg" id="obOzet">'+ISsekme('ozet')+'<div class="oa-grid21">'+OA.kart('',haftaK,0)+OA.kart('',form,.08)+'</div>'+stats+'<div class="oa-grid2">'+OA.kart('',OB.takvimKart(),.14)+OA.kart('',OB.kuralKart(),.18)+'</div></div>'};
+ return '<div class="ob-pg" id="obOzet">'+ISsekme('ozet')+OB.takvimKart()+'<div class="oa-grid21">'+OA.kart('',haftaK,0)+OA.kart('',form,.08)+'</div>'+stats+'<div class="oa-grid2">'+OA.kart('',OB.kuralKart(),.18)+'</div></div>'};
 function ISsekme(a){return ustAlt('İş Günleri','Kaynak: İş Günü Raporu · Pzt–Cum 18:20’de kontrol edilir',sekmeIc(ISEK,a,'OB.isGit'))}
 OB.isGit=function(id){ORV.git(id)};
 OB.gunAc=function(k){sel=k;ORV.git('gunluk',k)};

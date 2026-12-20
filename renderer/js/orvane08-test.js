@@ -38,6 +38,21 @@ window.__orvTest=function(){var R=[],bk={tema:S.orvTema,gecis:S.orvGecis,gizli:S
   var b=document.createElement('button');b.type='button';b.textContent='x';document.body.appendChild(b);b.focus();var ok=true;try{b.matches(':focus-visible');}catch(e){ok=false}document.body.removeChild(b);
   var kural=[].some.call(document.styleSheets,function(s){try{return [].some.call(s.cssRules,function(r){return r.selectorText&&/:active/.test(r.selectorText)&&/\.orv-it/.test(r.selectorText)&&r.style.transform&&/scale\(var\(--basis\)\)/.test(r.style.transform)})}catch(e){return false}});
   if(!kural)throw new Error('basış (scale .97) kuralı yok');return ok});
+ t('İş Günleri › Özet (0.9.122): Aylık Takvim en üstte; gün seç, ekle, düzenle, sil/geri al, sağ tık menüsü, sürükle = kopya (kaynak aynı, yeni u, pid korunur)',function(){
+  var gunler=[],t0=pk(TODAY),y=t0.getFullYear(),m=t0.getMonth();for(var d=1;d<=28&&gunler.length<2;d++){var k=mk(y,m+1,d),w=pk(k).getDay();if(w>0&&w<6&&!IZL[typ(k)]&&!IZL[D[k]]&&!(E[k]||[]).length)gunler.push(k)}
+  if(gunler.length<2)return true;var k1=gunler[0],k2=gunler[1],yedek=[JSON.stringify(E[k1]||null),JSON.stringify(E[k2]||null)];
+  try{ORV.git0('ozet');var kok=document.getElementById('otkKok'),g21=document.querySelector('#obOzet .oa-grid21');if(!kok||!g21)throw new Error('takvim paneli yok');
+   if(!(kok.compareDocumentPosition(g21)&Node.DOCUMENT_POSITION_FOLLOWING))throw new Error('takvim en üstte değil');
+   OTK.sec(k1);document.getElementById('otkKd').value='Diğer';document.getElementById('otkIs').value='Deneme işi';document.getElementById('otkDk').value='30';
+   if(!OTK.kaydet())throw new Error('ekleme reddedildi: '+OTK.er);var L=E[k1]||[];if(L.length!=1||!L[0].u||L[0].d!=30)throw new Error('kayıt eklenmedi');
+   L[0].pid='p-deneme';var u1=L[0].u;
+   OTK.duzenle(0);document.getElementById('otkDk').value='45';document.getElementById('otkIs').value='Deneme işi 2';if(!OTK.kaydet()||E[k1][0].d!=45||E[k1][0].u!=u1||E[k1][0].pid!='p-deneme')throw new Error('düzenleme veri bozdu');
+   OTK.kopyala(k1,0,k2);if(E[k1].length!=1||E[k1][0].u!=u1)throw new Error('kaynak değişti');if(!E[k2]||E[k2].length!=1)throw new Error('kopya oluşmadı');var c=E[k2][0];
+   if(!c.u||c.u==u1||c.pid!='p-deneme'||c.i!='Deneme işi 2'||c.d!=45||c.src||c.row)throw new Error('kopya alanları yanlış');
+   OTK.sil(k2,0);if(E[k2])throw new Error('silinmedi');OTK.geriAl();if(!E[k2]||E[k2][0].u!=c.u)throw new Error('geri al çalışmadı');
+   OTK.sec(k1);var gun=document.querySelector('#otkKok [data-tkg="'+k1+'"].otk-gun');gun.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:50,clientY:50}));
+   var mn=document.getElementById('otkMenu');if(!mn||!/Düzenle/.test(mn.textContent)||!/Sil/.test(mn.textContent))throw new Error('sağ tık menüsü yok');OTK.menuKapat();return true
+  }finally{[[k1,yedek[0]],[k2,yedek[1]]].forEach(function(x){var v=JSON.parse(x[1]);if(v)E[x[0]]=v;else delete E[x[0]]});OTK.geri=null;OTK.duz=-1;UN=[];RE=[];ORV.git0('anasayfa')}});
  t('Dock: Bordro artık ana sekme değil, Finans içinde alt sekme',function(){return !ORV.katBul('bordro')&&ORV.altKat('bordro').id=='finans'});
  t('Menü (0.9.30): alt sekmeler yeni sınıflandırmayla aynı; gizli olanlar sayfa içi bölüm şeridinde',function(){var j=function(k){return ORV.altGor(ORV.katBul(k)).map(function(a){return a.ad}).join('|')};
   var g=function(id){return (ORV.grup(id)||[]).map(function(a){return a.id}).join(',')};return j('aile')=='Sağlık|Menü & Market|Satın Alma|Ev İşleri'&&j('finans')=='Bütçe|Bordro|Birikim|Yatırım|Tasarruf|Sigortalar|Araçlarım|Evim'&&j('isgunu')=='Özet|Günlük|Projeler|Görseller|İzinler|Emeklilik'&&j('merkez')=='Bildirimler|Eşitleme|Güncellemeler|Ayarlar|Şifre Kasası|Zamanlanmış işler'&&j('home')=='Anasayfa'&&!ORV.katBul('gorev')&&!ORV.katBul('izin')&&!ORV.katBul('ekip')&&g('yatirim')=='yatirim,altin,fuzulev'&&g('fuzulev')=='yatirim,altin,fuzulev'&&g('saglik')=='saglik,ilac,kilo'},function(){return ['aile','finans','isgunu','merkez'].map(function(k){return k+':'+ORV.katBul(k).alt.map(function(a){return a.id+(a.ust?'^'+a.ust:'')}).join(',')}).join(' ; ')}());

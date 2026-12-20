@@ -2,6 +2,7 @@
 // Orvane 0.9.1 · Aile paylaşımı (eşin telefonu).
 // Bütçe modeli (masaüstündeki Cep harçlığı ile aynı): gelirler ortak bütçeye girer; market, ev, fatura gibi giderler ORTAK
 // bütçeden; kişisel harcamalar herkesin kendi CEP HARÇLIĞINDAN (S.finans.kayit hk:'c' Çağlar, hk:'e' eşi) düşer.
+// • (2026-12-20: aile bütçesi eşle bulut üzerinden paylaşılabilir; bordro, şirket, sağlık yine gitmez.)
 // • Ortak blok (oz.aile.ortak): 6 aylık gelir/gider, bu ay kasa dağılımı (ortak / Çağlar cep / eş cep), cep harçlığı durumu,
 //   kategori, son hareketler, bekleyen ödemeler, aile takvimi + hastane randevuları (S.orvA.takvim), özel günler (S.orvA.ozel),
 //   Çağlar'ın izin günleri. Hem Çağlar'ın özetine hem eşin özetine gider.
@@ -39,7 +40,7 @@ OAI.ortak=function(){var a=OAI.st(),F=OA.fin(),f=F.f,bugun=OT9.pad(new Date()),a
  // önceden yalnız bu ayın gelir − gideri gidiyordu, devreden / bildirilen bakiye telefonda yoktu.
  var ab=null;try{var B=(OA.st().bak||{}).aile;if(B&&isFinite(+B.t))ab={t:Math.round((+B.t)*100)/100,ts:+B.ts||0}}catch(e){}
  return{ad:OAI.AD,trend:trend,kasa:kasa,kat:kat,cep:cp,hareket:hareket,aile:ab,
-  odeme:(a.odeme||[]).filter(function(o){return !o.odendi&&!o.grup}).map(function(o){return{ad:OAI.metin(o.ad,40),tutar:+o.tutar||0,tarih:o.tarih||''}}).sort(function(x,y){return x.tarih<y.tarih?-1:1}).slice(0,12),
+  odeme:(a.odeme||[]).filter(function(o){return !o.odendi}).map(function(o){var r={ad:OAI.metin(o.ad,40),tutar:+o.tutar||0,tarih:o.tarih||''};if(o.tarih&&o.tarih<bugun)r.gecikti=1;if(o.grup=='arac'||o.grup=='ev')r.grup=o.grup;return r}).sort(function(x,y){return x.tarih<y.tarih?-1:1}).slice(0,20), // 0.9.122: araç/ev giderleri de gider (ad, tutar, vade, gecikti, grup); aile bütçesi kural 10 dışı (2026-12-20). Plaka/adres/poliçe/bordro/şirket/sağlık girmez.
   takvim:a.takvim.filter(function(t){return t.tarih>=bas}).sort(function(x,y){return (x.tarih+(x.saat||''))<(y.tarih+(y.saat||''))?-1:1}).slice(0,80),
   ozel:a.ozel.slice(0,60),izin:izin}};
 

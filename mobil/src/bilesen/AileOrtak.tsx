@@ -270,7 +270,7 @@ export function OrtakBolum() {
         </View>}
         {O.odeme.length > 0 && <View style={{ gap: 6 }}>
           <Text style={s.sub}>Bekleyen ödemeler</Text>
-          {O.odeme.slice(0, 4).map((x, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}><Text style={{ flex: 1, color: R.yazi, fontSize: 13 }}>{x.ad}</Text><Text style={s.sub}>{x.tarih ? kisaTarih(x.tarih) : ''}</Text><Text style={{ color: GIDER, fontSize: 13, fontWeight: '700' }}>{tl(x.tutar)}</Text></View>)}
+          {O.odeme.slice(0, 6).map((x, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}><Text style={{ flex: 1, color: R.yazi, fontSize: 13 }}>{x.grup === 'arac' ? '🚗 ' : x.grup === 'ev' ? '🏠 ' : ''}{x.ad}</Text><Text style={[s.sub, x.gecikti ? { color: GIDER, fontWeight: '700' } : null]}>{x.gecikti ? 'gecikti · ' : ''}{x.tarih ? kisaTarih(x.tarih) : ''}</Text><Text style={{ color: GIDER, fontSize: 13, fontWeight: '700' }}>{tl(x.tutar)}</Text></View>)}
         </View>}
         <View style={{ gap: 2 }}>
           <Text style={s.sub}>Son hareketler</Text>

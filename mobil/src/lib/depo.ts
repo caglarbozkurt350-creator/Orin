@@ -121,7 +121,7 @@ export type Ortak = {
   kat: Record<string, number>;
   cep: { c?: CepDurum; e?: CepDurum; kalanGun?: number; bek?: number; /** 0.9.11 bakiye: cep harçlığı tutar olarak; yuzde: kalanın yüzdesi */ mod?: 'bakiye' | 'yuzde' };
   hareket: [string, 0 | 1, string, string, number, 'o' | 'c' | 'e', Kisi][];
-  odeme: { ad: string; tutar: number; tarih: string }[];
+  odeme: { ad: string; tutar: number; tarih: string; /** 0.9.122: vadesi geçmiş */ gecikti?: 1; /** araç/ev gideri */ grup?: 'arac' | 'ev' }[];
   takvim: Etkinlik[]; ozel: OzelGun[]; izin: Record<string, string>;
   /** 0.9.16 Aile Bütçesi güncel bakiyesi (masaüstü bak.aile; iki cep + kalan). Yoksa (eski masaüstü / bildirilmemiş) null */
   aile?: { t: number; ts: number } | null;

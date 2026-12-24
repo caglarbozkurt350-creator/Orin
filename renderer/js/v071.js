@@ -19,9 +19,10 @@ function surumDon(v){cfNo();SURUM_ILER=v+' hazırlanıyor…';render();API.surum
 function surumDevam(){API.update.resume().then(function(){toast('Otomatik güncelleme açıldı');SURUM=null;surumYukle()})}
 function surumKars(a,b){var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(var i=0;i<3;i++)if((x[i]||0)!=(y[i]||0))return (x[i]||0)-(y[i]||0);return 0}
 if(API&&API.surum)API.surum.on(function(s){SURUM_ILER=s.v+' indiriliyor… '+(s.top?Math.round(s.n*100/s.top)+'%':Math.round(s.n/1048576)+' MB');if(area=='set'&&pg=='sorun')render()});
-if(API&&API.update)API.update.on(function(s){if(s.s=='durduruldu')toast('Yeni sürüm '+s.v+' var; otomatik güncelleme duraklatıldı (Sorun giderme)')});
+if(API&&API.update)API.update.on(function(s){if(s.s=='durduruldu')toast('Yeni sürüm '+s.v+' var; otomatik güncelleme duraklatıldı (Merkez › Eşitleme ve güncellemeler › Durum)')});
 var _sorun071=P.sorun;
-P.sorun=function(){if(!SURUM)setTimeout(surumYukle,0);var h=_sorun071(),i=h.lastIndexOf('<div class="hn">Sürüm ');return i>=0?h.slice(0,i)+surumKart()+h.slice(i):h+surumKart()};
+P.sorun=function(){if(!SURUM)setTimeout(surumYukle,0);var h=_sorun071(),i=h.lastIndexOf('<div class="hn">Sürüm ');if(area=='orv')return i>=0?h.slice(0,i):h; // Merkez'de sürüm/geri dönüş kartı Durum sekmesinde (tekrar yok)
+return i>=0?h.slice(0,i)+surumKart()+h.slice(i):h+surumKart()};
 
 // Testler (yalnız smoke)
 window.__v071Test=function(){var R=[];function t(n,ok,m){R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}
@@ -29,7 +30,10 @@ t('Sürüm karşılaştırma',surumKars('0.7.1','0.7.0')>0&&surumKars('0.6.1','0
 if(!API||!API.surum)return Promise.resolve(R);
 return API.surum.liste().then(function(r){t('Onaylı sürüm listesi okunur',r.ok&&Array.isArray(r.v.surumler),JSON.stringify(r));
 if(r.ok){t('Listede yalnız eski sürümler',r.v.surumler.every(function(s){return surumKars(s.v,INFO.version)<0}),JSON.stringify(r.v.surumler));t('Liste yeniden eskiye',r.v.surumler.every(function(s,i,a){return !i||surumKars(a[i-1].v,s.v)>0}));t('Smoke’ta yerel liste (ağ yok)',r.v.kaynak=='yerel',r.v.kaynak)}
-SURUM=r.ok?r.v:null;nav('set','sorun');var ht=document.getElementById('ct').innerHTML;t('Sorun giderme: geri dönüş kartı',/Önceki onaylı sürüme dön/.test(ht)&&/Sürüm ve geri dönüş/.test(ht));t('Geri dönüş düğmeleri',!r.ok||!r.v.surumler.length||/’a dön/.test(ht));
+SURUM=r.ok?r.v:null;ORV.git0('guncellemeler'); // geri dönüş kartı Merkez › Durum'da (kullanıcının gördüğü yer)
+var ks=document.getElementById('obSurum'),dv=ks?[].map.call(ks.querySelectorAll('button[onclick^="surumSor"]'),function(x){return x.getAttribute('data-v')}).join(','):null,bek=r.ok?r.v.surumler.slice(0,3).map(function(s){return s.v}).join(','):'';
+t('Merkez › Durum: sürüm geçmişi kartı ve geri dönüş düğmeleri',dv===bek&&/Geri dön|eski onaylı sürüm yok|Liste alınamadı/.test(ks.textContent),'düğmeler '+dv+' beklenen '+bek);
+SURUM={surumler:[],pin:{from:INFO.version}};ORV.yenile();t('Merkez › Durum: duraklatılmışsa "Güncellemeleri aç" görünür',!!document.querySelector('#ct button[onclick="surumDevam()"]'));SURUM=r.ok?r.v:null;
 return API.surum.don('9.9.9')}).then(function(r){t('Listede olmayan sürüme dönülmez',!r.ok&&/listesinde yok/.test(r.err),JSON.stringify(r));
 return API.surum.don(SURUM&&SURUM.surumler[0]?SURUM.surumler[0].v:'0.7.0')}).then(function(r){t('Geliştirmede geri dönüş çalışmaz (kurulu değil)',!r.ok&&/kurulu uygulamada/.test(r.err),JSON.stringify(r));
 var bk=_svWarnT;_svWarnT=0;var tt=document.getElementById('toast');saveBlocked({ok:false,err:'deneme reddi'});t('Kayıt reddi uyarısı',_svWarnT>0);_svWarnT=bk;

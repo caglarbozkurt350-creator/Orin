@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><title>Orvane açılış taslağı</title>
+<style>
+body{margin:0;height:100vh;overflow:hidden;font:600 14px "Segoe UI Variable Display","Segoe UI",sans-serif}
+#s{position:fixed;inset:0;background:radial-gradient(60% 55% at 50% 45%,#2a2a38,#131317 70%)}
+body.acik #s{background:radial-gradient(60% 55% at 50% 45%,#fff,#e6e8ef 75%)}
+#g,#r,#a{position:absolute}
+#r{filter:drop-shadow(0 14px 26px rgba(0,0,0,.45))}body.acik #r{filter:drop-shadow(0 10px 22px rgba(90,90,160,.22))}
+#a{white-space:nowrap;color:#f5f5f7;font-size:96px;line-height:1;letter-spacing:-1px}body.acik #a{color:#1d1d1f}
+#a span{display:inline-block}
+nav{position:fixed;left:16px;bottom:16px;display:flex;gap:8px}button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#8884;color:inherit;cursor:pointer}
+body{color:#f5f5f7}body.acik{color:#1d1d1f}body.kare nav{display:none}
+</style>
+<body><div id="s"><div id="g"></div><svg id="r" viewBox="-200 -200 400 400" width="400" height="400"></svg><div id="a"></div></div>
+<nav><button id="bO">1 · Halka “O” olur</button><button id="bA">2 · Halka üstte</button><button id="bT">Açık / Koyu</button><button id="bY">Yeniden oynat</button><button id="bS">Sesli oynat</button></nav>
+<script>
+const q=new URLSearchParams(location.search);let mod=q.get('mod')||'o';
+if(q.get('tema')==='acik')document.body.classList.add('acik');
+const RENK=[[94,231,255],[122,108,255],[255,106,176],[255,184,107],[94,231,255]];
+const ton=t=>{const x=t*4,i=Math.min(3,Math.floor(x)),f=x-i;return `rgb(${RENK[i].map((v,k)=>Math.round(v+(RENK[i+1][k]-v)*f))})`};
+const R=110,W=78,nk=a=>`${(R*Math.sin(a)).toFixed(2)} ${(-R*Math.cos(a)).toFixed(2)}`;
+let yay='';for(let i=0;i<180;i++)yay+=`<path d="M${nk(i/180*2*Math.PI)}A${R} ${R} 0 0 1 ${nk((i+1.6)/180*2*Math.PI)}" fill="none" stroke="${ton(i/180)}" stroke-width="${W}"/>`;
+const r=document.getElementById('r'),a=document.getElementById('a'),g=document.getElementById('g');
+r.innerHTML=`<defs><mask id="m" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400"><circle id="mc" r="${R}" fill="none" stroke="#fff" stroke-width="${W+4}" transform="rotate(-90)" pathLength="100"/></mask>
+<linearGradient id="is" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
+<g mask="url(#m)"><g id="don">${yay}</g></g><circle id="cam" r="${R}" fill="none" stroke="url(#is)" stroke-width="${W-16}"/>`;
+const mc=document.getElementById('mc'),don=document.getElementById('don'),cam=document.getElementById('cam');
+Object.assign(g.style,{width:'520px',height:'520px',borderRadius:'50%',background:'radial-gradient(circle,rgba(122,108,255,.55),rgba(255,106,176,.18) 45%,transparent 68%)'});
+const k=(t,b,s)=>Math.min(1,Math.max(0,(t-b)/s)),yum=x=>1-Math.pow(1-x,3),ikili=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ara=(u,v,x)=>u+(v-u)*x;
+let harfler=[],gen=0,genO=0,bas=0;
+function kur(){a.innerHTML=[...(mod==='o'?'rvane':'Orvane')].map(c=>`<span>${c}</span>`).join('');harfler=[...a.children];gen=a.offsetWidth}
+// Zaman çizelgesi (açılış sesi 6 sn, parlama 1,0–1,3 sn)
+function ciz(t){
+  const cx=innerWidth/2,cy=innerHeight/2;
+  mc.style.strokeDasharray=`${100*ikili(k(t,.1,1.0))} 101`;
+  don.setAttribute('transform',`rotate(${ara(-140,0,yum(k(t,0,1.8)))})`);
+  const parla=k(t,.95,.3)*(1-k(t,1.3,1.2));
+  g.style.opacity=.25*k(t,.3,1)+.75*parla;
+  cam.style.opacity=(document.body.classList.contains('acik')?0:.55)*k(t,1,.4);
+  const tas=ikili(k(t,1.7,.8));
+  let olcek=ara(.6,1,yum(k(t,0,1.1)))+.06*Math.sin(Math.PI*k(t,1,.5)),x=cx,y=cy,ax,ay;
+  if(mod==='o'){ // halka küçülüp sözcüğün "O"su olur; dış çapı büyük harf boyuna (72px) oturur
+    const son=72/(2*R+W),ara_=6,top=72+ara_+gen,sol=cx-top/2;
+    x=ara(cx,sol+36,tas);olcek=ara(olcek,son,tas);ax=sol+72+ara_;ay=cy-58;
+  }else{y=cy-ara(0,70,tas);olcek=ara(olcek,.8,tas);ax=cx-gen/2;ay=cy+80}
+  r.style.transform=`translate(${x-200}px,${y-200}px) scale(${olcek})`;r.style.left=r.style.top=0;
+  g.style.transform=`translate(${x-260}px,${y-260}px) scale(${olcek*.9+.1})`;g.style.left=g.style.top=0;
+  a.style.left=ax+'px';a.style.top=ay+'px';
+  harfler.forEach((h,i)=>{const p=yum(k(t,2.1+i*.11,.6));h.style.opacity=p;h.style.filter=`blur(${(1-p)*12}px)`;h.style.transform=`translate(${(1-p)*-22}px,${(1-p)*8}px)`;
+    const isik=k(t,3.2+i*.09,.25)*(1-k(t,3.45+i*.09,.35));h.style.color=isik>.02?`color-mix(in srgb,${ton(i/harfler.length*.8)} ${Math.round(isik*100)}%,${document.body.classList.contains('acik')?'#1d1d1f':'#f5f5f7'})`:''});
+  const c=q.has('t')?0:ikili(k(t,5.4,.6));const s=document.getElementById('s');s.style.opacity=1-c;s.style.transform=`scale(${1+.04*c})`;s.style.filter=c?`blur(${12*c}px)`:'';
+}
+function oynat(){bas=performance.now()}
+function dongu(n){const t=(n-bas)/1000;ciz(Math.max(0,t));if(t>7.2)oynat();requestAnimationFrame(dongu)}
+kur();
+if(q.has('t')){document.body.classList.add('kare');ciz(+q.get('t'))}else{oynat();requestAnimationFrame(dongu)}
+const ses=new Audio('../../renderer/ses/acilis.mp3');
+bO.onclick=()=>{mod='o';kur();oynat()};bA.onclick=()=>{mod='a';kur();oynat()};bT.onclick=()=>{document.body.classList.toggle('acik');oynat()};bY.onclick=oynat;
+bS.onclick=()=>{ses.currentTime=0;ses.play();oynat()};
+</script></body></html>

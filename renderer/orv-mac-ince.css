@@ -3,7 +3,7 @@
    (--cam, --cam-kenar, --yazi*, --r-kart, --r-dugme, --mac-dugme). Açık Mac: html[data-gorunum$="acik"]. */
 html[data-gorunum^="mac"]{--r-girdi:calc(var(--r-dugme)*.55);--r-ic:var(--r-ic2);--mac-odak:var(--g-vurgu);--mac-ince:var(--g-cizgi2);--mac-izgara:var(--g-cizgi)}
 /* ---- Köşe yarıçapları: düğme/sekme/hap = --r-dugme (≤44 px yükseklikte hap), girdiler = --r-girdi, iç kutular = --r-ic ---- */
-html[data-gorunum^="mac"] :is(.oa-btn,.oa-tab,.oa-chip,.oa-ib,.bt,.gg-btn,.gg-ab,.kb-btn,.kb-btn2,.brk-btn,.ks-btn,.orv-sgb,.mp-tab,.sg-p,.em-ekle,.gg-sb,.gg-gb,.ob-zb){border-radius:var(--r-dugme)}
+html[data-gorunum^="mac"] :is(.oa-btn,.oa-tab,.oa-chip,.oa-ib,.bt,.gg-btn,.gg-ab,.kb-btn,.kb-btn2,.brk-btn,.ks-btn,.mp-tab,.sg-p,.em-ekle,.gg-sb,.gg-gb,.ob-zb){border-radius:var(--r-dugme)}
 html[data-gorunum^="mac"] :is(.oa-in,.in,.ks-in,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden])){border-radius:var(--r-girdi)}
 html[data-gorunum^="mac"] :is(.oa-mslot,.ob-gr.tik,.oh-kart,.oh-sat){border-radius:var(--r-ic)}
 /* ---- Girdiler: sınıfsız (ham) input/select/textarea Mac girdisine döner ---- */

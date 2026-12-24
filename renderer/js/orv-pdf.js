@@ -98,7 +98,7 @@ P.ilacHtml=function(ayK){var A='#ff5b37',a=OA.st(),ay=new Date(+ayK.slice(0,4),+
 P.ilacVeri=function(ay){return{name:'Orvane aylık ilaç takibi '+ay+'.pdf',html:P.ilacHtml(ay)}};
 P.ilacPdf=function(ay){if(typeof API=='undefined'||!API||!API.exp||!API.exp.pdf){bildir('PDF bu ortamda kullanılamıyor');return}
  API.exp.pdf(P.ilacVeri(ay)).then(function(r){if(r&&r.ok)bildir('PDF kaydedildi');else if(r&&r.err)bildir('PDF hatası: '+r.err)},function(er){bildir('PDF hatası: '+(er&&er.message||er))})};
-P.LISTE.push({id:'ilac',ad:'Aylık İlaç Takibi',acik:'İlaç işaretleri, uyum, açlık şekeri çizelgesi ve stok · telefondaki raporla aynı düzen',yer:'Ailem › İlaç Planı',
+P.LISTE.push({id:'ilac',ad:'Aylık İlaç Takibi',acik:'İlaç işaretleri, uyum, açlık şekeri çizelgesi ve stok · telefondaki raporla aynı düzen',yer:'Ailem › Sağlık',
  hazir:function(){return typeof OA!='undefined'&&typeof OA.st=='function'},
  donemler:function(){return P.ilacAylar().map(function(a){return[a,AY[+a.slice(5,7)-1]+' '+a.slice(0,4)]})},
  al:function(v){P.ilacPdf(v)},veri:function(v){return P.ilacVeri(v)}});

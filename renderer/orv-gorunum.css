@@ -25,12 +25,7 @@ html.orv[data-gorunum] .orv-dock8 .orv-sq.ic-date{overflow:hidden;justify-conten
 @media (min-width:1160px){html.orv[data-gorunum] .orv-dock8 .orv-sq.ic-date>span:first-child{font-size:9px!important;line-height:10px!important;letter-spacing:.2px!important}html.orv[data-gorunum] .orv-dock8 .orv-sq.ic-date>span:last-child{font-size:15px!important;line-height:16px!important}}
 html.orv[data-gorunum] .orv-dock8 .orv-sq.ic-date>span{color:#fff!important}
 /* alt sekmeler: tek renk simge, seçili dolgu */
-html.orv[data-gorunum] #orvHap{background:var(--g-cam);border-color:var(--g-cizgi);box-shadow:var(--g-golge);padding:3px;gap:2px;border-radius:14px}
-html.orv[data-gorunum] .orv-hb{height:32px;border-radius:11px;font-size:var(--y-s);color:var(--g-yazi2);padding:0 13px 0 10px}
-html.orv[data-gorunum] .orv-hb .orv-hi{color:var(--g-yazi2)!important}
-html.orv[data-gorunum] .orv-hb:hover{background:var(--g-ic2);color:var(--g-yazi)}
-html.orv[data-gorunum] .orv-hb.on{background:var(--g-secili);color:var(--g-yazi);box-shadow:0 0 0 1px var(--g-cizgi),0 1px 3px rgba(0,0,0,.12)}
-html.orv[data-gorunum] .orv-hb.on .orv-hi{color:var(--g-vurgu)!important}
+
 /* geniş pencere: dock üst çubuğun içinde. Üstte ~120 px kazanılır; dar pencerede (<1160) çubuğun altında kalır */
 @media (min-width:1160px){
  html.orv[data-gorunum] #orvUstK{top:8px;overflow:visible;z-index:41;padding:0 calc(var(--pb-dugme) + 12px) 0 12px}
@@ -41,11 +36,9 @@ html.orv[data-gorunum] .orv-hb.on .orv-hi{color:var(--g-vurgu)!important}
  html.orv[data-gorunum] .orv-dock8 .orv-it.act .orv-sq:not([style*="transform"]){transform:none}
  html.orv[data-gorunum] .orv-dock8 .orv-dl{line-height:15px}
  html.orv[data-gorunum] .orv-dock8 .orv-dyan{margin:0;align-self:center}
- html.orv[data-gorunum] #orvHap{margin-top:8px}
- html.orv[data-gorunum]:not(.orv-ust-acik):not(.orv-ust-sabit) #orvHap{opacity:0;transform:translateY(-8px);pointer-events:none!important}
- html.orv[data-gorunum] #orvHap{transition:opacity var(--h-orta),transform var(--h-orta) var(--h-egri)}
+
  html.orv[data-gorunum].orv-dockl.orv-ust-sabit:not(.orv-gizli) .pn{margin-top:0}
- html.orv[data-gorunum].orv-dockl.orv-ust-sabit:not(.orv-gizli):has(#orvHap:not(.bos)) .pn{margin-top:46px}
+ 
  html.orv[data-gorunum] .mb .ttl{position:static;transform:none;font-size:15px;letter-spacing:.2em;padding:0 14px 0 0;border-right:1px solid var(--g-cizgi2);line-height:22px;height:22px;color:var(--g-yazi)}
  html.orv[data-gorunum] .mb #orvLogo{order:-3}html.orv[data-gorunum] .mb .ttl{order:-2}html.orv[data-gorunum] .mb .orv-yol{order:-1}
  /* sayfa üstündeki ikinci "yol" satırı kalkar; kayıt durumu ve sürüm üst çubuğa taşınır */
@@ -101,14 +94,13 @@ html.orv[data-gorunum] :is(.oa-in,.in,select,textarea,input:not([type=checkbox],
 html.orv[data-gorunum] :is(input,textarea)::placeholder{color:var(--g-yazi2)!important}
 html.orv[data-gorunum] .oa-zl{font-weight:600;gap:6px}
 /* bölümlü seçiciler */
-html.orv[data-gorunum] :is(.oa-kseg,.orv-seg,.gg-sek,.gg-gork){background:var(--g-ic)!important;border:1px solid var(--g-cizgi)!important;border-radius:12px!important;padding:3px;gap:2px;box-shadow:none!important}
+html.orv[data-gorunum] :is(.oa-kseg,.gg-sek,.gg-gork){background:var(--g-ic)!important;border:1px solid var(--g-cizgi)!important;border-radius:12px!important;padding:3px;gap:2px;box-shadow:none!important}
 html.orv[data-gorunum] .oa-ksb{border:0;background:none;border-radius:9px;padding:5px 4px;color:var(--g-yazi2);font-size:var(--y-xs);flex-direction:row;justify-content:center;gap:6px;min-height:30px}
 html.orv[data-gorunum] .oa-ksb.on{background:var(--g-secili);box-shadow:0 1px 3px rgba(0,0,0,.14);color:var(--g-yazi)}
 html.orv[data-gorunum] .oa-ksb b{font-size:var(--y-xs);color:var(--g-yazi2)!important}
 html.orv[data-gorunum] .oa-ksb b{padding:0!important}
 html.orv[data-gorunum] .oa-ksb b.g{color:var(--g-iyi)!important}html.orv[data-gorunum] .oa-ksb b.r{color:var(--g-kotu)!important}
-html.orv[data-gorunum] .orv-sgb{height:34px;border-radius:9px;font-size:var(--y-m);color:var(--g-yazi2)}
-html.orv[data-gorunum] .orv-sgb.on{background:var(--g-secili);color:var(--g-yazi);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
 /* liste satırı */
 html.orv[data-gorunum] .oa-row{background:none!important;border:0!important;border-top:1px solid var(--g-cizgi)!important;border-radius:0!important;padding:10px 2px!important;min-height:54px;box-shadow:none!important}
 html.orv[data-gorunum] .oa-row:first-child{border-top:0!important}

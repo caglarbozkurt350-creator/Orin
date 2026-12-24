@@ -188,8 +188,9 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) #orvZp{background:rgba(255,255,255,0.95)}
 :where(html.orv.orv-acik) .orv-bos-kutu{border:1px dashed rgba(20,22,28,0.119)}
 :where(html.orv.orv-acik) .orv-bos-kutu b{color:#2b2e37}
-:where(html.orv.orv-acik) .orv-spl{background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--acc,#ff5b37) 10%,transparent),transparent 70%),#ffffff}
+:where(html.orv.orv-acik) .orv-spl{background:radial-gradient(60% 55% at 50% 45%,#ffffff,#ffffff 70%)}
 :where(html.orv.orv-acik) .orv-sp-wm{color:#14161c}
+:where(html.orv.orv-acik) .mk-n{color:#fff}
 
 /* ---- orv-sayfa-a.css ---- */
 :where(html.orv.orv-acik) .oa-ico::before{background:linear-gradient(rgba(20,22,28,0.2),rgba(20,22,28,0))}

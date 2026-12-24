@@ -2,12 +2,10 @@
 // 0.9.23: ekip kaldırıldı; sayfalar çalışansız, kayıtlar elle girilir. Program tanı koymaz, doz önermez; satın alma kararını Çağlar verir.
 (function(){
 var AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],GUN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
-var TABS=[['butce','Bütçe'],['saglik','Sağlık'],['market','Menü & Market'],['satinalma','Satın Alma'],['evisleri','Ev İşleri']];OA.AILE_TABS=TABS;
-OA.aiGit=function(k){ORV.git(k)};
-OA.AILE_ALT={butce:'Gelir, gider ve bakiyeler · elle girilen kayıtlar',saglik:'İlaç planı ve ölçümler · elle girilen kayıtlar',market:'Haftalık menü ve market listesi',satinalma:'Satın alma önerileri ve kararlar',evisleri:'Ev işleri ve aile takvimi'};
-OA.aiBas=function(id,dolu){var ek=id=='saglik'?'<div class="oa-araclar"><button type="button" class="oa-btn ghost sm" onclick="ORV.git0(\'ilac\')">'+ORV.svg('nabiz',16,2)+'İlaç Planı</button></div>':'';
+OA.AILE_ALT={butce:'Gelir, gider ve bakiyeler · elle girilen kayıtlar',saglik:'İlaç planı, kilo ve bant, ölçümler · elle girilen kayıtlar',market:'Haftalık menü ve market listesi',satinalma:'Satın alma önerileri ve kararlar',evisleri:'Ev işleri ve aile takvimi'};
+OA.aiBas=function(id,dolu){
  return OA.baslik('Ailem',esc(OA.AILE_ALT[id]||'Aile kayıtları')+' · Kübra da kullanır <span class="oa-pill '+(dolu?'g':'o')+'"><span class="oa-sw" style="background:'+(dolu?'#3ecf5a':'#f5a524')+'"></span>'+(dolu?'Gerçek veri':'Veri bekleniyor')+'</span>',
-  '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">'+OA.sekmeler(TABS,id,'OA.aiGit')+ek+'</div>',ORV.ikon('kalp',{renk:['#ff9ad4','#e14fa0'],sinif:'ic-aile'}))};
+  '',ORV.ikon('kalp',{renk:['#ff9ad4','#e14fa0'],sinif:'ic-aile'}))};
 function sar(id,dolu,ic){return '<div class="oa-pg" id="oaAi_'+id+'">'+OA.aiBas(id,dolu)+ic+'</div>'}
 function bugun(){return OA.bugunKey()}
 
@@ -100,19 +98,35 @@ OA.transferKaydet=function(){var kim=document.getElementById('oaTk').value,t=Mat
 ORV.sayfa('butce',{ciz:OA.butce,baslik:'Ailem › Bütçe'});
 
 // ---------------- SAĞLIK ----------------
-OA.saglik=function(){var a=OA.st(),L=a.ilac.slice().sort(function(x,y){return String(x.saat).localeCompare(String(y.saat))}),gun=bugun(),dolu=L.length>0;
- var tbl=L.length?'<div class="oa-tbl"><span class="oa-th">İlaç</span><span class="oa-th">Miktar</span><span class="oa-th">Saat</span><span class="oa-th">Bugün</span>'+L.map(function(i){var al=a.ilacAl[gun+'|'+i.id];return '<span>'+esc(i.ad)+'</span><span>'+esc(i.miktar)+'</span><span>'+esc(i.saat)+'</span><span style="display:flex;gap:6px;align-items:center"><button type="button" class="oa-pst2'+(al?' ok':'')+'" onclick="OA.ilacTik(\''+jq(i.id)+'\')" aria-pressed="'+(al?'true':'false')+'">'+(al?'Alındı '+OA.saat(al):'Alınmadı')+'</button><button type="button" class="oa-ib" aria-label="'+esc(i.ad)+' ilacını listeden kaldır" style="width:32px;height:32px" onclick="OA.ilacSil(\''+jq(i.id)+'\')">'+ORV.svg('kapat',14,2)+'</button></span>'}).join('')+'</div>':OA.bos('nabiz','Henüz ilaç planı yok','Aşağıdan ilacı, miktarı ve saati bir kez gir; Bir daha sorulmaz.',130);
- var form='<div class="oa-form"><label class="oa-zl">İlaç<input class="oa-in" id="oaIa" placeholder="İlaç adı" maxlength="60"></label><label class="oa-zl">Miktar<input class="oa-in" id="oaIm" placeholder="ör. 1 tablet" maxlength="30"></label><label class="oa-zl" style="flex:0 0 120px">Saat<input class="oa-in" id="oaIs" type="time" value="08:00"></label><button type="button" class="oa-btn" onclick="OA.ilacEkle()">Ekle</button></div>';
- var h='<div class="oa-grid13">'+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#c4b5fd,#7c3aed)','nabiz'),'Günlük ilaç planı',OA.kp('Akşam kontrol 21:30','n')),tbl+form+'<span class="oa-sub">İlaç adı, miktar ve saat bir kez girilir. Program tanı koymaz, doz önermez.</span>')+
-  OA.kart(OA.hd('','Ölçüm takibi','<span class="oa-sub">Çağlar ve Kübra ortak</span>'),OA.bos('nabiz','Veri bekleniyor','Ölçümler girildikçe grafik burada oluşur.',200),.08)+'</div>';
- return sar('saglik',dolu,h)};
-OA.ilacEkle=function(){var ad=document.getElementById('oaIa').value.trim(),m=document.getElementById('oaIm').value.trim(),s=document.getElementById('oaIs').value;if(!ad||!m||!s){toast('İlaç adı, miktar ve saati yaz');return}OA.st().ilac.push({id:uid(),ad:ad,miktar:m,saat:s});OA.kaydet();
- toast(ad+' plana eklendi');ORV.yenile()};
+// 0.9.138: Sağlık + İlaç Planı + Kilo ve Bant TEK sayfa. İlaç bölümünü orv-ilac.js (IP.bolum), kilo bölümünü orv-kilo.js (KB.bolum) çizer.
+// Eski adresler (ilac, kilo) bu sayfada ilgili bölümü açar (orvane08-kabuk.js). Veri ve hesap aynı; hiçbir kayıt taşınmaz.
+OA.SAGLIK_BOLUM=[['ilac','İlaç'],['kilo','Kilo ve Bant'],['olcum','Ölçümler']];
+OA.saglik=function(){var a=OA.st(),dolu=a.ilac.length>0||Object.keys(a.kilo||{}).length>0;
+ var bol=function(id,ic){return '<section class="oa-bolum" id="sg-'+id+'" style="display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px">'+ic+'</section>'};
+ return sar('saglik',dolu,bol('ilac',IP.bolum())+bol('kilo',KB.bolum())+
+  bol('olcum',OA.kart(OA.hd('','Ölçüm takibi','<span class="oa-sub">Çağlar ve Kübra ortak</span>'),OA.bos('nabiz','Veri bekleniyor','Ölçümler girildikçe grafik burada oluşur.',120),.08)))};
+// TEK KORUMA NOKTASI: Sağlık sayfası açıkken aynı sayfa yeniden çizilirse (telefon, eş, cep, zamanlayıcı, widget… hangi yoldan olursa olsun)
+// yazılmakta olan alanlar, odak ve açık ayrıntılar korunur. Kullanıcının kaydettiği form OA.temiz(alanlar) ile bildirilir; yalnız onlar boşalır.
+OA.temiz=function(ids){OA._temiz=ids};
+var degisti=function(e){if(e.type=='checkbox')return e.checked!=e.defaultChecked;
+ if(e.tagName=='SELECT'){var v=e.querySelector('option[selected]');return e.selectedIndex!=(v?v.index:0)}return e.value!=e.defaultValue};
+var _render=render;render=function(){var at=OA._temiz||[];OA._temiz=null;
+ var k=area=='orv'&&pg=='saglik'&&document.getElementById('oaAi_saglik');if(!k)return _render.apply(this,arguments);
+ var yazilan=[].filter.call(k.querySelectorAll('input,select,textarea'),function(e){return e.id&&at.indexOf(e.id)<0&&degisti(e)}).map(function(e){return[e.id,e.value,e.checked]}),
+  a=document.activeElement,odak=a&&k.contains(a)&&at.indexOf(a.id)<0?a.id:'',bas=null,son=null,acik=[].map.call(k.querySelectorAll('details'),function(d){return d.open});
+ try{bas=a.selectionStart;son=a.selectionEnd}catch(e){}
+ var r=_render.apply(this,arguments);
+ [].forEach.call(document.querySelectorAll('#oaAi_saglik details'),function(d,i){if(acik[i])d.open=true});
+ yazilan.forEach(function(x){var e=document.getElementById(x[0]);if(e){e.value=x[1];e.checked=x[2]}});
+ var o=odak&&document.getElementById(odak);if(o){o.focus({preventScroll:true});if(bas!=null)try{o.setSelectionRange(bas,son)}catch(e){}}
+ return r};
+OA.bolumGit=function(id){var e=document.getElementById('sg-'+id),c=document.getElementById('ct');if(e&&c)c.scrollTop+=e.getBoundingClientRect().top-c.getBoundingClientRect().top}; // yalnız içerik kayar; sol liste yerinde kalır
 OA.ilacTik=function(id){var a=OA.st(),k=bugun()+'|'+id;if(a.ilacAl[k])delete a.ilacAl[k];else a.ilacAl[k]=Date.now();OA.kaydet();ORV.yenile();OA.telefonaGonder()};
 // 0.9.3: ilaç işareti telefona (ve eşin telefonuna) hemen yayınlanır
 OA.telefonaGonder=function(){clearTimeout(OA._tg);OA._tg=setTimeout(function(){try{if(typeof bulutTick=='function')bulutTick()}catch(e){}try{if(typeof OAI!='undefined'&&OAI.tick)OAI.tick()}catch(e){}},400)};
-OA.ilacSil=function(id){var i=OA.st().ilac.filter(function(x){return x.id==id})[0];if(!i)return;confirmBox(esc(i.ad)+' ilaç planından kaldırılsın mı?',function(){var a=OA.st();a.ilac=a.ilac.filter(function(x){return x.id!=id});OA.kaydet();ORV.yenile()},'Kaldır')};
-ORV.sayfa('saglik',{ciz:OA.saglik,baslik:'Ailem › Sağlık'});
+OA.ilacSil=function(id){var i=OA.st().ilac.filter(function(x){return x.id==id})[0];if(!i)return;confirmBox(esc(i.ad)+' ilaç planından kaldırılsın mı?',function(){var a=OA.st();a.ilac=a.ilac.filter(function(x){return x.id!=id});OA.kaydet();if(IP.ui.duz==id){IP.ui.duz='';IP.ui.er='';OA.temiz(IP.ALAN)}ORV.yenile()},'Kaldır')};
+// sonra: yalnız gezinmeyle gelen bölüme kaydırır (kayıt sonrası yeniden çizimde yerinde kalır)
+ORV.sayfa('saglik',{ciz:OA.saglik,baslik:'Ailem › Sağlık',sonra:function(){var b=OA._bolum;if(!b)return;OA._bolum=null;if(b=='ust'){var c=document.getElementById('ct');if(c)c.scrollTop=0;return}OA.bolumGit(b);setTimeout(function(){OA.bolumGit(b)},60)}});
 
 // ---------------- MENÜ & MARKET ----------------
 OA.market=function(){var a=OA.st(),kalan=a.market.filter(function(m){return !m.al}).length,dolu=a.market.length>0||Object.keys(a.menu).length>0,gun=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];

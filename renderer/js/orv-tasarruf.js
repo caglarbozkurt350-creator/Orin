@@ -77,8 +77,10 @@ TSR.tur=function(k){var nk=norm(k.kalem),m=nk+' '+norm(k.not),i,r;
  for(i=0;i<TSR.REF.length;i++){r=TSR.REF[i];if(r.kalemMi){if(nk==r.kalemMi)return r.id;continue}if(r.kw.test(m))return r.id}
  if(nk=='market')return 'market';return nk=='fatura'?'fatura':null};
 // Son 12 ayda tür başına: kayıtlı ayların aylık toplam ortalaması
+var o_ok=function(t){return TSR.REF.some(function(r){return r.id==t})};
 TSR.turOrt=function(K,ay){var bas=ayKay(ay,-11),o={},bil={n:0,t:0};
- K.forEach(function(k){var m=aya(k.tarih);if(m<bas||m>ay)return;var t=TSR.tur(k);if(!t)return;if(t=='fatura'){bil.n++;bil.t+=+k.tutar||0;return}var x=o[t]=o[t]||{ay:{},kayit:0};x.ay[m]=(x.ay[m]||0)+(+k.tutar||0);x.kayit++});
+ K.forEach(function(k){var m=aya(k.tarih);if(m<bas||m>ay)return;var t=TSR.tur(k);if(!t)return;if(window.FT&&FT.disla&&FT.disla(k,t=='fatura'?null:t,m))return;/* 0.9.134: faturası kayıtlı ay/tür gider olarak ikinci kez sayılmaz */if(t=='fatura'){bil.n++;bil.t+=+k.tutar||0;return}var x=o[t]=o[t]||{ay:{},kayit:0};x.ay[m]=(x.ay[m]||0)+(+k.tutar||0);x.kayit++});
+ if(window.FT&&FT.liste)FT.liste().forEach(function(f){if(f.donem<bas||f.donem>ay||!o_ok(f.tur))return;var x=o[f.tur]=o[f.tur]||{ay:{},kayit:0};x.ay[f.donem]=(x.ay[f.donem]||0)+(+f.tutar||0);x.kayit++});
  Object.keys(o).forEach(function(t){var v=Object.keys(o[t].ay).map(function(m){return o[t].ay[m]});o[t].aySay=v.length;o[t].ort=ort(v)});
  o._bilinmeyen=bil;return o};
 // Karşılaştırma: Aşıyor (ort > üst), Sınırda (ref < ort ≤ üst), Altında; karşılaştırılamaz → null
@@ -204,5 +206,5 @@ TSR.sayfa=function(){var st=TSR.st(),ay=fnBuAy(),K=TSR.gider(),es=st.esik,h='';
  if(ORV.IKON&&!ORV.IKON.fideA)ORV.IKON.fideA='<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/>';
  var k=ORV.katBul('finans');if(!k||k.alt.some(function(a){return a.id=='tasarruf'}))return;
  k.alt.push({id:'tasarruf',ad:'Tasarruf',kisa:'Tasarruf',renk:'#a7f3d0',ikon:'fideA'})})();
-if(typeof ORV!='undefined'&&ORV.sayfa)ORV.sayfa('tasarruf',{ciz:TSR.sayfa,baslik:'Finans › Tasarruf'});
+if(typeof ORV!='undefined'&&ORV.sayfa)ORV.sayfa('tasarruf',{ciz:function(){return TSR.sayfa.apply(TSR,arguments)},baslik:'Finans › Tasarruf'});
 })();

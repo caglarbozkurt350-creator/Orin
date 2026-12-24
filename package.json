@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "smoke": "node tools/tema-uret.js --kontrol && electron . --smoke",
+    "smoke": "node tools/tema-uret.js --kontrol && node tools/paket-denetim.js && electron . --smoke",
     "tema": "node tools/tema-uret.js",
     "icon": "electron tools/make-icon.js",
     "dist": "electron-builder --win nsis && node tools/arsivle.js",
@@ -63,6 +63,7 @@
       "!renderer/js/kisisel.js",
       "export.js",
       "bulut.js",
+      "tam-yayin.js",
       "surum.js",
       "kasa.js",
       "kasa-lan.js",

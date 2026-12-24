@@ -37,7 +37,7 @@
   var acik=x.mod=='acik';if(!!S.orvAcik!==acik){S.orvAcik=acik;degisti=true}
   TS._ad=t.ad;
   if(degisti){try{ORV.acikUygula()}catch(e){}kaydet()}
-  TS.durdur();TS.agirUygula()};
+  TS.durdur();TS.agirUygula();try{ORV.pencereRenk()}catch(e){}};
  // 380 ms çapraz geçiş
  function gecis(fn){var h=document.documentElement;if(ORV.azalt()||TS.pil||h.classList.contains('orv-smoke')){fn();return}
   if(document.startViewTransition){try{document.startViewTransition(fn);return}catch(e){}}

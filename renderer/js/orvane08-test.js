@@ -60,6 +60,31 @@ window.__orvTest=function(){var R=[],bk={tema:S.orvTema,gecis:S.orvGecis,gizli:S
    kok.style.removeProperty('--pb-dugme');var pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;height:1px;width:var(--pb-dugme)';document.body.appendChild(pr);var gercek=pr.offsetWidth;pr.remove();if(!(gercek>=100&&gercek<=260))hata.push('gerçek düğme alanı beklenmedik: '+gercek);kontrol('gerçek '+gercek,gercek)}
   finally{kok.style.removeProperty('--pb-dugme');ORV.git0('anasayfa')}
   if(hata.length)throw new Error(hata.join(' | '));return true});
+ t('Pencere düğmeleri (0.9.132): tema değişince (elle, otomatik gündüz/akşam, önizleme) main sürecine doğru simge rengi gider; 6 temada zemine karşı ≥4.5',function(){
+  var gonder0=ORV.pencereGonder,son0=ORV._pencereSon,t=ORV.TS.durum(),ad0=t.ad,oto0=S.temaOto,acik0=S.orvAcik,gidenler=[],hata=[];
+  var lum=function(h){var k=[1,3,5].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*k[0]+.7152*k[1]+.0722*k[2]};
+  var oran=function(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  var hexe=function(c){var m=/(\d+),\s*(\d+),\s*(\d+)/.exec(c);return m?'#'+[1,2,3].map(function(i){return ('0'+(+m[i]).toString(16)).slice(-2)}).join(''):null};
+  var zemin=function(){var e=document.createElement('i');e.style.cssText='color:var(--zemin);position:absolute;visibility:hidden';document.body.appendChild(e);var c=hexe(getComputedStyle(e).color);e.remove();return c};
+  ORV.pencereGonder=function(hx,acik){gidenler.push({hx:hx,acik:acik})};
+  try{
+   ['mac-koyu','mac-grafit-koyu','mac-cam-koyu','mac-acik','mac-grafit-acik','mac-cam-acik'].forEach(function(id){ORV._pencereSon=null;gidenler.length=0;t.ad=id;ORV.TS.uygula();
+    var g=gidenler[gidenler.length-1];if(!g){hata.push(id+': main\'e renk gitmedi');return}var z=zemin(),k=oran(g.hx,z);if(k<4.5)hata.push(id+': simge '+g.hx+' / zemin '+z+' = '+k.toFixed(2));
+    if(g.acik!=/acik$/.test(id))hata.push(id+': acik bayrağı yanlış')});
+   // otomatik gündüz/akşam
+   S.temaOto={acik:true,gunduz:'mac-acik',aksam:'mac-koyu',acikSaat:'07:00',koyuSaat:'19:00'};t.ad='mac-koyu';ORV.TS.uygula();gidenler.length=0;
+   ORV.TS.otoUygula(new Date(2026,0,5,12,0));var gun=gidenler[gidenler.length-1];if(!gun||!gun.acik||gun.hx!='#14161c')hata.push('otomatik gündüz: '+JSON.stringify(gun));
+   ORV.TS.otoUygula(new Date(2026,0,5,23,0));var aks=gidenler[gidenler.length-1];if(!aks||aks.acik||oran(aks.hx,zemin())<4.5)hata.push('otomatik akşam: '+JSON.stringify(aks));
+   // aynı renk iki kez gönderilmez
+   gidenler.length=0;ORV.pencereRenk();ORV.pencereRenk();if(gidenler.length)hata.push('değişmeyen renk yine gönderildi');
+  }finally{ORV.pencereGonder=gonder0;S.temaOto=oto0;t.ad=ad0;S.orvAcik=acik0;ORV.TS.uygula();ORV._pencereSon=son0;ORV.git0('anasayfa')}
+  if(hata.length)throw new Error(hata.join(' | '));return true});
+ t('Açık tema (0.9.132): dock etiketleri ve arama/zil simgeleri koyu, zemine karşı ≥4.5',function(){
+  var t=ORV.TS.durum(),ad0=t.ad;try{t.ad='mac-acik';ORV.TS.uygula();ORV.git0('ozet');var kok=document.getElementById('orvNav'),e=kok&&[kok.querySelector('.orv-dl'),kok.querySelector('.orv-dyan')],hata=[];
+   var rgb=function(c){var m=/(\d+),\s*(\d+),\s*(\d+)/.exec(c);return m?[+m[1],+m[2],+m[3]]:null};
+   var lum=function(r){var k=r.map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*k[0]+.7152*k[1]+.0722*k[2]};
+   var zem=[255,255,255];if(!e||!e[0]||!e[1])throw new Error('dock yok');e.forEach(function(x,i){var c=rgb(getComputedStyle(x).color),a=lum(c),b=lum(zem),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(k<4.5)hata.push((i?'arama/zil':'etiket')+' '+k.toFixed(2))});
+   if(hata.length)throw new Error(hata.join(' | '));return true}finally{t.ad=ad0;ORV.TS.uygula();ORV.git0('anasayfa')}});
  t('Dock: Bordro artık ana sekme değil, Finans içinde alt sekme',function(){return !ORV.katBul('bordro')&&ORV.altKat('bordro').id=='finans'});
  t('Menü (0.9.30): alt sekmeler yeni sınıflandırmayla aynı; gizli olanlar sayfa içi bölüm şeridinde',function(){var j=function(k){return ORV.altGor(ORV.katBul(k)).map(function(a){return a.ad}).join('|')};
   var g=function(id){return (ORV.grup(id)||[]).map(function(a){return a.id}).join(',')};return j('aile')=='Sağlık|Menü & Market|Satın Alma|Ev İşleri'&&j('finans')=='Bütçe|Bordro|Birikim|Yatırım|Tasarruf|Sigortalar|Araçlarım|Evim'&&j('isgunu')=='Özet|Günlük|Projeler|Görseller|İzinler|Emeklilik'&&j('merkez')=='Bildirimler|Eşitleme|Güncellemeler|Ayarlar|Şifre Kasası|Zamanlanmış işler'&&j('home')=='Anasayfa'&&!ORV.katBul('gorev')&&!ORV.katBul('izin')&&!ORV.katBul('ekip')&&g('yatirim')=='yatirim,altin,fuzulev'&&g('fuzulev')=='yatirim,altin,fuzulev'&&g('saglik')=='saglik,ilac,kilo'},function(){return ['aile','finans','isgunu','merkez'].map(function(k){return k+':'+ORV.katBul(k).alt.map(function(a){return a.id+(a.ust?'^'+a.ust:'')}).join(',')}).join(' ; ')}());

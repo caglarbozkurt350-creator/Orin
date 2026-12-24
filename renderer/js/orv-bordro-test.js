@@ -120,13 +120,13 @@ window.__bordroTest=function(){var R=[];
   // İlaç Planı
   a.ilac=[{id:'tA',eklendi:Date.now()-3*864e5,ad:'Örnek A',miktar:'1 tablet',saat:'08:00',tekrar:'gun'},{id:'tB',ad:'Örnek B',miktar:'5 ml',saat:'20:00',tekrar:'gun',actok:'tok'},{id:'tC',ad:'Örnek C',miktar:'1',saat:'13:00',tekrar:'haftasonu'}];
   a.ilacAl={};a.ilacAl[OA.bugunKey()+'|tA']=Date.now();IP.ui={duz:'',er:'',ok:''};
-  var ip=IP.sayfa(),gs=new Date().getDay(),hs=gs==0||gs==6;
-  t('İlaç: sayfa ve menü (Ailem › İlaç Planı)',!!ORV.sayfalar.ilac&&ORV.altKat('ilac').id=='aile'&&/İlaç Planı/.test(ip));
+  var ip=IP.bolum(),gs=new Date().getDay(),hs=gs==0||gs==6;
+  t('İlaç: Sağlık sayfasının bölümü; eski kimlik menüde',!ORV.sayfalar.ilac&&ORV.altBul('ilac').ust=='saglik'&&ORV.altKat('ilac').id=='aile'&&/İlaç planı/.test(ip));
   t('İlaç: bugün sayacı (hafta sonu ilacı yalnız hafta sonu)',IP.sayac().top==(hs?3:2)&&IP.sayac().al==1,JSON.stringify(IP.sayac()));
   t('İlaç: saat dilimleri ve Alındı işareti',/Sabah/.test(ip)&&/Akşam/.test(ip)&&/Alındı \d\d:\d\d/.test(ip)&&/Tok karnına/.test(ip));
   t('İlaç: son 7 gün uyum tablosu',/Son 7 gün/.test(ip)&&/ip-7c al/.test(ip)&&/% ?\d+ uyum|%\d+ uyum/.test(ip));
   t('İlaç: planda düzelt / kaldır düğmeleri',/IP.duzenle\('tA'\)/.test(ip)&&/OA.ilacSil\('tA'\)/.test(ip));
-  IP.ui.duz='tB';var ipd=IP.sayfa();
+  IP.ui.duz='tB';var ipd=IP.bolum();
   t('İlaç: düzeltme formu dolu gelir',/İlacı düzelt/.test(ipd)&&/value="Örnek B"/.test(ipd)&&/value="tok" selected/.test(ipd));
   t('İlaç: ekip üyesi adı geçmez',!/Iris/.test(ip));
   // 0.9.23: ekip kaldırıldı — Ailem ve Anasayfa'da çalışan izi kalmaz
@@ -134,7 +134,7 @@ window.__bordroTest=function(){var R=[];
   try{['anasayfa','butce','saglik','market','satinalma','evisleri'].forEach(function(id){try{P[id]=ORV.sayfalar[id].ciz('')}catch(e){P[id]='HATA '+e.message}})}finally{arg=ar0}
   t('Ekipsiz: Ailem sayfaları hatasız ve persona adı yok',['butce','saglik','market','satinalma','evisleri'].every(function(id){return P[id].indexOf('HATA')!==0&&!/b(Otto|Iris|Marco|Nerya|Mia|Remy|Sage)b/.test(P[id].replace(/<[^>]+>/g,' '))}),JSON.stringify(['butce','saglik','market','satinalma','evisleri'].map(function(id){var m=P[id].replace(/<[^>]+>/g,' ').match(/.{0,30}b(Otto|Iris|Marco|Nerya|Mia|Remy|Sage)b.{0,30}/);return id+':'+(m?m[0]:'')})));
   t('Ekipsiz: Anasayfa persona adı yok, "Ay özeti" var',P.anasayfa.indexOf('HATA')!==0&&/Ay özeti/.test(P.anasayfa)&&!/b(Otto|Sage)b/.test(P.anasayfa.replace(/<[^>]+>/g,' ')),(P.anasayfa.replace(/<[^>]+>/g,' ').match(/.{0,30}b(Otto|Sage)b.{0,30}/)||[''])[0]);
-  t('Ekipsiz: avatar, çalışana yaz ve çalışan sayfası düğmesi yok; Sağlık›İlaç Planı var',function(){var h=P.butce+P.saglik+P.market+P.satinalma+P.evisleri+P.anasayfa;return !/<img class="oa-av/.test(h)&&h.indexOf('OA.hyAc(')<0&&!/’(y)?[ae] yaz|’ye ilet|’ya ilet| sayfası<\/button>/.test(h)&&h.indexOf("nav('team'")<0&&P.saglik.indexOf("ORV.git0('ilac')")>=0});
+  t('Ekipsiz: avatar, çalışana yaz ve çalışan sayfası düğmesi yok; Sağlık’ta İlaç bölümü var',function(){var h=P.butce+P.saglik+P.market+P.satinalma+P.evisleri+P.anasayfa;return !/<img class="oa-av/.test(h)&&h.indexOf('OA.hyAc(')<0&&!/’(y)?[ae] yaz|’ye ilet|’ya ilet| sayfası<\/button>/.test(h)&&h.indexOf("nav('team'")<0&&P.saglik.indexOf('id="oaIlac"')>=0});
  }finally{S.bordro=b0;BR.ui=JSON.parse(u0);a.ilac=il0;a.ilacAl=al0;IP.ui=JSON.parse(ip0);if(!b0)delete S.bordro}
  return Promise.resolve(R)};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__bordroTest()}catch(e){y=Promise.resolve([{n:'Bordro: test çöktü',ok:false,m:String(e&&e.message||e)}])}return y.then(function(y){return x.concat(y)})})}})();

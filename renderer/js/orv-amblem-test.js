@@ -4,7 +4,7 @@ window.__amblemTest=function(){var R=[];
  var s0=S.orvAcilisSes,had=Object.prototype.hasOwnProperty.call(S,'orvAcilisSes'),sv=window.save,AC0=window.AudioContext,wk0=window.webkitAudioContext;window.save=function(){};
  try{
   t('Hareketi azalt açıkken açılış kısa ve durağan (~1 sn), ses yok',function(){var az0=ORV.azalt,A0=window.Audio,n=0;ORV.azalt=function(){return true};window.Audio=function(){n++;this.play=function(){return Promise.resolve()}};INFO=Object.assign({},INFO,{smoke:false});
-   try{S.orvAcilisSes=true;var e=ORV.acilis(true),ok=e&&e.classList.contains('azalt')&&!!e.querySelector('svg.am-azalt')&&n==0;if(e)e.remove();return ok}finally{ORV.azalt=az0;window.Audio=A0;INFO=Object.assign({},INFO,{smoke:true})}});
+   try{S.orvAcilisSes=true;var e=ORV.acilis(true),ok=e&&e.classList.contains('azalt')&&!!e.querySelector('svg.hk-azalt')&&n==0;if(e)e.remove();return ok}finally{ORV.azalt=az0;window.Audio=A0;INFO=Object.assign({},INFO,{smoke:true})}});
   t('Seçilen amblem Orta: açılış ve simgeler orta sürümle (kaynakta süslü/sade de durur)',function(){var o=AMB.svg('orta',300,'anim');return /am-anim/.test(o)&&(o.match(/am-dr/g)||[]).length>=5&&ORV.logo(30).indexOf('am-')>=0});
   t('Üç seçenek de çizilir; SVG geçerli ve harici görsel yok',function(){return ['sade','orta','suslu'].every(function(v){var h=AMB.svg(v,256);return /^<svg/.test(h)&&/viewBox="0 0 1024 1024"/.test(h)&&!/<image|href="http/.test(h)})});
   t('≤32 px: küçük (sade O) sürüm; örgü, rün ve çerçeve yok. ≥64: süslüde örgü ve rün var',function(){var k=AMB.svg('suslu',32),b=AMB.svg('suslu',256);return k.length<5000&&!/am-gp|am-tw|stroke-linejoin/.test(k)&&b.length>30000&&(b.match(/stroke-linejoin="round"/g)||[]).length>=24});

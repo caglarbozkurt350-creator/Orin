@@ -26,7 +26,7 @@ OB.bilListe=function(){var L=[],b=OB.st(),gb=gunBas(),ek=function(o){L.push(o)};
  try{var th=null;Object.keys(HO).forEach(function(k){if(HO[k][1]==1&&pk(k)>pk(TODAY)&&(!th||pk(k)<pk(th)))th=k});if(th){var dd=Math.round((pk(th)-pk(TODAY))/864e5);if(dd<=21)ek({id:'sis|tatil|'+th,kanal:'Sistem',baslik:'Yaklaşan resmî tatil: '+HO[th][0],alt:lab(th)+' · '+dd+' gün sonra',ts:gb,git:'izinler'})}}catch(e){}
  try{var r=rk();if(r.l>0)ek({id:'sis|huk|'+r.l+'|'+TODAY.slice(0,7),kanal:'Sistem',baslik:'Hukuki uyarı',alt:r.m,ts:gb,git:'ayarlar:huk'})}catch(e){}
  try{var pl=Object.keys(PL).length;if(pl){var ok=0;Object.keys(PL).forEach(function(k){if(PL[k].s==2)ok++});ek({id:'sis|plan|'+pl+'|'+ok,kanal:'Sistem',baslik:'Planlı izin: '+pl+' gün',alt:ok+' gün onaylandı, '+(pl-ok)+' gün onay bekliyor',ts:gb,git:'izinler'})}}catch(e){}
-  try{if(typeof UPD!='undefined'&&UPD.s=='hazir')ek({id:'sis|upd|'+UPD.v,kanal:'Sistem',baslik:'Yeni sürüm hazır: '+UPD.v,alt:'Merkez › Güncellemeler',ts:gb,git:'guncellemeler'})}catch(e){}
+  try{if(typeof UPD!='undefined'&&UPD.s=='hazir')ek({id:'sis|upd|'+UPD.v,kanal:'Sistem',baslik:'Yeni sürüm hazır: '+UPD.v,alt:'Merkez › Eşitleme ve güncellemeler',ts:gb,git:'guncellemeler'})}catch(e){}
  L.sort(function(x,y){return (y.ts||0)-(x.ts||0)});return L};
 var _okc={t:0,v:0};
 ORV.okSifirla=function(){_okc.t=0};
@@ -54,41 +54,42 @@ ORV.sayfa('bildirimler',{ciz:OB.bildirimler,baslik:'Merkez › Bildirimler'});
 // ========================================================================
 // MERKEZ › EŞİTLEME
 // ========================================================================
-var ET=[['durum','Durum'],['telefon','Telefon']];
+// 0.9.136: Eşitleme + Güncellemeler tek bölüm. İki sayfa kimliği de aynı sayfayı çizer; sekmeler kimliğe geri döner.
+var ET=[['durum','Durum'],['telefon','Telefon'],['kisa','Kısayollar'],['sorun','Sorun giderme'],['belge','Kılavuz']];
+function esPg(){return pg=='esitleme'||pg=='guncellemeler'}
 OB.es={mesgul:false,son:0};
 OB.simdiEsitle=function(){if(OB.es.mesgul)return;OB.es.mesgul=true;yenile();var isl=[];
  try{if(typeof bulutSimdi=='function'&&typeof BL!='undefined'&&BL.st&&BL.st.eposta)isl.push(Promise.resolve(bulutSimdi()))}catch(e){}
- return Promise.all(isl.map(function(p){return p.catch(function(){return 0})})).then(function(){return new Promise(function(r){setTimeout(r,SMOKE()?0:900)})}).then(function(){OB.es.mesgul=false;OB.es.son=Date.now();tk('Eşitleme tamam');if(area=='orv'&&pg=='esitleme')yenile()})};
+ return Promise.all(isl.map(function(p){return p.catch(function(){return 0})})).then(function(){return new Promise(function(r){setTimeout(r,SMOKE()?0:900)})}).then(function(){OB.es.mesgul=false;OB.es.son=Date.now();tk('Eşitleme tamam');if(area=='orv'&&esPg())yenile()})};
 function esKart(ic,ad,renk,yz,satirlar,btn,gec){return OA.kart(OA.hd(OA.ico(ic,'bulut'),ad,OA.kp(yz,renk)),satirlar+(btn||''),gec)}
-OB.esitleme=function(){var t=tabSec(arg,ET),sp=OB.es.mesgul,
+function esGunc(t){var sp=OB.es.mesgul,
  btn='<button type="button" class="oa-btn'+(sp?' ob-spin':'')+'" id="obSimdi" onclick="OB.simdiEsitle()"'+(sp?' disabled':'')+' aria-label="Şimdi eşitle">'+ORV.svg('yenile',18,2.2)+'Şimdi eşitle</button>',
- sag='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+OA.sekmeler(ET,t,'OB.esTab')+btn+'</div>',h='<div class="ob-pg" id="obEs">'+ust('Eşitleme','Veriler bu bilgisayarda saklanır; telefon eşitlemesi ayrı sekmededir'+(OB.es.son?' · son eşitleme '+OA.saat(OB.es.son):''),sag);
+ sag='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+OA.sekmeler(ET,t,'OB.esTab')+(t=='durum'?btn:'')+'</div>',h='<div class="ob-pg" id="'+(pg=='guncellemeler'?'obGunc':'obEs')+'">'+ust('Eşitleme ve güncellemeler','Veriler bu bilgisayarda saklanır · yeni sürümü GitHub Actions’ta Run workflow ile Çağlar yayınlar',sag);
  if(t=='durum'){var pbSat=function(a,b){return '<div class="ob-es"><span class="tx"><b>'+a+'</b><span class="oa-sub">'+b+'</span></span></div>'};
   var bag=typeof BL!='undefined'&&BL.st&&BL.st.eposta,k5=esKart('linear-gradient(160deg,#9fdcff,#6366f1)','Telefon eşitlemesi',bag?'g':'n',bag?'Bağlı':'Bağlı değil','<div class="ob-liste">'+pbSat('Son eşitleme',OB.es.son?esc(OA.saat(OB.es.son)):'bu oturumda henüz yok')+pbSat('Yedek','Ayarlar › Veri ve yedek bölümünde')+'</div>','',.24);
-  h+='<div class="oa-grid3">'+k5+'</div>'+(window.TEL?TEL.kart():'')}
- else h+=OA.kart('',OB.kutu(OB.eski(P.telefon,'')),0);
- return h+'</div>'};
-OB.esTab=function(t){OB.tabGit('esitleme',t)};
-ORV.sayfa('esitleme',{ciz:OB.esitleme,baslik:'Merkez › Eşitleme',sonra:function(a){if(a=='telefon'&&typeof bulutDurum=='function'&&!BL.st)bulutDurum().then(function(){if(pg=='esitleme')yenile()})}});
+  h+='<div class="oa-grid3">'+k5+'</div>'+(window.TEL?TEL.kart():'')
+  var U=typeof UPD!='undefined'?UPD:{},durum=U.s=='hazir'?'Yeni sürüm '+U.v+' indirildi · kurulmaya hazır':U.s=='indiriliyor'?'Yeni sürüm indiriliyor…':U.s=='durduruldu'?'Yeni sürüm '+U.v+' var · otomatik güncelleme duraklatıldı':U.s=='yok'?'Güncelsin':'Henüz denetlenmedi',L=OB.surumListe(),sv=window.SURUM;
+  h+='<div class="oa-grid2">'+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#7cf096,#16a34a)','indir'),'Yüklü sürüm',OA.kp(INFO.version,'g')),'<b class="oa-num">'+esc(INFO.version)+'</b><span class="oa-sub" id="obGuncDur">'+esc(durum)+(OB.gunc.son?' · denetim '+OB.gunc.son:'')+'</span><div class="ob-satir"><button type="button" class="oa-btn'+(OB.gunc.mesgul?' ob-spin':'')+'" id="obGuncBtn" onclick="OB.guncDenetle()">'+ORV.svg('yenile',18,2.2)+'Güncellemeleri denetle</button>'+(U.s=='hazir'?'<button type="button" class="oa-btn ghost" onclick="API.update.install()">Şimdi kur</button>':'')+(sv&&sv.pin?'<button type="button" class="oa-btn ghost" onclick="surumDevam()">Güncellemeleri aç</button>':'')+'</div>'+(sv&&sv.pin?'<span class="oa-sub">Otomatik güncelleme duraklatıldı: '+esc(sv.pin.from||'')+' sürümünden geri dönüldü.</span>':'')+'<span class="oa-sub">Kurulumdan önce verilerin Yedekler klasörüne alınır.</span>',0)+
+  OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#c4b0ff,#7c3aed)','gecmis'),'Sürüm geçmişi',OA.kp('son 2 + son onaylı','n')),'<div class="ob-liste" id="obSurum"><div class="ob-gr"><b style="font-size:13.5px">'+esc(INFO.version)+'</b><span class="oa-sub" style="flex:1">Şu an kurulu</span><span class="ob-et g">Yüklü</span></div>'+(!sv?'<span class="oa-sub">Liste yükleniyor…</span>':sv.hata?'<span class="oa-sub">Liste alınamadı: '+esc(sv.hata)+'</span>':L.length?L.map(function(s,i){return '<div class="ob-gr"><b style="font-size:13.5px">'+esc(s.v)+'</b><span class="oa-sub" style="flex:1;min-width:0">'+esc((s.tarih||'')+(s.not?' · '+s.not:''))+'</span>'+(i==L.length-1||s.onayli?'<span class="ob-et d">Onaylı</span>':'')+'<button type="button" class="oa-btn ghost sm" data-v="'+esc(s.v)+'"'+(window.SURUM_ILER?' disabled':'')+' onclick="surumSor(this.dataset.v)">Geri dön</button></div>'}).join(''):'<span class="oa-sub">Bu sürümden eski onaylı sürüm yok.</span>')+'</div>'+(window.SURUM_ILER?'<span class="oa-sub">'+esc(SURUM_ILER)+'</span>':'')+'<span class="oa-sub">“Geri dön” önce verilerini yedekler, kayıtlar silinmez.</span>',.08)+'</div>'}
+ else if(t=='telefon')h+=OA.kart('',OB.kutu(OB.eski(P.telefon,'')),0);
+ else h+=OA.kart('',OB.kutu(OB.eski(P[t],'')),0);
+ return h+'</div>'}
+OB.esitleme=function(){return esGunc(tabSec(arg,ET))};
+OB.guncellemeler=function(){return esGunc(tabSec(arg=='surum'?'durum':arg,ET))};
+OB.esTab=function(t){var e=t=='durum'||t=='telefon';OB.tabGit(e?'esitleme':'guncellemeler',t=='durum'?'':t)};
+function esSonra(){if(typeof bulutDurum=='function'&&typeof BL!='undefined'&&!BL.st&&!SMOKE())bulutDurum().then(function(){if(area=='orv'&&esPg()&&BL.st)yenile()});if(!window.SURUM)OB.surumYukle()}
+ORV.sayfa('esitleme',{ciz:OB.esitleme,baslik:'Merkez › Eşitleme ve güncellemeler',sonra:esSonra});
 
 // ========================================================================
 // MERKEZ › GÜNCELLEMELER
 // ========================================================================
-var GT=[['surum','Sürümler'],['belge','Belgeler'],['kisa','Kısayollar'],['sorun','Sorun giderme']];
 OB.gunc={son:'',mesgul:false};
-OB.guncDenetle=function(){OB.gunc.mesgul=true;yenile();if(typeof checkUpdate=='function')checkUpdate(true);setTimeout(function(){OB.gunc.mesgul=false;OB.gunc.son=OA.saat(Date.now());if(area=='orv'&&pg=='guncellemeler')yenile()},SMOKE()?0:1500)};
-OB.surumYukle=function(){if(!window.API||!API.surum)return;API.surum.liste().then(function(r){SURUM=r.ok?r.v:{hata:r.err};if(area=='orv'&&pg=='guncellemeler')yenile()})};
+OB.guncDenetle=function(){OB.gunc.mesgul=true;yenile();if(typeof checkUpdate=='function')checkUpdate(true);setTimeout(function(){OB.gunc.mesgul=false;OB.gunc.son=OA.saat(Date.now());if(area=='orv'&&esPg())yenile()},SMOKE()?0:1500)};
+OB.surumYukle=function(){if(!window.API||!API.surum)return;API.surum.liste().then(function(r){SURUM=r.ok?r.v:{hata:r.err};if(area=='orv'&&esPg())yenile()})};
 OB.surumListe=function(){var s=window.SURUM;if(!s||!s.surumler)return[];return s.surumler.slice(0,3)};
-OB.guncellemeler=function(){var t=tabSec(arg,GT),sag=OA.sekmeler(GT,t,'OB.gnTab'),h='<div class="ob-pg" id="obGunc">'+ust('Güncellemeler','Yeni sürümü GitHub Actions’ta Run workflow ile Çağlar yayınlar',sag);
- if(t=='surum'){var U=typeof UPD!='undefined'?UPD:{},durum=U.s=='hazir'?'Yeni sürüm '+U.v+' indirildi · kurulmaya hazır':U.s=='indiriliyor'?'Yeni sürüm indiriliyor…':U.s=='durduruldu'?'Yeni sürüm '+U.v+' var · otomatik güncelleme duraklatıldı':U.s=='yok'?'Güncelsin':'Henüz denetlenmedi',L=OB.surumListe(),sv=window.SURUM;
-  h+='<div class="oa-grid2">'+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#7cf096,#16a34a)','indir'),'Yüklü sürüm',OA.kp(INFO.version,'g')),'<b class="oa-num">'+esc(INFO.version)+'</b><span class="oa-sub" id="obGuncDur">'+esc(durum)+(OB.gunc.son?' · denetim '+OB.gunc.son:'')+'</span><div class="ob-satir"><button type="button" class="oa-btn'+(OB.gunc.mesgul?' ob-spin':'')+'" id="obGuncBtn" onclick="OB.guncDenetle()">'+ORV.svg('yenile',18,2.2)+'Güncellemeleri denetle</button>'+(U.s=='hazir'?'<button type="button" class="oa-btn ghost" onclick="API.update.install()">Şimdi kur</button>':'')+(sv&&sv.pin?'<button type="button" class="oa-btn ghost" onclick="surumDevam()">Güncellemeleri aç</button>':'')+'</div><span class="oa-sub">Kurulumdan önce verilerin Yedekler klasörüne alınır.</span>',0)+
-  OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#c4b0ff,#7c3aed)','gecmis'),'Sürüm geçmişi',OA.kp('son 2 + son onaylı','n')),'<div class="ob-liste" id="obSurum"><div class="ob-gr"><b style="font-size:13.5px">'+esc(INFO.version)+'</b><span class="oa-sub" style="flex:1">Şu an kurulu</span><span class="ob-et g">Yüklü</span></div>'+(!sv?'<span class="oa-sub">Liste yükleniyor…</span>':sv.hata?'<span class="oa-sub">Liste alınamadı: '+esc(sv.hata)+'</span>':L.length?L.map(function(s,i){return '<div class="ob-gr"><b style="font-size:13.5px">'+esc(s.v)+'</b><span class="oa-sub" style="flex:1;min-width:0">'+esc((s.tarih||'')+(s.not?' · '+s.not:''))+'</span>'+(i==L.length-1||s.onayli?'<span class="ob-et d">Onaylı</span>':'')+'<button type="button" class="oa-btn ghost sm" data-v="'+esc(s.v)+'"'+(window.SURUM_ILER?' disabled':'')+' onclick="surumSor(this.dataset.v)">Geri dön</button></div>'}).join(''):'<span class="oa-sub">Bu sürümden eski onaylı sürüm yok.</span>')+'</div>'+(window.SURUM_ILER?'<span class="oa-sub">'+esc(SURUM_ILER)+'</span>':'')+'<span class="oa-sub">“Geri dön” önce verilerini yedekler, kayıtlar silinmez.</span>',.08)+'</div>'}
- else h+=OA.kart('',OB.kutu(OB.eski(P[t=='belge'?'belge':t=='kisa'?'kisa':'sorun'],'')),0);
- return h+'</div>'};
-OB.gnTab=function(t){OB.tabGit('guncellemeler',t)};
-ORV.sayfa('guncellemeler',{ciz:OB.guncellemeler,baslik:'Merkez › Güncellemeler',sonra:function(){if(!window.SURUM)OB.surumYukle()}});
-if(window.API&&API.surum&&API.surum.on)API.surum.on(function(){if(area=='orv'&&pg=='guncellemeler')yenile()});
-if(window.API&&API.update&&API.update.on)API.update.on(function(){if(area=='orv'&&pg=='guncellemeler')yenile()});
+ORV.sayfa('guncellemeler',{ciz:OB.guncellemeler,baslik:'Merkez › Eşitleme ve güncellemeler',sonra:esSonra});
+if(window.API&&API.surum&&API.surum.on)API.surum.on(function(){if(area=='orv'&&esPg())yenile()});
+if(window.API&&API.update&&API.update.on)API.update.on(function(){if(area=='orv'&&esPg())yenile()});
 
 // ========================================================================
 // AYARLAR
@@ -115,7 +116,7 @@ OB.ayarlar=function(){var t=tabSec(AT_ESKI[arg]||arg,AT),sag=OA.sekmeler(AT,t,'O
   OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#8ff3cf,#16a34a)','resim'),'Görseller klasörü'),'<span class="oa-sub">Yalnız bu bilgisayarda geçerli; dosya adı proje koduyla başlamalı.</span><div class="ob-satir"><input id="obGy" class="oa-in" style="flex:1;min-width:160px" type="text" aria-label="Görseller klasörü yolu" placeholder="C:\\Sirena\\Gorseller" value="'+esc(S.path||'')+'" onchange="OB.gorselYol(this.value)"><button type="button" class="oa-btn ghost" onclick="OB.gKlasor()">Seç</button></div>',.14)+'</div>'+
   OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#d4d4d8,#71717a)','disli'),'Cam arayüz, açık tema ve hareketli arka plan'),'<span class="oa-sub">Yeni tasarımla çakışabilir; seçenek olarak durur.</span>'+OB.kutu(OB.eski(P.tema,'')),.18)}
  else if(t=='hakkinda'){var r;try{r=rk()}catch(e){r={l:0,m:''}}
-  h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','gunes'),'Orvane',OA.kp(INFO.version,'n')),'<span class="oa-sub">Kişisel iş ve aile asistanın · sürüm '+esc(INFO.version)+'. Güncellemeler ve sürüm geçmişi Merkez › Güncellemeler’de.</span>',0)+
+  h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','gunes'),'Orvane'),'<span class="oa-sub">Kişisel iş ve aile asistanın. Sürüm ve güncellemeler: Merkez › Eşitleme ve güncellemeler.</span>',0)+
   '<div class="ob-huk k" role="alert">'+ORV.svg('uyari',20,2)+'<span><b>1 gün mazeretsiz devamsızlık:</b> erken uyarı. Yarın da gitmezsen üst üste 2 gün olur ve tazminatsız fesih sebebi doğar.</span></div><div class="ob-huk t">'+ORV.svg('uyari',20,2)+'<span><b>2 ardışık gün</b> mazeretsiz ve izinsiz gelmemek tazminatsız fesih sebebidir. '+esc(r.m||'')+'</span></div>'+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#d4d4d8,#71717a)','kilit'),'Hukuki Sorumluluk'),OB.kutu(OB.eski(P.huk,'')),.05)}
  else h+=OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#9fdcff,#6366f1)','indir'),'Yerel yedek',OA.kp(S.lastBackup?'Alındı':'Henüz yok',S.lastBackup?'g':'n')),'<span class="oa-sub">Veri klasöründeki Yedekler’e her hafta kendiliğinden alınır; son 8 yedek tutulur.'+(S.lastBackup?' Son yedek: '+esc(OA.tarihSaat(S.lastBackup))+'.':'')+'</span><div><button type="button" class="oa-btn ghost" onclick="if(typeof backupNow==\'function\')backupNow(true)">Şimdi yedekle</button></div>',0)+(window.PDFC?PDFC.kart(.02):'')+
   OA.kart('',OB.kutu(OB.eski(P.ice,'')+OB.eski(P.aktar,'')),.05)+OA.kart('',OB.kutu(OB.eski(P.kur,'')),.08);

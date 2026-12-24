@@ -8,7 +8,7 @@ window.__sekmeGeceTest=function(){var R=[];
   t('Gece: Ailem sayfa başlığı kendi şeridini çizmez (her sayfa)',function(){var kot=T.filter(function(x){return /oa-tabs|OA\.aiGit/.test(OA.aiBas(x[0],true))}).map(function(x){return x[0]});return !kot.length||'şerit var: '+kot});
   t('Gece: İş Günleri şeridi (OB.isGit) çizilmez',OA.sekmeler(ISEK,'ozet','OB.isGit')==='');
   t('Gece: gerçek alt bölümler (başka işlev) çizilir',/oa-tabs/.test(OA.sekmeler([['a','A'],['b','B']],'a','OB.izTab')));
-  t('Gece: her Ailem sayfasına kabuktan ulaşılır (bütçe=Finans, sağlık/ilaç=bölüm şeridi, diğerleri alt satır)',function(){var yok=T.filter(function(x){return !ORV.altBul(x[0])&&x[0]!='saglik'}).map(function(x){return x[0]});var g=ORV.grup('ilac')||[];var ok=g.some(function(a){return a.id=='saglik'})&&g.some(function(a){return a.id=='ilac'});return !yok.length&&ok||'yok='+yok+' grup='+ok});
+  t('Gece: her Ailem sayfasına kabuktan ulaşılır (bütçe=Finans, sağlık/ilaç=tek sayfa, diğerleri alt satır)',function(){var yok=T.filter(function(x){return !ORV.altBul(x[0])&&x[0]!='saglik'}).map(function(x){return x[0]});var g=ORV.grup('saglik');var ok=!g&&ORV.altBul('ilac').ust=='saglik';return !yok.length&&ok||'yok='+yok+' grup='+ok});
   S.arayuz='mevcut';ORV.ydUygula();
   t('Mevcut tema: Ailem ve İş Günleri şeritleri aynen',function(){return /oa-tabs/.test(OA.sekmeler(T,'butce','OA.aiGit'))&&/oa-tabs/.test(OA.sekmeler(ISEK,'ozet','OB.isGit'))&&/oa-tabs/.test(OA.aiBas('butce',true))});
  }catch(e){t('Test çöktü',false,e.message)}finally{S.arayuz=yd0;ORV.ydUygula()}

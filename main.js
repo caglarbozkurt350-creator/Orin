@@ -13,6 +13,7 @@ if (SMOKE) { // testler gerçek veriye dokunmaz
 }
 else app.setPath('userData', path.join(app.getPath('appData'), 'Orin')); // ad Orvane oldu ama ayar, token ve konum.json eski klasörde kalır
 const DATA = () => app.getPath('userData');
+const ILK_SEMBOL = () => { try { const s = fs.readFileSync(path.join(DATA(), 'pencere-sembol.txt'), 'utf8').trim(); if (/^#[0-9a-f]{6}$/i.test(s)) return s; } catch (e) {} return '#d6d6db'; }; // son tema simge rengi (0.9.132)
 const LOC = () => path.join(DATA(), 'konum.json'); // seçilen veri klasörü (yalnız yol)
 // 0.7.23: konum.json'un ikinci kopyası başka klasörde (LocalAppData). 14.11.2026'da bir açılış konum.json'u göremeyip
 // veriyi varsayılan klasöre yazdı; artık konum.json yokken yedek bir seçim gösteriyorsa kayıt durdurulur ve uyarı çıkar.
@@ -87,7 +88,7 @@ function createWindow() {
     title: 'Orvane', show: !SMOKE && !SEED && !ARKA_BASLA,
     icon: path.join(__dirname, 'assets', IS_WIN ? 'icon.ico' : 'icon.png'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#00000000', symbolColor: '#d6d6db', height: 58 },
+    titleBarOverlay: { color: '#00000000', symbolColor: ILK_SEMBOL(), height: 58 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required' }
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
@@ -871,7 +872,11 @@ ipcMain.on('win:cmd', (e, cmd, arg) => {
   else if (cmd === 'fullscreen') w.setFullScreen(!w.isFullScreen());
   else if (cmd === 'zoom') w.webContents.setZoomFactor(arg);
   else if (cmd === 'devtools') w.webContents.toggleDevTools();
-  else if (cmd === 'theme') { try { w.setTitleBarOverlay(arg === 'light' ? { color: '#00000000', symbolColor: '#333333' } : { color: '#00000000', symbolColor: '#d6d6db' }); } catch (e) {} }
+  else if (cmd === 'theme') { // 0.9.132: arg = { sembol:'#rrggbb', acik } (eski 'light'/'dark' de çalışır)
+    let sym = arg === 'light' ? '#1d1d1f' : '#d6d6db'; if (arg && typeof arg === 'object' && /^#[0-9a-f]{6}$/i.test(arg.sembol || '')) sym = arg.sembol;
+    try { w.setTitleBarOverlay({ color: '#00000000', symbolColor: sym, height: 58 }); } catch (e) {}
+    try { fs.writeFileSync(path.join(DATA(), 'pencere-sembol.txt'), sym); } catch (e) {} // sonraki açılışta ilk renk doğru olsun
+  }
 });
 
 // ---- Yedek, dışa aktarma, haberler, güncelleme ----

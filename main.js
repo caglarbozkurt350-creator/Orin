@@ -71,6 +71,13 @@ function writeJSON(f, v) {
 }
 function safeName(t) { return (String(t || '').trim() || 'Adsız not').replace(/[\\/:*?"<>|]/g, '-').replace(/[. ]+$/, '').slice(0, 120) || 'Adsız not'; }
 
+// Program ikonu temayla değişir: açık tema beyaz halka, koyu tema cam halka (pencere, görev çubuğu, tepsi)
+function ikonTema(win, acik) {
+  const yol = uz => path.join(__dirname, 'assets', (acik ? 'icon-acik.' : 'icon.') + uz);
+  try { win.setIcon(yol(process.platform === 'win32' ? 'ico' : 'png')); } catch (e) {}
+  if (ARKA) ARKA.ikonDegistir(yol('png'));
+}
+
 function createWindow() {
   const IS_WIN = process.platform === 'win32';
   const win = new BrowserWindow({
@@ -902,6 +909,7 @@ ipcMain.on('win:cmd', (e, cmd, arg) => {
     let sym = arg === 'light' ? '#1d1d1f' : '#d6d6db'; if (arg && typeof arg === 'object' && /^#[0-9a-f]{6}$/i.test(arg.sembol || '')) sym = arg.sembol;
     try { w.setTitleBarOverlay({ color: '#00000000', symbolColor: sym, height: 58 }); } catch (e) {}
     try { fs.writeFileSync(path.join(DATA(), 'pencere-sembol.txt'), sym); } catch (e) {} // sonraki açılışta ilk renk doğru olsun
+    ikonTema(w, arg === 'light' || !!(arg && arg.acik)); // 0.9.140: program ikonu da temayla
   }
 });
 

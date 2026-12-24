@@ -237,15 +237,26 @@ ORV.ara=function(){if(typeof openPal=='function')openPal()};
 if(typeof openPal=='function'){var _openPal=openPal;openPal=function(){try{ORV.ustGoster(2500)}catch(e){}return _openPal.apply(this,arguments)}}
 
 // ---------- Açılış ekranı (ses açıkken ses süresi ≈6 sn, aksi halde ≈3 sn; Ayarlar'dan kapatılabilir: S.orvAcilis=false; ses: S.orvAcilisSes) ----------
-// Amblem (orv-amblem.js) çizilir, "O" parlar, ORVANE yazısı belirir, açılış sesi çalar (orv-acilis-ses.js). Hareketi azalt: durağan amblem ~1 sn, ses yok.
+// 0.9.140: halka çizilir, parlar (ses zirvesi 1,0–1,3 sn), küçülüp adın "O"su olur, "rvane" belirir, renk dalgası geçer; açılış sesi çalar (orv-acilis-ses.js).
+// Ses kapalıyken aynı akış --k ile sıkıştırılır. Hareketi azalt: durağan ~1 sn, ses yok. Hareketler yalnız CSS (orvane08-kabuk.css).
+function halka(az){var RENK=[[94,231,255],[122,108,255],[255,106,176],[255,184,107],[94,231,255]],
+ ton=function(t){var x=t*4,i=Math.min(3,Math.floor(x)),f=x-i;return 'rgb('+RENK[i].map(function(v,k){return Math.round(v+(RENK[i+1][k]-v)*f)})+')'},
+ nk=function(a){return (110*Math.sin(a)).toFixed(2)+' '+(-110*Math.cos(a)).toFixed(2)},yay='';
+ for(var i=0;i<180;i++)yay+='<path d="M'+nk(i/180*2*Math.PI)+'A110 110 0 0 1 '+nk((i+1.6)/180*2*Math.PI)+'" stroke="'+ton(i/180)+'"/>';
+ return '<svg class="'+(az?'hk-azalt':'hk-anim')+'" viewBox="-149 -149 298 298" aria-hidden="true"><defs><mask id="orvHkM" maskUnits="userSpaceOnUse" x="-149" y="-149" width="298" height="298"><circle class="hk-ciz" r="110" transform="rotate(-90)" pathLength="100"/><circle class="hk-tam" r="110"/></mask>'+
+  '<linearGradient id="orvHkI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>'+
+  '<g mask="url(#orvHkM)"><g class="hk-don">'+yay+'</g></g><circle class="hk-cam" r="110" stroke="url(#orvHkI)"/></svg>'}
 ORV.acilis=function(zorla){if(document.getElementById('orvSpl'))return null;
  if(!zorla&&(INFO.smoke||ORV.ayarAl('orvAcilis',true)===false))return null;
- // Süre ses süresiyle eşit: ses açıksa ekran dosya bitene dek (~6 sn) durur, son 0,6 sn kapanış; ses kapalı/azalt: ~3,3 sn (azalt ~1 sn)
+ // Süre ses süresiyle eşit: ses açıksa ekran dosya bitene dek (~6 sn) durur, son 0,6 sn kapanış; ses kapalı/azalt: ~3,1 sn (azalt ~1 sn)
  var az=ORV.azalt(),ses=!az&&!!window.AMS&&AMS.acik(),sure=ses?AMS.SURE:3.1,sp=(sure-.6).toFixed(2),e=document.createElement('div');
- e.id='orvSpl';e.className='orv-spl'+(az?' azalt':'');e.setAttribute('aria-label','ORVANE açılıyor');e.setAttribute('role','img');e.style.setProperty('--fs','min(64px,8vw)');e.style.setProperty('--sp',sp+'s');
- e.innerHTML='<div class="orv-spl-em">'+(window.AMB?AMB.svg('orta',300,az?'azalt':'anim'):'')+'</div><span class="orv-sp-wm" aria-hidden="true">'+
-  ['O','R','V','A','N','E'].map(function(c,i){return '<span class="orv-sp-l" style="--i:'+(i+1)+'">'+c+'</span>'}).join('')+'</span>';
- document.body.appendChild(e);if(ses){try{AMS.cal()}catch(x){}}
+ e.id='orvSpl';e.className='orv-spl'+(az?' azalt':'');e.setAttribute('aria-label','ORVANE açılıyor');e.setAttribute('role','img');e.style.setProperty('--sp',sp+'s');e.style.setProperty('--k',ses?'1':'.6');
+ e.innerHTML='<div class="orv-spl-em">'+halka(az)+'</div><span class="orv-sp-wm" aria-hidden="true">'+
+  ['r','v','a','n','e'].map(function(c,i){return '<span class="orv-sp-l" style="--i:'+i+'">'+c+'</span>'}).join('')+'</span>';
+ document.body.appendChild(e);
+ // halka ortada büyük başlar: yazının yarısı kadar sağa kaydırılır, ~300 px'e büyütülür
+ var em=e.firstChild,d=em.offsetWidth;if(d){e.style.setProperty('--dx',((e.lastChild.offsetLeft+e.lastChild.offsetWidth-em.offsetLeft-d)/2)+'px');e.style.setProperty('--olcek',String(Math.min(300,innerHeight*.4)/d))}
+ if(ses){try{AMS.cal()}catch(x){}}
  setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},az?1100:Math.round(sure*1000)+150);return e};
 
 // ---------- Sayfa içi bölüm şeridi (Yatırım: Piyasa · Altın Hesabım · FuzulEv; Sağlık: Sağlık · İlaç Planı) ----------

@@ -28,6 +28,10 @@ window.__orvTest=function(){var R=[],bk={tema:S.orvTema,gecis:S.orvGecis,gizli:S
   nav('orv','ilac','');if(pg!='saglik'||arg!='ilac')throw new Error('nav ilac: '+pg+'/'+arg);nav('orv','anasayfa','');back();if(pg!='saglik')throw new Error('geri: '+pg);fwd();if(pg!='anasayfa')throw new Error('ileri: '+pg)});
   if(ORV.yol()[1]!='Anasayfa'){ORV.git0('ilac');if(ORV.yol()[1]!='Sağlık')throw new Error('yol: '+ORV.yol().join('/'))}
   return true}finally{S.arayuz=y0;ORV.ydUygula();ORV.git0('anasayfa')}});
+ t('Sağlık (0.9.138): bugüne planlı olmayan ilaç da işaretlenir; telefondan kilo gelince yazılan giriş silinmez',function(){var a=OA.st(),y=[JSON.stringify(a.ilac),JSON.stringify(a.ilacAl)];try{var h=new Date().getDay();a.ilac=[{id:'z9',ad:'Deneme',miktar:'1',saat:'08:00',tekrar:h>0&&h<6?'haftasonu':'haftaici'}];a.ilacAl={};ORV.git0('saglik');
+  if(!document.querySelector('#oaIlac .ip-sr .oa-pst2'))throw new Error('planlı olmayan ilaçta işaret düğmesi yok');
+  document.getElementById('ipAd').value='yarım';var k=document.querySelector('#sg-kilo input[inputmode=decimal]');k.value='7';var id=k.id;KB.tazele();
+  if(document.getElementById('ipAd').value!='yarım'||document.getElementById(id).value!='7')throw new Error('giriş silindi');return true}finally{a.ilac=JSON.parse(y[0]);a.ilacAl=JSON.parse(y[1]);ORV.git0('anasayfa')}});
  t('Dar sayfalar (0.9.111): Sigortalar, Emeklilik, Belgeler tekrar eden yol yazısı yok; içerik sınırsız genişlikte',function(){var y0=S.arayuz;try{S.arayuz='gece';ORV.ydUygula();
   var bak=function(id,k){ORV.git0(id);var e=document.querySelector('#ct .'+k);if(!e)throw new Error(id+': .'+k+' yok');if(document.querySelector('#ct .gn-yol'))throw new Error(id+': yol yazısı duruyor');var m=getComputedStyle(e).maxWidth;if(m!='none')throw new Error(id+': max-width '+m)};
   bak('sigortalar','sg');bak('emeklilik','em');bak('belgeler','bl');

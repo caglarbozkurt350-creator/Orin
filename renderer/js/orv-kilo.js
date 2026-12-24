@@ -77,7 +77,11 @@ KB.olay=function(e,kaynak){var v=e&&e.veri||{},kim=kaynak=='es'?'kubra':'cagla',
  else if(e.tur=='bant_hedef')r=KB.bantHedefYaz(kim,v);
  else r=KB.bantYaz(kim,v.k,v);
  if(r.hata){if(window.console)console.warn('[kilo]',e.tur,r.hata);return false}
- try{if(ORV.aktif&&ORV.aktif()=='saglik')yenile()}catch(x){}return true};
+ try{if(ORV.aktif&&ORV.aktif()=='saglik')KB.tazele()}catch(x){}return true};
+// Telefondan kilo/bant gelince yalnız kilo bölümü yeniden çizilir; yazılmakta olan (kaydedilmemiş) girişler korunur
+KB.tazele=function(){var s=document.getElementById('sg-kilo');if(!s){yenile();return}
+ var yazilan=[].filter.call(s.querySelectorAll('input'),function(e){return e.id&&(e.type=='checkbox'?e.checked!=e.defaultChecked:e.value!=e.defaultValue)}).map(function(e){return[e.id,e.value,e.checked]}),odak=document.activeElement&&s.contains(document.activeElement)?document.activeElement.id:'';
+ s.innerHTML=KB.bolum();yazilan.forEach(function(x){var e=document.getElementById(x[0]);if(e){e.value=x[1];e.checked=x[2]}});var o=odak&&document.getElementById(odak);if(o)o.focus()};
 if(typeof bulutUygula=='function'){var _bu=bulutUygula;bulutUygula=function(e){if(e&&KB.OLAY[e.tur])return KB.olay(e,'ben');return _bu.apply(this,arguments)}}
 if(typeof OAI!='undefined'&&OAI.uygula){Object.keys(KB.OLAY).forEach(function(t){OAI.ES_TUR[t]=1});var _uy=OAI.uygula;OAI.uygula=function(e,kaynak){if(e&&KB.OLAY[e.tur])return KB.olay(e,kaynak=='es'?'es':'ben');return _uy.apply(this,arguments)}}
 

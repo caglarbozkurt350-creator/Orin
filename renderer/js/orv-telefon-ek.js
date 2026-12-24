@@ -1,7 +1,7 @@
 // Orvane 0.9.84 · Telefon: Emeklilik, Sigorta, Belgeler ve profil fotoğrafı eşitlemesi.
 // Kullanıcı kararı (2026-12-14): Emeklilik, Sigorta ve Belgeler için "telefona gitmez" kuralı kalktı; telefonda TAM görünür. Eşe gitmez (özet yalnız Çağlar'ın telefonuna).
 //  - Özete aile.emk (S.emeklilik + hesap), aile.sig (S.sigortalar), aile.belge (klasör ve dosya ADLARI, boyut, tarih), aile.foto (256 px profil fotoğrafları + karma) eklenir.
-//  - Belge DOSYA İÇERİKLERİ buluta gitmez; Bordro klasörü ve Çöp Kutusu hiç gitmez (kural 10). Telefon dosyayı açtırmak için belge_ac_iste yollar, bilgisayar kendisi açar.
+//  - Belge DOSYA İÇERİKLERİ buluta gitmez; özet tablosuna Bordro klasörü ve Çöp Kutusu girmez (tam görünümde adlar kendi hesabına gider, 0.9.127). Telefon dosyayı açtırmak için belge_ac_iste yollar, bilgisayar kendisi açar.
 //  - Profil fotoğrafı iki yönlü: telefondan foto_ese {kim, veri, h} / {kim, kaldir:1}. Aynı karma (h) zaten varsa kopya yapılmaz, yeniden yazılmaz.
 // Mevcut kayıt değişmez; yalnız özet alanları ve iki yeni olay eklenir.
 (function(){

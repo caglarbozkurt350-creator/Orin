@@ -108,6 +108,7 @@ function smoke(win) {
     fs.mkdirSync(out, { recursive: true });
     try {
       if (process.env.ORV_SMOKE_TEMA && /^[\w-]+$/.test(process.env.ORV_SMOKE_TEMA)) { try { await win.webContents.executeJavaScript('(function(){var T=ORV.TS;T.durum().ad=' + JSON.stringify(process.env.ORV_SMOKE_TEMA) + ';T.uygula();})()'); await new Promise(s => setTimeout(s, 300)); } catch (e) { errors.push('ORV_SMOKE_TEMA ' + e.message); } } // yalnız ekran görüntüsü için: geçici smoke verisinde tema seçer
+      let telDurum = null; // 0.9.127: sayfa tohumlarının geçici verisi; telefon paketi testi bununla açılır
       const kontrastTum = []; if (process.env.ORV_SMOKE_KONTRAST) { try { await win.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname, 'tools', 'kontrast-denetim.js'), 'utf8')); } catch (e) { errors.push('kontrast ' + e.message); } }
       const shots = await win.webContents.executeJavaScript('window.__smokeRoutes ? window.__smokeRoutes() : []');
       for (const r of shots) {
@@ -116,6 +117,7 @@ function smoke(win) {
         await new Promise(s => setTimeout(s, 150));
         if (process.env.ORV_SMOKE_BOYUT) { try { await win.webContents.capturePage(); } catch (e) {} await new Promise(s => setTimeout(s, 300)); try { await win.webContents.capturePage(); } catch (e) {} await new Promise(s => setTimeout(s, 150)); } // gizli pencerede eski kare gelmesin
         if (process.env.ORV_SMOKE_KONTRAST) { try { kontrastTum.push({ r: r.join('/'), l: await win.webContents.executeJavaScript('window.__kontrastDenetim ? window.__kontrastDenetim() : []') }); } catch (e) {} }
+        try { telDurum = require('./tools/telefon-masaustu-test').birlestir(telDurum, await win.webContents.executeJavaScript('JSON.stringify({v:1,gecmis:1,S:S,E:E,D:D,OT:OT,PR:PR,UP:UP,UM:UM,PS:PS,PT:PT,PL:PL,PA:PA,CL:CL,V:{},WS:WS,RG:RG,res:res})')); } catch (e) { errors.push('telefon durumu ' + e.message); }
         const img = await win.webContents.capturePage();
         fs.writeFileSync(path.join(out, r.join('_').replace(/[^\w.-]/g, '-') + '.png'), img.toPNG());
       }
@@ -126,6 +128,8 @@ function smoke(win) {
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
+      if (process.env.ORV_SMOKE_TELDURUM) fs.writeFileSync(process.env.ORV_SMOKE_TELDURUM, JSON.stringify(telDurum)); // yalnız geliştirme: geçici smoke verisi
+      if (!app.isPackaged) (await require('./tools/telefon-masaustu-test').calistir(telDurum, path.join(DATA(), 'telefon'), path.join(out, 'telefon'))).forEach(x => t.push(x));
       belgeTests().forEach(x => t.push(x));
       (await kasaTests()).forEach(x => t.push(x));
       (await yaziliTests()).forEach(x => t.push(x));
@@ -507,7 +511,8 @@ async function dokumOkuTests() {
   return R;
 }
 // ---- IPC ----
-const ipcHandlers = {}; { const h = ipcMain.handle.bind(ipcMain); ipcMain.handle = (ch, fn) => { ipcHandlers[ch] = fn; return h(ch, fn); }; }
+const tamYayin = require('./tam-yayin'); let TAM = null; // 0.9.127: tam veri kullanıcının kendi telefonuna (tam-yayin.js)
+const ipcHandlers = {}; { const h = ipcMain.handle.bind(ipcMain); ipcMain.handle = (ch, fn) => { const f = tamYayin.EK_DINLE.includes(ch) ? async (e, a) => { const r = await fn(e, a); try { if (TAM) TAM.dinle(ch, r); } catch (x) { /* telefona gitmese de sonuç döner */ } return r; } : fn; ipcHandlers[ch] = f; return h(ch, f); }; }
 const wrap = fn => async (e, a) => { try { return { ok: true, v: await fn(a, e) }; } catch (err) { return { ok: false, err: err.message }; } };
 // ---- 0.9.54 · Şifre kasası (kasa.js): yalnız bu bilgisayar; buluta/eşe/telefona/yapay zekâya gitmez ----
 const KASA_DOSYA = () => { const d = dataDir(); return d ? path.join(d, 'kasa.orvk') : null; };
@@ -784,7 +789,7 @@ function stateYukle() {
 ipcMain.on('state:load', e => { e.returnValue = stateYukle(); });
 ipcMain.on('state:uyari', e => { e.returnValue = STATE_UYARI; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet
-function stateKaydet(v) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; try { writeJSON(f, v); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
+function stateKaydet(v) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; try { writeJSON(f, v); if (TAM) TAM.degisti(); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
 ipcMain.handle('state:save', (e, v) => stateKaydet(v));
 ipcMain.on('state:saveSync', (e, v) => { e.returnValue = stateKaydet(v); }); // pencere kapanırken bekleyen kayıt kaybolmasın
 // Veri klasörü: bilgi, taşıma, varsayılana dönüş
@@ -953,6 +958,9 @@ ipcMain.handle('surum:don', wrap(async (v, e) => {
 
 // Telefon eşitlemesi (Supabase)
 const bulut = require('./bulut');
+TAM = tamYayin.kur({ bulut, handlers: ipcHandlers, surum: app.getVersion(), kapali: SMOKE || SEED, oku: () => { if (STATE_KILIT) return null; const f = STATE_FILE(); return f ? readJSON(f, null) : null; } });
+TAM.degisti(); // açılışta: kapalıyken yarım kalan yayın tamamlanır
+ipcMain.handle('bulut:tamDurum', wrap(() => TAM.durum()));
 ipcMain.handle('bulut:status', wrap(() => bulut.status()));
 ipcMain.handle('bulut:config', wrap(c => bulut.setCfg(c)));
 ipcMain.handle('bulut:login', wrap(o => bulut.login(o)));

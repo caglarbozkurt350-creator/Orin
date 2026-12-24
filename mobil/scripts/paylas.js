@@ -7,6 +7,7 @@ const cp = (a, b) => { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.co
 require('child_process').execFileSync(process.execPath, [path.join(R, 'tools/tema-uret.js')], { stdio: 'inherit' });
 cp(path.join(R, 'assets/icon.png'), path.join(M, 'assets/icon.png'));
 cp(path.join(R, 'assets/logo.png'), path.join(M, 'assets/logo.png'));
+require('../masaustu/paketle').yaz(require('../masaustu/paketle').HEDEF); // 0.9.127: masaüstü arayüzü telefon paketine
 const pj = JSON.parse(fs.readFileSync(path.join(R, 'package.json'), 'utf8'));
 fs.writeFileSync(path.join(M, 'src/veri/surum.ts'), `// Otomatik üretilir (npm run paylas): masaüstüyle aynı sürüm\nexport const SURUM = '${pj.version}';\n`);
 console.log('paylaşıldı: sürüm ' + pj.version);

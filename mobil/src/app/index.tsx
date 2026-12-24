@@ -1,6 +1,7 @@
 // Orvane Mobil · ana kabuk: üst çubuk, 5 sekmeli çentikli alt menü, açılış ekranı.
 // Sekmeler (0.9.0): Anasayfa · Ailem · İş Hayatı (+) · Bana Özel · Bildirim. Alt menü dışında: Ayarlar (profil düğmesi). 0.9.24: ekip kaldırıldı.
 import { useEffect, useRef, useState } from 'react';
+import { router } from 'expo-router';
 import { Animated, BackHandler, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Acilis } from '@/bilesen/Acilis';
@@ -42,6 +43,7 @@ function Ust({ cevrim }: { cevrim: boolean }) {
     <View style={{ position: 'absolute', left: 12, right: 12, top: ust + 8, height: 60, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 8, backgroundColor: rk('rgba(40,40,44,0.94)'), borderWidth: 1, borderColor: R.camKenar, zIndex: 3 }}>
       <Logo boy={32} />
       <Text style={{ flex: 1, color: R.yazi, fontSize: 16, fontWeight: '700', letterSpacing: 5 }}>ORVANE</Text>
+      {!es && <Pressable onPress={() => router.push('/masaustu')} accessibilityRole="button" accessibilityLabel="Masaüstünün tamamı" style={({ pressed }) => ({ height: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center', borderWidth: 1, borderColor: R.camKenar, transform: [{ scale: pressed ? 0.95 : 1 }] })}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Masaüstü</Text></Pressable>}
       <Pressable onPress={() => sekmeGit(SEKME_AYAR, { ayar: 'ayar' })} accessibilityRole="button" accessibilityLabel="Profil ve ayarlar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, padding: 2, backgroundColor: R.ana, transform: [{ scale: pressed ? 0.93 : 1 }] })}>
         <View style={{ flex: 1, borderRadius: 22, backgroundColor: rk('#26262a'), alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 17, fontWeight: '800' }}>{es ? 'K' : 'Ç'}</Text></View>
         <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: cevrim ? R.yesil : R.bosta, borderWidth: 2, borderColor: rk('#28282c') }} />

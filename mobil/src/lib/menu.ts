@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { aileSec, gezinti, ogeSec, sekmeGit } from '@/lib/gezinti';
 
-export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' } | null;
+export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' | '/masaustu?sayfa=bordro' | '/masaustu?sayfa=gorseller' } | null;
 export type MenuOge = { id: string; ad: string; renk: string; ikon: string; hedef: Hedef; tel?: boolean };
 export type MenuKat = { id: string; ad: string; ikon?: string; renk?: [string, string]; tarih?: boolean; giris?: string; alt: MenuOge[] };
 
@@ -21,7 +21,7 @@ export const MENU: MenuKat[] = [
   { id: 'finans', ad: 'Finans', ikon: 'cuzdan', renk: ['#7cf096', '#16a34a'], alt: [
     { id: 'butce', ad: 'Aile Bütçesi', renk: '#ff9ad4', ikon: 'pasta', hedef: { sekme: 1, kat: 'butce' } },
     { id: 'aylikbutce', ad: 'Aylık Bütçe', renk: '#ffb35b', ikon: 'takvimA', hedef: { yol: '/aylikbutce' } },
-    { id: 'bordro', ad: 'Bordro', renk: '#7cf096', ikon: 'bordroA', hedef: null },
+    { id: 'bordro', ad: 'Bordro', renk: '#7cf096', ikon: 'bordroA', hedef: { yol: '/masaustu?sayfa=bordro' } },
     { id: 'birikim', ad: 'Birikim', renk: '#7ee2a0', ikon: 'kumbara', hedef: { yol: '/birikim' } },
     { id: 'yatirim', ad: 'Yatırım', renk: '#fde68a', ikon: 'trend', hedef: { yol: '/yatirim' } },
     { id: 'sigortalar', ad: 'Sigortalar', renk: '#a5f3fc', ikon: 'cuzdan', hedef: { yol: '/sigorta' } }] },
@@ -29,7 +29,7 @@ export const MENU: MenuKat[] = [
     { id: 'ozet', ad: 'Özet', renk: '#7cf096', ikon: 'sutun', hedef: { sekme: 2, kayit: 'ozet' } },
     { id: 'gunluk', ad: 'Günlük', renk: '#5fe0f5', ikon: 'kalemA', hedef: { sekme: 2, kayit: 'gun' } },
     { id: 'projeler', ad: 'Projeler', renk: '#ffc24a', ikon: 'klasorA', hedef: { yol: '/projeler' } },
-    { id: 'gorseller', ad: 'Görseller', renk: '#8ff3cf', ikon: 'resimA', hedef: null },
+    { id: 'gorseller', ad: 'Görseller', renk: '#8ff3cf', ikon: 'resimA', hedef: { yol: '/masaustu?sayfa=gorseller' } },
     { id: 'izinler', ad: 'İzinler', renk: '#fde68a', ikon: 'semsiye', hedef: { sekme: 2, kayit: 'izin' } },
     { id: 'emeklilik', ad: 'Emeklilik', renk: '#c4b0ff', ikon: 'takvimA', hedef: { yol: '/emeklilik' } }] },
   { id: 'merkez', ad: 'Merkez', ikon: 'disliA', renk: ['#c4b0ff', '#7c3aed'], alt: [

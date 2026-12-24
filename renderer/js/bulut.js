@@ -23,6 +23,8 @@ var f=pk(TODAY);for(var j=0;j<14;j++){f.setDate(f.getDate()+1);var k2=key(f),a2=
 return{v:1,ts:Date.now(),olaySira:BLS().olaySira,bugun:TODAY,gun:gun,proj:Object.keys(sy).sort(function(a,b){return sy[b]-sy[a]}).slice(0,8),ayar:{w1:S.w1,w2:S.w2}}}
 
 // ---------- Eşitleme ----------
+// 0.9.127: telefondaki tam görünüm için son gönderim (tam-yayin.js); hata varsa nedeni yazılır
+function bulutTamYaz(){if(!API||!API.bulut||!API.bulut.tamDurum)return;call(API.bulut.tamDurum()).then(function(d){var e=document.getElementById('blTam');if(e&&d)e.textContent=d.hata?d.hata:(d.son?new Date(d.son).toLocaleString('tr-TR'):'bu oturumda henüz yok')},function(){})}
 function bulutDurum(){if(!API||!API.bulut)return Promise.resolve(null);return call(API.bulut.status()).then(function(s){BL.st=s;return s},function(){return null})}
 function bulutTick(zorla){if(BL.busy){BL.tekrar=1;return Promise.resolve()}if(!API||!API.bulut||(INFO.smoke&&!zorla))return Promise.resolve();if(!BL.st||!BL.st.eposta||!navigator.onLine)return Promise.resolve();
 BL.busy=true;var gelen=0,b0=BLS(),sira0=b0.olaySira,hata0=b0.hata||'';
@@ -47,10 +49,10 @@ call(API.bulut.config({url:u,anahtar:a})).then(function(s){BL.st=s;toast('Adres 
 function bulutGiris(yeni){var ep=document.getElementById('be').value.trim(),sf=document.getElementById('bs').value;if(!ep||!sf){toast('E-posta ve şifreyi yaz');return}
 call(API.bulut[yeni?'signup':'login']({eposta:ep,sifre:sf})).then(function(s){BL.st=s;if(yeni&&!s.hemen){toast('Onay e-postası gönderildi; bağlantıya tıklayıp giriş yap');return}toast('Giriş yapıldı');BL.yayin='';bulutTick(true);render()},function(e){toast(e.message)})}
 function bulutCikis(){confirmBox('Telefon eşitlemesinden çıkılsın mı? Kayıtların bu bilgisayarda kalır.',function(){call(API.bulut.logout()).then(function(s){BL.st=s;render()})},'Çıkış')}
-P.telefon=function(){var s=BL.st||{},b=BLS();if(!BL.st&&!BL.denendi&&API&&API.bulut){BL.denendi=1;setTimeout(function(){BL.denendi=0},30000);bulutDurum().then(function(){if(pg=='telefon'&&BL.st)render()})}
+P.telefon=function(){setTimeout(bulutTamYaz,0);var s=BL.st||{},b=BLS();if(!BL.st&&!BL.denendi&&API&&API.bulut){BL.denendi=1;setTimeout(function(){BL.denendi=0},30000);bulutDurum().then(function(){if(pg=='telefon'&&BL.st)render()})}
 return '<p class="h">Telefon eşitleme</p><p class="s">Orvane Mobil ile görevler, sohbetler, onaylar ve iş günü kayıtları eşitlenir. Telefondan girilen kayıtları bu bilgisayar Sheets’e yazar.</p>'+
 '<div class="card"><div class="ch"><i class="ti ti-device-mobile"></i>Durum</div><div class="kr"><span>Giriş</span><span class="hn">'+(s.eposta?esc(s.eposta):'yapılmadı')+'</span></div>'+
-'<div class="kr"><span>Son eşitleme</span><span class="hn" id="blSon">'+(b.son?new Date(b.son).toLocaleString('tr-TR'):'—')+'</span></div>'+(b.hata?'<div class="kr"><span style="color:#f1c88a">'+esc(b.hata)+'</span></div>':'')+
+'<div class="kr"><span>Son eşitleme</span><span class="hn" id="blSon">'+(b.son?new Date(b.son).toLocaleString('tr-TR'):'—')+'</span></div>'+(s.eposta?'<div class="kr"><span>Telefonda tam görünüm · son gönderim</span><span class="hn" id="blTam">—</span></div>':'')+(b.hata?'<div class="kr"><span style="color:#f1c88a">'+esc(b.hata)+'</span></div>':'')+
 (s.eposta?'<div style="display:flex;gap:8px;margin-top:10px"><button class="bt p" onclick="bulutSimdi()"><i class="ti ti-refresh"></i> Şimdi eşitle</button><button class="bt" onclick="bulutCikis()">Çıkış</button></div>':'')+'</div>'+
 (s.varsayilan?'':'<div class="card"><div class="ch"><i class="ti ti-link"></i>Bağlantı adresi</div><div class="hn" style="margin-bottom:8px">Supabase proje adresi ve “publishable” anahtarı. Telefonda da aynısı kullanılır.</div>'+
 '<div style="display:flex;flex-direction:column;gap:8px"><input id="bu" placeholder="https://xxxx.supabase.co" value="'+esc(s.url||'')+'" style="width:100%;box-sizing:border-box" class="ti2"><input id="ba" placeholder="sb_publishable_…" value="'+esc(s.anahtar||'')+'" style="width:100%;box-sizing:border-box" class="ti2"></div><button class="bt" onclick="bulutAdres()">Kaydet</button></div>')+

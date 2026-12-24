@@ -48,10 +48,10 @@ window.__kiloTest=function(){var R=[];
 
 // Gerçek olay yolu (bulutTick ve eşin turu): telefondan kilo gelince yazılmakta olan ilaç/kilo girişi silinmez
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){
- var st=OA.st(),yedek=JSON.stringify([st.kilo,S.bulut]),api0=API,bl0=BL.st,yayin0=BL.yayin,g=OA.bugunKey(),ok=function(v){return Promise.resolve({ok:true,v:v})};
- var olay=function(id,kg){return [{id:id,sira:1,kaynak:'telefon',tur:'kilo_yaz',ts:new Date().toISOString(),veri:{k:g,kg:kg,s:'08:00'}}]};
+ var st=OA.st(),yedek=JSON.stringify([st,S.bulut]),api0=API,bl0=BL.st,yayin0=BL.yayin,g=OA.bugunKey(),ok=function(v){return Promise.resolve({ok:true,v:v})};
+ var olay=function(id,kg,cep){var t=new Date().toISOString();return [{id:id,sira:1,kaynak:'telefon',tur:'kilo_yaz',ts:t,veri:{k:g,kg:kg,s:'08:00'}},{id:id+'c',sira:2,kaynak:'telefon',tur:cep,ts:t,veri:{id:'yok'}}]}; // cep olayı kendi içinde de yeniden çizer
  var yaz=function(){ORV.git0('saglik');var i=document.getElementById('ipAd'),k=document.querySelector('#sg-kilo input[inputmode=decimal]');i.value='yarım';k.value='7';k.focus();return k.id};
  var korundu=function(id){var i=document.getElementById('ipAd'),k=document.getElementById(id);if(!i||i.value!='yarım'||!k||k.value!='7')throw new Error('giriş silindi: '+(i&&i.value)+'/'+(k&&k.value))};
- var id;API={bulut:{pull:function(){return ok(olay('kd1',81))},push:function(){return ok()},ailePull:function(){return ok(olay('kd2',62))},aileYayin:function(){return ok()}}};BL.st={eposta:'deneme'};id=yaz();
+ var id;API={bulut:{pull:function(){return ok(olay('kd1',81,'cep_sil'))},push:function(){return ok()},ailePull:function(){return ok(olay('kd2',62,'es_cep_sil'))},aileYayin:function(){return ok()}}};BL.st={eposta:'deneme'};id=yaz();
  return bulutTick(true).then(function(){korundu(id);if(!KB.st().kilo[g+'|cagla'])throw new Error('telefon olayı uygulanmadı');id=yaz();return OAI._tick1({sira:0,yayin:'',eposta:'deneme',hata:''})}).then(function(){korundu(id);if(!KB.st().kilo[g+'|kubra'])throw new Error('eş olayı uygulanmadı')})
- .then(function(){return ''},function(e){return String(e&&e.message||e)}).then(function(m){API=api0;BL.st=bl0;BL.yayin=yayin0;var y=JSON.parse(yedek);st.kilo=y[0];S.bulut=y[1];ORV.git0('anasayfa');return x.concat([{n:'Sağlık (0.9.138): telefondan/eşten olay gelince yazılan giriş silinmez',ok:!m,m:m}])})})}})();
+ .then(function(){return ''},function(e){return String(e&&e.message||e)}).then(function(m){API=api0;BL.st=bl0;BL.yayin=yayin0;var y=JSON.parse(yedek);Object.keys(st).forEach(function(k){delete st[k]});Object.assign(st,y[0]);S.bulut=y[1];ORV.git0('anasayfa');return x.concat([{n:'Sağlık (0.9.138): telefondan/eşten olay gelince yazılan giriş silinmez',ok:!m,m:m}])})})}})();

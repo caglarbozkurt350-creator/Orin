@@ -14,7 +14,7 @@ html.orv.orv-gizli .pn{--orv-ml:0px}
 html.orv.orv-gizli{--orv-ml:0px}
 
 /* ---------- Üst çubuk ---------- */
-html.orv .mb{position:relative;margin:8px 150px 0 12px;height:56px;padding:0 10px;gap:10px;border-radius:22px;
+html.orv .mb{position:relative;margin:8px calc(var(--pb-dugme) + 12px) 0 12px;height:56px;padding:0 10px;gap:10px;border-radius:22px;
   background:var(--cam);border:1px solid var(--cam-kenar);backdrop-filter:blur(var(--cam-bulanik));-webkit-backdrop-filter:blur(var(--cam-bulanik));box-shadow:var(--cam-golge)}
 /* Üst bar sol menü (z 30) ve sayfaların önünde: düğme ipuçları görünsün */
 html.orv .mb{position:relative;z-index:40}
@@ -179,8 +179,6 @@ html.orv.orv-gizli #orvEdge{display:flex}
 .orv-sp-wm{display:inline-flex;font-family:var(--font-marka);font-weight:700;font-size:var(--fs);line-height:1;letter-spacing:.18em;color:#f2f2f3;padding-left:.18em}
 .orv-sp-l{display:inline-block;opacity:0;animation:orvSpL .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(1.55s + var(--i) * .08s)}
 @keyframes orvSpL{from{opacity:0;transform:translateY(.3em) scale(.8);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
-.orv-sp-t{opacity:0;font-size:calc(var(--fs) * .2);letter-spacing:.7em;font-weight:600;color:#c9c9cf;font-family:var(--font-ana);animation:orvSpT .8s 2s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes orvSpT{from{opacity:0;transform:translateY(10px);letter-spacing:1.1em}to{opacity:1;transform:none;letter-spacing:.7em}}
 .orv-spl.azalt{animation:none}
 
 /* alçak pencerelerde (≤ 900 px yükseklik) panel alt bloğu sıkışık: gezinme listesine yer kalsın */

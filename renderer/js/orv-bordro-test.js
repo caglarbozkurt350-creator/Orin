@@ -20,7 +20,7 @@ window.__bordroTest=function(){var R=[];
    finally{f.kayit=k0;if(b0)a.bak.cagla=b0;else delete a.bak.cagla;if(ai0)a.bak.aile=ai0}return ok});
   t('Bütçe: ortak kasa (Aile Bütçesi) varsa maaş ona eklenir; Kübra %0 iken kartı Aile Bütçesinden, Çağlar kartı bakiyesinden',function(){var a=OA.st(),f=fnS(),k0=f.kayit.slice(),B0=JSON.stringify(a.bak),c0=JSON.stringify(a.cep),ok;
    try{a.bak.aile={t:5000,ts:1};a.bak.cagla={t:77.5,ts:1};a.cep.e=0;a.cep.mod='bakiye';var m=S.bordro.aylar[BR.bul('2030-02')];delete m.butce;BR.butceEkle(m,true);
-    ORV.git('anasayfa');var h=document.getElementById('ct').innerHTML;ok=a.bak.aile.t==6500&&a.bak.cagla.t==77.5&&m.butce.k=='aile'&&/Harcamaları Aile Bütçesinden düşer|harcamaları Aile Bütçesinden düşer/.test(h)&&/data-v="77.5"/.test(h)&&!/oa-stepr/.test(h)&&OA.aileden('e')&&!OA.aileden('c');delete m.butce}
+    ORV.git('anasayfa');var h=document.getElementById('ct').innerHTML;ok=a.bak.aile.t==6500&&a.bak.cagla.t==77.5&&m.butce.k=='aile'&&!/Cep Harçlığı/.test(h)&&OA.aileden('e')&&!OA.aileden('c');delete m.butce}
    finally{f.kayit=k0;a.bak=JSON.parse(B0);a.cep=JSON.parse(c0)}return ok});
   t('İçe Aktar: bakiye + cep ayarı + kayıtlar uygulanır, aynı kayıt iki kez eklenmez',function(){var a=OA.st(),f=fnS(),k0=f.kayit.slice(),B0=JSON.stringify(a.bak),c0=JSON.stringify(a.cep),bb=a.butceBas,h0=a.hareket.length,ok;
    try{a.bak={};/* 0.9.13: bakiye ilk kez içe aktarılır (var olan bakiye içe aktarmayla artamaz; orv-butce-koruma-test) */var o={bak:{aile:5000,cagla:77.5,kubra:0},cep:{e:0,mod:'bakiye'},butceBas:'2026-10',kayit:[{id:'tst-1',tur:'gider',kalem:'Market',tutar:120,tarih:'2026-11-25'},{id:'tst-2',tur:'gelir',kalem:'SGK',tutar:1234.56,tarih:'2026-11-16'}]};

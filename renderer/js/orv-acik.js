@@ -37,7 +37,12 @@
   [].forEach.call(document.querySelectorAll('[data-acik-f]'),function(e){e.setAttribute('fill',e.getAttribute('data-acik-f'));e.removeAttribute('data-acik-f')});
   [].forEach.call(document.querySelectorAll('[data-acik-b]'),function(e){e.style.backgroundColor=e.getAttribute('data-acik-b');e.removeAttribute('data-acik-b')});
   [].forEach.call(document.querySelectorAll('[data-acik-s]'),function(e){e.setAttribute('stroke',e.getAttribute('data-acik-s'));e.removeAttribute('data-acik-s')})}
- ORV.acikUygula=function(){var h=document.documentElement,on=ORV.acikMi();h.classList.toggle('orv-acik',on);
+ // 0.9.132: pencere düğmeleri (küçült/büyüt/kapat) simgesini Windows çizer; rengi temanın --yazi değeri (zemine karşı kontrastı tema denetiminde ≥4.5 doğrulanıyor).
+ // Her tema/açık-koyu değişiminde (elle, otomatik gündüz/akşam, önizleme) ve her çizimde main sürecine, yalnız değişince, gider.
+ ORV.pencereGonder=function(hx,acik){if(window.API&&API.win)API.win('theme',{sembol:hx,acik:acik})}; // testte yakalanır
+ ORV.pencereRenk=function(){try{var e=document.createElement('i');e.style.cssText='color:var(--yazi);position:absolute;visibility:hidden';document.body.appendChild(e);var c=getComputedStyle(e).color;e.remove();var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c);if(!m)return null;
+  var hx='#'+[1,2,3].map(function(i){return ('0'+(+m[i]).toString(16)).slice(-2)}).join('');if(ORV._pencereSon==hx)return hx;ORV._pencereSon=hx;ORV.pencereGonder(hx,!!ORV.acikMi());return hx}catch(x){return null}};
+ ORV.acikUygula=function(){var h=document.documentElement,on=ORV.acikMi();h.classList.toggle('orv-acik',on);ORV.pencereRenk();
   if(on){satirIci(document.getElementById('ct'));satirIci(document.getElementById('orvNav'));satirIci(document.querySelector('.mb'))}else geriAl();return on};
  // her çizimden ve menü güncellemesinden sonra
  var r0=window.render;if(typeof r0=='function')window.render=function(){var x=r0.apply(this,arguments);try{ORV.acikUygula()}catch(e){}return x};

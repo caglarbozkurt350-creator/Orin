@@ -22,8 +22,11 @@
   var RENK = { home: ['#ffc24a', '#ff7a2f'], aile: ['#ff9ad4', '#e14fa0'], finans: ['#7cf096', '#16a34a'], isgunu: ['#5fe0f5', '#0e7fa8'], merkez: ['#c4b0ff', '#7c3aed'] };
   var $ = function (i) { return document.getElementById(i); };
   var wg = $('wg'), glass = $('glass'), row = $('row'), sub = $('sub');
-  var ROWH = 56, PILL = 56, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var S = { open: false, cat: null, W: 560, timer: 0, kat: [], kapanma: 5, ignore: true };
+  var OLC = { kucuk: .72, orta: .85, buyuk: 1 }, O = .72, ROWH = 40, PILL = 40, SUBH = 37, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var S = { boyut: 'kucuk', open: false, cat: null, W: 560, timer: 0, kat: [], kapanma: 5, ignore: true };
+  // 0.9.133: tek ölçek çarpanı O (Küçük .72 · Orta .85 · Büyük 1). CSS'te --o/--u, burada piksel sabitleri aynı çarpanla ölçeklenir.
+  function olcek(b) { var k = OLC[b] ? b : 'kucuk'; S.boyut = k; O = OLC[k]; PILL = ROWH = Math.round(56 * O); SUBH = Math.round(52 * O); document.body.style.setProperty('--o', O); }
+  function ic(n) { return Math.max(13, Math.round(n * O)); }
   function svg(k, s, c) { return '<svg aria-hidden="true" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + (ICO[k] || ICO.diger) + '</svg>'; }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -32,7 +35,7 @@
   Sp.prototype.step = function (dt, k, c) { var a = k * (this.t - this.x) - c * this.v; this.v += a * dt; this.x += this.v * dt; };
   Sp.prototype.still = function () { return Math.abs(this.v) < .08 && Math.abs(this.t - this.x) < .1; };
   var sw = new Sp(PILL), sh = new Sp(ROWH), raf = 0, last = 0;
-  function draw() { var w = Math.max(PILL, sw.x), h = Math.max(ROWH, sh.x); glass.style.width = w + 'px'; glass.style.height = h + 'px'; glass.style.borderRadius = Math.min(28, h / 2, w / 2) + 'px'; }
+  function draw() { var w = Math.max(PILL, sw.x), h = Math.max(ROWH, sh.x); glass.style.width = w + 'px'; glass.style.height = h + 'px'; glass.style.borderRadius = Math.min(Math.round(28 * O), h / 2, w / 2) + 'px'; }
   function tick(ts) {
     var dt = Math.min(.032, (ts - last) / 1000 || .016); last = ts;
     for (var i = 0; i < 2; i++) { sw.step(dt / 2, 230, 19); sh.step(dt / 2, 190, 17); }
@@ -44,16 +47,17 @@
 
   // ---- içerik ----
   function kur(v) {
+    S.veri = v; olcek(v.ayar && v.ayar.boyut);
     S.kat = v.kat || [];
-    var h = '<button type="button" class="it sm" data-a="ara" aria-label="Ara" style="--d:0ms"><span class="tile">' + svg('ara', 18, 'currentColor') + '</span><span>Ara</span></button>';
-    h += '<button type="button" class="it sm" data-a="mik" aria-label="Sesli komut (Ctrl+Boşluk)" title="Sesli komut · Ctrl+Boşluk" style="--d:30ms"><span class="tile">' + svg('mik', 18, 'currentColor') + '</span><span>Konuş</span></button>';
+    var h = '<button type="button" class="it sm" data-a="ara" aria-label="Ara" style="--d:0ms"><span class="tile">' + svg('ara', ic(18), 'currentColor') + '</span><span>Ara</span></button>';
+    h += '<button type="button" class="it sm" data-a="mik" aria-label="Sesli komut (Ctrl+Boşluk)" title="Sesli komut · Ctrl+Boşluk" style="--d:30ms"><span class="tile">' + svg('mik', ic(18), 'currentColor') + '</span><span>Konuş</span></button>';
     S.kat.forEach(function (c, i) {
       var r = RENK[c.id] || ['#d4d4d8', '#8e8f97'];
-      h += '<button type="button" class="it" data-k="' + esc(c.id) + '"' + (c.alt && c.alt.length > 1 ? ' aria-haspopup="true" aria-expanded="false"' : '') + ' aria-label="' + esc(c.ad) + '" style="--d:' + ((i + 1) * 55) + 'ms"><span class="tile" style="background:linear-gradient(160deg,' + r[0] + ',' + r[1] + ')">' + svg(c.id, 19, '#fff') + '</span><span>' + esc(c.ad) + '</span></button>';
+      h += '<button type="button" class="it" data-k="' + esc(c.id) + '"' + (c.alt && c.alt.length > 1 ? ' aria-haspopup="true" aria-expanded="false"' : '') + ' aria-label="' + esc(c.ad) + '" style="--d:' + ((i + 1) * 55) + 'ms"><span class="tile" style="background:linear-gradient(160deg,' + r[0] + ',' + r[1] + ')">' + svg(c.id, ic(19), '#fff') + '</span><span>' + esc(c.ad) + '</span></button>';
     });
-    h += '<button type="button" class="it sm" data-a="zil" aria-label="Bildirimler" style="--d:' + ((S.kat.length + 1) * 55) + 'ms"><span class="tile">' + svg('zil', 18, 'currentColor') + '</span><span>Bildirim</span></button>';
+    h += '<button type="button" class="it sm" data-a="zil" aria-label="Bildirimler" style="--d:' + ((S.kat.length + 1) * 55) + 'ms"><span class="tile">' + svg('zil', ic(18), 'currentColor') + '</span><span>Bildirim</span></button>';
     h += '<span class="sep" aria-hidden="true"></span><div class="info" aria-label="Saat ve tarih"><b id="saat"></b><span id="tarih"></span></div>';
-    h += '<div class="lg" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9.5" stroke="var(--acc)" stroke-width="4"/><circle cx="15" cy="15" r="2.4" fill="var(--tx)"/></svg></div>';
+    h += '<div class="lg" aria-hidden="true"><svg width="' + ic(30) + '" height="' + ic(30) + '" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="9.5" stroke="var(--acc)" stroke-width="4"/><circle cx="15" cy="15" r="2.4" fill="var(--tx)"/></svg></div>';
     row.innerHTML = h; saat(); rove();
     sw.x = sw.t = PILL; sh.x = sh.t = ROWH; sw.v = sh.v = 0; draw(); fit(); // açılış her zaman kapalı hap ölçüsünde (açık başlama ayar() ile, tema geldikten sonra)
     tema(v);
@@ -67,7 +71,9 @@
   function tema(v) { window.OrvMacTema.uygula(v, document.body); }
   function ayar(a) {
     if (!a) return;
-    S.kapanma = a.kapanma; document.body.className = a.konum === 'alt-orta' ? 'alt-orta' : 'sag-ust';
+    // 0.9.133: boyut değişince ölçek yeniden kurulur (açık panel kapanır, simgeler yeni boyutla çizilir); aynıysa dokunulmaz
+    if (a.boyut && a.boyut !== S.boyut && S.veri) { close(); S.veri = Object.assign({}, S.veri, { ayar: a }); kur(S.veri); return; }
+    S.kapanma = a.kapanma; document.body.className = (a.konum === 'alt-orta' ? 'alt-orta' : 'sag-ust') + ' b-' + S.boyut + (document.body.classList.contains('sub-on') ? ' sub-on' : '');
     if (a.acilis === 'acik' && !S.ilk) { S.ilk = true; setTimeout(function () { open(); later(); }, 300); }
     S.ilk = true;
   }
@@ -77,7 +83,7 @@
 
   function mark() { [].forEach.call(row.querySelectorAll('.it'), function (b) { b.classList.toggle('on', b.dataset.k == S.cat); if (b.dataset.k) b.setAttribute('aria-expanded', b.dataset.k == S.cat ? 'true' : 'false'); }); }
   // Alt sekmeler: ana dock'un altında ikinci, biraz küçük cam çubuk (renkli simge karesi + etiket); yay hareketiyle aşağı akar, simgeler sırayla belirir
-  function altSvg(id) { return svg(ICO[id] ? id : (id == 'anasayfa' || id == 'fuzulev' ? 'home' : id == 'ayarlar' ? 'merkez' : id == 'bildirimler' ? 'zil' : 'diger'), 17, '#fff'); }
+  function altSvg(id) { return svg(ICO[id] ? id : (id == 'anasayfa' || id == 'fuzulev' ? 'home' : id == 'ayarlar' ? 'merkez' : id == 'bildirimler' ? 'zil' : 'diger'), ic(17), '#fff'); }
   function setPanel(k) {
     var c = S.kat.filter(function (x) { return x.id == k; })[0];
     sub.classList.remove('on'); document.body.classList.remove('sub-on');
@@ -86,7 +92,7 @@
     sub.innerHTML = c.alt.map(function (a, i) { var r = a.renk || '#d4d4d8'; return '<button type="button" class="it sb" data-s="' + esc(a.id) + '" aria-label="' + esc(a.ad) + '" style="--d:' + (i * 50 + 60) + 'ms"><span class="tile" style="background:linear-gradient(160deg,color-mix(in srgb,' + esc(r) + ' 94%,#000),color-mix(in srgb,' + esc(r) + ' 64%,#000))">' + altSvg(a.id) + '</span><span>' + esc(a.ad) + '</span></button>'; }).join('');
     mark(); document.body.classList.add('sub-on'); rove();
     // tek cam: glass alt sekme satırı kadar uzar (yay), gerekirse genişler
-    sh.t = ROWH + 52; sw.t = Math.max(S.W, sub.offsetWidth + 4); go();
+    sh.t = ROWH + SUBH; sw.t = Math.max(S.W, sub.offsetWidth + 4); go();
     setTimeout(function () { if (S.cat == k) sub.classList.add('on'); }, 30);
   }
   function open() { clearTimeout(S.timer); if (S.open) return; S.open = true; wg.classList.add('open'); sw.t = S.W; go(); }
@@ -116,12 +122,25 @@
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); if (e.target && e.target.closest && e.target.closest('#glass,#sub')) window.wapi.sagtik(); });
   document.addEventListener('mouseleave', function () { S.over = false; S.sus = false; ign(true); later(); });
   function flat() { [].forEach.call(wg.querySelectorAll('.it'), function (b) { b.style.setProperty('--m', 0); }); }
-  glass.addEventListener('mouseleave', function () { S.over = false; later(); flat(); glass.style.setProperty('--sp', 0); });
+  // 0.9.133: Küçük boyutta etiket yazısı yerine ipucu balonu (cam içinde kırpılmaması için ayrı #tip); Orta/Büyükte etiketler görünür, ipucu yok
+  var tip = $('tip');
+  function ipucu(e) {
+    var it = e.target && e.target.closest ? e.target.closest('.it') : null;
+    if (!it || S.boyut != 'kucuk' || !(S.open || it.closest('#sub'))) { tip.className = ''; return; }
+    var r = it.getBoundingClientRect(), alt = document.body.classList.contains('alt-orta');
+    tip.textContent = (it.getAttribute('aria-label') || '').replace(/ \(.*\)$/, ''); tip.className = 'on';
+    var w = tip.offsetWidth, x = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2));
+    tip.style.left = x + 'px'; tip.style.top = alt ? Math.max(2, r.top - tip.offsetHeight - 6) + 'px' : (r.bottom + 6) + 'px';
+  }
+  document.addEventListener('mouseover', ipucu);
+  document.addEventListener('mouseleave', function () { tip.className = ''; });
+  glass.addEventListener('mouseleave', function () { tip.className = ''; S.over = false; later(); flat(); glass.style.setProperty('--sp', 0); });
   sub.addEventListener('mouseleave', function () { S.over = false; later(); flat(); });
   function magnify(e) {
+    var mg = Math.max(30, Math.round(46 * O));
     var box = e.target.closest('#sub') ? sub : row;
     [].forEach.call(wg.querySelectorAll('.it'), function (b) { if (b.parentNode !== box) b.style.setProperty('--m', 0); });
-    [].forEach.call(box.querySelectorAll('.it'), function (b) { var r = b.getBoundingClientRect(), d = e.clientX - (r.left + r.width / 2), m = Math.exp(-(d * d) / (2 * 46 * 46)); b.style.setProperty('--m', m.toFixed(3)); });
+    [].forEach.call(box.querySelectorAll('.it'), function (b) { var r = b.getBoundingClientRect(), d = e.clientX - (r.left + r.width / 2), m = Math.exp(-(d * d) / (2 * mg * mg)); b.style.setProperty('--m', m.toFixed(3)); });
   }
   sub.addEventListener('click', function (e) { var it = e.target.closest('.it'); if (it && it.dataset.s) git(it.dataset.s); });
   glass.addEventListener('click', function (e) {

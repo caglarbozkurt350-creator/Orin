@@ -1,11 +1,13 @@
 // 0.9.127 · Telefonda tam masaüstü: masaüstünün yayınladığı bütün veri (orvane_tam) telefonda dosyada tutulur; çevrimdışıyken son alınan hal açılır.
 // Yalnız kendi hesabı ('ben'): eşin telefonu bu tabloya istek atmaz, atsa da RLS satır vermez. Çıkışta ve hesap değişince silinir.
 // Klasör: <belgeler>/masaustu/ → orvane.html (uygulama paketinden, masaüstünün kendi arayüzü) + durum.js (veri) + tam.json (bölümler).
+// 0.9.131 yazma: kuyruk.json (hesap başına bekleyen değişiklikler; asıl kopya) + kuyruk.js (açık hesabın listesi, sayfa okur). Mantık: lib/kuyruk.ts.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Asset } from 'expo-asset';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import { durum } from '@/lib/depo';
+import { kuyrukKur, type TelOlay } from '@/lib/kuyruk';
 import { SURUM } from '@/veri/surum';
 
 type Dizin = { surum: string; ts: number; b: Record<string, string> };
@@ -13,6 +15,36 @@ type Tam = { uid: string; dizinTs: string; dizin: Dizin; veri: Record<string, st
 const klasor = () => new Directory(Paths.document, 'masaustu');
 const dosya = (ad: string) => new File(klasor(), ad);
 const hazirla = () => { const k = klasor(); if (!k.exists) k.create({ intermediates: true, idempotent: true }); };
+
+// ---- Yazma kuyruğu ----
+let _c: SupabaseClient | null = null;
+const kuyruk = kuyrukKur({
+  oku: async () => { const f = dosya('kuyruk.json'); if (f.exists) return f.text(); const y = dosya('kuyruk.yeni'); return y.exists ? y.text() : null; },
+  // Önce yeni dosya, sonra üstüne taşı: yazarken kapanırsa eski kuyruk durur
+  yaz: async (m) => { hazirla(); const y = dosya('kuyruk.yeni'); await y.write(m); await y.move(dosya('kuyruk.json'), { overwrite: true }); },
+  ayir: async () => { for (const ad of ['kuyruk.json', 'kuyruk.yeni']) { const f = dosya(ad); if (f.exists) await f.move(dosya('kuyruk-okunamadi-' + Date.now() + '.json'), { overwrite: true }); } },
+}, async (uid, o) => {
+  if (!_c) throw new Error('Bağlantı yok');
+  const { error } = await _c.from('orvane_tam_olay').upsert({ user_id: uid, id: o.id, veri: JSON.stringify(o) }, { onConflict: 'user_id,id', ignoreDuplicates: true }); // ikinci teslim yok sayılır
+  if (error) throw error;
+});
+async function kuyrukYaz(uid: string | undefined) {
+  hazirla(); await dosya('kuyruk.js').write('window.__ORV_KUYRUK=JSON.parse(' + JSON.stringify(JSON.stringify(uid ? await kuyruk.bekleyen(uid) : [])) + ');');
+}
+/** Sayfadan gelen değişiklik. Hata verirse diske yazılamamıştır: sayfa değişikliği geri alır. */
+export async function tamOlayEkle(o: TelOlay) {
+  const uid = durum().ayar.hesap; if (!uid) throw new Error('Giriş yapılmamış');
+  await kuyruk.ekle(uid, o);
+  await kuyrukYaz(uid).catch((e) => console.warn('[tam] kuyruk.js yazılamadı', e)); // asıl kopya kuyruk.json'da; sonraki açılışta yeniden üretilir
+}
+/** Bekleyen değişiklikleri gönderir (çevrimdışıysa sessizce kalır) */
+export async function tamGonder(c: SupabaseClient, uid: string) { _c = c; await kuyruk.bosalt(uid); }
+/** Çıkıştan önce: gönderilebilenler gider; gönderilemeyen sayısı döner (telefonda, hesabına bağlı kalır) */
+export async function tamCikis(c: SupabaseClient | null, uid: string | undefined): Promise<number> {
+  if (Platform.OS === 'web' || !uid) return 0;
+  if (c) { try { await Promise.race([tamGonder(c, uid), new Promise((_, r) => setTimeout(() => r(new Error('zaman aşımı')), 8000))]); } catch (e) { console.warn('[tam] çıkışta gönderilemedi', e); } }
+  return kuyruk.cikis(uid);
+}
 
 let _tam: Tam | null | undefined;
 export let tamHata = '';
@@ -48,12 +80,13 @@ export async function tamAc(): Promise<string> {
   }
   const t = await yukle();
   await durumYaz(t && t.uid === durum().ayar.hesap ? t : null); // başka hesabın verisi açılmaz
+  await kuyrukYaz(durum().ayar.hesap);
   return h.uri;
 }
 export async function tamSil() {
   _tam = null; tamHata = '';
   if (Platform.OS === 'web') return;
-  for (const ad of ['tam.json', 'durum.js']) { try { const f = dosya(ad); if (f.exists) f.delete(); } catch (e) { console.warn('[tam] silinemedi', e); } }
+  for (const ad of ['tam.json', 'durum.js', 'kuyruk.js']) { try { const f = dosya(ad); if (f.exists) f.delete(); } catch (e) { console.warn('[tam] silinemedi', e); } }
   dinle.forEach((f) => f());
 }
 
@@ -62,11 +95,15 @@ let _mesgul: Promise<boolean> | null = null;
 export function tamEsitle(c: SupabaseClient, uid: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(false);
   if (!_mesgul) _mesgul = esit(c, uid).then((r) => { tamHata = ''; return r; }, (e) => {
-    tamHata = /orvane_tam|schema cache/i.test(String(e?.message)) ? 'Tam görünüm sunucuda henüz açılmadı' : String(e?.message || e); return false;
+    const m = String(e?.message || e); tamHata = /orvane_tam_olay/i.test(m) ? 'Telefondan yazma sunucuda henüz açılmadı; değişikliklerin telefonda bekliyor' : /orvane_tam|schema cache/i.test(m) ? 'Tam görünüm sunucuda henüz açılmadı' : m; return false;
   }).finally(() => { _mesgul = null; });
   return _mesgul;
 }
 async function esit(c: SupabaseClient, uid: string): Promise<boolean> {
+  let gh: unknown = null; try { await tamGonder(c, uid); } catch (e) { gh = e; } // gönderilemese de okuma sürer
+  const r = await indir(c, uid); if (gh) throw gh; return r;
+}
+async function indir(c: SupabaseClient, uid: string): Promise<boolean> {
   let t = await yukle(); if (t && t.uid !== uid) { await tamSil(); t = null; }
   const sor = () => c.from('orvane_tam').select('ts').eq('user_id', uid).eq('bolum', '_').maybeSingle();
   const { data: z, error: e0 } = await sor(); if (e0) throw e0; // çoğu tur: yalnız birkaç bayt
@@ -83,6 +120,7 @@ async function esit(c: SupabaseClient, uid: string): Promise<boolean> {
   if (durum().ayar.hesap !== uid) return false; // indirirken çıkış yapıldı
   const y: Tam = { uid, dizinTs: d.ts, dizin, veri };
   hazirla(); await dosya('tam.json').write(JSON.stringify(y)); _tam = y; await durumYaz(y);
+  try { if (await kuyruk.temizle(uid, JSON.parse(veri['S.tel'] || '{}').islendi)) await kuyrukYaz(uid); } catch (e) { console.warn('[tam] kuyruk temizlenemedi', e); }
   dinle.forEach((f) => f());
   return true;
 }

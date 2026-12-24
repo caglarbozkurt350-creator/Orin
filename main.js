@@ -961,6 +961,9 @@ const bulut = require('./bulut');
 TAM = tamYayin.kur({ bulut, handlers: ipcHandlers, surum: app.getVersion(), kapali: SMOKE || SEED, oku: () => { if (STATE_KILIT) return null; const f = STATE_FILE(); return f ? readJSON(f, null) : null; } });
 TAM.degisti(); // açılışta: kapalıyken yarım kalan yayın tamamlanır
 ipcMain.handle('bulut:tamDurum', wrap(() => TAM.durum()));
+ipcMain.handle('bulut:tamOlay', wrap(() => bulut.tamOlay()));
+ipcMain.handle('bulut:tamOlayBitti', wrap(o => bulut.tamOlayBitti(o)));
+ipcMain.handle('bulut:telYedek', () => { const y = yedekAl('telefon-oncesi'); if (y.ok) { try { const d = path.dirname(y.file); fs.readdirSync(d).filter(f => /^durum-telefon-oncesi-.*\.json$/.test(f)).sort().reverse().slice(20).forEach(f => fs.unlinkSync(path.join(d, f))); } catch (e) {} } return y; }); // telefondan gelenler işlenmeden önce; programın kendi son 20 yedeği
 ipcMain.handle('bulut:status', wrap(() => bulut.status()));
 ipcMain.handle('bulut:config', wrap(c => bulut.setCfg(c)));
 ipcMain.handle('bulut:login', wrap(o => bulut.login(o)));

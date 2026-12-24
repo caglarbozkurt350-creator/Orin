@@ -7,7 +7,7 @@ import { AppState, Platform } from 'react-native';
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
 import { durum, guncelle, Olay, Ozet } from '@/lib/depo';
 import { fotoOzettenAl } from '@/lib/foto';
-import { tamEsitle, tamSil } from '@/lib/tam';
+import { tamCikis, tamEsitle, tamSil } from '@/lib/tam';
 import { temaOzettenAl } from '@/lib/tema';
 
 // Masaüstüyle aynı Supabase projesi. Ayarlar ekranından değiştirilebilir.
@@ -56,6 +56,8 @@ export async function cikis() {
   const c = istemci();
   const n = bekleyenSayisi();
   if (n) console.warn('[senk] çıkış: ' + n + ' gönderilmemiş olay telefonda kalıyor (hesabına bağlı, silinmedi)');
+  const n2 = await tamCikis(c, durum().ayar.hesap); // 0.9.131: masaüstü ekranında yapılan değişiklikler
+  if (n2) console.warn('[senk] çıkış: ' + n2 + ' masaüstü değişikliği gönderilemedi, hesabına bağlı olarak telefonda kalıyor');
   if (c) await c.auth.signOut();
   _ozTs = '';
   await tamSil(); // 0.9.127: tam masaüstü verisi (bordro, sağlık...) oturumla birlikte telefondan kalkar; asıl kayıt bilgisayarda

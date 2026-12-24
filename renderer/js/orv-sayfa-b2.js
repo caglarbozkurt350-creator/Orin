@@ -65,7 +65,7 @@ OB.esitleme=function(){var t=tabSec(arg,ET),sp=OB.es.mesgul,
  sag='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+OA.sekmeler(ET,t,'OB.esTab')+btn+'</div>',h='<div class="ob-pg" id="obEs">'+ust('Eşitleme','Veriler bu bilgisayarda saklanır; telefon eşitlemesi ayrı sekmededir'+(OB.es.son?' · son eşitleme '+OA.saat(OB.es.son):''),sag);
  if(t=='durum'){var pbSat=function(a,b){return '<div class="ob-es"><span class="tx"><b>'+a+'</b><span class="oa-sub">'+b+'</span></span></div>'};
   var bag=typeof BL!='undefined'&&BL.st&&BL.st.eposta,k5=esKart('linear-gradient(160deg,#9fdcff,#6366f1)','Telefon eşitlemesi',bag?'g':'n',bag?'Bağlı':'Bağlı değil','<div class="ob-liste">'+pbSat('Son eşitleme',OB.es.son?esc(OA.saat(OB.es.son)):'bu oturumda henüz yok')+pbSat('Yedek','Ayarlar › Veri ve yedek bölümünde')+'</div>','',.24);
-  h+='<div class="oa-grid3">'+k5+'</div>'}
+  h+='<div class="oa-grid3">'+k5+'</div>'+(window.TEL?TEL.kart():'')}
  else h+=OA.kart('',OB.kutu(OB.eski(P.telefon,'')),0);
  return h+'</div>'};
 OB.esTab=function(t){OB.tabGit('esitleme',t)};

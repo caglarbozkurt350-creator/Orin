@@ -21,10 +21,10 @@ function paket() {
     .replace(/src="\.\.\/assets\/logo\.png"/g, () => `src="${veri(path.join(KOK, 'assets', 'logo.png'))}"`)
     .replace(/<script src="(js\/[^"]+)"><\/script>/g, (m, f) => { if (/-test\.js$|\/test\.js$|orv-test-/.test(f)) { eksik.push(f); return ''; } return `<script data-f="${f}">\n${js(path.join(R, f))}\n</script>`; })
     .replace('</head>', () => `<style data-f="dar.css">\n${oku(path.join(__dirname, 'dar.css'))}\n</style>\n</head>`)
-    .replace(/<script data-f=/, m => `<script src="durum.js"></script>\n<script>\n${js(path.join(__dirname, 'kopru.js'))}\n</script>\n` + m);
+    .replace(/<script data-f=/, m => `<script src="durum.js"></script>\n<script src="kuyruk.js"></script>\n<script>\n${js(path.join(__dirname, 'kopru.js'))}\n</script>\n` + m);
   const son = h.lastIndexOf('</body>'); // betiklerin içinde de "</body>" metni var
   h = h.slice(0, son) + `<script>\n${js(path.join(__dirname, 'son.js'))}\n</script>\n` + h.slice(son);
-  const kalan = h.replace(/<script(?: data-f="[^"]*")?>[\s\S]*?<\/script>/g, '').match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:|durum\.js)[^"]+"/g);
+  const kalan = h.replace(/<script(?: data-f="[^"]*")?>[\s\S]*?<\/script>/g, '').match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:|durum\.js|kuyruk\.js)[^"]+"/g);
   if (kalan || eksik.length) throw new Error('Pakete giremeyen kaynak: ' + [].concat(kalan || [], eksik).join(', '));
   return h;
 }

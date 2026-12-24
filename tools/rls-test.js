@@ -32,5 +32,19 @@ const SAHIP = '00000000-0000-4000-8000-000000000001', ES = '00000000-0000-4000-8
   r = await es(`insert into orvane_tam(bolum,ozet,veri) values ('kendi','k','{}')`); r = await es(`update orvane_tam set user_id='${SAHIP}'`); t('Eş kendi satırını sahibe devredemez', !!r.hata, r);
   for (const s of ['select * from orvane_tam', `insert into orvane_tam(user_id,bolum,ozet,veri) values ('${SAHIP}','q','q','q')`, `update orvane_tam set veri='q'`, 'delete from orvane_tam']) { r = await anon(s); t('Oturumsuz reddedilir: ' + s.split(' ')[0], /permission denied/.test(r.hata || ''), r); }
   r = await sahip('select bolum,veri from orvane_tam order by bolum'); t('Sahip kendi verisini aynen okur', r.n === 2 && r.rows.every(x => x.veri === '{}'), r);
+  // 0.9.131 · telefondan yazma olayları
+  await db.exec(SQL('0931-tam-olay.sql')); await db.exec(SQL('0931-tam-olay.sql')); t('Olay SQL’i iki kez çalışır', true);
+  const O = "insert into orvane_tam_olay(user_id,id,veri) values ", CIFT = ' on conflict (user_id,id) do nothing';
+  r = await sahip(`${O}('${SAHIP}','t1','{}'),('${SAHIP}','t2','{}')${CIFT}`); t('Sahip olay ekler', r.d === 2, r);
+  r = await sahip(`${O}('${SAHIP}','t1','BASKA')${CIFT}`); t('Aynı olay ikinci kez eklenmez, ilki değişmez', !r.hata && r.d === 0 && (await sahip(`select veri from orvane_tam_olay where id='t1'`)).rows[0].veri === '{}', r);
+  r = await sahip(`insert into orvane_tam_olay(user_id,id,veri,islendi) values ('${SAHIP}','t3','{}',now())`); t('Olay "işlendi" olarak eklenemez', /permission denied/.test(r.hata || ''), r);
+  r = await sahip(`update orvane_tam_olay set veri='bozuk'`); t('Olayın içeriği değiştirilemez', /permission denied/.test(r.hata || ''), r);
+  r = await sahip('delete from orvane_tam_olay'); t('Olay silinemez', /permission denied/.test(r.hata || ''), r);
+  r = await es('select * from orvane_tam_olay'); t('Eş olayları okuyamaz', !r.hata && r.n === 0, r);
+  r = await es(`${O}('${SAHIP}','es1','{}')`); t('Eş sahip adına olay ekleyemez', /row-level security/.test(r.hata || ''), r);
+  r = await es('update orvane_tam_olay set islendi=now()'); t('Eş "işlendi" diyemez', r.d === 0, r);
+  r = await sahip(`update orvane_tam_olay set islendi=now() where id='t1'`); t('Sahip "işlendi" der', r.d === 1, r);
+  r = await sahip('select id from orvane_tam_olay where islendi is null order by sira'); t('Bekleyenler sırayla okunur', r.rows.map(x => x.id).join() === 't2', r);
+  for (const s of ['select * from orvane_tam_olay', `${O}('${SAHIP}','q','q')`, 'update orvane_tam_olay set islendi=now()', 'delete from orvane_tam_olay']) { r = await anon(s); t('Oturumsuz olaya erişemez: ' + s.split(' ')[0], /permission denied/.test(r.hata || ''), r); }
   console.log(hata ? 'RLS HATA: ' + hata : 'RLS TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

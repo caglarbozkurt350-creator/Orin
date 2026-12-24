@@ -60,4 +60,8 @@ async function tamDizin() { const s = await erisim(); const r = await istek('/re
 async function tamYaz(satir) { const s = await erisim(), ts = new Date().toISOString(); await istek('/rest/v1/orvane_tam?on_conflict=user_id,bolum', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: satir.map(r => ({ user_id: s.uid, bolum: r.bolum, ozet: r.ozet, veri: r.veri, ts })) }); return true; }
 async function tamSil(bolumler) { const s = await erisim(); await istek('/rest/v1/orvane_tam?user_id=eq.' + s.uid + '&bolum=in.(' + bolumler.map(b => encodeURIComponent('"' + b.replace(/["\\]/g, '\\$&') + '"')).join(',') + ')', { method: 'DELETE', headers: { Authorization: 'Bearer ' + s.access, Prefer: 'return=minimal' } }); return true; }
 
-module.exports = { tamDizin, tamYaz, tamSil, status, setCfg, login, signup, logout, pull, push, aileYayin, ailePull };
+// 0.9.131 · Telefondan yazma: yalnız kendi hesabının işlenmemiş olayları; "işlendi" durum.json diske yazıldıktan sonra konur
+async function tamOlay() { const s = await erisim(); return istek('/rest/v1/orvane_tam_olay?select=id,veri&islendi=is.null&user_id=eq.' + s.uid + '&order=sira.asc&limit=200', { headers: { Authorization: 'Bearer ' + s.access } }); }
+async function tamOlayBitti(idler) { const s = await erisim(), L = (idler || []).filter(x => /^[\w-]{1,64}$/.test(x)); if (L.length) await istek('/rest/v1/orvane_tam_olay?user_id=eq.' + s.uid + '&id=in.(' + L.join(',') + ')', { method: 'PATCH', headers: { Authorization: 'Bearer ' + s.access, Prefer: 'return=minimal' }, body: { islendi: new Date().toISOString() } }); return true; }
+
+module.exports = { tamOlay, tamOlayBitti, tamDizin, tamYaz, tamSil, status, setCfg, login, signup, logout, pull, push, aileYayin, ailePull };

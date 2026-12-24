@@ -55,6 +55,36 @@ window.__faturaTest=function(){var R=[];
   t('Tekrarlı gruplu beklenen ödemeye bağlı faturada gidere "Bağla": ödeme kapanır, odenTarih yazılır, sonraki vade açılır, ✓ ikinci gider yazmaz',function(){var g=fnKaydet({tur:'gider',kim:'cagla',tutar:714.14,kalem:'Ev',tarih:'2020-01-03',not:'TST'});var od={id:'tst-od8',ad:'TST Aidat',tutar:714.14,tarih:'2020-01-28',odendi:false,grup:'ev',varlikId:'tst-ev',tur:'Aidat',tekrar:'aylik'};OA.st().odeme.push(od);var x=FT.ekle({tur:'diger',donem:'2020-01',tutar:'714,14',bag:{tip:'odeme',id:'tst-od8'}});var n=S.finans.kayit.length;FT.bagOk(x.fatura.id,'gider',g.id,1);var sonraki=OA.st().odeme.filter(function(y){return !y.odendi&&y.tekrarId=='tst-od8'});OA.odendi('tst-od8');return od.odendi&&od.odenTarih=='2020-01-03'&&sonraki.length==1&&sonraki[0].tarih=='2020-02-28'&&S.finans.kayit.length==n&&FT.bul(x.fatura.id).durum=='odendi'});
   t('Bağlı X varken aynı tutarlı Y ödemesine "Bağla": gider bir kez yazılır, Y ve fatura ödendi',function(){var X={id:'tst-odx',ad:'TST X',tutar:515.15,tarih:'2020-02-27',odendi:false},Y={id:'tst-ody',ad:'TST Y',tutar:515.15,tarih:'2020-02-28',odendi:false};OA.st().odeme.push(X,Y);var x=FT.ekle({tur:'diger',donem:'2020-02',tutar:'515,15',bag:{tip:'odeme',id:'tst-odx'}});var n=S.finans.kayit.length;FT.bagOk(x.fatura.id,'odeme','tst-ody',1);var fa=FT.bul(x.fatura.id);return fa.durum=='odendi'&&Y.odendi&&!X.odendi&&S.finans.kayit.length==n+1&&!!fa.giderId});
   t('Soruda Vazgeç: ödeme, fatura ve bütçe değişmez',function(){var g=fnKaydet({tur:'gider',kim:'cagla',tutar:616.16,kalem:'Diğer',tarih:'2020-03-03',not:'TST'});var od={id:'tst-od9',ad:'TST Z',tutar:616.16,tarih:'2020-03-28',odendi:false};OA.st().odeme.push(od);var x=FT.ekle({tur:'diger',donem:'2020-03',tutar:'616,16',bag:{tip:'odeme',id:'tst-od9'}});var n=S.finans.kayit.length;var r=FT.ode(x.fatura.id);/* soru çıkar; Vazgeç hiçbir şey çağırmaz */return r.soru&&FT.bul(x.fatura.id).durum=='bekliyor'&&!od.odendi&&S.finans.kayit.length==n});
+  // ---- DURUM TABLOSU (0.9.137): her düğme × tek seferlik/tekrarlı × gider var/yok × ödemeye bağlı/bağsız → beklenen gider sayısı, ödeme, sonraki vade, fatura
+  (function(){var SI=0,SATIR=0;
+   function ex(a,tk,gv,bg){var son=tk?1:0;
+    if(a=='ode'||a=='ftok'||a=='odok'){if(gv)return [0,bg?'açık':'-',0,'bekliyor'];return [1,bg?'ödendi':'-',bg?son:0,'odendi']}
+    if(a=='bgg')return [0,bg?'ödendi':'-',bg?son:0,'odendi'];
+    if(a=='bgo')return [1,'ödendi',son,'odendi'];
+    if(a=='ayri')return [1,bg?'ödendi':'-',bg?son:0,'odendi'];
+    if(a=='vaz')return [0,bg?'açık':'-',0,'bekliyor'];
+    if(a=='tekrar')return [1,bg?'ödendi':'-',bg?son:0,'odendi']}
+   var AD={ode:'Ödendi (fatura/form)',ftok:'Yaklaşan ✓ (ft:)',odok:'Ödeme satırı ✓',bgg:'Bağla › gidere',bgo:'Bağla › başka ödemeye',ayri:'Ayrı yaz',vaz:'Vazgeç',tekrar:'İkinci basış (geri al yok)'};
+   var L=[];
+   ['ode','ftok'].forEach(function(a){[[0,0,0],[0,1,0],[1,1,0],[0,1,1],[1,1,1]].concat([[0,0,1]]).forEach(function(c){/* c=[tk,bg,gv] */L.push([a,c[0],c[2],c[1]])})});
+   [[0,0],[1,0],[0,1],[1,1]].forEach(function(c){L.push(['odok',c[0],c[1],1])});
+   L.push(['bgg',0,1,0],['bgg',0,1,1],['bgg',1,1,1]);
+   [0,1].forEach(function(tk){[0,1].forEach(function(gv){[0,1].forEach(function(bg){L.push(['bgo',tk,gv,bg])})})});
+   L.push(['ayri',0,1,0],['ayri',0,1,1],['ayri',1,1,1],['vaz',0,1,0],['vaz',0,1,1],['tekrar',0,0,0],['tekrar',0,0,1],['tekrar',1,0,1]);
+   L.forEach(function(r){var a=r[0],tk=r[1],gv=r[2],bg=r[3];SATIR++;
+    t('Tablo '+SATIR+' · '+AD[a]+' · '+(tk?'tekrarlı':'tek seferlik')+' · gider '+(gv?'var':'yok')+' · '+(bg?'ödemeye bağlı':'bağsız'),function(){
+     SI++;var tut=1000+SI+0.01,ts=String(tut).replace('.',','),g=gv?fnKaydet({tur:'gider',kim:'cagla',tutar:tut,kalem:'Diğer',tarih:'2021-05-03',not:'TST'}):null;
+     var mk=function(id,grp){var o={id:id,ad:'TB'+SI,tutar:tut,tarih:'2021-05-28',odendi:false};if(grp){o.grup='ev';o.varlikId='tb-ev';o.tur='Aidat';o.tekrar='aylik'}OA.st().odeme.push(o);return o};
+     var X=bg?mk('tb-x'+SI,a=='bgo'?0:tk):null,Y=a=='bgo'?mk('tb-y'+SI,tk):null;
+     var fa=FT.ekle({tur:'diger',donem:'2021-05',tutar:ts,bag:bg?{tip:'odeme',id:X.id}:undefined}).fatura,fid=fa.id;
+     var n0=S.finans.kayit.length;
+     if(a=='ode')FT.ode(fid);else if(a=='ftok')OA.odendi('ft:'+fid);else if(a=='odok')OA.odendi(X.id);
+     else if(a=='bgg')FT.bagOk(fid,'gider',g.id,1);else if(a=='bgo')FT.bagOk(fid,'odeme',Y.id,1);
+     else if(a=='ayri'){FT.ode(fid);FT.ayriYaz(fid)}else if(a=='vaz'){FT.ode(fid)}else if(a=='tekrar'){FT.ode(fid);FT.ode(fid)}
+     var e=ex(a,tk,gv,bg),P=a=='bgo'?Y:X,dG=S.finans.kayit.length-n0,f2=FT.bul(fid);
+     var odm=P?(P.odendi?'ödendi':'açık'):'-',son=P?OA.st().odeme.filter(function(y){return !y.odendi&&y.tekrarId==P.id}).length:0;
+     var ok=dG==e[0]&&odm==e[1]&&son==e[2]&&f2.durum==e[3]&&(a!='bgo'||!bg||!X.odendi);
+     return ok},'beklenen '+JSON.stringify(ex(a,tk,gv,bg))+' (gider,ödeme,sonraki,fatura)')})})();
   t('Silme onayı sorar',function(){var sor=0;window.confirmBox=function(){sor++};var id=FT.liste()[0].id;FT.silSor(id);window.confirmBox=cb;return sor==1&&!!FT.bul(id)});
  }finally{
   if(hadT)S.tasarruf=JSON.parse(sB);else delete S.tasarruf;S.finans=JSON.parse(fB);OA.st().odeme=JSON.parse(oB);

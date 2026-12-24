@@ -178,7 +178,6 @@ html.yd .tk-kart{position:absolute;left:3px;right:3px;box-sizing:border-box;padd
 html.yd .tk-kart:hover,html.yd .tk-kart:focus-visible{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.45)}
 html.yd .tk-kart.of-tut{opacity:.55}
 html.yd .tk-kart.kilit{cursor:default;border-left-color:#8a8f98}
-html.yd .tk-kart.bek{border-left-color:#ffb020}
 html.yd .tk-kart b{font-size:12px}
 html.yd .tk-kart span{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.yd .tk-kart i{font-style:normal;opacity:.6;font-size:11px}

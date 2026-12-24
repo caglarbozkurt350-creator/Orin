@@ -11,8 +11,7 @@ function parseDate(s){s=String(s||'').trim();var m=/^(\d{1,2})[.\/-](\d{1,2})[.\
 function parseMin(s){var n=parseFloat(String(s||'').replace(/[^\d,.-]/g,'').replace(',','.'));return n>0?n:0}
 // Kayıt yaşam döngüsü: yalnız yerel (onay durumu). Eskiden Sheets kuyruğuna da yazardı.
 function entryAdded(k,e){e.u=e.u||uid()}
-function entryApproved(k,e){e.st=1}
-function entryEdited(k,e){if(S.onay){e.st=0;return}e.st=1}
+function entryEdited(k,e){e.st=1}
 function entryRemoved(e){}
 function dayTypeChanged(k){}
 function projChanged(code){}

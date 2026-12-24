@@ -36,7 +36,7 @@ var WS0=[['2025-11-10',510,485],['2026-7-6',525,465],['2026-8-1',525,390],['2026
 var PR0={SY88:[],SY78:[['78.26.03.19','Sancak GC'],['78.26.13.51','Fly Dayhead']]};
 
 // Varsayılan ayarlar
-var S0={w1:525,w2:435,cts:true,hak:14,kul:8,dev:0,ref:5,rap:4,onay:true,top:true,cak:true,blk:true,hire:'10.11.2025',sgk:'',path:'',npath:'',theme:'dark',remind:'17:50',motion:'kapali',mspeed:'normal',mdens:'hafif',calView:'ay'};
+var S0={w1:525,w2:435,cts:true,hak:14,kul:8,dev:0,ref:5,rap:4,top:true,cak:true,blk:true,hire:'10.11.2025',sgk:'',path:'',npath:'',theme:'dark',remind:'17:50',motion:'kapali',mspeed:'normal',mdens:'hafif',calView:'ay'};
 
 // Örnek veri (Aşama 1). Sheets bağlanınca yerini gerçek kayıtlar alır.
 function sampleE(){var E={},a=[

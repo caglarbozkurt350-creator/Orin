@@ -1,8 +1,7 @@
 /* OTOMATİK ÜRETİLDİ: node tools/acik-uret.js · elle düzenleme; kaynak: style.css, team.css, orvane08.css, orvane08-kabuk.css, orv-sayfa-a.css, orv-sayfa-b.css, orv-butce.css, orv-butce-gorunum.css, orv-altin.css, orv-bordro.css, orv-fuzulev.css, orv-menuplan.css */
-
 /* ---- style.css ---- */
 :where(html.orv.orv-acik) body{color:#14161c}
-:where(html.orv.orv-acik) .w{background:rgba(255,255,255,0.62);color:#14161c}
+:where(html.orv.orv-acik) .w{color:#14161c}
 :where(html.orv.orv-acik) .ttl{color:#14161c}
 :where(html.orv.orv-acik) .sy{color:#454955}
 :where(html.orv.orv-acik) .sy:hover{background:#ffffff}
@@ -15,7 +14,6 @@
 :where(html.orv.orv-acik) .ddi{color:#14161c}
 :where(html.orv.orv-acik) .ddi:hover{background:#ffffff}
 :where(html.orv.orv-acik) .sc{color:#454955}
-:where(html.orv.orv-acik) .pn{background:#ffffff;border:1px solid rgba(20,22,28,0.064);box-shadow:0 1px 0 rgba(20,22,28,0.025) inset}
 :where(html.orv.orv-acik) .rb{color:#2b2e37}
 :where(html.orv.orv-acik) .rb:hover{background:rgba(20,22,28,0.06)}
 :where(html.orv.orv-acik) .rb.on{background:rgba(20,22,28,0.093);color:#14161c}
@@ -30,12 +28,9 @@
 :where(html.orv.orv-acik) .cx{background:#ffffff;border:1px solid rgba(20,22,28,0.068);box-shadow:0 12px 32px rgba(20,22,40,0.135)}
 :where(html.orv.orv-acik) .cxi{color:#14161c}
 :where(html.orv.orv-acik) .cxi:hover{background:#ffffff}
-:where(html.orv.orv-acik) .ov{background:rgba(20,22,28,0.125)}
-:where(html.orv.orv-acik) .dl{background:#ffffff;border:1px solid rgba(20,22,28,0.068);box-shadow:0 20px 50px rgba(20,22,40,0.15)}
 :where(html.orv.orv-acik) .top{border-bottom:1px solid rgba(20,22,28,0.051);color:#454955}
 :where(html.orv.orv-acik) .h{color:#14161c}
 :where(html.orv.orv-acik) .s{color:#454955}
-:where(html.orv.orv-acik) .card{background:#ffffff;border:1px solid rgba(20,22,28,0.043)}
 :where(html.orv.orv-acik) .ch{color:#14161c}
 :where(html.orv.orv-acik) .n{border-top:0.5px solid #ffffff}
 :where(html.orv.orv-acik) .n b{color:#454955}
@@ -46,9 +41,8 @@
 :where(html.orv.orv-acik) .bx input{color:#14161c}
 :where(html.orv.orv-acik) .kr{border-top:0.5px solid #ffffff}
 :where(html.orv.orv-acik) .hn{color:#454955}
-:where(html.orv.orv-acik) .in{background:#ffffff;border:1px solid rgba(20,22,28,0.085);color:#14161c}
+:where(html.orv.orv-acik) .in{background:#ffffff}
 :where(html.orv.orv-acik) .bt{background:#ffffff;border:1px solid rgba(20,22,28,0.085);color:#14161c}
-:where(html.orv.orv-acik) .bt.p{color:#fff}
 :where(html.orv.orv-acik) .bt.on{color:#fff}
 :where(html.orv.orv-acik) .bt.d{color:#760e0e}
 :where(html.orv.orv-acik) .pc{background:#ffffff}
@@ -62,7 +56,7 @@
 :where(html.orv.orv-acik) .ts{background:#ffffff;border:1px solid rgba(20,22,28,0.068);color:#14161c;box-shadow:0 10px 28px rgba(20,22,40,0.135)}
 :where(html.orv.orv-acik) .ta{background:#ffffff;border:1px solid rgba(20,22,28,0.068);color:#14161c}
 :where(html.orv.orv-acik) .ti2{background:#ffffff;border:1px solid rgba(20,22,28,0.068);color:#14161c}
-:where(html.orv.orv-acik) select{background:#ffffff;color:#14161c;border:1px solid rgba(20,22,28,0.085)}
+:where(html.orv.orv-acik) select{background:#ffffff}
 :where(html.orv.orv-acik) option,:where(html.orv.orv-acik) optgroup{background:#ffffff;color:#14161c}
 :where(html.orv.orv-acik) .edb{color:#7b5509}
 :where(html.orv.orv-acik) .edb b{color:#14161c}
@@ -83,7 +77,6 @@
 :where(html.orv.orv-acik) .pbg-sun{color:#454955}
 :where(html.orv.orv-acik) .pbg-sun:hover{color:#2b2e37}
 :where(html.orv.orv-acik) .pbg-sun b{color:#764d0e}
-
 /* ---- team.css ---- */
 :where(html.orv.orv-acik) .av{color:#14161c}
 :where(html.orv.orv-acik) .en{color:#14161c}
@@ -106,8 +99,6 @@
 :where(html.orv.orv-acik) .nt>i{color:#734a11}
 :where(html.orv.orv-acik) .nm{color:#454955}
 :where(html.orv.orv-acik) .cmp{background:#ffffff;border:1px solid rgba(20,22,28,0.076);box-shadow:0 8px 24px rgba(20,22,40,0.075)}
-:where(html.orv.orv-acik) .cmp textarea{color:#14161c}
-:where(html.orv.orv-acik) .cmp textarea::placeholder{color:#454955}
 :where(html.orv.orv-acik) .md{background:#ffffff;border:1px solid rgba(20,22,28,0.068)}
 :where(html.orv.orv-acik) .md span{color:#454955}
 :where(html.orv.orv-acik) .md span.on{background:#ffffff;color:#14161c}
@@ -138,7 +129,6 @@
 :where(html.orv.orv-acik) .onc.bk{color:#7b5509}
 :where(html.orv.orv-acik) .ona .bt.g{color:#2b2e37}
 :where(html.orv.orv-acik) .ona .bt.r{color:#760e0e}
-
 /* ---- orvane08.css ---- */
 html.orv:where(.orv-acik) .bt.p,html.orv:where(.orv-acik) .bt.on{color:#fff}
 :where(html.orv.orv-acik) .orv-sq{color:#fff;box-shadow:inset 0 1px 0 rgba(20,22,28,0.2),inset 0 -2px 5px rgba(20,22,40,0.06),0 6px 14px rgba(20,22,40,0.105)}
@@ -158,15 +148,10 @@ html.orv:where(.orv-acik) .bt.p,html.orv:where(.orv-acik) .bt.on{color:#fff}
 :where(html.orv.orv-acik) .orv-hap.n{background:rgba(20,22,28,0.068);color:#2b2e37}
 :where(html.orv.orv-acik) .ptabs{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.085)}
 :where(html.orv.orv-acik) .orv-tg{background:rgba(20,22,28,0.136)}
-
 /* ---- orvane08-kabuk.css ---- */
-html.orv:where(.orv-acik) .w{background:radial-gradient(900px 600px at 12% 8%,#ffffff 0%,rgba(255,255,255,0.55) 65%),radial-gradient(800px 600px at 92% 95%,#ffffff 0%,rgba(255,255,255,0.55) 60%),var(--zemin)!important}
 html.orv:where(.orv-acik) .sb{background:rgba(20,22,28,0.025)!important;border-right:1px solid rgba(20,22,28,0.06)!important}
 html.orv:where(.orv-acik) .top{border-bottom:1px solid rgba(20,22,28,0.06)!important}
 html.orv:where(.orv-acik) .mb .nb:hover{background:rgba(20,22,28,0.102)}
-:where(html.orv.orv-acik) .orv-yol{color:#2b2e37}
-:where(html.orv.orv-acik) .orv-yol i{color:#454955}
-:where(html.orv.orv-acik) .orv-yol b{color:#14161c}
 :where(html.orv.orv-acik) .orv-ara{background:rgba(20,22,28,0.06);border:1px solid rgba(20,22,28,0.085);color:#2b2e37}
 :where(html.orv.orv-acik) .orv-ara:hover{background:rgba(20,22,28,0.102)}
 :where(html.orv.orv-acik) .orv-ara kbd{color:#454955;border:1px solid rgba(20,22,28,0.119)}
@@ -184,7 +169,6 @@ html.orv:where(.orv-acik) .orv-pop .mi:hover,html.orv:where(.orv-acik) .orv-pop 
 html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .orv-srch{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.068);color:#2b2e37}
 :where(html.orv.orv-acik) .orv-srch input{color:#14161c}
-:where(html.orv.orv-acik) .orv-srch input::placeholder{color:#454955}
 :where(html.orv.orv-acik) .orv-srch kbd{color:#454955}
 :where(html.orv.orv-acik) .orv-it{color:#14161c}
 :where(html.orv.orv-acik) .orv-nav.open .orv-it:hover{background:rgba(20,22,28,0.06)}
@@ -202,31 +186,11 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) #orvZp{background:rgba(255,255,255,0.95)}
 :where(html.orv.orv-acik) .orv-bos-kutu{border:1px dashed rgba(20,22,28,0.119)}
 :where(html.orv.orv-acik) .orv-bos-kutu b{color:#2b2e37}
-:where(html.orv.orv-acik) .pn.orv-out{background:rgba(20,22,28,0)!important}
 :where(html.orv.orv-acik) .orv-spl{background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--acc,#ff5b37) 14%,transparent),transparent 70%),#ffffff}
 :where(html.orv.orv-acik) .orv-sp-wm{color:#14161c}
-
 /* ---- orv-sayfa-a.css ---- */
-:where(html.orv.orv-acik) .oa-pill{background:rgba(20,22,28,0.068);color:#2b2e37}
-:where(html.orv.orv-acik) .oa-pill.g{color:#147128}
-:where(html.orv.orv-acik) .oa-pill.o{color:#7f5306}
-:where(html.orv.orv-acik) .oa-pill.n{background:rgba(20,22,28,0.068);color:#2b2e37}
-:where(html.orv.orv-acik) .oa-card:hover{box-shadow:0 28px 60px rgba(20,22,40,0.135),inset 0 1px 0 rgba(20,22,28,0.068)}
-:where(html.orv.orv-acik) .oa-tl{color:#14161c}
-:where(html.orv.orv-acik) .oa-ico{color:#14161c;box-shadow:inset 0 1px 0 rgba(20,22,28,0.2),inset 0 -2px 5px rgba(20,22,40,0.06),0 6px 14px rgba(20,22,40,0.105)}
 :where(html.orv.orv-acik) .oa-ico::before{background:linear-gradient(rgba(20,22,28,0.2),rgba(20,22,28,0))}
 :where(html.orv.orv-acik) .oa-ico::after{background:linear-gradient(110deg,transparent 30%,rgba(20,22,28,0.2) 50%,transparent 70%)}
-:where(html.orv.orv-acik) .oa-sub.l{color:#2b2e37}
-:where(html.orv.orv-acik) .oa-kp.g{color:#147128}
-:where(html.orv.orv-acik) .oa-kp.r{color:#800404}
-:where(html.orv.orv-acik) .oa-kp.o{color:#7f5306}
-:where(html.orv.orv-acik) .oa-kp.n{background:rgba(20,22,28,0.068);color:#2b2e37}
-:where(html.orv.orv-acik) .oa-ksb{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.034);color:#2b2e37}
-:where(html.orv.orv-acik) .oa-ksb b.g{color:#147128}
-:where(html.orv.orv-acik) .oa-ksb b.r{color:#800404}
-:where(html.orv.orv-acik) .oa-ksb:hover{background:rgba(20,22,28,0.068)}
-:where(html.orv.orv-acik) .oa-ksb.on{background:rgba(20,22,28,0.102);border-color:rgba(20,22,28,0.2);color:#14161c}
-:where(html.orv.orv-acik) .oa-stack{background:rgba(20,22,28,0.051)}
 :where(html.orv.orv-acik) .oa-dday{color:#220085}
 :where(html.orv.orv-acik) .oa-stb{border:1px solid rgba(20,22,28,0.119);background:rgba(20,22,28,0.051)}
 :where(html.orv.orv-acik) .oa-stb:hover{background:rgba(20,22,28,0.102)}
@@ -235,24 +199,14 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .oa-uy{color:#7c5308}
 :where(html.orv.orv-acik) .oa-uy.k{color:#820202}
 :where(html.orv.orv-acik) .oa-av{border:2px solid rgba(20,22,28,0.128)}
-:where(html.orv.orv-acik) .oa-lis{color:#2b2e37}
 :where(html.orv.orv-acik) .oa-empty{border:1px dashed rgba(20,22,28,0.119)}
 :where(html.orv.orv-acik) .oa-empty b{color:#2b2e37}
 :where(html.orv.orv-acik) .oa-btn{color:#fff}
-:where(html.orv.orv-acik) .oa-btn.ghost{border:1px solid rgba(20,22,28,0.187);color:#14161c}
-:where(html.orv.orv-acik) .oa-btn.ghost:hover{background:rgba(20,22,28,0.068)}
-:where(html.orv.orv-acik) .oa-in{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.051)}
-:where(html.orv.orv-acik) .oa-ib{border:1px solid rgba(20,22,28,0.102);background:rgba(20,22,28,0.043);color:#14161c}
-:where(html.orv.orv-acik) .oa-ib:hover{background:rgba(20,22,28,0.102)}
+:where(html.orv.orv-acik) .oa-in{background:rgba(20,22,28,0.051)}
 :where(html.orv.orv-acik) .oa-tabs{background:rgba(20,22,28,0.051);border:1px solid rgba(20,22,28,0.085)}
 :where(html.orv.orv-acik) .oa-tab{color:#2b2e37}
 :where(html.orv.orv-acik) .oa-tab:hover{background:rgba(20,22,28,0.06)}
 :where(html.orv.orv-acik) .oa-tab.on{color:#fff}
-:where(html.orv.orv-acik) .oa-chip{border:1px solid rgba(20,22,28,0.153);color:#14161c}
-:where(html.orv.orv-acik) .oa-chip:hover{background:rgba(20,22,28,0.068)}
-:where(html.orv.orv-acik) .oa-chip.on{color:#fff}
-:where(html.orv.orv-acik) .oa-row{background:rgba(20,22,28,0.034);border:1px solid rgba(20,22,28,0.051)}
-:where(html.orv.orv-acik) .oa-row:hover{background:rgba(20,22,28,0.06)}
 :where(html.orv.orv-acik) .oa-tur{background:rgba(20,22,28,0.068);color:#2b2e37}
 :where(html.orv.orv-acik) .oa-tur.gider{color:#853b00}
 :where(html.orv.orv-acik) .oa-tur.gelir{color:#147128}
@@ -272,7 +226,6 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .oa-pst{background:rgba(20,22,28,0.043)}
 :where(html.orv.orv-acik) .oa-pst2{color:#7f5306}
 :where(html.orv.orv-acik) .oa-pst2.ok{color:#147128}
-
 /* ---- orv-sayfa-b.css ---- */
 :where(html.orv.orv-acik) .ob-et{background:rgba(20,22,28,0.068);color:#2b2e37}
 :where(html.orv.orv-acik) .ob-et.o{color:#7f5306}
@@ -314,26 +267,14 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .ob-zb{border:1px solid rgba(20,22,28,0.136);background:rgba(20,22,28,0.051);color:#14161c}
 :where(html.orv.orv-acik) .ob-zb:hover{background:rgba(20,22,28,0.119)}
 :where(html.orv.orv-acik) .ob-zb.r{color:#800404}
-
 /* ---- orv-butce.css ---- */
-:where(html.orv.orv-acik) .gg-lg{color:#fff}
-:where(html.orv.orv-acik) .gg-hap{box-shadow:0 4px 14px rgba(20,22,40,0.105)}
 :where(html.orv.orv-acik) .gg-ab:hover{background:rgba(20,22,28,0.068)}
-:where(html.orv.orv-acik) .gg-k:hover{border-color:rgba(20,22,28,0.136);box-shadow:0 14px 30px rgba(20,22,40,0.105)}
-:where(html.orv.orv-acik) .gg-k.koyu{background:linear-gradient(160deg,rgba(255,255,255,0.9),rgba(255,255,255,0.9))}
-:where(html.orv.orv-acik) .gg-pil.g{color:#186c35}
-:where(html.orv.orv-acik) .gg-pil.beyaz{background:rgba(20,22,28,0.187);color:#14161c}
-:where(html.orv.orv-acik) .gg-yu{color:#14161c}
 :where(html.orv.orv-acik) .gg-btn{color:#fff}
-:where(html.orv.orv-acik) .gg-btn.ikinci{background:#ffffff}
-:where(html.orv.orv-acik) .gg-btn.cerceve{border:1px solid rgba(20,22,28,0.136)}
 :where(html.orv.orv-acik) .gg-btn.sil{color:#851700}
 :where(html.orv.orv-acik) .gg-hz{background:#ffffff}
 :where(html.orv.orv-acik) .gg-hb{color:#fff}
-:where(html.orv.orv-acik) .gg-yi small{color:#186c35}
 :where(html.orv.orv-acik) .gg-sil{background:#ffffff}
 :where(html.orv.orv-acik) .gg-ip{background:#ffffff;border:1px solid rgba(20,22,28,0.085)}
-:where(html.orv.orv-acik) .gg-mavi{color:#fff}
 :where(html.orv.orv-acik) .gg-kdt{color:#855800!important}
 :where(html.orv.orv-acik) .gg-ky.beyaz{background:rgba(20,22,28,0.2)}
 :where(html.orv.orv-acik) .kdr,:where(html.orv.orv-acik) .gg-kd.kdr,:where(html.orv.orv-acik) .gg-kd2.kdr{color:#855800}
@@ -341,21 +282,16 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .gg-cip{background:#ffffff;color:#2b2e37}
 :where(html.orv.orv-acik) .gg-cip span{background:rgba(20,22,28,0.068)}
 :where(html.orv.orv-acik) .gg-cip.on span{background:rgba(20,22,28,0.03)}
-:where(html.orv.orv-acik) .gg-kls select{border:1px solid rgba(20,22,28,0.102);background:#ffffff}
+:where(html.orv.orv-acik) .gg-kls select{background:#ffffff}
 :where(html.orv.orv-acik) .gg-tr{border-top:1px solid rgba(20,22,28,0.051)}
 :where(html.orv.orv-acik) .gg-tr:hover{background:rgba(20,22,28,0.03)}
 :where(html.orv.orv-acik) .gg-kdp{color:#855800}
 :where(html.orv.orv-acik) .gg-tab .not{color:#2b2e37}
-:where(html.orv.orv-acik) .gg-kh{color:#14161c}
 :where(html.orv.orv-acik) .gg-tt.gelir{color:#186c35}
 :where(html.orv.orv-acik) .gg-kalem{background:#ffffff;color:#2b2e37}
 :where(html.orv.orv-acik) .gg-ed input,:where(html.orv.orv-acik) .gg-ed select{border:1px solid rgba(20,22,28,0.119);background:#ffffff}
-:where(html.orv.orv-acik) .gg-i{color:#fff}
-:where(html.orv.orv-acik) .gg-k.net{border-color:rgba(20,22,28,0.102);color:#fff}
 :where(html.orv.orv-acik) .gg-hnc .gg-dx{color:#14161c}
-:where(html.orv.orv-acik) .gg-kc{background:#ffffff}
 :where(html.orv.orv-acik) .gg-sn.asim{color:#851700}
-
 /* ---- orv-butce-gorunum.css ---- */
 :where(html.orv.orv-acik) .gg-gorh{box-shadow:0 4px 12px rgba(20,22,40,0.09)}
 :where(html.orv.orv-acik) .gg-gb.on{color:#14161c}
@@ -385,15 +321,11 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .gn-b{border:1px solid rgba(20,22,28,0.136)}
 :where(html.orv.orv-acik) .gn-b.sil{color:#851700}
 :where(html.orv.orv-acik) .gn-b.kaydet{color:#fff}
-
 /* ---- orv-altin.css ---- */
 :where(html.orv.orv-acik) .ah-ag .ah-top td{border-top:1px solid var(--cizgi,rgba(20,22,28,0.102))}
-:where(html.orv.orv-acik) .gg-k.ah-hero{background:linear-gradient(160deg,rgba(58,44,16,.75),rgba(255,255,255,0.9))}
-:where(html.orv.orv-acik) .ah-hero .gg-et,:where(html.orv.orv-acik) .ah-hero .gg-alt{color:#5e4f27}
 :where(html.orv.orv-acik) .ah-dl{color:#5e4f27}
 :where(html.orv.orv-acik) .ah-tab .ah-grp{border-top:1px solid rgba(20,22,28,0.085)}
 :where(html.orv.orv-acik) .gg-kalem.ah-silb:hover{color:#851700}
-
 /* ---- orv-bordro.css ---- */
 :where(html.orv.orv-acik) .br-ib:hover{background:rgba(20,22,28,0.102)}
 :where(html.orv.orv-acik) .br-ib.ok{color:#fff}
@@ -406,7 +338,6 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .ip-7c{background:rgba(20,22,28,0.034)}
 :where(html.orv.orv-acik) .ip-7c.al{color:#147128}
 :where(html.orv.orv-acik) .ip-7c.yok2{color:#7e0606}
-
 /* ---- orv-fuzulev.css ---- */
 :where(html.orv.orv-acik) .fe-uy{color:#854e00}
 :where(html.orv.orv-acik) .fe-gm b{color:#851b00}
@@ -420,7 +351,6 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .fe-d.gec{color:#851700}
 :where(html.orv.orv-acik) .fe-d.tes{color:#826902}
 :where(html.orv.orv-acik) .fe-bk{background:rgba(20,22,28,0.043);border:1px solid rgba(20,22,28,0.085)}
-
 /* ---- orv-menuplan.css ---- */
 :where(html.orv.orv-acik) .mp-sc{background:rgba(20,22,28,0.034)}
 :where(html.orv.orv-acik) .mp-sc:hover{background:rgba(20,22,28,0.068)}

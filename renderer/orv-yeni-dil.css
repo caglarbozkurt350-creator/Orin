@@ -4,25 +4,14 @@
    Hareket süreleri orv-hareket.css'teki --t-* değişkenlerinden gelir: Ayarlar › Hareket dili süre ölçeği ve "hareketi azalt" (html.oh-az) burada da geçerlidir.
    Yeni hareketler = çarpan × --t-uzun (320 ms = T). Çarpanlar 7. pano: hover 0.55 T, gösterge 1.0 T.
    ======================================================================== */
-:root{
-  --yd-zemin:#08090a;--yd-y1:#0e0f11;--yd-y2:#141518;--yd-y3:#1b1c20;
-  --yd-kenar:rgba(255,255,255,.07);--yd-kenar2:rgba(255,255,255,.14);
-  --yd-metin:#ececee;--yd-metin2:#9a9ca3;--yd-metin3:#80828a;
-  --yd-r-s:8px;--yd-r-d:10px;--yd-r-k:20px;--yd-r-p:28px;
-  --yd-t-hover:calc(var(--t-uzun) * .55);--yd-t-gos:var(--t-uzun);
-  --yd-egri:cubic-bezier(.16,1,.3,1);--yd-egri-hover:cubic-bezier(.2,.8,.2,1);
-}
-
+:root{--yd-zemin:#08090a;--yd-y1:#0e0f11;--yd-y2:#141518;--yd-y3:#1b1c20;--yd-kenar:rgba(255,255,255,.07);--yd-kenar2:rgba(255,255,255,.14);--yd-metin:#ececee;--yd-metin2:#9a9ca3;--yd-metin3:#80828a;--yd-r-s:8px;--yd-r-d:10px;--yd-r-k:20px;--yd-r-p:28px;--yd-t-hover:calc(var(--t-uzun) * .55);--yd-t-gos:var(--t-uzun);--yd-egri:cubic-bezier(.16,1,.3,1);--yd-egri-hover:cubic-bezier(.2,.8,.2,1)}
 /* ---------- Belirteçler: koyu temada zemin, yüzey, kenar ---------- */
-html.orv.yd:not(.orv-acik){--zemin:var(--yd-zemin);--yazi:var(--yd-metin);--yazi2:var(--yd-metin2);--yazi3:var(--yd-metin3);
-  --cam:var(--yd-y1);--cam-kenar:var(--yd-kenar);--cam-koyu:#0a0b0c;--cam-bulanik:0px;--cam-golge:none;
-  --r-kart:var(--yd-r-k);--r-panel:var(--yd-r-p)}
+html.orv.yd:not(.orv-acik){--zemin:var(--yd-zemin);--yazi:var(--yd-metin);--yazi2:var(--yd-metin2);--yazi3:var(--yd-metin3);--cam:var(--yd-y1);--cam-kenar:var(--yd-kenar);--cam-koyu:#0a0b0c;--cam-bulanik:0px;--cam-golge:none;--r-kart:var(--yd-r-k);--r-panel:var(--yd-r-p)}
 html.orv.yd:not(.orv-acik) .w{background:var(--yd-zemin)!important}
 /* cam bulanıklığı yok: derinlik yüzey tonundan gelir */
 html.orv.yd:not(.orv-acik) .pn,html.orv.yd:not(.orv-acik) .mb,html.orv.yd:not(.orv-acik) .orv-nav,html.orv.yd:not(.orv-acik) .orv-pop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 html.orv.yd:not(.orv-acik) .card,html.orv.yd:not(.orv-acik) .kpi div,html.orv.yd:not(.orv-acik) .bx{background:var(--yd-y1);border:1px solid var(--yd-kenar);border-radius:var(--yd-r-k);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 html.orv.yd:not(.orv-acik) .bx{background:var(--yd-y2);border-radius:14px}
-
 /* ---------- Kabuk: kenar çubuğu ---------- */
 html.orv.yd:not(.orv-acik) .orv-nav{background:#0a0b0c;border:1px solid var(--yd-kenar);border-radius:var(--yd-r-p)}
 html.orv.yd:not(.orv-acik) .orv-it{height:40px;border-radius:var(--yd-r-d);font-size:13px;font-weight:500;color:var(--yd-metin2);transition:background var(--yd-t-hover) var(--yd-egri),color var(--yd-t-hover) var(--yd-egri),transform var(--yd-t-hover) var(--yd-egri)}
@@ -35,32 +24,25 @@ html.orv.yd:not(.orv-acik) .orv-it .orv-meta{font-size:11px;color:var(--yd-metin
 html.orv.yd:not(.orv-acik) .orv-srch{border-radius:var(--yd-r-d);background:transparent;border-color:var(--yd-kenar)}
 html.orv.yd:not(.orv-acik) .orv-sub{border-radius:var(--yd-r-d);color:var(--yd-metin2)}
 /* ---------- Kabuk: üst çubuk ---------- */
-html.orv.yd:not(.orv-acik) .mb{height:56px;border-radius:var(--yd-r-k);background:var(--yd-y1);border:1px solid var(--yd-kenar)}
+html.orv.yd:not(.orv-acik) .mb{height:56px;border-radius:var(--yd-r-k)}
 html.orv.yd:not(.orv-acik) .orv-yol{font-size:13px;color:var(--yd-metin2)}
 html.orv.yd:not(.orv-acik) .orv-ara{border-radius:var(--yd-r-d);height:36px;background:transparent;border:1px solid var(--yd-kenar);color:var(--yd-metin3);font-size:12px}
 html.orv.yd:not(.orv-acik) .orv-pop{background:var(--yd-y2)!important;border:1px solid var(--yd-kenar2);border-radius:var(--yd-r-k)}
 html.orv.yd:not(.orv-acik) .pill{border:1px solid var(--yd-kenar)}
-
 /* ---------- Kart üzerine gelince hafif kalkma (0.55 T) ---------- */
 html.orv.yd:not(.orv-acik) .kpi div,html.orv.yd:not(.orv-acik) .card{transition:transform var(--yd-t-hover) var(--yd-egri-hover),border-color var(--yd-t-hover) ease-out}
 html.orv.yd:not(.orv-acik) .kpi div:hover{transform:translateY(-2px);border-color:var(--yd-kenar2)}
 html.oh-az.yd .kpi div:hover{transform:none}
-
 /* ---------- Nokta-matris rakam (yalnız büyük özet değerleri; yedek: tek aralıklı yazı) ---------- */
 .yd-dot{font-family:'Doto',ui-monospace,'Cascadia Mono',Consolas,monospace;font-weight:500;letter-spacing:.05em;line-height:1;font-variant-numeric:tabular-nums}
-
 /* ---------- Ortak küçük gösterge (.gs) ----------
    Kapalıyken küçük ve sade; üzerine gelince, odaklanınca ya da dokununca %4 büyür, ayrıntı ÜST KATMANDA açılır (yerleşimi kaydırmaz).
    Süre ve eğri: 1.0 T, cubic-bezier(.16,1,.3,1). Hareket azaltma: büyüme ve kayma yok, ayrıntı yalnız görünür (1 ms). */
 .gs{position:relative;display:block;outline:0}
-.gs-c{display:flex;align-items:center;gap:14px;padding:12px 16px;box-sizing:border-box;background:var(--yd-y1);border:1px solid var(--yd-kenar);border-radius:var(--yd-r-k);
-  transition:transform var(--yd-t-gos) var(--yd-egri),border-color var(--yd-t-gos) ease-out;transform-origin:50% 50%}
+.gs-c{display:flex;align-items:center;gap:14px;padding:12px 16px;box-sizing:border-box;background:var(--yd-y1);border:1px solid var(--yd-kenar);border-radius:var(--yd-r-k);transition:transform var(--yd-t-gos) var(--yd-egri),border-color var(--yd-t-gos) ease-out;transform-origin:50% 50%}
 .gs-c .gs-ad{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--yd-metin3)}
 .gs-c .gs-de{margin-left:auto;font-size:18px;font-weight:500;color:var(--yd-metin)}
-.gs-d{position:absolute;left:-8px;right:-8px;top:calc(100% - 6px);z-index:40;box-sizing:border-box;padding:14px 16px;font-size:12px;line-height:1.7;color:var(--yd-metin2);
-  background:var(--yd-y2);border:1px solid var(--yd-kenar2);border-radius:var(--yd-r-k);
-  opacity:0;visibility:hidden;transform:translateY(6px);pointer-events:none;
-  transition:opacity var(--yd-t-gos) var(--yd-egri),transform var(--yd-t-gos) var(--yd-egri),visibility 0s linear var(--yd-t-gos)}
+.gs-d{position:absolute;left:-8px;right:-8px;top:calc(100% - 6px);z-index:40;box-sizing:border-box;padding:14px 16px;font-size:12px;line-height:1.7;color:var(--yd-metin2);background:var(--yd-y2);border:1px solid var(--yd-kenar2);border-radius:var(--yd-r-k);opacity:0;visibility:hidden;transform:translateY(6px);pointer-events:none;transition:opacity var(--yd-t-gos) var(--yd-egri),transform var(--yd-t-gos) var(--yd-egri),visibility 0s linear var(--yd-t-gos)}
 .gs-d .gs-sa{display:flex;justify-content:space-between;gap:12px}
 .gs-d .gs-sa b{color:var(--yd-metin);font-weight:500}
 .gs-d svg.gs-sp{display:block;width:100%;height:28px;margin:4px 0}
@@ -76,7 +58,6 @@ html.oh-az .gs-c{transition-duration:1ms}
 .gs.gs-bar{margin-bottom:12px}
 html.orv-acik .gs-c,html.orv-acik .gs-d{background:#fff;border-color:rgba(20,22,28,.12);color:#454955}
 html.orv-acik .gs.gs-bar>.gs-c{background:none;border:0}
-
 /* ---------- 0.9.65 · Gece: Kilo ve Bant (küçük grafik, tek özet satırı, kapalı geçmiş) ---------- */
 .yg-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
 @media (max-width:1100px){.yg-iki{grid-template-columns:1fr}}
@@ -96,7 +77,6 @@ html.orv-acik .gs.gs-bar>.gs-c{background:none;border:0}
 .yg-gec>summary{cursor:pointer;height:40px;display:flex;align-items:center}
 .yg-gec table{width:100%;border-collapse:collapse;margin:0 0 10px}.yg-gec th,.yg-gec td{text-align:left;padding:6px 4px;border-top:1px solid var(--yd-kenar)}
 .yg-eski{margin-bottom:16px}.yg-eski .kb-iki{padding-bottom:14px}
-
 /* ===== 0.9.66 · Kişi fotoğrafı ve kişi atamaları (iki temada). Resim html'deki --of-<kişi> değişkeninden gelir; fotoğraf yoksa baş harfli daire. ===== */
 .of-av{--px:28px;position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--px);height:var(--px);border-radius:50%;background:color-mix(in srgb,var(--p,#4d8dff) 22%,#141518);color:#fff;font-size:calc(var(--px)*.42);font-weight:700;line-height:1;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.1);vertical-align:middle}
 .of-av i{font-style:normal}
@@ -119,11 +99,10 @@ html.of-has-cagla .orv-ring .orv-mono i,html.of-has-cagla .orv-ring .orv-mono::a
 html.oh-az .of-hap{animation:none}
 html.oh-az .of-kart{transition:none}
 .kb-chip .of-av{margin-right:6px}
-
 /* ===== 0.9.68 · Bırakma geri bildirimi (ortak) ve Bütçe sürükleme ===== */
 .of-hap{opacity:.94}
 .of-hap.cik{opacity:0;transform:translate(-50%,6px);transition:opacity calc(var(--t-uzun,320ms)*1.1) ease,transform calc(var(--t-uzun,320ms)*1.1) ease}
-.of-hap button:focus-visible{outline:2px solid #4d8dff;outline-offset:2px;border-radius:6px}
+.of-hap button:focus-visible{border-radius:6px}
 .of-parla{animation:of-parla calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1)}
 @keyframes of-parla{0%{box-shadow:0 0 0 0 rgba(77,141,255,.0)}35%{box-shadow:0 0 0 3px rgba(77,141,255,.55),0 0 22px rgba(77,141,255,.35)}100%{box-shadow:0 0 0 0 rgba(77,141,255,0)}}
 html.yd .gn-s[draggable=true]{cursor:grab}
@@ -131,7 +110,6 @@ html.yd .gn-s.of-tut{opacity:.55;transform:scale(.99);box-shadow:0 10px 28px rgb
 html.yd .gn-cip.of-ustu{border-color:#4d8dff;box-shadow:0 0 0 2px rgba(77,141,255,.45);transform:scale(1.03)}
 html.oh-az .of-hap.cik{transition:none}
 html.oh-az .gn-cip.of-ustu{transform:none}
-
 /* ===== 0.9.70 · Belgeler (yalnız Gece) ===== */
 html.yd .bl{padding:22px 26px}
 html.yd .bl-bas{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
@@ -152,12 +130,11 @@ html.yd .bl-r:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,
 html.yd .bl-r.of-tut{opacity:.55}
 html.yd .bl-ac{flex:1;min-width:0;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 html.yd .bl-ac span{font-size:12px;opacity:.6}
-html.yd .bl-tn select{background:#141518;color:inherit;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:4px 6px}
+html.yd .bl-tn select{background:#141518;padding:4px 6px}
 html.yd .bl-tn .gg-gz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 html.yd .bl-x{background:transparent;border:1px solid rgba(255,255,255,.1);color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}
 html.oh-az .bl-k,html.oh-az .bl-r{transition:none}
 html.oh-az .bl-k.of-ustu{transform:none}
-
 /* ===== 0.9.71 · İş günleri haftalık takvim (yalnız Gece) ===== */
 html.yd .tk-bas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 12px}
 html.yd .tk-bh{display:flex;flex-direction:column;gap:2px;margin-right:auto}
@@ -183,7 +160,6 @@ html.yd .tk-kart span{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-sp
 html.yd .tk-kart i{font-style:normal;opacity:.6;font-size:11px}
 html.yd .tk-rz{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize;background:linear-gradient(transparent,rgba(255,255,255,.12))}
 html.oh-az .tk-kart,html.oh-az .tk-g{transition:none}
-
 /* ===== 0.9.72 · Gece: tekrar eden kartlar küçük gösterge (tıklayınca asıl sayfa) ===== */
 html.yd .gs-gt .gs-c{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 12px;border-radius:12px}
 html.yd .gs-gt .gs-c:hover,html.yd .gs-gt:focus-visible .gs-c{background:rgba(255,255,255,.05)}
@@ -193,7 +169,6 @@ html.yd .gs-gt .gs-ok{margin-left:auto;opacity:.5}
 html.yd .gs-gt .gs-bar{flex:0 0 56px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 html.yd .gs-gt .gs-bar i{display:block;height:100%;background:var(--acc,#4d8dff)}
 html.yd .gg-k.gs-mini,html.yd .yt-brk.gs-mini{min-height:0;padding:6px}
-
 /* ===== 0.9.74 · Kişi fotoğrafı: Açık temada bozulmasın (resim her zaman üstte, koyu sabit renkler açıkta uyarlanır) ===== */
 html.of-has-cagla .orv-ring .orv-mono,html.of-has-cagla .of-av.of-has.of-cagla{background-image:var(--of-cagla)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 html.of-has-kubra .of-av.of-has.of-kubra{background-image:var(--of-kubra)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
@@ -203,7 +178,6 @@ html.orv-acik .of-yigin .of-av{box-shadow:0 0 0 2px #fff}
 html.orv-acik .of-kart{border-color:rgba(20,22,28,.14)}
 html.orv-acik .of-kart:hover,html.orv-acik .of-kart:focus-visible{background:rgba(20,22,28,.05)}
 html.orv-acik .of-kart.on{background:rgba(77,141,255,.12)}
-
 /* ===== 0.9.75 · Emeklilik (pano 15): iki temada aynı yerleşim; renkler ortak değişkenlerden ===== */
 .em{display:flex;flex-direction:column;gap:14px}
 .em-bas{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -215,7 +189,6 @@ html.orv-acik .of-kart.on{background:rgba(77,141,255,.12)}
 .em-g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .em-a{display:flex;flex-direction:column;gap:6px;font-size:11px;opacity:.9}
 .em-a input{height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;padding:0 12px;font:inherit;font-size:13px;box-sizing:border-box;color-scheme:dark}
-.em-a input:focus-visible{outline:2px solid #4d8dff;outline-offset:2px}
 html.orv-acik .em-a input{border-color:rgba(20,22,28,.18);background:#fff;color-scheme:light}
 .em-kh{font-size:12px;margin-top:4px}.em-kh small{opacity:.6;margin-left:6px}
 .em-k{display:flex;gap:10px;align-items:flex-end}
@@ -237,7 +210,6 @@ html.yd .em-bar i{background:#4d8dff}
 html.orv-acik .em-yerel,html.orv-acik .em-t,html.orv-acik .em-c,html.orv-acik .em-sil,html.orv-acik .em-ekle,html.orv-acik .em-bos{border-color:rgba(20,22,28,.16)}
 html.orv-acik .em-bar{background:rgba(20,22,28,.1)}
 html.oh-az .em-bar i{transition:none}
-
 /* ===== 0.9.76 · Sigortalar (pano 16) ===== */
 .sg{display:flex;flex-direction:column;gap:14px}
 .sg-bas{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -265,7 +237,6 @@ html.oh-az .em-bar i{transition:none}
 .sg-a input,.sg-a select,.sg-a textarea{border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;padding:0 10px;font:inherit;font-size:12.5px;box-sizing:border-box;color-scheme:dark;min-height:34px}
 .sg-a textarea{padding:8px 10px}
 .sg-a select option{background:#141518;color:#ececee}
-.sg-a input:focus-visible,.sg-a select:focus-visible,.sg-a textarea:focus-visible{outline:2px solid #4d8dff;outline-offset:2px}
 .sg-bl{display:flex;flex-direction:column;gap:8px}
 .sg-bh{font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sg-r{display:flex;gap:8px;align-items:flex-end}
@@ -275,14 +246,12 @@ html.orv-acik .sg-a input,html.orv-acik .sg-a select,html.orv-acik .sg-a textare
 html.orv-acik .sg-a select option{background:#fff;color:#14161c}
 html.orv-acik .sg-k,html.orv-acik .sg-f,html.orv-acik .sg-bos,html.orv-acik .sg-yerel,html.orv-acik .sg-p,html.orv-acik .sg-ke button,html.orv-acik .sg-ek,html.orv-acik .sg-sil{border-color:rgba(20,22,28,.16)}
 html.orv-acik .sg-amber .sg-kal{color:#8a5300}html.orv-acik .sg-gecti .sg-kal{color:#a8322a}
-
 /* ===== 0.9.78 · Belgeler: klasör içeriği, tam yol, Çöp Kutusu ===== */
 html.yd .bl-kok{margin:4px 0 0;font-size:11.5px;opacity:.75}
 html.yd .bl code,html.yd .bl-yol{font:11px/1.4 ui-monospace,Consolas,monospace;opacity:.7;word-break:break-all}
 html.yd .bl-r2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 html.yd .bl-ac2{flex:1 1 280px;display:flex;flex-direction:column;gap:2px;min-width:0}
 html.yd .bl-ac2 span{font-size:11.5px;opacity:.7}
-
 /* ===== 0.9.79 · Bildirimler › Geliştirme kartları ===== */
 .gl-sn{border:1px solid var(--cam-kenar,rgba(255,255,255,.09));border-radius:12px;margin:0 0 6px;padding:8px 12px}
 .gl-sn summary{cursor:pointer;font-size:13px}

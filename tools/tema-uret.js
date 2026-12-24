@@ -37,11 +37,12 @@ function kontrast(a, b) {
 
 function yukle() {
   const hata = [], temalar = [];
-  let vurgu = null;
+  let vurgu = null, olcu = null;
   for (const f of dosyalar()) {
     let j;
     try { j = oku(f); } catch (e) { hata.push(path.basename(f) + ': JSON okunamadı'); continue; }
     if (j.id === 'vurgu') { vurgu = j; continue; }
+    if (j.id === 'olcu') { olcu = j; continue; } // 0.9.137: yazı/boşluk ölçeği
     const eksik = ZORUNLU.filter(k => j[k] === undefined);
     if (eksik.length) hata.push(path.basename(f) + ': eksik anahtar ' + eksik.join(','));
     if (temalar.some(t => t.id === j.id)) hata.push(path.basename(f) + ': kimlik tekrar ' + j.id);
@@ -65,7 +66,9 @@ function yukle() {
     if (v && !(kontrast(v.dugme, '#ffffff') >= 4.5)) hata.push('vurgu ' + k + ': düğme zemini beyaz yazıyla 4.5 altı');
     if (v && (!rgb(v.vurguAcik) || !rgb(v.vurguKoyu))) hata.push('vurgu ' + k + ': vurguAcik/vurguKoyu geçersiz');
   }
-  return { hata, temalar, vurgu };
+  if (!olcu) hata.push('olcu.json yok');
+  else for (const [k, v] of Object.entries(olcu.yazi)) if (!(parseFloat(v) >= 12)) hata.push('olcu yazi.' + k + ': 12 px altı');
+  return { hata, temalar, vurgu, olcu };
 }
 
 // ---- masaüstü CSS: yalnız vurgu değişkenleri (görünüm bugünküyle aynı) ----
@@ -79,9 +82,13 @@ function macCss(t) {
     '--g-kart:' + r.yuzey + ';--g-cizgi:' + r.kenar + ';--g-yazi:' + r.yazi + ';--g-yazi2:' + r.yazi2 + ';--g-golge:' + g.kart + ';--g-zemin:' + (r.zeminGradyan && r.zeminGradyan !== 'none' ? r.zeminGradyan + ',' : '') + r.zemin + ';',
     Object.entries(t.belirtec || {}).map(([k, v]) => (/^k\d$/.test(k) ? '--' : '--g-') + k + ':' + v).join(';') + '}'].join('\n');
 }
-function cssUret(vurgu, temalar) {
+function olcuCss(o) {
+  return ':root{' + Object.entries(o.yazi).map(([k, v]) => '--y-' + k + ':' + v).join(';') + ';' + o.bosluk.map((v, i) => '--a' + (i + 1) + ':' + v).join(';') + ';--r-ic2:' + o.yaricapIc + ';--h-kisa:' + o.hareket.kisa + ';--h-orta:' + o.hareket.orta + ';--h-egri:' + o.hareket.egri + '}';
+}
+function cssUret(vurgu, temalar, olcu) {
   const sat = [];
   sat.push('/* Otomatik üretilir: npm run tema (tools/tema-uret.js). Elle değiştirme; kaynak tasarim/temalar/vurgu.json */');
+  sat.push('/* Ölçü (tasarim/temalar/olcu.json) */', olcuCss(olcu));
   for (const k of vurgu.sira) {
     const v = vurgu.renkler[k];
     sat.push(':root[data-tema="' + k + '"]{--acc:' + v.acc + ';--acc2:' + v.acc2 + ';--g-dugme:' + v.dugme + ';--g-vurgu:' + v.vurguAcik + '}');
@@ -110,9 +117,9 @@ function telefonUret(temalar, vurgu) {
 
 function main() {
   const kontrolMu = process.argv.includes('--kontrol');
-  const { hata, temalar, vurgu } = yukle();
+  const { hata, temalar, vurgu, olcu } = yukle();
   if (hata.length) { console.error('TEMA HATA:\n - ' + hata.join('\n - ')); process.exit(1); }
-  const css = cssUret(vurgu, temalar), tel = telefonUret(temalar, vurgu);
+  const css = cssUret(vurgu, temalar, olcu), tel = telefonUret(temalar, vurgu);
   const bak = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : null;
   if (kontrolMu) {
     const sap = [];

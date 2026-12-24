@@ -66,7 +66,7 @@ function best(b){var bm=0,bo=-1,n=IT.length;for(var m=0;m<(1<<n);m++){var c=0,o=
 function ptot(m){var c=0,o=0;IT.forEach(function(x,i){if(m>>i&1){c+=x.c;o+=x.o}});return{c:c,o:o}}
 function pick(m){return IT.filter(function(x,i){return m>>i&1}).sort(function(a,b){return a.t-b.t})}
 function strip(s){var C={W:'#3a3a3f',H:HOL,L:GRN};return s.split('').map(function(c){var bg=c=='S'?'linear-gradient(90deg,#3a3a3f 50%,'+HOL+' 50%)':C[c];return '<span class="sq" style="background:'+bg+'"></span>'}).join('')}
-function row(a,c,w,t){return '<div class="sr"><span>'+a+'</span><div class="bar"><i style="width:'+w+'%;background:'+c+'"></i></div><span style="color:#8a8a90">'+t+'</span></div>'}
+function row(a,c,w,t){return '<div class="sr"><span>'+a+'</span><div class="bar"><i style="width:'+w+'%;background:'+c+'"></i></div><span style="color:var(--yazi2)">'+t+'</span></div>'}
 function nn(a){return a.map(function(x,k){return '<div class="n'+(k==0?' f':'')+'"><b>'+(k+1)+'</b><span>'+x+'</span></div>'}).join('')}
 function allP(){var r=[];Object.keys(PR).forEach(function(m){PR[m].forEach(function(p){r.push(p)})});return r}
 function pexists(c){return allP().some(function(p){return p[0]==c})}
@@ -94,7 +94,7 @@ function banner(){var r=rk(),b=document.getElementById('bn');if(r.l==0){b.innerH
 var c=r.l==2?['#4a1f1f','#f4a3a3','#d23b3b']:['#4a3a14','#f6d28a','#f0a030'];
 b.innerHTML='<div class="bn" onclick="nav(\'set\',\'huk\')" style="background:'+c[0]+';color:'+c[1]+';border:0.5px solid '+c[2]+'"><i class="ti ti-alert-triangle" style="font-size:20px"></i><span><b style="font-weight:500">Hukuki uyarı · </b>'+r.m+'</span></div>'}
 function toast(m){var t=document.getElementById('ts');t.textContent=m;t.style.opacity=1;clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.opacity=0},2600)}
-function syncLabel(){var y=document.getElementById('sy');if(!y)return;y.textContent='Yerel kayıt';y.style.color='#8a8a90';y.title='';y.onclick=null}
+function syncLabel(){var y=document.getElementById('sy');if(!y)return;y.textContent='Yerel kayıt';y.title='';y.onclick=null}
 
 // ---------- Gezinme ----------
 function nav(a,p,g,noh){EDIT=null;closeCx();if(!noh){hist=hist.slice(0,hp+1);hist.push([a,p,g]);hp=hist.length-1;V[a+':'+p]=(V[a+':'+p]||0)+1}area=a;pg=p;arg=g||'';if(a=='home'&&p=='gun'){if(g)sel=g;else arg=sel}
@@ -118,7 +118,7 @@ function siX(a,p,g,t,lv,ic,ty,id){var on=area==a&&pg==p&&arg==g;return '<div cla
 function op(k){return !CL[k]}
 function tgl(k){CL[k]=!CL[k];document.getElementById('sb').innerHTML=sbH();save()}
 function gh(k,t,sub,mt){var c='<i class="ti ti-chevron-'+(op(k)?'down':'right')+'" style="font-size:12px"></i>',m=mt?'<span class="mo" title="Seçenekler" onclick="ctx(event,\'g\',\''+mt+'\')">⋯</span>':'',oc=mt?' oncontextmenu="ctx(event,\'g\',\''+mt+'\')"':'';
-if(sub)return '<div class="si '+(sub==2?'l3':'l2')+' gh" style="color:#8a8a90" onclick="tgl(\''+jq(k)+'\')"'+oc+'>'+c+esc(t)+m+'</div>';
+if(sub)return '<div class="si '+(sub==2?'l3':'l2')+' gh" style="color:var(--yazi2)" onclick="tgl(\''+jq(k)+'\')"'+oc+'>'+c+esc(t)+m+'</div>';
 return '<div class="g gh" onclick="tgl(\''+jq(k)+'\')">'+c+esc(t)+'</div>'}
 // İş günleri: bugünden geçmişe, aylara göre gruplu
 function dayMonths(){var r=[],t=pk(TODAY),h=hireD(),y=t.getFullYear(),m=t.getMonth();while(y>h.getFullYear()||(y==h.getFullYear()&&m>=h.getMonth())){r.push([y,m]);m--;if(m<0){m=11;y--}}return r}
@@ -146,7 +146,7 @@ function render(){AREAS.forEach(function(x){document.getElementById('r_'+x).clas
 document.getElementById('rail').style.display=railOn?'flex':'none';
 document.getElementById('nsb').setAttribute('data-tip','Kenar çubuğunu '+(sbOn?'gizle':'göster')+'  Ctrl+Shift+S');
 var sb=document.getElementById('sb'),st=sb.scrollTop;sb.innerHTML=sbH();sb.style.display=sbOn?'block':'none';sb.scrollTop=st;
-document.getElementById('tl').textContent=titleOf();document.getElementById('tr').textContent='Sürüm '+INFO.version;
+document.getElementById('tl').textContent=titleOf();document.getElementById('tr').textContent='Sürüm '+INFO.version;var ps=document.getElementById('orvPopSurum');if(ps)ps.textContent='Yerel kayıt · Sürüm '+INFO.version;
 var P2=(area=='home'||area=='set')?P[pg]:area=='orv'?orvPage:area=='msg'?P.haber:area=='cal'?P.takvim:area=='plan'?P.notlar:P.gorsel;var CT=document.getElementById('ct');CT.className='ct';CT.innerHTML=P2?P2():'';
 document.getElementById('nbk').className='nb'+(hp>0?'':' off');document.getElementById('nfw').className='nb'+(hp<hist.length-1?'':' off');banner();syncLabel()}
 

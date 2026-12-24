@@ -103,7 +103,7 @@ var _ice=OA.iceUygula;OA.iceUygula=function(o){var once=idler(),n=_ice(o);yenile
 BKR.fazlaYazi=function(k,bek,t){return OA.KASA_AD[k]+' için bildirilen '+tl(t)+' ₺, beklenen '+tl(bek)+' ₺: '+tl(t-bek)+' ₺ fazla. Kayıt dışı gelir olamaz; gelir bellidir. Hesap hatası var: çift girilmiş ya da fazla yazılmış bir gider, yanlış tutar veya girilmemiş bir gelir kaydı olabilir. Kayıtları düzeltip yeniden bildir.'};
 var _bb=OA.bakBildir;OA.bakBildir=function(k,t,kim){var bek=OA.bakBeklenen(k);if(bek!=null&&r2(t-bek)>=0.01)return{bek:bek,fark:r2(t-bek),kayit:null,red:true,mesaj:BKR.fazlaYazi(k,bek,t)};return _bb(k,t,kim)};
 if(OA.bakKaydet){var _bk=OA.bakKaydet;OA.bakKaydet=function(k,onay){var e=document.getElementById('oaBt'),t=e?OA.okuTL(e.value):NaN,bek=OA.bakBeklenen(k);
- if(e&&e.value!==''&&isFinite(t)&&bek!=null&&r2(t-bek)>=0.01){var u=document.getElementById('oaBu'),m=BKR.fazlaYazi(k,bek,t);if(u)u.innerHTML='<span style="color:#fca5a5" role="alert">'+m+'</span>';else toast(m);return}
+ if(e&&e.value!==''&&isFinite(t)&&bek!=null&&r2(t-bek)>=0.01){var u=document.getElementById('oaBu'),m=BKR.fazlaYazi(k,bek,t);if(u)u.innerHTML='<span style="color:var(--g-kotu)" role="alert">'+m+'</span>';else toast(m);return}
  return _bk(k,onay)}}
 
 // ---------- Ay devri ----------

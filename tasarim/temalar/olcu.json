@@ -1,0 +1,9 @@
+{
+ "id": "olcu",
+ "surum": 1,
+ "not": "Yazı ve boşluk ölçeği, iç yarıçap ve hareket süreleri. Bütün temalarda ortak; renderer/tema.uretilen.css içinde :root değişkenleri olur.",
+ "yazi": { "xs": "12px", "s": "13px", "m": "14px", "l": "16px", "xl": "20px", "2xl": "28px", "3xl": "44px" },
+ "bosluk": ["4px", "8px", "12px", "16px", "20px", "24px"],
+ "yaricapIc": "10px",
+ "hareket": { "kisa": "140ms", "orta": "220ms", "egri": "cubic-bezier(.2,.8,.2,1)" }
+}

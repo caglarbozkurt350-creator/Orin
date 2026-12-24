@@ -45,27 +45,28 @@ OA.ayTahmin=function(d){d=d||new Date();var ay=d.getFullYear()+'-'+p2(d.getMonth
  return T};
 
 // İç gövde (iki sayfa düzeninde ortak)
-TH.ic=function(T){var nok=T.durum=='kirmizi'?'#f87171':T.durum=='sari'?'#f5a524':'#3ecf5a',dz=T.az?'':' ts-'+T.durum;
- var h='<div class="ts-ust"><span class="ts-et"><span class="ts-nok" style="background:'+(T.az?'var(--yazi3)':nok)+'"></span>Ay sonu tahmini</span><span class="ts-pil">'+T.kalanGun+' gün kaldı</span></div>';
- if(T.az){h+='<div class="ts-buyuk soluk">—</div><div class="ts-alt"><b>'+E(T.neden)+'</b> · '+E(T.altNeden||'')+'</div>';
-  if(T.gider)h+='<div class="ts-iz"><span><small>Bugüne kadar</small><b>'+tl(T.gider)+'</b></span><span><small>Günlük ortalama</small><b>—</b></span></div>';return '<div class="ts'+dz+'" data-tahmin="">'+h+'</div>'}
- h+='<div class="ts-buyuk'+dz+'" data-tahmin="'+T.tahmin+'">'+(T.tahmin<0?'−':'')+tl(Math.abs(T.tahmin))+'</div><div class="ts-alt">Bu hızla ay sonunda kalacak tahmini tutar</div>';
+TH.nedenAcik=true; // Anasayfa kartında gerekçe açık başlar; kapatılırsa oturum boyunca kapalı kalır
+TH.ic=function(T,ana){var nok=T.durum=='kirmizi'?'#f87171':T.durum=='sari'?'#f5a524':'#3ecf5a',dz=T.az?'':' tah-'+T.durum;
+ var h='<div class="tah-ust"><span class="tah-et"><span class="tah-nok" style="background:'+(T.az?'var(--yazi3)':nok)+'"></span>Ay sonu tahmini</span><span class="tah-pil">'+T.kalanGun+' gün kaldı</span></div>';
+ if(T.az){h+='<div class="tah-buyuk soluk">—</div><div class="tah-alt"><b>'+E(T.neden)+'</b> · '+E(T.altNeden||'')+'</div>';
+  if(T.gider)h+='<div class="tah-iz"><span><small>Bugüne kadar</small><b>'+tl(T.gider)+'</b></span><span><small>Günlük ortalama</small><b>—</b></span></div>';return '<div class="tah'+dz+'" data-tahmin="">'+h+'</div>'}
+ h+='<div class="tah-buyuk'+dz+'" data-tahmin="'+T.tahmin+'">'+(T.tahmin<0?'−':'')+tl(Math.abs(T.tahmin))+'</div><div class="tah-alt">Bu hızla ay sonunda kalacak tahmini tutar</div>';
  var yeter=T.yeter==null?'—':T.yeter>=T.kalanGun?'ay sonuna yeter':T.yeter+' gün yeter';
- h+='<div class="ts-iz"><span><small>Bugüne kadar</small><b>'+tl(T.gider)+'</b></span><span><small>Günlük ortalama</small><b>'+tl(T.hiz)+'</b></span><span><small>Bu hızla</small><b>'+E(yeter)+'</b></span></div>';
- if(T.durum!='iyi')h+='<div class="ts-uy" role="status">'+(T.durum=='kirmizi'?'Bu hızla ay sonu '+tl(-T.tahmin)+' eksiye düşer'+(T.yeter!=null&&T.yeter<T.kalanGun?'; para '+T.yeter+' gün sonra biter':'')+'.':'Ay sonu sınırda: kalan gelirin %5’inden az.')+'</div>';
+ h+='<div class="tah-iz"><span><small>Bugüne kadar</small><b>'+tl(T.gider)+'</b></span><span><small>Günlük ortalama</small><b>'+tl(T.hiz)+'</b></span><span><small>Bu hızla</small><b>'+E(yeter)+'</b></span></div>';
+ if(T.durum!='iyi')h+='<div class="tah-uy" role="status">'+(T.durum=='kirmizi'?'Bu hızla ay sonu '+tl(-T.tahmin)+' eksiye düşer'+(T.yeter!=null&&T.yeter<T.kalanGun?'; para '+T.yeter+' gün sonra biter':'')+'.':'Ay sonu sınırda: kalan gelirin %5’inden az.')+'</div>';
  var bl=T.bilL.length?T.bilL.slice(0,6).map(function(x){return '<li><span>'+E(x.ad)+(x.tarih?' · '+E(OA.gunKisa?OA.gunKisa(x.tarih):x.tarih):'')+'</span><b>'+tl(x.tutar)+'</b></li>'}).join('')+(T.bilL.length>6?'<li><span>ve '+(T.bilL.length-6)+' ödeme daha</span></li>':''):'<li><span>Bilinen ödeme yok</span></li>';
- h+='<details class="ts-neden"><summary>Neden bu tahmin</summary><ul>'+
+ h+='<details class="tah-neden"'+(ana?' ontoggle="TH.nedenAcik=this.open"'+(TH.nedenAcik?' open':''):'')+'><summary>Neden bu tahmin</summary><ul>'+
   '<li><span>Gelir'+(T.gelirKay?' · '+E(T.gelirKay):'')+'</span><b>'+tl(T.gelir)+'</b></li>'+
   '<li><span>Bugüne kadarki gider ('+T.gun+' gün)</span><b>−'+tl(T.gider)+'</b></li>'+
   '<li><span>Kalan '+T.kalanGun+' gün × günlük '+tl(T.hiz)+(T.sabit?' <small>(Kira, taksit gibi tek seferlik '+tl(T.sabit)+' hıza katılmadı)</small>':'')+'</span><b>−'+tl(T.kalanGun*T.hiz)+'</b></li>'+
-  '<li><span>Bilinen ödemeler</span><b>−'+tl(T.bilinen)+'</b></li></ul><ul class="ts-bil">'+bl+'</ul><small class="ts-not">Yalnız tahmindir; kayıt yazılmaz, gelir değişmez.</small></details>';
- return '<div class="ts'+dz+'" data-tahmin="'+T.tahmin+'">'+h+'</div>'};
+  '<li><span>Bilinen ödemeler</span><b>−'+tl(T.bilinen)+'</b></li></ul><ul class="tah-bil">'+bl+'</ul><small class="tah-not">Yalnız tahmindir; kayıt yazılmaz, gelir değişmez.</small></details>';
+ return '<div class="tah'+dz+'" data-tahmin="'+T.tahmin+'">'+h+'</div>'};
 TH.hesap=function(){try{return OA.ayTahmin()}catch(e){return null}};
 
 // Anasayfa: üst özet satırının önüne küçük kart
-(function(){if(typeof OA=='undefined'||typeof OA.anasayfa!='function')return;var _a=OA.anasayfa;OA.anasayfa=function(){var h=_a.apply(this,arguments),i=h.indexOf('<div class="oa-grid5');if(i<0)return h;try{var T=TH.hesap();if(!T)return h;return h.slice(0,i)+'<section class="ts-cam ts-kart ts-ana" id="thAna">'+TH.ic(T)+'</section>'+h.slice(i)}catch(e){return h}}})();
+(function(){if(typeof OA=='undefined'||typeof OA.anasayfa!='function')return;var _a=OA.anasayfa;OA.anasayfa=function(){var h=_a.apply(this,arguments),i=h.indexOf('<div class="oa-grid5');if(i<0)return h;try{var T=TH.hesap();if(!T)return h;return h.slice(0,i)+'<section class="tah-cam tah-kart tah-ana g-ana" id="thAna">'+TH.ic(T,true)+'</section>'+h.slice(i)}catch(e){return h}}})();
 // Aile Bütçesi: aylık tablonun / son hareketlerin önüne
 // 0.9.121: ikinci telefon özeti (#thAile) kaldırıldı; Bütçe sayfasında tek özet (#thGG) kalır.
 // Aylık Bütçe: içinde bulunulan ayda Dashboard'un, Sade ve Gün gün görünümlerinin üstüne
-(function(){if(typeof GG=='undefined'||typeof GG.govde!='function')return;var _g=GG.govde;GG.govde=function(){var h=_g.apply(this,arguments),u=GG.ui;if(GG.ay()!=GG.buAy()||(u.gor=='sekmeli'&&u.sek!='pano'))return h;try{var T=TH.hesap();if(!T)return h;return '<section class="gg-k ts-kart ts-gg" id="thGG">'+TH.ic(T)+'</section>'+h}catch(e){return h}}})();
+(function(){if(typeof GG=='undefined'||typeof GG.govde!='function')return;var _g=GG.govde;GG.govde=function(){var h=_g.apply(this,arguments),u=GG.ui;if(GG.ay()!=GG.buAy()||(u.gor=='sekmeli'&&u.sek!='pano'))return h;try{var T=TH.hesap();if(!T)return h;var k='<section class="gg-k tah-kart tah-gg g-ana" id="thGG">'+TH.ic(T)+'</section>',p='<div class="g-pano">';return h.indexOf(p)==0?p+k+h.slice(p.length):k+h}catch(e){return h}}})();
 })();

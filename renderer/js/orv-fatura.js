@@ -95,7 +95,7 @@ FT.ode=function(id,tarih,sessiz,ayri){var f=FT.bul(id);if(!f)return {hata:'Fatur
  if(f.giderId&&FT.giderBul(f.giderId)){/* gider zaten yazılmış */}
  else if(f.bag&&f.bag.tip=='gider'){f.giderId=f.bag.id;var g=FT.giderBul(f.bag.id);if(g&&tarOk(g.tarih))f.odemeTarih=g.tarih}
  else if(f.bag&&f.bag.tip=='odeme'){var od=(OA.st().odeme||[]).filter(function(x){return x.id==f.bag.id})[0];
-  if(od&&!od.odendi&&typeof OA.odendi=='function'){var once=FT.gSay(),bk=OA.bugunKey;if(tarOk(f.odemeTarih))OA.bugunKey=function(){return f.odemeTarih};try{OA.odendi(od.id)}finally{OA.bugunKey=bk}var son=FT.giderSon(once);if(son)f.giderId=son.id}else if(od&&od.odendi){/* beklenen ödeme zaten ödenmiş: ikinci gider yazılmaz */}}
+  if(od&&!od.odendi&&typeof OA.odendi=='function'){var once=FT.gSay(),bk=OA.bugunKey;if(tarOk(f.odemeTarih))OA.bugunKey=function(){return f.odemeTarih};FT._ic=1;try{OA.odendi(od.id)}finally{OA.bugunKey=bk;FT._ic=0}var son=FT.giderSon(once);if(son)f.giderId=son.id}else if(od&&od.odendi){/* beklenen ödeme zaten ödenmiş: ikinci gider yazılmaz */}}
  else{var k=typeof fnKaydet=='function'?fnKaydet({tur:'gider',kim:'cagla',tutar:f.tutar,kalem:'Fatura',tarih:f.odemeTarih,not:FT.turAd(f.tur)+' faturası · '+ayAd(f.donem)+(f.kurum?' · '+f.kurum:'')}):null;
   if(!k){f.durum='bekliyor';f.odemeTarih='';return {hata:'Gider yazılamadı'}}f.giderId=k.id}
  kaydet();if(!sessiz)tst(FT.turAd(f.tur)+' faturası ödendi · Aile Bütçesine gider olarak yazıldı');return {ok:true,fatura:f}};
@@ -132,7 +132,9 @@ FT.benzerler=function(f){var r=[],lim=function(a){return Math.abs((+a||0)-f.tuta
  try{(OA.st().odeme||[]).forEach(function(o){if(o.odendi||!lim(o.tutar)||bagli['odeme:'+o.id])return;r.push({tip:'odeme',id:o.id,ad:o.ad||'Beklenen ödeme',tarih:o.tarih||'',tutar:+o.tutar})})}catch(x){}
  ((window.S&&S.finans&&S.finans.kayit)||[]).forEach(function(k){if(!k||k.tur!='gider'||k.kim=='sirket'||!lim(k.tutar)||k.id==f.giderId||bagli['gider:'+k.id])return;var ay=String(k.tarih||'').slice(0,7);if(ay<f.donem||ay>ayKay(f.donem,2))return;r.push({tip:'gider',id:k.id,ad:(k.kalem||'Gider')+(k.not?' · '+k.not:''),tarih:k.tarih||'',tutar:+k.tutar})});
  return r};
-FT.bagla=function(id,tip,bid){var f=FT.bul(id);if(!f)return false;f.bag={tip:tip=='gider'?'gider':'odeme',id:String(bid)};
+FT.bagla=function(id,tip,bid){var f=FT.bul(id);if(!f)return false;
+ if(tip=='gider'&&f.bag&&f.bag.tip=='odeme'){try{var eo=(OA.st().odeme||[]).filter(function(x){return x.id==f.bag.id})[0];if(eo&&!eo.odendi){eo.odendi=true;try{OA.kaydet()}catch(e){}}}catch(e){}}
+ f.bag={tip:tip=='gider'?'gider':'odeme',id:String(bid)};
  if(tip=='gider'){var g=FT.giderBul(bid);f.giderId=String(bid);if(f.durum!='odendi'){f.durum='odendi';f.odemeTarih=g&&tarOk(g.tarih)?g.tarih:bugun()}}
  kaydet();return true};
 // "Giderden al": formu doldurmaya yardım (bilinmeyen alan boş kalır); kayıt üretmez
@@ -145,6 +147,8 @@ if(window.VR&&VR.yaklasan&&!VR.yaklasan.__ft){var _y=VR.yaklasan;VR.yaklasan=fun
  try{var lim=VR.ekleGun(OA.bugunKey(),gun==null?30:gun);FT.bekleyen().forEach(function(f){var s=FT.yaklasanSatir(f);if(s.tarih&&s.tarih>lim)return;L.push(s)});L.sort(function(x,y){return String(x.tarih||'9999').localeCompare(String(y.tarih||'9999'))})}catch(e){}return L};VR.yaklasan.__ft=1}
 if(typeof OA!='undefined'&&OA.odendi&&!OA.odendi.__ft){var _o=OA.odendi;OA.odendi=function(id){if(String(id).indexOf('ft:')==0){var r=FT.ode(String(id).slice(3));if(r&&r.soru){FT.bagSor(String(id).slice(3),r.soru,true);return}try{ORV.yenile()}catch(e){}return}
  // Beklenen ödeme faturaya bağlıysa fatura da ödendi olur (gider yine tek kez, OA.odendi yazar)
+ if(!FT._ic){var bf=FT.liste().filter(function(f){return f.durum!='odendi'&&f.bag&&f.bag.tip=='odeme'&&f.bag.id==id})[0];
+  if(bf){var rr=FT.ode(bf.id);if(rr&&rr.soru){FT.bagSor(bf.id,rr.soru,true);return}try{ORV.yenile()}catch(e){}return}}
  var once=FT.gSay(),r=_o.apply(this,arguments);try{var son=FT.giderSon(once);FT.liste().forEach(function(f){if(f.bag&&f.bag.tip=='odeme'&&f.bag.id==id&&f.durum!='odendi'){f.durum='odendi';f.odemeTarih=son&&tarOk(son.tarih)?son.tarih:bugun();if(son)f.giderId=son.id;kaydet()}})}catch(e){}return r};OA.odendi.__ft=1}
 
 // ---------- Arayüz (Tasarruf sayfasının kart/form parçalarıyla) ----------

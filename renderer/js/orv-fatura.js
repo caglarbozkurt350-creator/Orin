@@ -90,12 +90,12 @@ FT.bagGecerli=function(f){var b=f&&f.bag;if(!b)return false;if(b.tip=='gider')re
 // ayri=true: kullanıcı "Ayrı yaz" dedi; yoksa benzer ödeme/gider varsa gider YAZILMADAN önce soru döner ({soru:[...]}).
 FT.ode=function(id,tarih,sessiz,ayri){var f=FT.bul(id);if(!f)return {hata:'Fatura bulunamadı'};if(f.durum=='odendi')return {ok:true,zatenOdendi:true};
  if(f.bag&&!FT.bagGecerli(f)){f.bag=null;if(f.giderId&&!FT.giderBul(f.giderId))f.giderId=''}
- if(!ayri&&!f.bag&&!(f.giderId&&FT.giderBul(f.giderId))){var B=FT.benzerler(f);if(B.length)return {soru:B,fatura:f}}
+ if(!ayri&&!(f.bag&&f.bag.tip=='gider')&&!(f.giderId&&FT.giderBul(f.giderId))){var B=FT.benzerler(f).filter(function(x){return !(f.bag&&x.tip=='odeme'&&x.id==f.bag.id)});if(B.length)return {soru:B,fatura:f}}
  var t=tarOk(tarih)?tarih:bugun();f.durum='odendi';f.odemeTarih=f.odemeTarih&&tarOk(f.odemeTarih)&&!tarih?f.odemeTarih:t;
  if(f.giderId&&FT.giderBul(f.giderId)){/* gider zaten yazılmış */}
  else if(f.bag&&f.bag.tip=='gider'){f.giderId=f.bag.id;var g=FT.giderBul(f.bag.id);if(g&&tarOk(g.tarih))f.odemeTarih=g.tarih}
  else if(f.bag&&f.bag.tip=='odeme'){var od=(OA.st().odeme||[]).filter(function(x){return x.id==f.bag.id})[0];
-  if(od&&!od.odendi&&typeof OA.odendi=='function'){var once=FT.gSay();OA.odendi(od.id);var son=FT.giderSon(once);if(son)f.giderId=son.id}else if(od&&od.odendi){/* beklenen ödeme zaten ödenmiş: ikinci gider yazılmaz */}}
+  if(od&&!od.odendi&&typeof OA.odendi=='function'){var once=FT.gSay(),bk=OA.bugunKey;if(tarOk(f.odemeTarih))OA.bugunKey=function(){return f.odemeTarih};try{OA.odendi(od.id)}finally{OA.bugunKey=bk}var son=FT.giderSon(once);if(son)f.giderId=son.id}else if(od&&od.odendi){/* beklenen ödeme zaten ödenmiş: ikinci gider yazılmaz */}}
  else{var k=typeof fnKaydet=='function'?fnKaydet({tur:'gider',kim:'cagla',tutar:f.tutar,kalem:'Fatura',tarih:f.odemeTarih,not:FT.turAd(f.tur)+' faturası · '+ayAd(f.donem)+(f.kurum?' · '+f.kurum:'')}):null;
   if(!k){f.durum='bekliyor';f.odemeTarih='';return {hata:'Gider yazılamadı'}}f.giderId=k.id}
  kaydet();if(!sessiz)tst(FT.turAd(f.tur)+' faturası ödendi · Aile Bütçesine gider olarak yazıldı');return {ok:true,fatura:f}};
@@ -145,7 +145,7 @@ if(window.VR&&VR.yaklasan&&!VR.yaklasan.__ft){var _y=VR.yaklasan;VR.yaklasan=fun
  try{var lim=VR.ekleGun(OA.bugunKey(),gun==null?30:gun);FT.bekleyen().forEach(function(f){var s=FT.yaklasanSatir(f);if(s.tarih&&s.tarih>lim)return;L.push(s)});L.sort(function(x,y){return String(x.tarih||'9999').localeCompare(String(y.tarih||'9999'))})}catch(e){}return L};VR.yaklasan.__ft=1}
 if(typeof OA!='undefined'&&OA.odendi&&!OA.odendi.__ft){var _o=OA.odendi;OA.odendi=function(id){if(String(id).indexOf('ft:')==0){var r=FT.ode(String(id).slice(3));if(r&&r.soru){FT.bagSor(String(id).slice(3),r.soru,true);return}try{ORV.yenile()}catch(e){}return}
  // Beklenen ödeme faturaya bağlıysa fatura da ödendi olur (gider yine tek kez, OA.odendi yazar)
- var r=_o.apply(this,arguments);try{FT.liste().forEach(function(f){if(f.bag&&f.bag.tip=='odeme'&&f.bag.id==id&&f.durum!='odendi'){f.durum='odendi';f.odemeTarih=bugun();kaydet()}})}catch(e){}return r};OA.odendi.__ft=1}
+ var once=FT.gSay(),r=_o.apply(this,arguments);try{var son=FT.giderSon(once);FT.liste().forEach(function(f){if(f.bag&&f.bag.tip=='odeme'&&f.bag.id==id&&f.durum!='odendi'){f.durum='odendi';f.odemeTarih=son&&tarOk(son.tarih)?son.tarih:bugun();if(son)f.giderId=son.id;kaydet()}})}catch(e){}return r};OA.odendi.__ft=1}
 
 // ---------- Arayüz (Tasarruf sayfasının kart/form parçalarıyla) ----------
 var bos=function(m){return '<p class="tsr-bos">'+m+'</p>'};

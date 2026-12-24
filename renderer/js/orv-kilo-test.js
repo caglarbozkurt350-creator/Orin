@@ -6,7 +6,7 @@ window.__kiloTest=function(){var R=[];
   window.toast=function(){};ORV.yenile=function(){};
   S.orvA={};OA.st();
   var g=OA.bugunKey(),d=function(n){var x=new Date(g+'T12:00');x.setDate(x.getDate()-n);return OT9.pad(x)},ileri=(function(){var x=new Date(g+'T12:00');x.setDate(x.getDate()+1);return OT9.pad(x)})();
-  t('Menü: Sağlık bölüm şeridinde İlaç Planı’ndan sonra; sayfa kayıtlı',function(){var L=ORV.grup('saglik').map(function(a){return a.id});return L.join(',')=='saglik,ilac,kilo'&&!!ORV.sayfalar.kilo&&ORV.altBul('kilo').ust=='saglik'});
+ t('Menü: ayrı sayfa değil, Sağlık sayfasının bölümü; eski kilo kimliği Sağlık’ı açar',function(){var a=ORV.altBul('kilo');ORV.git0('kilo');var ok=!!a&&a.bolum==1&&!ORV.sayfalar.kilo&&ORV.aktif()=='saglik'&&!!document.getElementById('sg-kilo');ORV.git0('anasayfa');return ok});
   t('Boş durum: örnek kilo yok, iki sütun, boş grafik metni',function(){var h=KB.sayfa();return /Çağlar/.test(h)&&/Kübra/.test(h)&&(h.match(/İlk tartıyı yazınca/g)||[]).length==2&&(h.match(/Henüz tartı yok/g)||[]).length==2});
   t('ES_TUR beş yeni türü içerir',function(){return ['kilo_yaz','kilo_sil','kilo_hedef','bant_hedef','bant_yaz'].every(function(x){return OAI.ES_TUR[x]})});
 
@@ -45,3 +45,28 @@ window.__kiloTest=function(){var R=[];
  }finally{window.toast=toast0;ORV.yenile=yen;if(y.a)S.orvA=JSON.parse(y.a);else delete S.orvA}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__kiloTest()}catch(e){y=[{n:'Kilo: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})();
+
+// Dış yollar, gerçek çağrılarla: hangisi çizerse çizsin yazılmakta olan giriş silinmez; kullanıcının kaydettiği form boşalır
+(function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){
+ var st=OA.st(),kop=function(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o))},yedek=kop(st),yS={bulut:kop(S.bulut),tema:kop(S.tema),temaOto:kop(S.temaOto),foto:kop(S.foto),fotoKarma:kop(S.fotoKarma)},
+  api0=API,bl0=BL.st,yayin0=BL.yayin,bugun0=TODAY,sel0=sel,ai0=OC.aylikIsle,smoke0=INFO.smoke,g=OA.bugunKey(),ok=function(v){return Promise.resolve({ok:true,v:v})};
+ var olay=function(id,kg,cep){var t=new Date().toISOString();return [{id:id,sira:1,kaynak:'telefon',tur:'kilo_yaz',ts:t,veri:{k:g,kg:kg,s:'08:00'}},{id:id+'c',sira:2,kaynak:'telefon',tur:cep,ts:t,veri:{id:'yok'}}]};
+ var el=function(i){return document.getElementById(i)},kid,iz;
+ var yaz=function(){ORV.git0('anasayfa');ORV.git0('saglik');var k=document.querySelector('#sg-kilo input[inputmode=decimal]');kid=k.id;el('ipAd').value='yarım';el('ipTk').value='haftaici';k.value='7';k.focus();iz=el('oaIlac')};
+ var bak=function(ad){if(el('oaIlac')===iz)throw new Error(ad+': sayfa yeniden çizilmedi');if(el('ipAd').value!='yarım'||el('ipTk').value!='haftaici'||el(kid).value!='7'||document.activeElement!==el(kid))throw new Error(ad+': giriş/odak silindi ('+el('ipAd').value+'/'+el('ipTk').value+'/'+el(kid).value+')')};
+ var yol=function(ad,f){return function(){yaz();return Promise.resolve(f()).then(function(){bak(ad)})}};
+ API={bulut:{pull:function(){return ok(olay('kd1',81,'cep_sil'))},push:function(){return ok()},ailePull:function(){return ok(olay('kd2',62,'es_cep_sil'))},aileYayin:function(){return ok()}},
+  foto:{kaydet:function(){return Promise.resolve({ok:true,ad:'deneme.jpg',veri:'data:image/jpeg;base64,AAAA'})}}};BL.st={eposta:'deneme'};
+ var fk=ORV.fotoKaydet,ta=TEK.api;ORV.fotoKaydet=function(){return true};TEK.api=function(){return API};
+ return [yol('bulut.js telefon turu',function(){return bulutTick(true)}),
+  yol('orv-aile.js eş turu',function(){return OAI._tick1({sira:0,yayin:'',eposta:'deneme',hata:''})}),
+  yol('orv-cep.js aylık zamanlayıcı',function(){OC.aylikIsle=function(){return [{k:'c',tutar:1}]};OC.zamanla();OC.aylikIsle=ai0}),
+  yol('orv-telefon-ek.js fotoğraf',function(){return TEK.fotoGel({kim:'cagla',veri:'data:image/jpeg;base64,AAAA'},'f1')}),
+  yol('v071.js gün dönümü',function(){TODAY='2000-01-01';INFO.smoke=false;try{gunKontrol()}finally{INFO.smoke=smoke0}}),
+  yol('widget/sesli kayıt (orv-ses-kayit.js)',function(){var k=ORV.SES.coz('Kilomu 78 kaydet');ORV.SESY.eylem('kaydet',k.kart.id)}),
+  yol('genel ORV.yenile',function(){ORV.yenile()}),
+  function(){yaz();el('ipMk').value='1';el('ipSa').value='09:00';IP.kaydet();if(el('ipAd').value!=''||el('ipTk').value!='gun')throw new Error('kaydedilen ilaç formu boşalmadı');if(el(kid).value!='7')throw new Error('ilaç kaydı kilo girişini sildi')}
+ ].reduce(function(p,f){return p.then(f)},Promise.resolve())
+ .then(function(){return ''},function(e){return String(e&&e.message||e)}).then(function(m){API=api0;BL.st=bl0;BL.yayin=yayin0;TODAY=bugun0;sel=sel0;OC.aylikIsle=ai0;INFO.smoke=smoke0;ORV.fotoKaydet=fk;TEK.api=ta;
+  Object.keys(st).forEach(function(k){delete st[k]});Object.assign(st,yedek);Object.keys(yS).forEach(function(k){if(yS[k]===undefined)delete S[k];else S[k]=yS[k]});ORV.git0('anasayfa');
+  return x.concat([{n:'Sağlık (0.9.138): hiçbir dış yol yazılan girişi silmez; kaydedilen form boşalır',ok:!m,m:m}])})})}})();

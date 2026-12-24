@@ -23,4 +23,4 @@ Gönderilmeyen eski alanlar (ekranlar okumaz, veri silinmez): `Q, DR, V, S.team,
 ## Fotoğraf ve belge dosyaları (ölçüm 2026-12-24)
 
 Görseller 172 dosya, 807,6 MB (168 resim, 4 video); Belgeler 2 dosya ve profil fotoğrafları 2 dosya, ikisi de ~0 MB.
-Öneri: özgün dosyalar buluta yüklenmesin. Resimlerin küçük önizlemesi (uzun kenar 480 px, tahminen 30-60 KB; 168 resim için ~5-10 MB, ölçülmedi) yüklensin, özgünü istenince ev ağından açılsın. Belgeler küçük olduğu için istenirse doğrudan gidebilir. Karar kullanıcıda.
+Öneri: özgün dosyalar buluta yüklenmesin. Resimlerin küçük önizlemesi (uzun kenar 480 px, tahminen 30-60 KB; 168 resim için ~5-10 MB, ölçülmedi) yüklensin, özgünü istenince ev ağından açılsın. Belgeler küçük olduğu için istenirse doğrudan gidebilir. Supabase ücretsiz planı 1 GB dosya, 500 MB veritabanı ve aylık 5 GB indirme veriyor (supabase.com/pricing, 2026-12-24): özgünlerin tamamı alanın ~%80'ini doldurur, önizlemeler ~%1'ini. Tam veri metni birkaç yüz KB olduğundan veritabanında sorun değildir. Karar kullanıcıda.

@@ -13,7 +13,7 @@
 html.orv #ct,html.orv #mb,html.orv .ov,html.orv #orvNav{font-variant-numeric:tabular-nums}
 
 /* 2) Basış hissi: tüm düğmeler basılınca hafifçe küçülür (kendi basış kuralı olanlar ve dock hariç) */
-html.orv :is(button,[role=button],.oa-btn):not(:disabled):not(.orv-it):not(.orv-hb):not(.orv-ib):not(.orv-btn):not(.orv-chip):active{transform:scale(var(--basis))}
+html.orv :is(button,[role=button],.oa-btn):not(:disabled):not(.orv-it):not(.orv-ib):not(.orv-btn):not(.orv-chip):active{transform:scale(var(--basis))}
 
 /* 3) Odak halkası: klavyeyle gezerken her etkileşimli öğede görünür, aynı biçimde */
 html.orv :is(button,a,[role=button],[role=tab],summary,select,input,textarea,[tabindex]):focus-visible{outline:var(--odak);outline-offset:var(--odak-bosluk)}

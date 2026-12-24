@@ -7,7 +7,7 @@ window.__baslikTest=function(){var R=[];
   t('Gece: Aile Bütçesi kendi adını söyler, Ailem şeridi yok',/<h1>Aile Bütçesi<\/h1>/.test(g)&&!/oa-tabs/.test(g)&&!/<h1>Ailem<\/h1>/.test(g));
   t('Gece: Ailem sayfaları (Sağlık) "Ailem" başlığını korur; kendi şeridi yok (0.9.74: kabuğun alt satırı tek şerit)',/<h1>Ailem<\/h1>/.test(s)&&!/oa-tabs/.test(s));
   S.arayuz='mevcut';ORV.ydUygula();var m=OA.aiBas('butce',true);
-  t('Mevcut tema aynen: Ailem başlığı ve şerit',/<h1>Ailem<\/h1>/.test(m)&&/oa-tabs/.test(m));
+  t('Mevcut tema: Ailem başlığı; sayfa içi şerit yok (0.9.142: sol liste)',/<h1>Ailem<\/h1>/.test(m)&&!/oa-tabs/.test(m));
  }finally{S.arayuz=yd0;ORV.ydUygula()}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__baslikTest()}catch(e){y=[{n:'Başlık: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})()

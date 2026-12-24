@@ -4,21 +4,21 @@
 window.__yanMenuTest=function(){var R=[],t=function(n,ok,m){R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})};
  var api=window.api;if(!api||!api.smoke||!api.smoke.boyut||!INFO.smoke)return Promise.resolve(R);
  var bekle=function(ms){return new Promise(function(r){setTimeout(r,ms)})},w0=window.innerWidth,h0=window.innerHeight,y={tema:S.orvTema};
- var nv=document.getElementById('orvNav'),hp=document.getElementById('orvHap'),pn=document.querySelector('.pn'),p=Promise.resolve(),sb0=S.orvMenuSabit;
+ var nv=document.getElementById('orvNav'),pn=document.querySelector('.pn'),p=Promise.resolve(),sb0=S.orvMenuSabit;
  [640,1024,1440].forEach(function(w){p=p.then(function(){return api.smoke.boyut(w,820)}).then(function(){ORV.git0('aylikbutce');return bekle(200)}).then(function(){var bad=[];
    Object.keys(ORV.TEMA).forEach(function(tk){ORV.tema(tk,true);
-    var ad=tk;ORV.mod('dock');ORV.ustSabitTog(false);ORV.ustOlc();ORV.hapAc();var mbE=document.getElementById('mb'),m=mbE.getBoundingClientRect(),a=nv.getBoundingClientRect(),h=hp.getBoundingClientRect(),b=pn.getBoundingClientRect(),ic=document.getElementById('orvUstIc');
+    var ad=tk;ORV.mod('dock');ORV.ustSabitTog(false);ORV.ustOlc();ORV.hapAc();var mbE=document.getElementById('mb'),m=mbE.getBoundingClientRect(),a=nv.getBoundingClientRect(),b=pn.getBoundingClientRect(),ic=document.getElementById('orvUstIc');
     if(!nv.classList.contains('dock'))bad.push(ad+': dock değil');
     if(a.left<0||a.right>window.innerWidth||a.top<m.bottom-0.5||a.top>m.bottom+30)bad.push(ad+': dock üst çubuğun altında değil ya da pencereden taşıyor');
     if(Math.abs((a.left+a.right)/2-window.innerWidth/2)>2)bad.push(ad+': dock ortada değil');
-    var acik=!hp.classList.contains('bos')&&h.top>=a.bottom-0.5&&h.left>=0&&h.right<=window.innerWidth&&getComputedStyle(ic).opacity=='1';
+    var acik=getComputedStyle(ic).opacity=='1';
     document.documentElement.classList.remove('orv-ust-acik');mbE.classList.remove('hap-acik');var cz=document.getElementById('orvHapCizgi'),r2=nv.getBoundingClientRect(),kapali=getComputedStyle(ic).opacity=='0'&&r2.bottom<=m.bottom+1&&cz&&getComputedStyle(cz).display!='none';
-    if(!acik||!kapali)bad.push(ad+': dock ve hap birlikte açılmıyor ya da üst çubuğun altına girip çizgiye dönmüyor');
-    ORV.ustSabitTog(true);var b2=pn.getBoundingClientRect(),a2=nv.getBoundingClientRect(),h2=hp.getBoundingClientRect(),sabit=getComputedStyle(ic).opacity=='1'&&getComputedStyle(cz).display=='none'&&b2.top>=Math.max(a2.bottom,h2.bottom)-1;ORV.ustSabitTog(false);
-    if(!sabit)bad.push(ad+': her zaman göster açıkken içerik üst bölgenin altında kalıyor ('+Math.round(b2.top)+' < '+Math.round(Math.max(a2.bottom,h2.bottom))+')');
+    if(!acik||!kapali)bad.push(ad+': dock açılmıyor ya da üst çubuğun altına girip çizgiye dönmüyor');
+    ORV.ustSabitTog(true);var b2=pn.getBoundingClientRect(),a2=nv.getBoundingClientRect(),sabit=getComputedStyle(ic).opacity=='1'&&getComputedStyle(cz).display=='none'&&b2.top>=a2.bottom-1;ORV.ustSabitTog(false);
+    if(!sabit)bad.push(ad+': her zaman göster açıkken içerik üst bölgenin altında kalıyor ('+Math.round(b2.top)+' < '+Math.round(a2.bottom)+')');
     if(b.left>40)bad.push(ad+': içerik solda boşluk bırakıyor ('+Math.round(b.left)+')');
     if(document.documentElement.scrollWidth>window.innerWidth+1)bad.push(ad+': yatay kayma')});
-   t('Üst dock yerleşimi ('+w+' px, '+Object.keys(ORV.TEMA).length+' tema, koyu/açık): üst çubuğun altında ortada, sığar, hap dock altında, birlikte açılır/kapanır, kapanınca çizgi; her zaman göster; sol boşluk yok',bad.length==0,bad.slice(0,6).join(' ; '))})});
+   t('Üst dock yerleşimi ('+w+' px, '+Object.keys(ORV.TEMA).length+' tema, koyu/açık): üst çubuğun altında ortada, sığar, açılır/kapanır, kapanınca çizgi; her zaman göster; sol boşluk yok',bad.length==0,bad.slice(0,6).join(' ; '))})});
  return p.then(null,function(e){t('Üst dock yerleşim testi',false,e&&e.stack||e)}).then(function(){
   if(sb0===undefined)delete S.orvMenuSabit;else S.orvMenuSabit=sb0;ORV.ustSabitTog(sb0===true);if(sb0===undefined)delete S.orvMenuSabit;
   S.orvTema=y.tema;ORV.tema(ORV.temaAl(),true);ORV.mod('dock');return api.smoke.boyut(w0,h0)}).then(function(){return R},function(){return R})};

@@ -67,7 +67,7 @@ OH.uygula=function(zorla){var a=OH.ayar(),az=OH.azMi(),imza=JSON.stringify(a)+az
 if(mq&&mq.addEventListener)mq.addEventListener('change',function(){OH.uygula(true);if(typeof area!='undefined'&&area=='set'&&pg=='hareket')try{render()}catch(e){}});
 
 // ---------- tek sefer oynatma ----------
-var SEC='.orv-it,.orv-hb,.orv-par,.oh-tetik';
+var SEC='.orv-it,.mk-b,.orv-par,.oh-tetik';
 OH.oyna=function(el){if(!el||OH.azMi())return;el.classList.remove('oh-oyna');void el.offsetWidth;el.classList.add('oh-oyna');
  clearTimeout(el._ohT);el._ohT=setTimeout(function(){el.classList.remove('oh-oyna')},Math.max(OH.ms('simge'),900)*1.6+200)};
 document.addEventListener('pointerover',function(e){var t=e.target&&e.target.closest&&e.target.closest(SEC);if(!t)return;var r=e.relatedTarget;if(r&&r.nodeType==1&&t.contains(r))return;OH.oyna(t)});

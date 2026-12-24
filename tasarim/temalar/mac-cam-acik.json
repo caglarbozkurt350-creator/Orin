@@ -3,27 +3,27 @@
  "ad": "Mac Cam Açık",
  "aile": "mac",
  "mod": "acik",
- "surum": 1,
+ "surum": 2,
  "arsiv": false,
  "renk": {
-  "zemin": "#eceff5",
-  "yuzey": "rgba(255,255,255,.38)",
-  "kenar": "rgba(255,255,255,.8)",
-  "yazi": "#16181d",
-  "yazi2": "#4a5060",
-  "yazi3": "#4a5060",
+  "zemin": "#e6eaf4",
+  "yuzey": "rgba(255,255,255,.8)",
+  "kenar": "rgba(23,24,28,.10)",
+  "yazi": "#17181c",
+  "yazi2": "#54575f",
+  "yazi3": "#54575f",
   "dugme": "#0b6bdc",
-  "zeminGradyan": "radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%)"
+  "zeminGradyan": "radial-gradient(70% 70% at 0 0,#b9d2fb,transparent 72%),radial-gradient(65% 70% at 100% 100%,#e3c8f6,transparent 72%),radial-gradient(50% 50% at 70% 10%,#c9ecf1,transparent 70%)"
  },
  "yaricap": {
-  "kart": 22,
-  "panel": 26,
+  "kart": 18,
+  "panel": 22,
   "dugme": 22,
   "hap": 999
  },
  "golge": {
-  "kart": "0 8px 24px rgba(40,50,90,.12)",
-  "panel": "0 18px 50px rgba(40,50,90,.2)"
+  "kart": "0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05)",
+  "panel": "0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05)"
  },
  "bulanik": {
   "yuzey": 40,
@@ -72,5 +72,29 @@
    "#78aaff",
    "#ffaae6"
   ]
+ },
+ "belirtec": {
+  "cizgi2": "rgba(23,24,28,.17)",
+  "ic": "rgba(244,246,251,.9)",
+  "ic2": "#e9ebf0",
+  "secili": "#fff",
+  "iyi": "#0b6b2e",
+  "iyi-z": "#e4f4e8",
+  "kotu": "#b3211d",
+  "kotu-z": "#fdeceb",
+  "kotu-k": "#f3c3c0",
+  "uyari": "#7d4e00",
+  "uyari-z": "#fdf1d8",
+  "k1": "#257de0",
+  "k2": "#f47230",
+  "k3": "#00b894",
+  "k4": "#f2a600",
+  "k5": "#ee7fac",
+  "k6": "#008a17",
+  "k7": "#8b8f99",
+  "golge2": "0 2px 4px rgba(24,28,45,.06),0 16px 40px rgba(24,28,45,.12)",
+  "parlak": "inset 0 1px 0 rgba(255,255,255,.9)",
+  "panel": "rgba(255,255,255,.42)",
+  "cam": "rgba(255,255,255,.55)"
  }
 }

@@ -62,6 +62,8 @@ function yukle() {
   else for (const k of vurgu.sira || []) {
     const v = vurgu.renkler[k];
     if (!v || !rgb(v.acc) || !rgb(v.acc2)) hata.push('vurgu ' + k + ': acc/acc2 geçersiz');
+    if (v && !(kontrast(v.dugme, '#ffffff') >= 4.5)) hata.push('vurgu ' + k + ': düğme zemini beyaz yazıyla 4.5 altı');
+    if (v && (!rgb(v.vurguAcik) || !rgb(v.vurguKoyu))) hata.push('vurgu ' + k + ': vurguAcik/vurguKoyu geçersiz');
   }
   return { hata, temalar, vurgu };
 }
@@ -71,15 +73,19 @@ function macCss(t) {
   const r = t.renk, y = t.yaricap, g = t.golge, b = t.bulanik, h = t.hareket;
   return ['html[data-gorunum="' + t.id + '"]{color-scheme:' + (t.mod === 'acik' ? 'light' : 'dark') + ';--zemin:' + r.zemin + ';--yazi:' + r.yazi + ';--yazi2:' + r.yazi2 + ';--yazi3:' + (r.yazi3 || r.yazi2) + ';',
     '--cam:' + r.yuzey + ';--cam-kenar:' + r.kenar + ';--cam-bulanik:' + b.yuzey + 'px;--mac-doygun:' + b.doygunluk + ';--cam-golge:' + g.panel + ';--mac-golge-kart:' + g.kart + ';',
-    '--r-kart:' + y.kart + 'px;--r-panel:' + y.panel + 'px;--r-dugme:' + y.dugme + 'px;--mac-dugme:' + r.dugme + ';--mac-zemin-img:' + (r.zeminGradyan || 'none') + ';',
-    '--t-kisa:' + h.kisaMs + 'ms;--t-orta:' + h.ortaMs + 'ms;--t-uzun:' + h.uzunMs + 'ms;--ease-mac:' + h.egri + '}'].join('\n');
+    '--r-kart:' + y.kart + 'px;--r-panel:' + y.panel + 'px;--r-dugme:' + y.dugme + 'px;--mac-dugme:var(--g-dugme);--mac-zemin-img:' + (r.zeminGradyan || 'none') + ';',
+    '--t-kisa:' + h.kisaMs + 'ms;--t-orta:' + h.ortaMs + 'ms;--t-uzun:' + h.uzunMs + 'ms;--ease-mac:' + h.egri + ';',
+    // 0.9.137: görünüm belirteçleri (orv-gorunum.css). Kart/yazı/çizgi renk'ten, gerisi temanın 'belirtec' alanından; k1..k7 grafik renkleri
+    '--g-kart:' + r.yuzey + ';--g-cizgi:' + r.kenar + ';--g-yazi:' + r.yazi + ';--g-yazi2:' + r.yazi2 + ';--g-golge:' + g.kart + ';--g-zemin:' + (r.zeminGradyan && r.zeminGradyan !== 'none' ? r.zeminGradyan + ',' : '') + r.zemin + ';',
+    Object.entries(t.belirtec || {}).map(([k, v]) => (/^k\d$/.test(k) ? '--' : '--g-') + k + ':' + v).join(';') + '}'].join('\n');
 }
 function cssUret(vurgu, temalar) {
   const sat = [];
   sat.push('/* Otomatik üretilir: npm run tema (tools/tema-uret.js). Elle değiştirme; kaynak tasarim/temalar/vurgu.json */');
   for (const k of vurgu.sira) {
     const v = vurgu.renkler[k];
-    sat.push(':root[data-tema="' + k + '"]{--acc:' + v.acc + ';--acc2:' + v.acc2 + '}');
+    sat.push(':root[data-tema="' + k + '"]{--acc:' + v.acc + ';--acc2:' + v.acc2 + ';--g-dugme:' + v.dugme + ';--g-vurgu:' + v.vurguAcik + '}');
+    sat.push(':root[data-gorunum$="koyu"][data-tema="' + k + '"]{--g-vurgu:' + v.vurguKoyu + '}');
   }
   for (const t of temalar || []) if (t.aile === 'mac') sat.push('/* ' + t.ad + ' (tasarim/temalar/' + t.id + '.json) */', macCss(t));
   return sat.join('\n') + '\n';
@@ -93,7 +99,7 @@ function telefonUret(temalar, vurgu) {
     not: 'Otomatik üretilir (npm run tema, tools/tema-uret.js). Kaynak: tasarim/temalar/*.json. Elle değiştirme.',
     ...eski,
     vurgu: { varsayilan: vurgu.varsayilan, degisken: vurgu.degisken },
-    temalar: vurgu.renkler,
+    temalar: Object.fromEntries(Object.entries(vurgu.renkler).map(([k, v]) => [k, { ad: v.ad, acc: v.acc, acc2: v.acc2 }])),
     sira: vurgu.sira,
     // 0.9.86: telefon Mac temaları (mod, renk, yaricap, leke, efekt); yalnız aile 'mac' olanlar
     mobilTemalar: Object.fromEntries(temalar.filter(t => t.mobil).map(t => [t.id, { ad: t.ad, mod: t.mod, renk: t.mobil.renk, yaricap: t.mobil.yaricap, leke: t.mobil.leke, efekt: t.mobil.efekt || 'sade' }])),

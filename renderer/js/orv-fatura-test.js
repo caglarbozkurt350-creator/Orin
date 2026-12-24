@@ -60,7 +60,7 @@ window.__faturaTest=function(){var R=[];
    function ex(a,tk,gv,bg){var son=tk?1:0;
     if(a=='ode'||a=='ftok'||a=='odok'){if(gv)return [0,bg?'açık':'-',0,'bekliyor'];return [1,bg?'ödendi':'-',bg?son:0,'odendi']}
     if(a=='bgg')return [0,bg?'ödendi':'-',bg?son:0,'odendi'];
-    if(a=='bgo')return [1,'ödendi',son,'odendi'];
+    if(a=='bgo')return bg?[0,'açık',0,'bekliyor']:[1,'ödendi',son,'odendi'];
     if(a=='ayri')return [1,bg?'ödendi':'-',bg?son:0,'odendi'];
     if(a=='vaz')return [0,bg?'açık':'-',0,'bekliyor'];
     if(a=='tekrar')return [1,bg?'ödendi':'-',bg?son:0,'odendi']}
@@ -85,6 +85,7 @@ window.__faturaTest=function(){var R=[];
      var odm=P?(P.odendi?'ödendi':'açık'):'-',son=P?OA.st().odeme.filter(function(y){return !y.odendi&&y.tekrarId==P.id}).length:0;
      var ok=dG==e[0]&&odm==e[1]&&son==e[2]&&f2.durum==e[3]&&(a!='bgo'||!bg||!X.odendi);
      return ok},'beklenen '+JSON.stringify(ex(a,tk,gv,bg))+' (gider,ödeme,sonraki,fatura)')})})();
+  t('Ödendi faturada Durum "Bekliyor" seçilirse durum ve ödeme tarihi değişmez, uyarı döner; form alanları kilitli',function(){var x=FT.ekle({tur:'diger',donem:'2021-09',tutar:'91,09',durum:'odendi',odemeTarih:'2021-09-05'});var fa=x.fatura;var r=FT.guncelle(fa.id,{durum:'bekliyor',odemeTarih:'2021-09-20',not:'yeni not'});FT.dlg(fa.id);var kilit=document.getElementById('ftDur')&&document.getElementById('ftDur').disabled&&document.getElementById('ftOdT').disabled;OA.dlgKapat();return x.ok&&r.ok&&r.uyari.some(function(u){return /geri alınmaz/.test(u)})&&FT.bul(fa.id).durum=='odendi'&&FT.bul(fa.id).odemeTarih=='2021-09-05'&&FT.bul(fa.id).not=='yeni not'&&kilit});
   t('Silme onayı sorar',function(){var sor=0;window.confirmBox=function(){sor++};var id=FT.liste()[0].id;FT.silSor(id);window.confirmBox=cb;return sor==1&&!!FT.bul(id)});
  }finally{
   if(hadT)S.tasarruf=JSON.parse(sB);else delete S.tasarruf;S.finans=JSON.parse(fB);OA.st().odeme=JSON.parse(oB);

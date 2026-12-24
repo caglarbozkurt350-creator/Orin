@@ -21,7 +21,8 @@ function surumKars(a,b){var x=String(a).split('.').map(Number),y=String(b).split
 if(API&&API.surum)API.surum.on(function(s){SURUM_ILER=s.v+' indiriliyor… '+(s.top?Math.round(s.n*100/s.top)+'%':Math.round(s.n/1048576)+' MB');if(area=='set'&&pg=='sorun')render()});
 if(API&&API.update)API.update.on(function(s){if(s.s=='durduruldu')toast('Yeni sürüm '+s.v+' var; otomatik güncelleme duraklatıldı (Sorun giderme)')});
 var _sorun071=P.sorun;
-P.sorun=function(){if(!SURUM)setTimeout(surumYukle,0);var h=_sorun071(),i=h.lastIndexOf('<div class="hn">Sürüm ');return i>=0?h.slice(0,i)+surumKart()+h.slice(i):h+surumKart()};
+P.sorun=function(){if(!SURUM)setTimeout(surumYukle,0);var h=_sorun071(),i=h.lastIndexOf('<div class="hn">Sürüm ');if(area=='orv')return i>=0?h.slice(0,i):h; // Merkez'de sürüm/geri dönüş kartı Durum sekmesinde (tekrar yok)
+return i>=0?h.slice(0,i)+surumKart()+h.slice(i):h+surumKart()};
 
 // Testler (yalnız smoke)
 window.__v071Test=function(){var R=[];function t(n,ok,m){R.push({n:n,ok:!!ok,m:ok?'':String(m||'beklenmeyen sonuç')})}

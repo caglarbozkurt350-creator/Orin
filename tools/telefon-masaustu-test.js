@@ -66,7 +66,7 @@ async function calistir(st, dizin, cikti) {
     t('hiçbir sekme ekrandan yana taşmaz', sayfa.every(r => r.tas === 0 && r.gen <= 0), sayfa.filter(r => r.tas || r.gen > 0).map(r => [r.id + r.dil, r.tas, r.gen, r.ilk]));
     t('kasa web sayfasında açılmaz (telefonun kendi kasası)', kasa && kasa.ak !== 'kasa', kasa);
     t('gezinmek veriyi değiştirmez', temel === await js('JSON.stringify([E,D,OT,S.bordro,S.sigortalar,S.emeklilik])'));
-    // ---- 0.9.131 yazma: masaüstünün kendi formları telefonda; olaylar sonra "bilgisayar" rolündeki aynı veride işlenir
+    // ---- 0.9.135 yazma: masaüstünün kendi formları telefonda; olaylar sonra "bilgisayar" rolündeki aynı veride işlenir
     const s = await js(`(async function(){ORV_TEL.deneme=1;window.__m=[];window.ReactNativeWebView={postMessage:function(x){__m.push(JSON.parse(x))}};
       var b=function(ms){return new Promise(function(r){setTimeout(r,ms||40)})},R=[],bu=OA.bugunKey(),dok=function(){document.body.click()},G=function(i,v){var e=document.getElementById(i);if(!e)throw new Error('alan yok: '+i);e.value=v},
        olay=function(){return __m.filter(function(x){return x.t=='olay'}).map(function(x){return x.o})},serit=function(){return document.getElementById('telSerit').textContent};

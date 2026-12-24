@@ -1,4 +1,4 @@
-// 0.9.131 · Telefondan yazma kuyruğu (saf çekirdek; dosya ve ağ dışarıdan verilir → tools/telefon-kuyruk-test.js).
+// 0.9.135 · Telefondan yazma kuyruğu (saf çekirdek; dosya ve ağ dışarıdan verilir → tools/telefon-kuyruk-test.js).
 // Kural: olay önce telefonun diskine yazılır, sonra gönderilir. Bilgisayar "işledim" (S.tel.islendi) diyene kadar kuyrukta kalır.
 export type TelOlay = { id: string; ts: number; v: number; p: unknown[] };
 type Kayit = { o: TelOlay; gitti?: 1 };

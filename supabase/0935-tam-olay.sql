@@ -1,4 +1,4 @@
--- Orvane 0.9.131 · Telefondan yazma: kullanıcının kendi telefonunda yaptığı ekleme, düzeltme ve silmeler ("olay").
+-- Orvane 0.9.135 · Telefondan yazma: kullanıcının kendi telefonunda yaptığı ekleme, düzeltme ve silmeler ("olay").
 -- 0927-tam-veri.sql'den sonra çalıştırılır. Tekrar çalıştırmak güvenlidir; veri silmez, başka tabloya dokunmaz.
 -- Telefon yalnız ekler. Bilgisayar olayı durum.json'a yazıp diske kaydettikten SONRA "islendi" koyar; işlenmemiş olay burada bekler.
 -- (user_id, id) tektir: bağlantı koparsa telefon aynı olayı yeniden gönderir, ikinci satır oluşmaz.

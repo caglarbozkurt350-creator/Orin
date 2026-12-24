@@ -1,4 +1,4 @@
-// 0.9.127 · Tam masaüstü: masaüstünün kendi arayüzü (renderer/) telefonda, WebView içinde. 0.9.131: sayfadaki ekleme/düzeltme/silme kuyruğa yazılır (lib/tam.ts), bilgisayar işler.
+// 0.9.127 · Tam masaüstü: masaüstünün kendi arayüzü (renderer/) telefonda, WebView içinde. 0.9.135: sayfadaki ekleme/düzeltme/silme kuyruğa yazılır (lib/tam.ts), bilgisayar işler.
 // Arayüz ve veri telefondaki dosyadan açılır; sayfanın ağ erişimi yoktur (CSP) ve dışarı gezinemez.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';

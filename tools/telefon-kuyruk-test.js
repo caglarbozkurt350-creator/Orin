@@ -1,4 +1,4 @@
-// Orvane 0.9.131 · Telefondan yazma kuyruğu testleri (mobil/src/lib/kuyruk.ts). Çalıştırma: `npm run test:telefon-kuyruk` (Node 22.18+).
+// Orvane 0.9.135 · Telefondan yazma kuyruğu testleri (mobil/src/lib/kuyruk.ts). Çalıştırma: `npm run test:telefon-kuyruk` (Node 22.18+).
 // Dosya ve sunucu bellekte sahte; ağ ve gerçek veri yok.
 'use strict';
 const path = require('path'), { pathToFileURL } = require('url');

@@ -95,7 +95,7 @@ OA.kubraKaydet=function(){var t=Math.round((+String(document.getElementById('oaK
  a.hareket.push({id:uid(),tur:'gider',ad:'Kübra · '+n.slice(0,40),alt:'bugün · Kübra’nın bakiyesinden'+(a.bak.kubra?'':' (bakiye bildirilmedi)'),tutar:t,ts:Date.now()});OA.kaydet();OA.dlgKapat();toast('Kübra harcaması kaydedildi');ORV.yenile()};
 OA.transferDlg=function(){OA.dlg('<h3>Transfer</h3><label class="oa-zl">Kimden<select class="oa-in" id="oaTk"><option value="cagla">Çağlar → Kübra</option><option value="kubra">Kübra → Çağlar</option></select></label><label class="oa-zl">Tutar (₺)<input class="oa-in" id="oaTt" type="number" min="0" step="0.01"></label><span class="oa-sub">Transfer gelir/gider değildir; yalnızca iki bakiye arasında yer değiştirir.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="OA.transferKaydet()">Kaydet</button></div>')};
 OA.transferKaydet=function(){var kim=document.getElementById('oaTk').value,t=Math.round((+String(document.getElementById('oaTt').value).replace(',','.')||0)*100)/100;if(!(t>0)){toast('Tutarı yaz');return}OA.transfer(kim,t);OA.dlgKapat();toast('Transfer kaydedildi');ORV.yenile()};
-// 0.9.131: pencereden ayrıldı (telefondan gelen transfer aynı işlevi kullanır)
+// 0.9.135: pencereden ayrıldı (telefondan gelen transfer aynı işlevi kullanır)
 OA.transfer=function(kim,t){var a=OA.st(),g=kim,al=kim=='cagla'?'kubra':'cagla';
  if(a.bak[g])a.bak[g].t=Math.round((a.bak[g].t-t)*100)/100;if(a.bak[al])a.bak[al].t=Math.round((a.bak[al].t+t)*100)/100;
  a.hareket.push({id:uid(),tur:'transfer',ad:(kim=='cagla'?'Çağlar → Kübra':'Kübra → Çağlar'),alt:'bugün · gelir/gider değil',tutar:t,ts:Date.now()});OA.kaydet()};

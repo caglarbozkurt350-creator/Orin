@@ -1,7 +1,7 @@
 // 0.9.127 · Telefonda tam masaüstü: masaüstünün yayınladığı bütün veri (orvane_tam) telefonda dosyada tutulur; çevrimdışıyken son alınan hal açılır.
 // Yalnız kendi hesabı ('ben'): eşin telefonu bu tabloya istek atmaz, atsa da RLS satır vermez. Çıkışta ve hesap değişince silinir.
 // Klasör: <belgeler>/masaustu/ → orvane.html (uygulama paketinden, masaüstünün kendi arayüzü) + durum.js (veri) + tam.json (bölümler).
-// 0.9.131 yazma: kuyruk.json (hesap başına bekleyen değişiklikler; asıl kopya) + kuyruk.js (açık hesabın listesi, sayfa okur). Mantık: lib/kuyruk.ts.
+// 0.9.135 yazma: kuyruk.json (hesap başına bekleyen değişiklikler; asıl kopya) + kuyruk.js (açık hesabın listesi, sayfa okur). Mantık: lib/kuyruk.ts.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Asset } from 'expo-asset';
 import { Directory, File, Paths } from 'expo-file-system';

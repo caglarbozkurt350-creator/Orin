@@ -56,7 +56,7 @@ export async function cikis() {
   const c = istemci();
   const n = bekleyenSayisi();
   if (n) console.warn('[senk] çıkış: ' + n + ' gönderilmemiş olay telefonda kalıyor (hesabına bağlı, silinmedi)');
-  const n2 = await tamCikis(c, durum().ayar.hesap); // 0.9.131: masaüstü ekranında yapılan değişiklikler
+  const n2 = await tamCikis(c, durum().ayar.hesap); // 0.9.135: masaüstü ekranında yapılan değişiklikler
   if (n2) console.warn('[senk] çıkış: ' + n2 + ' masaüstü değişikliği gönderilemedi, hesabına bağlı olarak telefonda kalıyor');
   if (c) await c.auth.signOut();
   _ozTs = '';

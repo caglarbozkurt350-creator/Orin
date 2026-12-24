@@ -1,4 +1,4 @@
-// Orvane 0.9.131 · Telefondan gelen olayların bilgisayarda işlenmesi. Yalnız `--smoke`: geçici veri, sahte sunucu, sonunda her şey geri konur.
+// Orvane 0.9.135 · Telefondan gelen olayların bilgisayarda işlenmesi. Yalnız `--smoke`: geçici veri, sahte sunucu, sonunda her şey geri konur.
 (function(){var a0=window.__asyncTest;window.__asyncTest=function(){return (a0?a0():Promise.resolve([])).then(async function(R){
  function t(n,c,m){var ok;try{ok=typeof c=='function'?c():c}catch(e){ok=false;m=e.message}R.push({n:'Telefondan yazma: '+n,ok:!!ok,m:ok?'':(typeof m=='function'&&(m=m()),typeof m=='string'?m:JSON.stringify(m)||'beklenmeyen sonuç')})}
  var kop=function(x){return JSON.parse(JSON.stringify(x))},y0=TEL.anlik(),tel0=S.tel,sn0=window.saveNow,ts0=window.toast,sv0=window.save,rd0=window.render,api0=TEL.api,yd0=TEL.yedek,no=0;

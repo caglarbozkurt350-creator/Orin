@@ -1,4 +1,4 @@
-// Orvane 0.9.131 · Telefondan yazma (kararlar/telefon-yazma-plani.md). Aynı motor iki yerde çalışır:
+// Orvane 0.9.135 · Telefondan yazma (kararlar/telefon-yazma-plani.md). Aynı motor iki yerde çalışır:
 //  Telefonda : formlar masaüstünün kendisidir; kaydedince önceki/sonraki durum karşılaştırılır, tek "olay" olur, kuyruğa girer (mobil/masaustu/son.js).
 //  Bilgisayarda: olaylar sırayla işlenir. durum.json'u yalnız bilgisayar yazar; olay ancak dosya diske yazıldıktan sonra "işlendi" sayılır.
 // olay = {id, ts, v:1, p:[parça]}; parçalar:
@@ -186,7 +186,7 @@ TEL.tick=function(zorla){if(TEL.mesgul||(!zorla&&(INFO.smoke||INFO.telefon||!BL.
   var yeni=L.filter(function(o){return !var_(TEL.st().islendi,o.id)}),yd=yeni.length&&Date.now()-(TEL.yedek||0)>36e5?A.telYedek():Promise.resolve({ok:true});
   return yd.then(function(y){if(!y||!y.ok)throw new Error('Yedek alınamadı, telefondan gelenler bekletildi'+(y&&y.err?': '+y.err:''));if(yeni.length)TEL.yedek=TEL.yedek&&Date.now()-TEL.yedek<=36e5?TEL.yedek:Date.now();
    R=TEL.isle(yeni);return saveNow()}).then(function(k){if(!k||k.ok===false)throw new Error('Kaydedilemedi, telefondan gelenler sırada kaldı'+(k&&k.err?': '+k.err:''));return call(A.tamOlayBitti(L.map(function(o){return o.id})))})})
- .then(function(){TEL.hata=''},function(e){TEL.hata=/orvane_tam_olay|tabloları yok|schema cache/i.test(e.message)?'Supabase’de orvane_tam_olay tablosu yok (0931-tam-olay.sql)':/bağlantısı yok/.test(e.message)?'':e.message})
+ .then(function(){TEL.hata=''},function(e){TEL.hata=/orvane_tam_olay|tabloları yok|schema cache/i.test(e.message)?'Supabase’de orvane_tam_olay tablosu yok (0935-tam-olay.sql)':/bağlantısı yok/.test(e.message)?'':e.message})
  .then(function(){TEL.mesgul=false;if(R&&R.n){toast(R.n+' değişiklik telefondan geldi'+(R.cakisma?' · '+R.cakisma+' tanesi karar bekliyor (Eşitleme)':''));var ov=document.getElementById('ov'),a=document.activeElement;if(!(ov&&ov.style.display&&ov.style.display!='none')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}})};
 if(typeof INFO!='undefined'&&!INFO.smoke&&!INFO.telefon){setInterval(TEL.tick,10000);setTimeout(TEL.tick,4000)}
 })();

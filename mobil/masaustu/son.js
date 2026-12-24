@@ -1,7 +1,7 @@
 // Orvane 0.9.127 · Telefon uyarlaması: sayfadaki SON betik. Masaüstü kodu değişmez; burada yalnız telefona özgü davranış sarılır.
 (function(){
 var T=window.ORV_TEL,H=document.documentElement;H.classList.add('orv-tel');
-// ---- Yazma (0.9.131): formlar masaüstünün kendisidir. Kullanıcının kaydettiği her değişiklik tek olay olur (orv-tel-yaz.js),
+// ---- Yazma (0.9.135): formlar masaüstünün kendisidir. Kullanıcının kaydettiği her değişiklik tek olay olur (orv-tel-yaz.js),
 // uygulama önce telefonun diskine yazar, sonra gönderir; bilgisayar işleyene kadar "bekliyor" görünür. Yapılamayan değişiklik geri alınır ve söylenir.
 // Görünüm tercihleri (sekme, tema, süzgeç) bu oturumda çalışır, gönderilmez.
 var dokunma=0,SURE=3000,kullanici=function(){return Date.now()-dokunma<SURE};T.kuyruk=(window.__ORV_KUYRUK||[]).slice();

@@ -94,7 +94,7 @@ TEL.KOMUT={
  'OC.aylikKaydet':{yaz:'Aylık cep harçlığı',sonra:function(a,ts){return OC.st().cep.aylik[a[0]].some(function(x){return x.ay==a[1]&&(+x.ts||0)>ts})},cal:function(a){return sonuc(OC.aylikKaydet(a[0],a[1],+a[2],'Çağlar telefondan',!!a[4]))}},
  'BR.butceEkle':{yaz:'Maaşı Aile Bütçesine ekleme',arg:function(a){return[a[0]&&a[0].ay,!!a[1]]},cal:function(a){var m=BR.st().aylar.filter(function(x){return x.ay==a[0]})[0];if(!m)throw new Red('Bordro ayı bulunamadı');if(!BR.butceEkle(m,a[1])&&!m.butce)throw new Red('Maaş eklenmedi: o ayın maaşı kayıtlı ya da net tutar yok')}},
  'TEL.coz':{yaz:'Çakışma kararı',hep:1,cal:function(a){TEL.coz(a[0],a[1])}},
- 'TEL.silGeri':{yaz:'Silineni geri koyma',hep:1,cal:function(a){TEL.silGeri(a[0])}}};
+ 'TEL.silGeri':{yaz:'Silineni geri koyma',hep:1,cal:function(a){var h=silDene(a[0]);if(h)throw new Red('Geri konamadı: '+h)}}};
 function komut(p,ts){var K=TEL.KOMUT[p.k];if(!K||!var_(TEL.KOMUT,p.k))throw new Red('Bilinmeyen işlem: '+p.k);var a=OA.st(),v={};fnS().kayit.concat(a.hareket||[]).forEach(function(x){v[x.id]=1});
  K.cal(p.a||[]);if(p.k=='TEL.coz'||p.k=='TEL.silGeri')return;
  // İşin zamanı telefonda yapıldığı andır: sonraki bakiye bildirimi doğru karşılaştırılsın
@@ -171,9 +171,11 @@ function silKoy(d){var p=d.p,y=p.y,son=y[y.length-1],c;
  if(finKayit(y)&&y.length==4){if(!GG.bul(son.id))kayitGeri(d);return}
  if(ob(son)){var L=bul(y.slice(0,-1));if(Array.isArray(L)&&var_(harita(L,y.slice(0,-1)).m,son.id))return;yap({y:y.slice(0,-1),k:son.id,ekle:p.e});return}
  c=bul(y);if(c!==undefined){if(!esit(c,p.e))throw new Red('Bilgisayarda yeni bir değer var; üstüne yazılmadı');return}yap({y:y,n:p.e})}
-TEL.silGeri=function(id){var g=TEL.st().gecmis.filter(function(x){return x.id==id&&x.sil&&!x.geri})[0];if(!g)return false;
- var once=TEL.anlik(),h=sessiz(function(){try{silKoy({p:g.p[0],ek:g.ek});return''}catch(e){TEL.geri(once);return e.message||'hata'}});if(h){toast('Geri konamadı: '+h);return false}
- g.geri=Date.now();if(typeof save=='function')save();return true};
+// Döner '' (kondu ya da zaten konmuş) | neden. Telefondan gelen istekte neden, karar kartına yazılır
+function silDene(id){var g=TEL.st().gecmis.filter(function(x){return x.id==id&&x.sil})[0];if(!g)return'Silinen kaydın kopyası bulunamadı';if(g.geri)return'';
+ var once=TEL.anlik(),h=sessiz(function(){try{silKoy({p:g.p[0],ek:g.ek});return''}catch(e){TEL.geri(once);return e.message||'hata'}});if(h)return h;
+ g.geri=Date.now();if(typeof save=='function')save();return''}
+TEL.silGeri=function(id){var h=silDene(id);if(h){toast('Geri konamadı: '+h);return false}return true};
 TEL.geriKoyUi=function(id){if(TEL.silGeri(id))toast('Silinen kayıt geri kondu');ORV.yenile()};
 function sessiz(f){var t=window.toast,s=window.save;window.toast=function(){};window.save=function(){};TEL.isliyor=(TEL.isliyor||0)+1;try{return f()}finally{TEL.isliyor--;window.toast=t;window.save=s}}
 function beklet(o,p,neden,tur){TEL.st().cakisma.push({id:o.id+'-'+TEL.st().cakisma.length,ts:o.ts,p:p,neden:neden||'',tur:tur})}
@@ -227,8 +229,12 @@ TEL.kart=function(){var t=ob(S.tel)?TEL.st():{cakisma:[]},B=TEL.bekleyen?TEL.bek
 
 // ---------- Bilgisayar: olayları al, işle, kaydet, sonra "işlendi" de ----------
 TEL.api=function(){return API&&API.bulut};
-// Açık düzeltme formu sıra numarasıyla (EDIT) ya da eski değerlerle kaydeder: süre sınırı yok, olay bekler
-function duzenliyor(){var o=document.getElementById('ov');return EDIT!=null||!!(o&&o.style.display&&o.style.display!='none')||!!document.getElementById('ggEd')}
+// Açık düzeltme formu sıra numarasıyla (EDIT, OTK.duz) ya da eski değerlerle kaydeder: süre sınırı yok, olay bekler.
+// Sayfadan çıkılınca durum değişkeni kalabilir; yalnız formu ekranda olan sayılır. Pencereler (fatura, birikim, cep) 'ov' içindedir.
+var ACIK=[['IP','duz','#ipAd'],['BR','duz','#brIn0'],['BR','on','[onclick^="BR.onOnay"]'],['AH','edit','#ahEd'],['FE','edit','#feEd'],['SIG','ed','#sgBas'],['GRF','hedefDuz','[id^="ygH_"]']];
+function duzenliyor(){var o=document.getElementById('ov');return EDIT!=null||!!(o&&o.style.display&&o.style.display!='none')||!!document.getElementById('ggEd')||
+ !!(window.OTK&&OTK.duz>=0&&document.getElementById('otkIs'))||ACIK.some(function(a){var m=window[a[0]],v=m&&m.ui&&m.ui[a[1]];return !!v&&!!document.querySelector(a[2])})}
+TEL.duzenliyor=duzenliyor;
 TEL.tick=function(zorla){if(TEL.mesgul||(!zorla&&(INFO.smoke||INFO.telefon||!BL.st||!BL.st.eposta||!navigator.onLine)))return Promise.resolve();var A=TEL.api();if(!A||!A.tamOlay)return Promise.resolve();if(!zorla&&duzenliyor()){TEL.ertele=1;return Promise.resolve()}TEL.mesgul=true;var R=null;
  return call(A.tamOlay()).then(function(L){L=(L||[]).map(function(r){var o=null;try{o=JSON.parse(r.veri)}catch(e){}return o&&o.id===r.id?o:{id:r.id}});if(!L.length)return;
   var yeni=L.filter(function(o){return !var_(TEL.st().islendi,o.id)}),yd=yeni.length?A.telYedek():Promise.resolve({ok:true});

@@ -76,6 +76,15 @@
   sifir();TEL.isle([sk()]);TEL.isle([ol([{k:'TEL.silGeri',a:[sil()[0].id]}])]);t('geri koy telefondan da verilir',A().ilac.length==1&&!sil().length&&!cak().length,[A().ilac,cak()]);
   sifir();A().ilacAl={};var ik=bu+'|i1';A().ilacAl[ik]=1234;TEL.isle([ol([{y:['S','orvA','ilacAl',ik],e:1234,yok:1}])]);var kalkti=!(ik in A().ilacAl),kh=TEL.kart();t('silinen ilaç işareti kartta ilaç adıyla görünür',/İlaç işareti · Deneme/.test(kh)&&/Alındı \d/.test(kh),kh);TEL.silGeri(sil()[0].id);t('telefondan kaldırılan ilaç işareti eski saatiyle geri konur',kalkti&&A().ilacAl[ik]==1234,[kalkti,A().ilacAl]);
   TEL.isle([ol([{y:['S','orvA','ilacAl',ik],n:9999}])]);t('iki yerde konan ilaç işareti çakışma sayılmaz',A().ilacAl[ik]==1234&&!cak().length,cak());
+  // telefondan "Geri koy" bilgisayarda yapılamazsa kaybolmaz
+  sifir();TEL.isle([ol([{y:['S','orvA','ilac',{id:'i1'},'saat'],e:'09:00',yok:1}])]);var gid=sil()[0].id;A().ilac[0].saat='23:00';TEL.isle([ol([{k:'TEL.silGeri',a:[gid]}])]);
+  t('telefondan geri koyma başarısızsa nedeniyle karta düşer',cak().length==1&&cak()[0].tur=='red'&&/Geri konamadı: .*yeni bir değer/.test(cak()[0].neden)&&A().ilac[0].saat=='23:00'&&sil().length==1,function(){return[cak(),sil()]});
+  sifir();TEL.isle([ol([{k:'TEL.silGeri',a:['yok-boyle']}])]);t('kopyası bulunamayan geri koyma isteği de sessiz kalmaz',cak().length==1&&/bulunamadı/.test(cak()[0].neden),cak());
+  // açık düzeltme durumları: formu ekrandayken bekletir, sayfadan çıkılınca bekletmez
+  var kutu=document.createElement('div');document.body.appendChild(kutu);
+  try{[[IP,'duz','i1','<input id="ipAd">'],[BR,'duz','net','<input id="brIn0">'],[BR,'on',{},'<button onclick="BR.onOnay()"></button>'],[AH,'edit','a1','<div id="ahEd"></div>'],[FE,'edit','f1','<div id="feEd"></div>'],[SIG,'ed','s1','<input id="sgBas">'],[GRF,'hedefDuz','cagla','<input id="ygH_cagla">'],[OTK,'duz',0,'<input id="otkIs">']].forEach(function(x){
+    var h=x[0]===OTK?OTK:x[0].ui,once=h[x[1]];EDIT=null;kutu.innerHTML='';h[x[1]]=x[2];var bos=TEL.duzenliyor();kutu.innerHTML=x[3];var dolu=TEL.duzenliyor();h[x[1]]=once;kutu.innerHTML='';
+    t('açık düzeltme bekletir ('+x[3].slice(0,28).replace(/[<>"]/g,'')+')',dolu&&!bos,[bos,dolu])})}finally{kutu.remove()}
   // ---- gizli bilgi (kural 10)
   var giz='sk-ant-'+'abcdefghijklmnopqrstuvwx';sifir();TEL.isle([ol([{y:ILAC,k:'g2',ekle:{id:'g2',ad:'Deneme',not:giz}}]),ol([{y:ILAC.concat({id:'i1'},'sifre'),n:'deneme-parola'}])]);
   t('gizli bilgi içeren olay uygulanmaz, nedeni yazar, asıl metin saklanmaz',A().ilac.length==1&&!A().ilac[0].sifre&&cak().length==2&&cak().every(function(c){return /gizli bilgi/.test(c.neden)})&&JSON.stringify(S.tel).indexOf(giz)<0&&!/Telefondakini uygula/.test(TEL.kart()),function(){return cak()});

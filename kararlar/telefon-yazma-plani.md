@@ -1,4 +1,4 @@
-# Telefondan yazma planı (2. aşama, onay bekliyor; kod yok)
+# Telefondan yazma planı (2. aşama, 0.9.131'de kodlandı)
 
 **İlke:** `durum.json`'u yalnız bilgisayar yazar. Telefon dosya değil **kayıt olayı** gönderir. Hiçbir yerde "son yazan bütün dosyayı ezer" yoktur.
 
@@ -16,3 +16,14 @@
 8. **Sıra:** (a) ekleme, (b) düzeltme + çakışma ekranı, (c) silme. Her adımda iki taraflı eşzamanlı değişiklik, çevrimdışı kuyruk ve çift teslim testi.
 
 **Kabul edilen sınır:** bilgisayar uzun süre kapalıysa telefon değişikliği "bekliyor" kalır. Bunu kaldırmak kuralların sunucuda da yazılmasını gerektirir; önerilmez (iki ayrı bütçe hesabı riski).
+
+## Uygulanan hali (0.9.131)
+
+- **Motor:** `renderer/js/orv-tel-yaz.js`, iki tarafta aynı dosya. Telefonda önceki/sonraki durum karşılaştırılır, bir kaydetme = bir olay `{id, ts, v, p:[parça]}`. Olay ayrı sütunlara değil tek `veri` metnine yazılır (parça biçimi dosyanın başında).
+- **İşlem olarak gidenler** (toplam değil, yapılan iş): bakiye bildirimi, cep bakiyesi/aktarımı/harçlığı, transfer, aylık harçlık, maaşı bütçeye ekleme, çakışma kararı. Bakiyeye dokunan yeni bir masaüstü işlevi yazılırsa `TEL.KOMUT`'a eklenmeli; eklenmezse telefonda geri alınır ve söylenir.
+- **Bütçe olayı bölünmez:** bir parçası uymazsa tamamı kullanıcıya sorulur.
+- **Bir kez işleme:** kimlik `S.tel.islendi`'ye değişiklikle aynı kayıtta yazılır; sunucudaki `islendi` ancak `saveNow()` başarılı olunca konur. Sıra numarasıyla değil `islendi is null` ile çekilir.
+- **Kuyruk:** `mobil/src/lib/kuyruk.ts`, `masaustu/kuyruk.json`, hesap başına. Çıkışta gönderilmeye çalışılır; gönderilemeyen, hesabına bağlı olarak telefonda kalır.
+- **Kimliksiz listeler (yalnız ekleme):** `u`/`pid` taşımayan eski iş günü kayıtları (`E`), `PT`, `WS`, `RG`. Var olan kayıtlara kimlik yazılmadı; istenirse kullanıcı onayıyla ayrı iş.
+- **Bilinen sınır:** telefondan yapılan bir işlemin ürettiği kayıt (ör. kayıt dışı harcama), bilgisayar işlemeden düzeltilirse kimliği bilgisayarda farklı olduğu için "karar bekliyor"a düşer; kaybolmaz.
+- **Testler:** `orv-tel-yaz-test.js` ve `tools/telefon-masaustu-test.js` (smoke içinde), `npm run test:telefon-kuyruk`, `tools/rls-test.js`.

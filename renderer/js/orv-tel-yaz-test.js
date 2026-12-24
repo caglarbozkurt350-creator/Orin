@@ -35,6 +35,13 @@
   // Bakiye bildirimi
   sifir();TEL.isle([ol([{k:'OA.bakBildir',a:['cagla',150,'x']}])]);t('bakiye bildirimi: fark kayıt dışı harcama olur, gelir yazılmaz',A().bak.cagla.t==150&&fnS().kayit.length==1&&fnS().kayit[0].tur=='gider'&&+fnS().kayit[0].tutar==50,[A().bak,fnS().kayit]);
   TEL.isle([ol([{k:'OA.bakBildir',a:['cagla',120,'x']}],Date.now()-6e4)]);t('daha eski bakiye bildirimi yenisini ezmez, sorulur',A().bak.cagla.t==150&&cak().length==1,[A().bak,cak()]);
+  // ---- silme
+  sifir();TEL.isle([ol([{y:ILAC.concat({id:'i1'}),e:{id:'i1',ad:'Deneme',miktar:'1',saat:'09:00'},yok:1}])]);t('silme uygulanır',!A().ilac.length&&!cak().length);
+  sifir();var es=kop(A().ilac[0]);A().ilac[0].saat='08:00';TEL.isle([ol([{y:ILAC.concat({id:'i1'}),e:es,yok:1}])]);t('bilgisayarda değişmiş kayıt telefondan sorulmadan silinmez',A().ilac.length==1&&cak().length==1);
+  TEL.coz(cak()[0].id,'tel');t('silme kararı verilince silinir',!A().ilac.length&&!cak().length);
+  sifir();var tam=Object.assign(kop(A().ilac[0]),{saat:'07:00'});A().ilac=[];TEL.isle([ol([{y:ILAC.concat({id:'i1'},'saat'),e:'09:00',n:'07:00',tam:tam}])]);t('bilgisayarda silinmiş kaydın düzeltmesi kaybolmaz, sorulur',!A().ilac.length&&cak().length==1);
+  TEL.coz(cak()[0].id,'tel');t('istenirse kayıt telefondaki haliyle geri gelir',A().ilac.length==1&&A().ilac[0].saat=='07:00');
+  sifir();TEL.isle([ol([{y:K,k:'g1',ekle:gider('g1',150)}])]);TEL.isle([ol([{y:K.concat({id:'g1'}),e:kop(fin('g1')),yok:1}])]);t('gider silinince bakiye geri gelir',!fin('g1')&&A().bak.aile.t==1000,[A().bak,cak()]);
   // ---- işlenemeyen olay
   sifir();var once=TEL.anlik();TEL.isle([ol([{y:ILAC,k:'i5',ekle:{id:'i5'}},{k:'Yok.boyle',a:[]}]),{id:'dnBozuk'},ol([{y:['S','bulut','x'],n:1}]),ol([{y:['S','__proto__','x'],n:1}])]);
   t('işlenemeyen olay yarım uygulanmaz, kaybolmaz, nedeni yazar',function(){var a=JSON.parse(TEL.anlik()),b=JSON.parse(once);return TEL.esit(a.S.orvA.ilac,b.S.orvA.ilac)&&cak().length==4&&cak().every(function(c){return c.tur=='red'&&c.neden})&&!({}).x},function(){return cak()});

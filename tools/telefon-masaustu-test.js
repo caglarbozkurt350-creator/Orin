@@ -66,15 +66,52 @@ async function calistir(st, dizin, cikti) {
     t('hiçbir sekme ekrandan yana taşmaz', sayfa.every(r => r.tas === 0 && r.gen <= 0), sayfa.filter(r => r.tas || r.gen > 0).map(r => [r.id + r.dil, r.tas, r.gen, r.ilk]));
     t('kasa web sayfasında açılmaz (telefonun kendi kasası)', kasa && kasa.ak !== 'kasa', kasa);
     t('gezinmek veriyi değiştirmez', temel === await js('JSON.stringify([E,D,OT,S.bordro,S.sigortalar,S.emeklilik])'));
-    // salt okunur: kullanıcı dokunuşuyla gelen değişiklik geri alınır, tema gibi görünüm tercihi kalır
-    const s = await js(`(async function(){ORV_TEL.deneme=1;var b=function(ms){return new Promise(function(r){setTimeout(r,ms)})},k=TODAY,once=JSON.stringify(E[k]||null);ORV_TEL.git('gunluk');await b(100);ORV_TEL.red=0;
-      document.body.click();E[k]=(E[k]||[]).concat([{k:'Diğer',i:'x',d:5}]);S.w1=1;save();await b(60);var r1=[JSON.stringify(E[k]||null)==once,S.w1!=1,ORV_TEL.red,document.getElementById('ts').textContent];
-      document.body.click();S.calView='hafta';save();await b(60);return r1.concat([S.calView,ORV_TEL.red])})()`);
-    t('salt okunur: kayıt geri alınır ve söylenir', s[0] && s[1] && s[2] === 1 && /yalnız görüntüleme/.test(s[3]), s); t('salt okunur: görünüm seçimi çalışır', s[4] === 'hafta' && s[5] === 1, s);
+    // ---- 0.9.131 yazma: masaüstünün kendi formları telefonda; olaylar sonra "bilgisayar" rolündeki aynı veride işlenir
+    const s = await js(`(async function(){ORV_TEL.deneme=1;window.__m=[];window.ReactNativeWebView={postMessage:function(x){__m.push(JSON.parse(x))}};
+      var b=function(ms){return new Promise(function(r){setTimeout(r,ms||40)})},R=[],bu=OA.bugunKey(),dok=function(){document.body.click()},G=function(i,v){var e=document.getElementById(i);if(!e)throw new Error('alan yok: '+i);e.value=v},
+       olay=function(){return __m.filter(function(x){return x.t=='olay'}).map(function(x){return x.o})},serit=function(){return document.getElementById('telSerit').textContent};
+      async function yap(ad,f){var n=olay().length;dok();var x=await f();await b();R.push([ad,olay().length-n,x===undefined?true:x])}
+      window.__ilk=TEL.anlik();var ILK=JSON.parse(__ilk);ORV_TEL.git('ilac');await b(100);
+      await yap('ilac ekle',function(){G('ipAd','Deneme ilaç');G('ipMk','1 tablet');G('ipSa','09:30');IP.kaydet();return OA.st().ilac.some(function(i){return i.ad=='Deneme ilaç'})});
+      var srt=serit(),bek=TEL.kart();
+      ORV_TEL.git('butce');await b(100);var bak0=JSON.stringify(OA.st().bak||null);
+      await yap('gider ekle',function(){GG.ui.gor='sekmeli';GG.yeniKayit('gider');G('ggETt','123,45');G('ggENo','Deneme gider');GG.kaydet();window.__g=fnS().kayit.filter(function(r){return r.not=='Deneme gider'})[0];return !!__g&&+__g.tutar==123.45});
+      await yap('gider düzelt',function(){GG.duzenle(__g.id);G('ggETt','200');GG.kaydet();return +GG.bul(__g.id).tutar==200});
+      await yap('gider sil',async function(){GG.duzenle(__g.id);GG.sil();await b(20);cfYes();var z=function(j){return j.replace(/"ts":\\d+/g,'')},y=z(JSON.stringify(OA.st().bak||null));return !GG.bul(__g.id)&&y==z(bak0)?true:[y,z(bak0)]});
+      await yap('gün türü',function(){D['2031-1-2']='yillik';save()});
+      await yap('iş günü ekle',function(){var e={k:'Diğer',i:'Deneme iş',d:30,pn:'',ds:'',st:1};(E['2031-1-3']=E['2031-1-3']||[]).push(e);entryAdded('2031-1-3',e);save()});
+      await yap('iş günü düzelt',function(){var e=E['2031-1-3'][0];e.d=45;entryEdited('2031-1-3',e);save()});
+      await b(400);await yap('ilac sil',async function(){var i=OA.st().ilac.filter(function(x){return x.ad=='Deneme ilaç'})[0];OA.ilacSil(i.id);await b(20);cfYes();await b(400)});
+      await yap('yalnız görünüm',function(){S.calView='hafta';save()});var gor=S.calView;
+      // kimliksiz eski iş kaydı: düzeltme geri alınır ve nedeni söylenir; aynı güne ekleme çalışır
+      var gun=Object.keys(ILK.E).filter(function(k){return ILK.E[k].some(function(e){return !e.u&&!e.pid})})[0],k0=JSON.stringify(E[gun]);
+      await yap('kimliksiz düzelt',function(){E[gun][0].d=7;save()});var kimsiz=[!!gun,JSON.stringify(E[gun])==k0,document.getElementById('ts').textContent];
+      await yap('kimliksiz güne ekle',function(){var e={k:'Diğer',i:'Deneme ek',d:5,st:1};E[gun].push(e);entryAdded(gun,e);save()});
+      return {R:R,srt:srt,bek:bek,gor:gor,kimsiz:kimsiz,olay:olay(),son:TEL.anlik(),n:TEL.bekleyen().length}})()`);
+    const say = ad => s.R.filter(x => x[0] === ad)[0];
+    for (const ad of ['ilac ekle', 'gider ekle', 'gider düzelt', 'gider sil', 'gün türü', 'iş günü ekle', 'iş günü düzelt', 'ilac sil', 'kimliksiz güne ekle']) { const x = say(ad); t('yazma: ' + ad + ' tek olay olur', x && x[1] === 1 && x[2] === true, [x, s.olay.map(o => o.p.length)]); }
+    t('yazma: "bekliyor" şeritte ve Eşitleme kartında görünür', /^1 değişiklik bekliyor/.test(s.srt) && /bekliyor/.test(s.bek) && s.n === s.olay.length, [s.srt, s.bek, s.n]);
+    t('yazma: görünüm seçimi gönderilmez ama çalışır', say('yalnız görünüm')[1] === 0 && s.gor === 'hafta');
+    t('yazma: kimliksiz kaydın düzeltmesi geri alınır ve söylenir', s.kimsiz[0] && s.kimsiz[1] && say('kimliksiz düzelt')[1] === 0 && /kimliği yok/.test(s.kimsiz[2]), s.kimsiz);
+    // yeni veri bekleyenleri silmez
+    const yk = await js(`(async function(){ORV_TEL.yeni(true);await new Promise(function(r){setTimeout(r,400)});return [TEL.bekleyen().length,D['2031-1-2'],(E['2031-1-3']||[{}])[0].d,ORV_TEL.hata.slice()]})()`);
+    t('yazma: yeni veri gelince bekleyenler üstünde kalır', yk[0] === s.olay.length && yk[1] === 'yillik' && yk[2] === 45 && !yk[3].length, yk);
+    // bilgisayar: ilk veri + olaylar, sırayla ve iki kez teslim
+    const pc = await js(`(function(){TEL.geri(__ilk);S.tel={};TEL.isle(${JSON.stringify(s.olay)});TEL.isle(${JSON.stringify(s.olay)});var y=function(j){return JSON.parse(j.replace(/"b?ts":\\d+/g,'"ts":0'))},a=y(TEL.anlik()),b=y(${JSON.stringify(s.son)});['silinen'].forEach(function(k){delete a.S.finans[k];delete b.S.finans[k]});if(a.S.orvA&&b.S.orvA){delete a.S.orvA.olayIz;delete b.S.orvA.olayIz}
+      var f=TEL.fark(a,b);return {ck:S.tel.cakisma,f:f.p.slice(0,3),bak:TEL.esit(a.S.orvA.bak,b.S.orvA.bak),n:Object.keys(S.tel.islendi).length}})()`);
+    t('yazma: bilgisayarda işlenince telefondakiyle aynı sonuç (bakiye dahil), çakışma yok', !pc.ck.length && !pc.f.length && pc.bak && pc.n === s.olay.length, pc);
+    // telefonun diskine yazılamazsa
+    const yz = await js(`(async function(){var b=function(ms){return new Promise(function(r){setTimeout(r,ms)})};ORV_TEL.yeni(true);await b(400);__m.length=0;document.body.click();D['2031-2-2']='yillik';save();await b(40);var o=__m.filter(function(x){return x.t=='olay'})[0].o,v=D['2031-2-2'];ORV_TEL.yazilamadi(o.id,'disk dolu');await b(400);return [v,D['2031-2-2']===undefined,document.getElementById('ts').textContent]})()`);
+    t('yazma: diske yazılamayan değişiklik geri alınır ve söylenir', yz[0] === 'yillik' && yz[1] && /disk dolu/.test(yz[2]), yz);
     const y = await js(`(async function(){var r=await API.data.backup(),q=await API.yeniKanal,p=await API.piyasa.altin();return [r.ok,q===undefined,p.ok]})()`); t('köprü: yazan ve bilinmeyen çağrı kırmaz', y[0] === false && y[1] && y[2] === false, y);
     // yeni veri gelince sayfa korunur
-    const g2 = JSON.parse(JSON.stringify(geri)); g2.S.w1 = 411; durum(g2); const yy = await js(`(async function(){ORV_TEL.git('izinler');ORV_TEL.yeni();await new Promise(function(r){setTimeout(r,400)});return [S.w1,ORV.aktif()]})()`);
+    const g2 = JSON.parse(JSON.stringify(geri)); g2.S.w1 = 411; durum(g2); const yy = await js(`(async function(){ORV_TEL.git('izinler');ORV_TEL.yeni();await new Promise(function(r){setTimeout(r,400)});return [S.w1,ORV.aktif(),document.getElementById('ov').style.display,document.getElementById('ov').textContent.slice(0,80),TEL.bekleyen().map(function(o){return o.p})]})()`);
     t('yeni veri gelince tazelenir, sayfa aynı kalır', yy[0] === 411 && yy[1] === 'izinler', yy);
+    // uygulama yeniden açılınca kuyruk diskten; bilgisayar işledikten sonra listeden düşer
+    fs.writeFileSync(path.join(dizin, 'kuyruk.js'), 'window.__ORV_KUYRUK=JSON.parse(' + JSON.stringify(JSON.stringify(s.olay)) + ')'); durum(geri); await w.loadFile(path.join(dizin, 'orvane.html')); await bekle(300);
+    const kq = await js(`[TEL.bekleyen().length,D['2031-1-2'],ORV_TEL.hata.slice()]`); t('yazma: yeniden açılınca bekleyenler durur', kq[0] === s.olay.length && kq[1] === 'yillik' && !kq[2].length, kq);
+    const g3 = JSON.parse(JSON.stringify(geri)); g3.S.tel = { islendi: Object.fromEntries(s.olay.map(o => [o.id, 1])), cakisma: [], gecmis: [] }; durum(g3); const kb = await js(`(async function(){ORV_TEL.yeni(true);await new Promise(function(r){setTimeout(r,400)});return [TEL.bekleyen().length,D['2031-1-2']===undefined,document.getElementById('telSerit').textContent]})()`);
+    t('yazma: bilgisayar işleyince "bekliyor" kalkar', kb[0] === 0 && kb[1] && !/bekliyor/.test(kb[2]), kb); fs.unlinkSync(path.join(dizin, 'kuyruk.js'));
     fs.writeFileSync(path.join(dizin, 'durum.js'), ''); await w.loadFile(path.join(dizin, 'orvane.html')); await bekle(200); t('veri yokken de açılır', (await js('ORV_TEL.hata.length')) === 0 && /henüz veri gelmedi/.test(await js('document.getElementById("telSerit").textContent')), await js('ORV_TEL.hata'));
     if (cikti) fs.writeFileSync(path.join(cikti, 'rapor.json'), JSON.stringify(rapor, null, 1));
   } catch (e) { t('test çalıştı', false, e.stack || e.message); }

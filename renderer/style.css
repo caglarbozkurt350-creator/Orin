@@ -1,5 +1,7 @@
 html,body{margin:0;background:transparent;font-family:"Segoe UI",system-ui,sans-serif;color:#ececec;height:100%;overflow:hidden}
 .w{position:relative;display:flex;flex-direction:column;height:100vh;background:rgba(28,29,33,.62);overflow:hidden;font-size:13px;color:#ececec}
+/* 0.9.128: pencere düğmelerinin (küçült/büyüt/kapat) genişliği pencere yakınlaştırmasıyla değişir (138 DIP / zoom CSS px). Sabit 150px yerine gerçek değer: ekranın sağından düğme alanının başına kadar. Overlay yoksa 138px yedek. */
+:root{--pb-dugme:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,calc(100vw - 138px)))}
 .mb{height:58px;display:flex;align-items:center;gap:10px;padding:0 150px 0 16px;background:transparent;flex:none;-webkit-app-region:drag;user-select:none}
 .mb .nb,.mb .mi,.mb .sy{-webkit-app-region:no-drag}
 .ttl{flex:1;display:flex;align-items:center;justify-content:center;color:#ececf0;font-size:20px;font-weight:600;letter-spacing:.32em;padding-left:.32em}
@@ -87,7 +89,7 @@ html.motion .pn{background:rgba(26,26,28,.82)}html.motion .sb{background:rgba(27
 .lg{margin-top:auto;width:58px;height:58px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}.lg img{width:48px;height:48px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 /* 0.7.25 · PocketBase giriş ekranı (giris.js) */
 .pbg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#18181a}
-.pbg-drag{position:absolute;left:0;right:150px;top:0;height:58px;-webkit-app-region:drag}
+.pbg-drag{position:absolute;left:0;right:var(--pb-dugme);top:0;height:58px;-webkit-app-region:drag}
 .pbg-kart{width:360px;max-width:calc(100vw - 40px);background:#232327;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px 26px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);font-size:14px}
 .pbg-logo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:6px}
 .pbg-logo img{width:46px;height:46px;object-fit:contain}

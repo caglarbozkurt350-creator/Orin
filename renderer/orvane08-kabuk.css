@@ -14,7 +14,7 @@ html.orv.orv-gizli .pn{--orv-ml:0px}
 html.orv.orv-gizli{--orv-ml:0px}
 
 /* ---------- Üst çubuk ---------- */
-html.orv .mb{position:relative;margin:8px 150px 0 12px;height:56px;padding:0 10px;gap:10px;border-radius:22px;
+html.orv .mb{position:relative;margin:8px calc(var(--pb-dugme) + 12px) 0 12px;height:56px;padding:0 10px;gap:10px;border-radius:22px;
   background:var(--cam);border:1px solid var(--cam-kenar);backdrop-filter:blur(var(--cam-bulanik));-webkit-backdrop-filter:blur(var(--cam-bulanik));box-shadow:var(--cam-golge)}
 /* Üst bar sol menü (z 30) ve sayfaların önünde: düğme ipuçları görünsün */
 html.orv .mb{position:relative;z-index:40}

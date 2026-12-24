@@ -1,11 +1,10 @@
 // ========================================================================
-// Orvane 0.9.65 · Ortak grafik hesapları + Gece teması düzenleri (Kilo ve Bant, Sağlık + İlaç planı birleşik).
+// Orvane 0.9.65 · Ortak grafik hesapları + Gece teması düzenleri (Kilo ve Bant).
 // Tasarım: Claude Design "Yeni arayüz dili" 8., 9., 10. panolar.
 //  • GRF: yuvarlak eksen (1·2·5'in katları), aralık süzme (1A/3A/1Y/Tümü), 7 günlük ortalama, "bu hızla hedef tarihi", çizgi grafik.
 //    Hesaplar TEK yerde; iki temada da aynı sayılar çıkar (KB.ozet de ortak).
 //  • Gece teması (ORV.yd()): Kilo ve Bant küçük grafikli yeni düzen; eski tema düzeni aynen kalır. Eski görünümün tamamı
 //    (hedef ayarı, tartı tablosu, yürüyüş bandı, paylaşım kutusu) Gece'de de "Ayrıntılı görünüm" altında durur: hiçbir özellik silinmez.
-//  • Gece'de Sağlık ile İlaç planı tek yerde: menüde "İlaç planı", sayfa şeridi İlaç · Sağlık · Kilo ve Bant. Veri ortak (S.orvA), hiçbir şey taşınmaz.
 // ========================================================================
 var GRF=window.GRF||{};
 (function(){
@@ -66,26 +65,13 @@ GRF.kisiGece=function(kim,ol){var D=GRF.kiloVeri(kim),Z=KB.ozet(kim),H=D.H,gor=D
  return '<section class="yg-kisi" style="--p:'+RENK[kim]+'"><div class="yg-bas"><b>'+ORV.avatar(kim,26)+AD[kim]+'</b>'+rozet+'</div>'+oz+ar+ORV.gs(gr,det,'yg-gs')+yaz+
   '<details class="yg-gec"><summary>Geçmiş · '+H.sat.length+' kayıt</summary><table><thead><tr><th scope="col">Tarih</th><th scope="col">Kilo (kg)</th><th scope="col">Günlük değişim</th><th scope="col"><span class="kb-gizli">Sil</span></th></tr></thead><tbody>'+tab+'</tbody></table></details></section>'};
 GRF.kiloGece=function(){var ol=null;if(GRF.ui.ortak){var v=[];['cagla','kubra'].forEach(function(k){var D=GRF.kiloVeri(k);D.gor.forEach(function(x){v.push(x.kg)});if(D.H.hedef!=null)v.push(D.H.hedef)});if(v.length){var nz=GRF.nice(Math.min.apply(null,v),Math.max.apply(null,v),4);ol={lo:nz.lo,hi:nz.hi}}}
- return '<div class="oa-pg kb-pg yg-pg" id="kbKok"><header class="kb-ust"><div><div class="oa-sub">Ailem › İlaç planı ›</div><h1>Kilo ve Bant</h1></div><label class="yg-cb"><input type="checkbox" id="ygO"'+(GRF.ui.ortak?' checked':'')+' onchange="GRF.ortak(this.checked)"> Ortak ölçek (iki kişi aynı adım)</label></header>'+
+ return '<div class="kb-pg yg-pg" id="kbKok"><header class="kb-ust"><h2 style="margin:0;font-size:18px">Kilo ve Bant</h2><label class="yg-cb"><input type="checkbox" id="ygO"'+(GRF.ui.ortak?' checked':'')+' onchange="GRF.ortak(this.checked)"> Ortak ölçek (iki kişi aynı adım)</label></header>'+
   '<div class="yg-iki">'+GRF.kisiGece('cagla',ol)+GRF.kisiGece('kubra',ol)+'</div>'+
   '<details class="yg-gec yg-eski"><summary>Ayrıntılı görünüm · hedef ayarları, tartı tablosu, yürüyüş bandı</summary><div class="kb-iki">'+KB.sutun('cagla')+KB.sutun('kubra')+'</div></details>'+
   '<div class="oa-sub kb-dip">Bant adımı Spor’daki günlük adıma eklenmez · eş Çağlar’ın kilosunu yalnız “Eşim kilomu görsün” açıksa görür</div></div>'};
-GRF.aralik=function(a){GRF.ui.aralik=a;yen()};GRF.ortak=function(v){GRF.ui.ortak=!!v;yen()};GRF.hedefDuz=function(k){GRF.ui.hedefDuz=k;yen()};
+GRF.aralik=function(a){GRF.ui.aralik=a;yen()};GRF.ortak=function(v){GRF.ui.ortak=!!v;yen()};GRF.hedefDuz=function(k){GRF.ui.hedefDuz=k;OA.temiz(['ygH_cagla','ygH_kubra','ygP_cagla']);yen()};
 var al=function(id){var e=document.getElementById(id);return e?e.value:''};
-GRF.hedefKaydet=function(kim){var p=document.getElementById('ygP_'+kim),h=al('ygH_'+kim).trim(),r=KB.hedefYaz(kim,h===''?null:h,p?p.checked:undefined);if(r.hata){tst(r.hata);return}GRF.ui.hedefDuz=null;tst('Hedef kaydedildi');yen()};
-GRF.kiloYaz=function(kim){var d=new Date(),r=KB.kiloYaz(kim,al('ygD_'+kim),al('ygK_'+kim),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));if(r.hata){tst(r.hata);return}tst('Tartı yazıldı');yen()};
-// Kilo sayfası: Gece'de yeni düzen, Mevcut temada eski düzen aynen
-(function(){var d=ORV.sayfalar&&ORV.sayfalar.kilo;if(!d||d.__yg)return;var ciz=d.ciz;d.ciz=function(a){return (ORV.yd&&ORV.yd())?GRF.kiloGece():ciz.call(this,a)};d.__yg=1})();
-
-// ======================= Gece: Sağlık + İlaç planı tek yerde =======================
-GRF.saglikUygula=function(){var on=!!(ORV.yd&&ORV.yd());if(!ORV.KAT)return;ORV.KAT.forEach(function(k){k.alt.forEach(function(a){if(a.id!='saglik')return;
- if(on){if(!a.__o)a.__o={ad:a.ad,kisa:a.kisa};a.ad='İlaç planı';a.kisa='İlaç planı'}else if(a.__o){a.ad=a.__o.ad;a.kisa=a.__o.kisa;delete a.__o}})})};
-(function(){var g0=ORV.grup;if(typeof g0=='function'&&!g0.__yg){ORV.grup=function(id){var L=g0.apply(this,arguments);if(!L||!(ORV.yd&&ORV.yd())||!L.some(function(a){return a.id=='saglik'})||!L.some(function(a){return a.id=='ilac'}))return L;
-   var c=function(a,kisa){var o={};Object.keys(a).forEach(function(k){o[k]=a[k]});o.kisa=kisa;o.ad=kisa;return o},il=L.filter(function(a){return a.id=='ilac'})[0],sg=L.filter(function(a){return a.id=='saglik'})[0],ek=L.filter(function(a){return a.id!='ilac'&&a.id!='saglik'});
-   return [c(il,'İlaç'),c(sg,'Sağlık')].concat(ek)};ORV.grup.__yg=1}
- var t0=ORV.git;if(typeof t0=='function'&&!t0.__yg){ORV.git=function(id,ar,o){if(id=='saglik'&&ORV.yd&&ORV.yd()&&!(o&&o.tam))id='ilac';return t0.call(this,id,ar,o)};ORV.git.__yg=1}
- var y0=ORV.yol;if(typeof y0=='function'&&!y0.__yg){ORV.yol=function(){var p=y0.apply(this,arguments);if(ORV.aktif&&ORV.aktif()=='saglik'&&ORV.yd&&ORV.yd())p=[p[0],'Sağlık'];return p};ORV.yol.__yg=1} // 0.9.111: Sağlık sayfasında yol 'İlaç planı' demesin
- var u0=ORV.ydUygula;if(typeof u0=='function'&&!u0.__yg){ORV.ydUygula=function(){var x=u0.apply(this,arguments);try{GRF.saglikUygula()}catch(e){}return x};ORV.ydUygula.__yg=1}
- try{GRF.saglikUygula()}catch(e){}})();
+GRF.hedefKaydet=function(kim){var p=document.getElementById('ygP_'+kim),h=al('ygH_'+kim).trim(),r=KB.hedefYaz(kim,h===''?null:h,p?p.checked:undefined);if(r.hata){tst(r.hata);return}GRF.ui.hedefDuz=null;tst('Hedef kaydedildi');OA.temiz(['ygH_'+kim,'ygP_'+kim]);yen()};
+GRF.kiloYaz=function(kim){var d=new Date(),r=KB.kiloYaz(kim,al('ygD_'+kim),al('ygK_'+kim),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));if(r.hata){tst(r.hata);return}tst('Tartı yazıldı');OA.temiz(['ygD_'+kim,'ygK_'+kim]);yen()};
 window.GRF=GRF;
 })();

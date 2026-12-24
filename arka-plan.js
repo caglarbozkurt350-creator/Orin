@@ -15,11 +15,13 @@ const VARSAYILAN = {
   yer: 2,             // ayar sürümü: eski kayıtlardaki 'üstte' değeri bir kez masaüstü katmanına çevrilir (0.9.98)
   kapanma: 5,         // saniye; 0 = hiç
   acilis: 'hap',      // 'hap' | 'acik'
+  boyut: 'kucuk',     // 0.9.133: 'kucuk' (varsayılan) | 'orta' | 'buyuk'; tek ölçek çarpanı (WG_OLCEK)
   baslat: false,      // Windows ile başlat (pencere açılmadan, tepside)
   bildirildi: false   // "arka planda çalışıyor" bildirimi bir kez gösterildi
 };
 const KONUMLAR = ['sag-ust', 'alt-orta'];
-const WG_W = 660, WG_H = 330; // sabit en büyük saydam pencere: dock + alt sekme paneli sığar
+const WG_W = 660, WG_H = 330; // Büyük boyutta en büyük saydam pencere: dock + alt sekme paneli sığar; diğer boyutlarda aynı oranda küçülür
+const WG_OLCEK = { kucuk: 0.72, orta: 0.85, buyuk: 1 }, BOYUTLAR = ['kucuk', 'orta', 'buyuk'], BOYUT_AD = { kucuk: 'Küçük', orta: 'Orta', buyuk: 'Büyük' };
 
 function dogrula(a) {
   const b = Object.assign({}, VARSAYILAN, a && typeof a === 'object' ? a : {});
@@ -27,6 +29,7 @@ function dogrula(a) {
   if (!KONUMLAR.includes(b.konum)) b.konum = VARSAYILAN.konum;
   b.kapanma = [0, 3, 5, 10].includes(+b.kapanma) ? +b.kapanma : VARSAYILAN.kapanma;
   if (!['hap', 'acik'].includes(b.acilis)) b.acilis = VARSAYILAN.acilis;
+  if (!BOYUTLAR.includes(b.boyut)) b.boyut = VARSAYILAN.boyut; // eski kayıtlarda alan yok → Küçük
   return b;
 }
 function ayarOku(dosya) { let o = {}; try { o = JSON.parse(fs.readFileSync(dosya, 'utf8')); } catch (e) {} if (o && typeof o === 'object' && o.yer !== 2) o.ustte = false; return dogrula(o); }
@@ -78,7 +81,8 @@ function kur(ctx) {
   // Gerçek çıkış her yoldan (tepsi › Çık, güncellemeyi kur/quitAndInstall, app.quit) pencere kapatma engelini kaldırır.
   app.on('before-quit', () => { st.cikis = true; });
   const kaydet = () => { try { fs.mkdirSync(path.dirname(ctx.dosya), { recursive: true }); fs.writeFileSync(ctx.dosya, JSON.stringify(st.ayar, null, 1)); } catch (e) {} };
-  const halk = () => ({ konum: st.ayar.konum, kapanma: st.ayar.kapanma, acilis: st.ayar.acilis });
+  const halk = () => ({ konum: st.ayar.konum, kapanma: st.ayar.kapanma, acilis: st.ayar.acilis, boyut: st.ayar.boyut });
+  const wgOlcu = () => { const o = WG_OLCEK[st.ayar.boyut] || WG_OLCEK.kucuk; return { w: Math.round(WG_W * o), h: Math.round(WG_H * o) }; };
 
   function baslatUygula() {
     if (ctx.smoke || !app.isPackaged) return; // geliştirmede/testte kayıt defterine yazılmaz
@@ -100,25 +104,26 @@ function kur(ctx) {
   function wgKonum() {
     const wa = screen.getPrimaryDisplay().workArea;
     // pencere çalışma alanına bitişik; widget CSS ile 16-20 px içeride durur (gölge kesilmesin)
-    if (st.ayar.konum === 'alt-orta') return { x: Math.round(wa.x + (wa.width - WG_W) / 2), y: wa.y + wa.height - WG_H };
-    return { x: wa.x + wa.width - WG_W, y: wa.y };
+    const { w, h } = wgOlcu(); // pencere görünen boyuta uyar: çevresinde gereksiz saydam alan kalmaz
+    if (st.ayar.konum === 'alt-orta') return { x: Math.round(wa.x + (wa.width - w) / 2), y: wa.y + wa.height - h };
+    return { x: wa.x + wa.width - w, y: wa.y };
   }
   const wgVar = () => st.wg && !st.wg.isDestroyed();
   const katmanModu = () => process.platform === 'win32' && !st.ayar.ustte && !st.katmanHata && !ctx.smoke;
   // Masaüstü katmanı: pencereyi Progman'a bağla/konumla (sıraya girer; hata olursa sıradan pencereye düşer, ama üstte kalmaz)
   function katmanUygula() {
     if (!wgVar() || !katmanModu()) return;
-    const p = wgKonum(), r = screen.dipToScreenRect(st.wg, { x: p.x, y: p.y, width: WG_W, height: WG_H }), hw = st.wg.getNativeWindowHandle().readBigUInt64LE(0);
+    const p = wgKonum(), o = wgOlcu(), r = screen.dipToScreenRect(st.wg, { x: p.x, y: p.y, width: o.w, height: o.h }), hw = st.wg.getNativeWindowHandle().readBigUInt64LE(0);
     st.katmanSira = st.katmanSira.then(() => katmanCalistir(hw, r)).then(ok => { if (!ok) { st.katmanHata = true; if (wgVar()) { st.wg.setAlwaysOnTop(false); wgYerlestirDuz(); } } });
   }
-  function wgYerlestirDuz() { if (!wgVar()) return; const p = wgKonum(); st.wg.setBounds({ x: p.x, y: p.y, width: WG_W, height: WG_H }); }
+  function wgYerlestirDuz() { if (!wgVar()) return; const p = wgKonum(), o = wgOlcu(); st.wg.setBounds({ x: p.x, y: p.y, width: o.w, height: o.h }); }
   function wgYerlestir() { if (!wgVar()) return; if (katmanModu()) katmanUygula(); else wgYerlestirDuz(); }
   function wgSeviye() { if (wgVar() && !katmanModu()) st.wg.setAlwaysOnTop(!!st.ayar.ustte, 'floating'); }
   function wgAc() {
     if (wgVar()) { st.wg.showInactive(); wgYerlestir(); return; }
-    const p = wgKonum();
+    const p = wgKonum(), o = wgOlcu();
     st.wg = new BrowserWindow({
-      width: WG_W, height: WG_H, x: p.x, y: p.y, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
+      width: o.w, height: o.h, x: p.x, y: p.y, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
       resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, focusable: false, show: false,
       alwaysOnTop: !!st.ayar.ustte, title: 'Orvane widget', // ustte kapalıyken masaüstü katmanı (katmanUygula)
       webPreferences: { preload: ctx.preload, contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false, backgroundThrottling: false }
@@ -140,7 +145,10 @@ function kur(ctx) {
 
   // ---- Tepsi ----
   // 0.9.120: widget'a sağ tık → küçük menü (Çık = tepsideki Çık ile aynı yol: cikis bayrağı + app.quit; kapanış/yedek akışı değişmez)
-  function widgetMenuSablon() { return [{ label: 'Çık', click: () => { st.cikis = true; app.quit(); } }]; }
+  // 0.9.133: Widget boyutu (Küçük/Orta/Büyük) da bu menüde; seçim hemen uygulanır ve kalıcıdır; Ayarlar sayfası açıksa ayar kopyası tazelenir.
+  function boyutSec(b) { ayarla({ boyut: b }); const w = ctx.ana(); if (w && !w.isDestroyed()) w.webContents.executeJavaScript('try{if(ORV.AP){ORV.AP.ayar.boyut=' + JSON.stringify(b) + ';ORV.yenile&&ORV.yenile()}}catch(e){}').catch(() => {}); }
+  function boyutMenu() { return BOYUTLAR.map(b => ({ label: BOYUT_AD[b], type: 'radio', checked: st.ayar.boyut === b, click: () => boyutSec(b) })); }
+  function widgetMenuSablon() { return [{ label: 'Boyut', submenu: boyutMenu() }, { type: 'separator' }, { label: 'Çık', click: () => { st.cikis = true; app.quit(); } }]; }
   function tepsiMenu() {
     const a = st.ayar;
     return Menu.buildFromTemplate([
@@ -150,6 +158,7 @@ function kur(ctx) {
       { label: 'Widget konumu', submenu: [
         { label: 'Sağ üst', type: 'radio', checked: a.konum === 'sag-ust', click: () => ayarla({ konum: 'sag-ust' }) },
         { label: 'Alt orta', type: 'radio', checked: a.konum === 'alt-orta', click: () => ayarla({ konum: 'alt-orta' }) }] },
+      { label: 'Widget boyutu', submenu: boyutMenu() },
       { label: 'Windows ile başlat', type: 'checkbox', checked: a.baslat, click: () => ayarla({ baslat: !a.baslat }) },
       { type: 'separator' },
       { label: 'Çık', click: () => { st.cikis = true; app.quit(); } }
@@ -178,7 +187,7 @@ function kur(ctx) {
     kaydet(); baslatUygula(); tepsiKur();
     if (st.ayar.widget !== eski.widget) wgGuncelle();
     else if (st.ayar.ustte !== eski.ustte && wgVar()) { st.katmanHata = false; wgKapat(); wgAc(); } // katman ↔ üstte geçişi pencereyi yeniden kurar
-    else { if (st.ayar.konum !== eski.konum) wgYerlestir(); wgSeviye(); wgAyarGonder(); }
+    else { if (st.ayar.konum !== eski.konum || st.ayar.boyut !== eski.boyut) wgYerlestir(); wgSeviye(); wgAyarGonder(); }
     const w = ctx.ana(); if (w && !w.isDestroyed()) w.webContents.send('arkaplan:ayar', st.ayar);
     return st.ayar;
   }
@@ -218,7 +227,7 @@ function kur(ctx) {
   ipcMain.on('widget:ignore', (e, v) => { if (wgVar() && e.sender === st.wg.webContents && st.ignore !== !!v) { st.ignore = !!v; st.wg.setIgnoreMouseEvents(!!v, { forward: true }); } });
   ipcMain.handle('arkaplan:oku', () => st.ayar);
   ipcMain.handle('arkaplan:ayarla', (e, o) => {
-    const izin = {}; ['tepsi', 'widget', 'konum', 'ustte', 'kapanma', 'acilis', 'baslat'].forEach(k => { if (o && typeof o === 'object' && k in o) izin[k] = o[k]; });
+    const izin = {}; ['tepsi', 'widget', 'konum', 'ustte', 'kapanma', 'acilis', 'baslat', 'boyut'].forEach(k => { if (o && typeof o === 'object' && k in o) izin[k] = o[k]; });
     return ayarla(izin);
   });
 
@@ -239,7 +248,7 @@ function kur(ctx) {
     setInterval(temaYokla, 1200).unref();
     ['display-metrics-changed', 'display-added', 'display-removed'].forEach(ev => screen.on(ev, wgYerlestir));
   }
-  return { widgetMenuSablon, basla, pencereBagla, tepsideKal, anaAc, ikonDegistir, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
+  return { widgetMenuSablon, olcu: () => wgOlcu(), basla, pencereBagla, tepsideKal, anaAc, ikonDegistir, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
 }
 
 module.exports = { kur, VARSAYILAN, ayarOku, dogrula, WG_W, WG_H };

@@ -1,6 +1,6 @@
 // Orvane 0.9.97 · Ayarlar › Görünüm › "Arka plan ve widget" kartı. Ayarlar ana süreçte userData/arka-plan.json'da tutulur (durum.json'a yazılmaz).
 (function(){
- var AP=ORV.AP={ayar:{tepsi:true,widget:true,konum:'sag-ust',ustte:false,kapanma:5,acilis:'hap',baslat:false}};
+ var AP=ORV.AP={ayar:{tepsi:true,widget:true,konum:'sag-ust',ustte:false,kapanma:5,acilis:'hap',boyut:'kucuk',baslat:false}};
  function api(){return window.api&&window.api.arkaPlan}
  function yenile(){try{if(typeof ORV.yenile=='function')ORV.yenile()}catch(e){}}
  AP.set=function(k,v){var o={};o[k]=v;var a=api();if(!a){AP.ayar[k]=v;yenile();return}a.ayarla(o).then(function(r){if(r)AP.ayar=r;yenile()})};
@@ -11,6 +11,7 @@
   tg('tepsi','Pencere kapatılınca tepsiye küçül','Program kapanmaz, sistem tepsisinde çalışır. Tamamen çıkmak için tepsi simgesi › Çık. Kapalıysa pencere kapanınca program kapanır.')+
   tg('widget','Masaüstü widget’ı','Ekranın köşesinde açılır-kapanır simge şeridi; simgeye tıklayınca Orvane o sekmede açılır. Üzerinde sayı ya da kişisel veri gösterilmez.')+
   sec('konum','Widget konumu','Ana monitörün çalışma alanında.',[['sag-ust','Sağ üst'],['alt-orta','Alt orta']])+
+  sec('boyut','Widget boyutu','Küçük (önerilen), Orta veya Büyük; hemen uygulanır. Widget’a sağ tıklayıp da seçebilirsin.',[['kucuk','Küçük'],['orta','Orta'],['buyuk','Büyük']])+
   tg('ustte','Programların üstünde dur','Kapalıyken (önerilen) widget gerçek bir masaüstü widget’ı gibi yalnız masaüstü göründüğünde (Win+D dahil) görünür; pencerelerin altında kalır, tıklayınca öne gelmez. Açıkken her zaman diğer pencerelerin üstünde durur.')+
   sec('kapanma','Otomatik kapanma','Fare çekilince açık widget bu süre sonra küçük hap’a döner.',[[3,'3 sn'],[5,'5 sn'],[10,'10 sn'],[0,'Hiç']])+
   sec('acilis','Widget ilk açıldığında','Program açılırken widget hangi halde başlasın?',[['hap','Kapalı hap'],['acik','Açık']])+

@@ -285,7 +285,7 @@ async function widgetTests(ana) {
     t('widget: bilinmeyen tema adı Mac Koyu\'ya düşer', await kosul(async () => (await js("document.body.dataset.tema")) === 'mac-koyu'));
     await ev('#glass', 'mousemove'); await kosul(ac);
     await ev('#row .it[data-k=finans]', 'click'); await kosul(subAcik);
-    t('widget: alt sekme çubuğu ana dock ile tek cam şeklin içinde, cam alt çubuk kadar uzar', await kosul(async () => (await js("document.getElementById('sub').parentNode.id")) === 'glass' && (await js("window.__wgHedef().h")) >= 105 && (await js("window.__wgHedef().w")) >= 300));
+    t('widget: alt sekme çubuğu ana dock ile tek cam şeklin içinde, cam alt çubuk kadar uzar', await kosul(async () => (await js("document.getElementById('sub').parentNode.id")) === 'glass' && (await js("window.__wgHedef().h")) >= 70 && (await js("window.__wgHedef().w")) >= 250));
     t('widget: tek camda kenarlık/gölge ikinci kutu yok (alt çubuk kendi arka planı olmadan)', (await js("getComputedStyle(document.getElementById('sub')).backgroundImage")) === 'none' && (await js("parseFloat(getComputedStyle(document.getElementById('sub')).borderTopWidth)")) === 0);
     // klavye: ok tuşları, roving tabindex
     const tus = (sel, key) => js("(function(){var e=document.querySelector(" + JSON.stringify(sel) + ");e.focus();e.dispatchEvent(new KeyboardEvent('keydown',{key:" + JSON.stringify(key) + ",bubbles:true}));return document.activeElement.getAttribute('data-k')||document.activeElement.getAttribute('data-a')||document.activeElement.getAttribute('data-s')||''})()");
@@ -311,27 +311,60 @@ async function widgetTests(ana) {
     const esc = new Promise(r => { ipcMain.once('widget:kart', (e, eylem, id) => r([eylem, id])); setTimeout(() => r(null), 1500); });
     await js("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))"); const te = await esc;
     t('widget: kartta Esc = İptal (ana sürece iptal gider) ve kart kapanır', te && te[0] === 'iptal' && te[1] === 'k2_t' && !JSON.parse(await kart()).on, JSON.stringify(te));
-    t('widget: tıklama alanı: küçük düğmeler 44 px ve üstü', (await js("Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(b){return b.offsetWidth}))")) >= 44);
+    // 0.9.133 · üç boyut (Küçük varsayılan · Orta · Büyük): tek ölçek çarpanı; kapalı hap ~40/48/56 px, tıklama alanı, yazı en az 10 px, simge boyutu, ipucu
+    { const olc = { kucuk: 0.72, orta: 0.85, buyuk: 1 }, asgari = { kucuk: 36, orta: 40, buyuk: 44 };
+      t('widget boyut: varsayılan Küçük (ölçek çarpanı 0.72)', (await js("document.body.classList.contains('b-kucuk')")) && (await js("getComputedStyle(document.body).getPropertyValue('--o').trim()")) === '0.72');
+      for (const b of ['buyuk', 'orta', 'kucuk']) {
+        w.webContents.send('widget:ayar', { konum: 'sag-ust', kapanma: 0.4, acilis: 'hap', boyut: b });
+        await kosul(async () => (await js("document.body.classList.contains('b-" + b + "')")) && (await js("document.getElementById('glass').offsetWidth")) === Math.round(56 * olc[b]));
+        const kapaliOl = JSON.parse(await js("JSON.stringify({w:document.getElementById('glass').offsetWidth,h:document.getElementById('glass').offsetHeight,acik:document.getElementById('wg').classList.contains('open')})"));
+        t('widget boyut ' + b + ': kapalı hap ' + Math.round(56 * olc[b]) + ' px (tek çarpan ' + olc[b] + ')', kapaliOl.w === Math.round(56 * olc[b]) && kapaliOl.h === Math.round(56 * olc[b]) && !kapaliOl.acik, JSON.stringify(kapaliOl));
+        await ev('#glass', 'mousemove'); await kosul(ac);
+        await uyku(900);
+        const o = JSON.parse(await js("JSON.stringify({satir:document.getElementById('glass').offsetHeight,minW:Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(x){return x.offsetWidth})),minH:Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(x){return x.offsetHeight})),yazi:Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it>span:not(.tile),.info b,.info span'),function(x){return x.offsetParent===null?99:parseFloat(getComputedStyle(x).fontSize)})),simge:Math.min.apply(null,[].map.call(document.querySelectorAll('#row .tile svg'),function(x){return x.getAttribute('width')|0})),etiketGorunur:[].some.call(document.querySelectorAll('#row .it>span:not(.tile)'),function(x){return x.offsetParent!==null}),sag:Math.round(document.getElementById('glass').getBoundingClientRect().right)})"));
+        t('widget boyut ' + b + ': açık çubuk yüksekliği ' + Math.round(56 * olc[b]) + ' px', o.satir === Math.round(56 * olc[b]), JSON.stringify(o));
+        t('widget boyut ' + b + ': tıklama alanı en az ' + asgari[b] + ' px (genişlik ve yükseklik)', o.minW >= asgari[b] && o.minH >= asgari[b], JSON.stringify(o));
+        t('widget boyut ' + b + ': yazı en az 10 px, simge en az 13 px; etiketler ' + (b === 'kucuk' ? 'gizli (ipucu)' : 'görünür'), o.yazi >= 10 && o.simge >= 13 && o.etiketGorunur === (b !== 'kucuk'), JSON.stringify(o));
+        if (b === 'kucuk') { await ev('#row .it[data-k=finans]', 'mouseover'); t('widget boyut kucuk: simgenin üzerine gelince ipucu görünür', await kosul(async () => /./.test(await js("(function(){var t=document.getElementById('tip');return t.className==='on'?t.textContent:''})()")))); }
+        await ayrildi(); await kosul(kapali);
+      }
+    }
+    // Orta/Büyükte kartlar/balon ölçeğe uyar: alt sekme çubuğu ve onay kartı pencere içinde kalır
+    for (const b of ['kucuk', 'orta', 'buyuk']) {
+      w.webContents.send('widget:ayar', { konum: 'sag-ust', kapanma: 0.4, acilis: 'hap', boyut: b }); await kosul(async () => await js("document.body.classList.contains('b-" + b + "')"));
+      const W = Math.round(660 * { kucuk: 0.72, orta: 0.85, buyuk: 1 }[b]), H = Math.round(330 * { kucuk: 0.72, orta: 0.85, buyuk: 1 }[b]);
+      await ev('#glass', 'mousemove'); await kosul(ac); await ev('#row .it[data-k=finans]', 'click'); await kosul(subAcik); await uyku(900);
+      const sg = JSON.parse(await js("(function(){var h=window.__wgHedef(),sb=document.getElementById('sub').offsetWidth,o=" + { kucuk: 0.72, orta: 0.85, buyuk: 1 }[b] + ";return JSON.stringify({w:h.w,h:h.h,sub:sb,m:Math.round(16*o)})})()"));
+      t('widget boyut ' + b + ': alt sekme çubuğu pencerenin (' + W + 'x' + H + ') içinde, cam alt çubuğu kapsar', sg.w >= sg.sub && sg.w + sg.m <= W && sg.h + sg.m <= H, JSON.stringify(sg));
+      w.webContents.send('ses:durum', { durum: 'sonuc', tur: 'kayit', metin: 'x', kart: { id: 'kb_' + b, sn: 5, baslik: 'Kilo kaydı', satirlar: [['Kilo', '80,0 kg'], ['Tarih', 'bugün']] } }); await kosul(async () => JSON.parse(await kart()).on); await uyku(500);
+      const kr = JSON.parse(await js("(function(){var k=document.getElementById('kart'),cs=getComputedStyle(k);return JSON.stringify({w:k.offsetWidth,h:k.offsetHeight,top:parseFloat(cs.top),right:parseFloat(cs.right)})})()"));
+      t('widget boyut ' + b + ': onay kartı pencere içinde kalır', kr.w + kr.right <= W && kr.top + kr.h <= H, JSON.stringify(kr));
+      w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await ayrildi(); await kosul(kapali);
+    }
+    w.webContents.send('widget:ayar', { konum: 'sag-ust', kapanma: 0.4, acilis: 'hap', boyut: 'buyuk' }); await uyku(300);
+    t('widget: tıklama alanı: Büyük boyutta küçük düğmeler 44 px ve üstü', (await js("Math.min.apply(null,[].map.call(document.querySelectorAll('#row .it'),function(b){return b.offsetWidth}))")) >= 44);
     w.webContents.send('ses:durum', { durum: 'bos', metin: '' }); await uyku(200);
     // 0.9.120 · sağ tık menüsü
     { const sg = new Promise(r => { ipcMain.once('widget:sagtik', () => r(true)); setTimeout(() => r(false), 2000); });
       await js("document.getElementById('glass').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))");
       t('widget: sağ tık ana sürece menü isteği gönderir', await sg);
       const mt = ARKA.widgetMenuSablon();
-      t('widget: sağ tık menüsünde yalnız "Çık" var ve app.quit yoluna bağlı', mt.length === 1 && mt[0].label === 'Çık' && typeof mt[0].click === 'function'); }
+      t('widget: sağ tık menüsünde Boyut (Küçük/Orta/Büyük, biri seçili) ve Çık var; Çık app.quit yoluna bağlı', mt.length === 3 && mt[0].label === 'Boyut' && mt[0].submenu.map(x => x.label).join() === 'Küçük,Orta,Büyük' && mt[0].submenu.filter(x => x.checked).length === 1 && mt[2].label === 'Çık' && typeof mt[2].click === 'function');
+      { const a0 = ARKA.ayar().boyut; ARKA.ayarla({ boyut: 'orta' }); const o1 = ARKA.olcu(); ARKA.ayarla({ boyut: 'bozuk' }); const b1 = ARKA.ayar().boyut; ARKA.ayarla({ boyut: 'buyuk' }); const o2 = ARKA.olcu(); ARKA.ayarla({ boyut: 'kucuk' }); const o3 = ARKA.olcu(); ARKA.ayarla({ boyut: a0 });
+        t('widget: pencere ölçüsü görünen boyuta uyar (Küçük 475x238 · Orta 561x281 · Büyük 660x330); geçersiz boyut varsayılana (Küçük) düşer; varsayılan Küçük', o1.w === 561 && o1.h === 281 && o2.w === 660 && o2.h === 330 && o3.w === 475 && o3.h === 238 && b1 === 'kucuk', JSON.stringify([o1, o2, o3, b1])); } }
     // 0.9.116 · gerçek açılış sırası: pencere oluşur → sayfa yüklenir → veri + tema gelir → "hazır" → ölçü kapalı hap (56x56) olmalı, ilk karede kutu çizilmemeli
     try { w.destroy(); } catch (e) { /* kapalı */ }
     const hz = new Promise(r => { ipcMain.once('widget:hazir', () => r(true)); setTimeout(() => r(false), 8000); });
     w = new BrowserWindow({ show: false, width: 660, height: 330, transparent: true, webPreferences: { preload: path.join(__dirname, 'widget-preload.js'), contextIsolation: true, backgroundThrottling: false } });
     await w.loadFile(path.join(__dirname, 'renderer', 'widget.html'));
     const ilk = JSON.parse(await js("JSON.stringify({gizli:document.body.classList.contains('bekle')||!!window.__wgHedef,st:document.getElementById('glass').getAttribute('style')})"));
-    t('widget açılış: sayfa yüklenince cam hap ölçüsünde (inline 56x56), kapalı', /width:\s*56px/.test(ilk.st) && /height:\s*56px/.test(ilk.st), ilk.st);
+    t('widget açılış: sayfa yüklenince cam hap ölçüsünde (inline 40x40 = Küçük), kapalı', /width:\s*40px/.test(ilk.st) && /height:\s*40px/.test(ilk.st), ilk.st);
     w.webContents.send('widget:tema', { tema: 'mac-cam-acik', acc: '#00aaff' });
     const geldi = await hz;
     const ol = JSON.parse(await js("JSON.stringify({w:document.getElementById('glass').offsetWidth,h:document.getElementById('glass').offsetHeight,bekle:document.body.classList.contains('bekle'),acik:document.getElementById('wg').classList.contains('open'),it:document.querySelectorAll('#row .it').length})"));
     t('widget açılış: pencere "hazır" der (ölçü + tema uygulandıktan sonra gösterilir)', geldi && !ol.bekle && ol.it > 0, JSON.stringify(ol));
-    t('widget açılış: hazır olduğunda widget kapalı hap boyutunda (56x56), açık değil', ol.w === 56 && ol.h === 56 && !ol.acik, JSON.stringify(ol));
-    t('widget açılış: tema gelse de boyut değişmez', await kosul(async () => (await js("document.body.dataset.tema")) === 'mac-cam-acik') && (await js("document.getElementById('glass').offsetWidth")) === 56);
+    t('widget açılış: hazır olduğunda widget kapalı hap boyutunda (40x40, Küçük), açık değil', ol.w === 40 && ol.h === 40 && !ol.acik, JSON.stringify(ol));
+    t('widget açılış: tema gelse de boyut değişmez', await kosul(async () => (await js("document.body.dataset.tema")) === 'mac-cam-acik') && (await js("document.getElementById('glass').offsetWidth")) === 40);
   } catch (e) { t('widget davranışları', false, e.message); }
   try { if (w && !w.isDestroyed()) w.destroy(); } catch (e) { /* kapalı */ }
   return R;

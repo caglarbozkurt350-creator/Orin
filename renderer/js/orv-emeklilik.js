@@ -38,8 +38,7 @@ EMK.tarihGecerli=function(v){if(v==null||v==='')return true;var m=/^(\d{4})-(\d{
 function alan(et,id,tip,deger,ek){var olay=tip=='date'?'onblur="EMK.kaydet()" onkeydown="if(event.key==\'Enter\')this.blur()"':'onchange="EMK.kaydet()"';return '<label class="em-a">'+et+'<input id="'+id+'" type="'+tip+'" value="'+ja(deger)+'" '+(ek||'')+' '+olay+'></label>'}
 function yuz(n,etiket,deger){return '<div class="em-y"><div class="em-yu"><span>'+etiket+'</span><span>'+deger+' · %'+n+'</span></div><div class="em-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'" aria-label="'+etiket+'"><i style="width:'+n+'%"></i></div></div>'}
 EMK.ciz=function(){var v=EMK.veri(),bugun=d0(new Date()),h=EMK.hesap(v,bugun),ks=v.kos||[],i;
- var tabs=window.OA&&OA.sekmeler?OA.sekmeler([['gunluk','Günlük'],['ozet','Özet'],['projeler','Projeler'],['gorseller','Görseller'],['izinler','İzinler'],['emeklilik','Emeklilik']],'emeklilik','OB.isGit'):'';
- var s='<section class="em" aria-label="Emeklilik"><header class="em-bas"><div><h1>Emeklilik</h1></div>'+tabs+'<span class="em-yerel">Telefonda da görünür (salt okunur) · eşe gitmez</span></header>';
+ var s='<section class="em" aria-label="Emeklilik"><header class="em-bas"><div><h1>Emeklilik</h1></div><span class="em-yerel">Telefonda da görünür (salt okunur) · eşe gitmez</span></header>';
  s+='<p class="em-not"><b>e-Devlet\'ten gir.</b> Çalışma Hayatım › 4A Emeklilik Bilgileri\'nde gördüğün değerleri yaz; kanun burada hesaplanmaz. Resmî değer her zaman e-Devlet\'tir.</p>';
  s+='<div class="em-g">'+alan('Tescil / hizmet başlangıç','emBasl','date',v.basl||'')+alan('Doğum tarihi','emDogum','date',v.dogum||'')+alan('Prim gün sayısı','emPrim','number',v.prim==null?'':v.prim,'min="0" step="1" placeholder="gün"')+alan('e-Devlet bilgi tarihi','emBilgi','date',v.bilgi||'')+'</div>';
  if(EMK.uyari){s+='<p class="em-uyari" role="alert">'+ja(EMK.uyari)+'</p>';EMK.uyari=''}

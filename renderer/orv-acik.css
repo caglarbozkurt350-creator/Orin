@@ -205,7 +205,6 @@ html.orv:where(.orv-acik) .dd{background:rgba(255,255,255,0.97)!important}
 :where(html.orv.orv-acik) .pn.orv-out{background:rgba(20,22,28,0)!important}
 :where(html.orv.orv-acik) .orv-spl{background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--acc,#ff5b37) 14%,transparent),transparent 70%),#ffffff}
 :where(html.orv.orv-acik) .orv-sp-wm{color:#14161c}
-:where(html.orv.orv-acik) .orv-sp-t{color:#2b2e37}
 
 /* ---- orv-sayfa-a.css ---- */
 :where(html.orv.orv-acik) .oa-pill{background:rgba(20,22,28,0.068);color:#2b2e37}

@@ -25,7 +25,7 @@ TK.sure=function(k,i,yeni){yeni=Math.max(15,Math.round(yeni/15)*15);var e=(E[k]|
  return function(){var q=(E[k]||[]).indexOf(e);if(q<0)return;e.d=eski;entryEdited(k,e);bitir()}};
 // ---- Çizim
 function kartH(k,e,i,y0){var top=(y0-TK.bas)/60*TK.px,h=Math.max(26,e.d/60*TK.px-2),drg=!(e.row||e.src),ds=y0+e.d;
- return '<div class="tk-kart'+(drg?'':' kilit')+(e.st?'':' bek')+'" draggable="'+(drg?'true':'false')+'" data-k="'+k+'" data-i="'+i+'" style="top:'+top+'px;height:'+h+'px" tabindex="0" role="button" aria-label="'+esc(e.k+', '+e.i+', '+dk(e.d)+' dakika')+'" title="'+(drg?'Başka güne sürükle · altından çek: süre':'Sheets\'e yazılmış/içe aktarılmış: gün değişmez, süre ayarlanabilir')+'" onclick="TK.ac(\''+k+'\','+i+')">'+
+ return '<div class="tk-kart'+(drg?'':' kilit')+'" draggable="'+(drg?'true':'false')+'" data-k="'+k+'" data-i="'+i+'" style="top:'+top+'px;height:'+h+'px" tabindex="0" role="button" aria-label="'+esc(e.k+', '+e.i+', '+dk(e.d)+' dakika')+'" title="'+(drg?'Başka güne sürükle · altından çek: süre':'Sheets\'e yazılmış/içe aktarılmış: gün değişmez, süre ayarlanabilir')+'" onclick="TK.ac(\''+k+'\','+i+')">'+
  '<b>'+esc(e.k=='?'?'Proje yok':e.k)+'</b><span>'+esc(e.i)+(e.pn?' · '+esc(e.pn):'')+'</span><i>'+hh(y0)+'–'+hh(ds)+'</i><u class="tk-rz" data-k="'+k+'" data-i="'+i+'" title="Süreyi değiştir" aria-hidden="true"></u></div>'}
 function gunH(k){var d=pk(k),w=d.getDay(),t=typ(k),L=lim(k),o=OT[k]||0,s=tot(k),izn=!!(IZL[t]||IZL[D[k]]),hs=(w==0||w==6),y=TK.bas,kart='';
  (E[k]||[]).forEach(function(e,i){kart+=kartH(k,e,i,y);y+=e.d});

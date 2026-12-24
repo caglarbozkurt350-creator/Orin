@@ -85,8 +85,8 @@ OB.kfCheck=function(){var k=OB.keyOf(OB.kf.t||OB.ymd(TODAY)),d=+OB.kf.d,er='';if
 OB.kfUyari=function(){var e=document.getElementById('obKfUy');if(!e)return;var d=+OB.kf.d,k=OB.keyOf(OB.kf.t||OB.ymd(TODAY)),c=k?cap(k):null,s=k?tot(k):0,er=(d>0&&c&&S.cak&&s+d>c)?'Günlük sınır aşılıyor · '+dk(s+d-c)+' dk fazla (en fazla '+dk(c)+' dk)':'';e.style.display=er?'block':'none';e.textContent=er};
 OB.kayit=function(){var er=OB.kfCheck();if(er){OB.kf.er=er;OB.kf.ok='';yenile();return false}
  var k=OB.keyOf(OB.kf.t||OB.ymd(TODAY)),kd=OB.kf.kd,is=String(OB.kf.is).trim(),d=+OB.kf.d;if(DG.indexOf(is)>=0)kd='Diğer';
- var e={k:kd,i:is,d:d,pn:'',ds:'',st:S.onay?0:1};(E[k]=E[k]||[]).push(e);entryAdded(k,e);UN.push({k:k,e:e});RE=[];
- OB.kf.ok=lab(k)+' · '+dk(d)+' dk kaydedildi'+(S.onay?' (onay bekliyor)':'');OB.kf.er='';OB.kf.kd='';OB.kf.is='';OB.kf.d='';sel=k;save();toastKisa('Kayıt eklendi');yenile();return true};
+ var e={k:kd,i:is,d:d,pn:'',ds:'',st:1};(E[k]=E[k]||[]).push(e);entryAdded(k,e);UN.push({k:k,e:e});RE=[];
+ OB.kf.ok=lab(k)+' · '+dk(d)+' dk kaydedildi';OB.kf.er='';OB.kf.kd='';OB.kf.is='';OB.kf.d='';sel=k;save();toastKisa('Kayıt eklendi');yenile();return true};
 OB.ozet=function(){var V=OB.ozetVeri(OB.hf),kf=OB.kf,tk=kf.t||OB.ymd(TODAY),son=V.g[6],sonK=tot(V.g[6])>0?V.g[6]:tot(V.g[5])>0?V.g[5]:V.g[4];
  var secili=OB.ymd(OB.kf.t?OB.keyOf(OB.kf.t):TODAY),projeSec=allP().slice().sort(function(a,b){return a[0]<b[0]?1:-1}).map(function(p){return '<option value="'+esc(p[0])+'"'+(kf.kd==p[0]?' selected':'')+'>'+esc(p[0])+' · '+esc(p[1])+'</option>'}).join('');
  var form='<div class="oa-hd">'+OA.ico('linear-gradient(160deg,#5fe0f5,#3b82f6)','ekle')+'<span class="oa-tl">Kayıt gir</span></div><div class="ob-form">'+
@@ -120,11 +120,11 @@ ORV.sayfa('ozet',{ciz:OB.ozet,baslik:'İş Günleri › Özet'});
 OB.turAta=function(v){var k=OB.keyOf((document.getElementById('obKt')||{}).value)||TODAY;sel=k;setT(v)};
 OB.gunler=function(){var ks={};Object.keys(E).forEach(function(k){if(E[k]&&E[k].length)ks[k]=1});Object.keys(D).forEach(function(k){ks[k]=1});Object.keys(PL).forEach(function(k){ks[k]=1});ks[TODAY]=1;
  return Object.keys(ks).filter(function(k){return pk(k)<=pk(TODAY)}).sort(function(a,b){return pk(b)-pk(a)}).slice(0,60)};
-OB.durumAd=function(e){return e.st?(e.row?'Sheets’ten (eski)':'Yerel'):'Onay bekliyor'};
+OB.durumAd=function(e){return e.row?'Sheets’ten (eski)':'Yerel'};
 OB.gunluk=function(){var sk=(arg&&OB.keyOf(arg)?arg:sel)||TODAY;sel=sk;
  var L=OB.gunler(),sol=L.map(function(k,i){var ent=E[k]||[],t=typ(k),d=pk(k);
   return '<section class="oa-card ob-gr tik'+(k==sk?' sec':'')+'" style="flex-direction:column;align-items:stretch;gap:8px;animation-delay:'+Math.min(i,10)*.04+'s;cursor:pointer" data-k="'+k+'" onclick="OB.gunAc(\''+k+'\')"><div class="oa-hd"><span class="oa-dday" style="min-width:76px">'+d.getDate()+' '+AYK[d.getMonth()]+'</span><span class="oa-tl" style="font-size:14px">'+ZG[d.getDay()]+' <span class="oa-sub">· '+esc(TN[t]||'')+'</span></span><b style="font-size:14px">'+(tot(k)?dk(tot(k))+' dk':'')+'</b></div>'+
-  (ent.length?'<div class="ob-liste">'+ent.map(function(e){return '<div class="ob-gr"><span class="ob-kod">'+esc(e.k=='?'?'?':e.k)+'</span><span style="flex:1;min-width:0;font-size:13.5px;color:#e9e9ec;overflow-wrap:anywhere">'+esc(e.i||'?')+'</span><span class="ob-et'+(e.st?(e.row?' g':''):' o')+'">'+esc(OB.durumAd(e))+'</span><b style="width:60px;text-align:right;font-size:13.5px">'+(e.d==null?'?':dk(e.d))+'</b></div>'}).join('')+'</div>':'<span class="oa-sub">Bu gün için kayıt yok</span>')+'</section>'}).join('');
+  (ent.length?'<div class="ob-liste">'+ent.map(function(e){return '<div class="ob-gr"><span class="ob-kod">'+esc(e.k=='?'?'?':e.k)+'</span><span style="flex:1;min-width:0;font-size:13.5px;color:#e9e9ec;overflow-wrap:anywhere">'+esc(e.i||'?')+'</span><span class="ob-et'+(e.row?' g':'')+'">'+esc(OB.durumAd(e))+'</span><b style="width:60px;text-align:right;font-size:13.5px">'+(e.d==null?'?':dk(e.d))+'</b></div>'}).join('')+'</div>':'<span class="oa-sub">Bu gün için kayıt yok</span>')+'</section>'}).join('');
  return '<div class="ob-pg" id="obGunluk">'+ISsekme('gunluk')+'<div class="ob-g2"><div class="ob-liste" style="gap:12px" id="obGunListe">'+sol+'</div><div class="ob-det"><section class="oa-card" id="obGunDet"><div class="oa-hd">'+OA.ico('linear-gradient(160deg,#5fe0f5,#3b82f6)','takvim')+'<span class="oa-tl">'+esc(lab(sk))+'</span></div>'+OB.kutu(OB.eski(P.gun,''))+'</section></div></div></div>'};
 ORV.sayfa('gunluk',{ciz:OB.gunluk,baslik:'İş Günleri › Günlük'});
 

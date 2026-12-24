@@ -24,7 +24,7 @@ OA.bakSerit=function(){var a=OA.st(),B=a.bak,c=B.cagla,k=B.kubra;
  var bd=window.BD&&BD.ui?BD.ui:null,msg=bd?(bd.er?'<div class="ob-uy" role="alert">'+esc(bd.er)+'</div>':'')+(bd.ok?'<div class="ob-ok" role="status">'+esc(bd.ok)+'</div>':''):'';
  var hizli='<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="oa-btn ghost sm" onclick="GG.yeniKayit(\'gelir\')">+ Gelir</button><button type="button" class="oa-btn ghost sm" onclick="OA.transferDlg()">Transfer</button>'+
   (bd&&BD.sec?'<button type="button" class="oa-btn ghost sm" onclick="BD.sec()"'+(bd.okunuyor?' disabled':'')+'>'+(bd.okunuyor?'Okunuyor…':'Döküm içe aktar')+'</button>':'')+
-  '<button type="button" class="oa-btn ghost sm" onclick="OA.kubraHarca()">Kübra harcaması</button>'+(typeof OC!='undefined'&&OC.ac?'<button type="button" class="oa-btn ghost sm" onclick="OC.ac(\'c\')">Cep harçlığı</button>':'')+'</div><span class="oa-sub">Gider için Özet\'teki “+ Gider ekle”.</span>';
+  '<button type="button" class="oa-btn ghost sm" onclick="OA.kubraHarca()">Kübra harcaması</button>'+'</div><span class="oa-sub">Gider için Özet\'teki “+ Gider ekle”.</span>';
  return msg+'<div class="oa-grid3" id="oaBakSerit">'+bkd('Çağlar güncel bakiye',c,'','linear-gradient(160deg,#7cf096,#16a34a)',0,'cagla',cAlt)+bkd('Kübra güncel bakiye',k,'','linear-gradient(160deg,#ff9ad4,#e14fa0)',.06,'kubra',kAlt)+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','para'),'Hızlı işlemler'),hizli,.12)+'</div>'};
 OA.sonHareketler=function(){var H=OA.hareketler();
  var liste=H.length?H.slice(0,9).map(function(x){var renk=x.tur=='gelir'?'#6be585':x.tur=='gider'?'#ffad6b':x.tur=='transfer'?'#7fe8f8':'#c4b0ff',isr=x.tur=='gelir'?'+':x.tur=='gider'?'−':'';

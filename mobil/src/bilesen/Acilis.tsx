@@ -1,14 +1,14 @@
-// Açılış ekranı (bir kez, yaklaşık 2,5 sn): tema renginde parlayan kutucuk → ORVANE harfleri netleşerek açılır → "KİŞİSEL ASİSTAN EKİBİN" → ekran kaybolur.
+// Açılış ekranı (bir kez, yaklaşık 2,7 sn): tema renginde parlayan kutucuk → ORVANE harfleri netleşerek açılır → ekran kaybolur.
 // Ayarlar › Açılış ekranı ile kapatılabilir; "hareketi azalt" açıksa gösterilmez.
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 import { Logo } from '@/bilesen/ortak';
-import { R, saydam, rk } from '@/lib/tema';
+import { R, saydam } from '@/lib/tema';
 
 const HARF = ['O', 'R', 'V', 'A', 'N', 'E'];
 
 export function Acilis({ bitti }: { bitti: () => void }) {
-  const kutu = useRef(new Animated.Value(0)).current, kay = useRef(new Animated.Value(0)).current, harf = useRef(HARF.map(() => new Animated.Value(0))).current, alt = useRef(new Animated.Value(0)).current, cik = useRef(new Animated.Value(0)).current;
+  const kutu = useRef(new Animated.Value(0)).current, kay = useRef(new Animated.Value(0)).current, harf = useRef(HARF.map(() => new Animated.Value(0))).current, cik = useRef(new Animated.Value(0)).current;
   const [goster, setGoster] = useState(true), bt = useRef(bitti);
   bt.current = bitti;
   useEffect(() => {
@@ -20,12 +20,11 @@ export function Acilis({ bitti }: { bitti: () => void }) {
         Animated.timing(kutu, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
         Animated.sequence([Animated.delay(650), Animated.timing(kay, { toValue: 1, duration: 750, easing: Easing.inOut(Easing.cubic), useNativeDriver: true })]),
         ...harf.map((h, i) => Animated.sequence([Animated.delay(900 + i * 90), Animated.timing(h, { toValue: 1, duration: 650, easing: Easing.out(Easing.exp), useNativeDriver: true })])),
-        Animated.sequence([Animated.delay(1550), Animated.timing(alt, { toValue: 1, duration: 800, easing: Easing.out(Easing.exp), useNativeDriver: true })]),
-        Animated.sequence([Animated.delay(2500), Animated.timing(cik, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.cubic), useNativeDriver: true })]),
+        Animated.sequence([Animated.delay(2150), Animated.timing(cik, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.cubic), useNativeDriver: true })]),
       ]).start(({ finished }) => { if (finished) { setGoster(false); bt.current(); } });
     });
     return () => { iptal = true; };
-  }, [kutu, kay, harf, alt, cik]);
+  }, [kutu, kay, harf, cik]);
   if (!goster) return null;
   return (
     <Animated.View accessibilityLabel="ORVANE açılıyor" style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: R.zemin, alignItems: 'center', justifyContent: 'center', gap: 14, opacity: cik.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ scale: cik.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }] }]}>
@@ -38,7 +37,6 @@ export function Acilis({ bitti }: { bitti: () => void }) {
           ))}
         </View>
       </View>
-      <Animated.View style={{ opacity: alt, transform: [{ translateY: alt.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}><Text style={{ color: rk('#c9c9cf'), fontSize: 11, fontWeight: '600', letterSpacing: 5 }}>KİŞİSEL ASİSTAN EKİBİN</Text></Animated.View>
     </Animated.View>
   );
 }

@@ -24,7 +24,7 @@ window.__butce0911Test=function(){var R=[];
   t('Dashboard: Aile Bütçesi bakiyesi, Gider ekle ve Bakiye bildir düğmeleri',/11\.111/.test(h)&&/Gider ekle/.test(h)&&/Bakiye bildir/.test(h));
   t('Dashboard: son 7 gün kare bloklar (7 sütun × 6 kare)',document.querySelectorAll('#ggKok .gg-bs').length==7&&document.querySelectorAll('#ggKok .gg-kare').length==42);
   t('Dashboard: gelir/gider bu ay, Şirket kaydı sayılmaz',/5\.432/.test(h)&&/321/.test(h)&&!/888/.test(h.replace(/data-v="[^"]*"/g,'')));
-  t('Dashboard: gider hedefi çubuğu, ay sonuna kalan yayı, cep silindiri, ay sonu raporu',/7\.777/.test(h)&&!!document.querySelector('#ggKok .gg-hd')&&!!document.querySelector('#ggKok .gg-yay path.gg-ciz[pathLength="1"]')&&!!document.querySelector('#ggKok .gg-sil')&&/PDF indir/.test(h));
+  t('Dashboard: gider hedefi çubuğu, ay sonuna kalan yayı, ay sonu raporu; cep harçlığı silindiri yok (0.9.126)',/7\.777/.test(h)&&!!document.querySelector('#ggKok .gg-hd')&&!!document.querySelector('#ggKok .gg-yay path.gg-ciz[pathLength="1"]')&&!document.querySelector('#ggKok .gg-sil')&&!/Cep harçlığı kullanımı/.test(h)&&/PDF indir/.test(h));
   t('Sayılar 0’dan sayar (gg-say, son değer data-v)',document.querySelectorAll('#ggKok .gg-say').length>=8&&[].every.call(document.querySelectorAll('#ggKok .gg-say'),function(e){return isFinite(+e.getAttribute('data-v'))}));
   t('Kartlar sırayla gelir (artan animation-delay)',function(){var d=[].map.call(document.querySelectorAll('#ggGovde .gg-k'),function(e){return parseFloat(e.style.animationDelay)||0});return d.length>=8&&d[1]>d[0]&&d[7]>d[3]});
   // Sekme: kabuk kalır, hap kayar

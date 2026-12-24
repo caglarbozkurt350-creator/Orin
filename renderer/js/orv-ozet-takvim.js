@@ -20,8 +20,8 @@ OTK.kaydet=function(){var g=secili(),kd=(document.getElementById('otkKd')||{}).v
  if(DG.indexOf(is)>=0)kd='Diğer';var er='';
  if(!kd||!is)er='Proje kodunu ve yapılan işi girin';else if(!pexists(kd)&&SPECIAL.indexOf(kd)<0)er='Bu proje listede yok · Projeler › Yeni proje';else if(!(d>0))er='Süre girin';else er=OTK.hedefKontrol(g,d,duz?i:undefined);
  if(er){OTK.er=er;yen();return false}
- if(duz){var e=E[g][i];e.k=kd;e.i=is;e.d=d;entryEdited(g,e);OTK.duz=-1;UN=[];RE=[];toast(S.onay?'Kayıt güncellendi · onay bekliyor':'Kayıt güncellendi')}
- else{var n={k:kd,i:is,d:d,pn:'',ds:'',st:S.onay?0:1};(E[g]=E[g]||[]).push(n);entryAdded(g,n);UN.push({k:g,e:n});RE=[];toast('Kayıt eklendi')}
+ if(duz){var e=E[g][i];e.k=kd;e.i=is;e.d=d;entryEdited(g,e);OTK.duz=-1;UN=[];RE=[];toast('Kayıt güncellendi')}
+ else{var n={k:kd,i:is,d:d,pn:'',ds:'',st:1};(E[g]=E[g]||[]).push(n);entryAdded(g,n);UN.push({k:g,e:n});RE=[];toast('Kayıt eklendi')}
  OTK.er='';OTK.geri=null;sel=g;save();yen();return true};
 // Sil: onay yok, "Geri al" var (kayıt aynı yerine, aynı u ile döner).
 OTK.sil=function(g,i){var a=E[g];if(!a||!a[i])return;var e=a.splice(i,1)[0];entryRemoved(e);if(!a.length)delete E[g];OTK.geri={tur:'sil',g:g,liste:[{i:i,e:e}]};OTK.duz=-1;UN=[];RE=[];save();yen()};
@@ -32,7 +32,7 @@ OTK.geriAl=function(){var z=OTK.geri;if(!z)return;OTK.geri=null;
  UN=[];RE=[];save();yen()};
 // Kopya: yeni benzersiz u; pid/du korunur; satır/parmak izi/kaynak (Sheets-içe aktarma) bağı KOPYALANMAZ.
 OTK.kopya=function(e,hedef){var u;do{u=uid()}while(Object.keys(E).some(function(k){return E[k].some(function(x){return x.u==u})}));
- var n={k:e.k,i:e.i,d:e.d,pn:e.pn||'',ds:e.ds||'',st:S.onay?0:1,u:u};if(e.pid!=null)n.pid=e.pid;if(e.du!=null)n.du=e.du;return n};
+ var n={k:e.k,i:e.i,d:e.d,pn:e.pn||'',ds:e.ds||'',st:1,u:u};if(e.pid!=null)n.pid=e.pid;if(e.du!=null)n.du=e.du;return n};
 OTK.kopyala=function(sk,idx,hedef){if(sk==hedef)return;var liste=idx=='gun'?(E[sk]||[]).slice():[(E[sk]||[])[idx]].filter(Boolean);if(!liste.length)return;
  var top=liste.reduce(function(s,e){return s+e.d},0),er=OTK.hedefKontrol(hedef,top);if(er){toast(er);return}
  var kop=liste.map(function(e){var n=OTK.kopya(e,hedef);(E[hedef]=E[hedef]||[]).push(n);entryAdded(hedef,n);return{g:hedef,e:n}});

@@ -5,9 +5,7 @@ window.__gosGeceTest=function(){var R=[];
  try{
   t('ORV.gsGit: kapalı yüz sayfaya gider, ayrıntı ayrı katman',function(){kap.innerHTML=ORV.gsGit('<b>x</b>','<i>d</i>','',"window.__gitTest=1",'Git');var c=kap.querySelector('.gs-c');return c&&c.getAttribute('onclick')=="window.__gitTest=1"&&kap.querySelector('.gs-d')&&kap.firstChild.hasAttribute('data-git')});
   t('Kapalı yüze tıklayınca git çalışır, ayrıntı açılmaz',function(){window.__gitTest=0;kap.querySelector('.gs-c').click();var ok=window.__gitTest==1&&!kap.firstChild.classList.contains('acik');delete window.__gitTest;return ok});
-  var C={c:{harcanan:100,har:1000},e:{harcanan:50,har:500,aile:false}};
-  t('Cep göstergesi: %10 harcandı, ayrıntıda iki kişi, OC.ac\'a gider',function(){var h=ORV.gsCepH(C);return /%10 harcandı/.test(h)&&/Çağlar/.test(h)&&/Kübra/.test(h)&&/OC\.ac\(&#39;c&#39;\)|OC\.ac\('c'\)/.test(h)});
-  t('Cep göstergesi: harçlık yoksa boş (eski kart kalır)',ORV.gsCepH({c:{harcanan:0,har:0},e:{harcanan:0,har:0}})==='');
+  t('Cep göstergesi kaldırıldı (0.9.126)',typeof ORV.gsCepH==='undefined');
   S.arayuz='mevcut';ORV.ydUygula();
   t('Mevcut tema: Yatırım Birikim özeti eski şekilde (gösterge yok)',function(){var h=YT.birikimH();return !/gs-gt/.test(h)});
   S.arayuz='gece';ORV.ydUygula();

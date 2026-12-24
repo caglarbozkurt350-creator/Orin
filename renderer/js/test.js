@@ -15,8 +15,8 @@ t('Yarım gün seçeneği yok',!SO.some(function(x){return /yar/i.test(x[0]+x[1]
 t('En iyi plan 6 gün → 18 gün tatil, 5 gün izin (0.9.52: Cumartesi bağlama dahil)',function(){var b=best(6);return ptot(b).c==5&&ptot(b).o==18},function(){var b=best(6);return JSON.stringify(ptot(b))});
 t('Yedekli plan 4 gün',ptot(best(4)).c<=4);
 // Günü doldur kuralı (geçici gün, sonra temizlenir)
-var k='2027-2-1',bk={E:E[k],OT:OT[k],D:D[k],onay:S.onay},msg='';
-try{delete E[k];delete OT[k];delete D[k];S.onay=false;nav('home','gun',k);
+var k='2027-2-1',bk={E:E[k],OT:OT[k],D:D[k]},msg='';
+try{delete E[k];delete OT[k];delete D[k];nav('home','gun',k);
 var kd=function(v){document.getElementById('kd').value=v;document.getElementById('is').value='';document.getElementById('dk').value=''};
 kd('78.26.03.19');fillDay();t('Boş günde tam mesai',tot(k)==525,'tot '+tot(k));
 kd('78.26.13.51');fillDay();t('Dolu günde hata',tot(k)==525&&/dolu/.test(document.getElementById('er').textContent),document.getElementById('er').textContent);
@@ -26,7 +26,7 @@ E[k]=[{k:'78.26.03.19',i:'x',d:100,st:1}];OT[k]=60;render();kd('78.26.13.51');fi
 kd('Yok.Böyle');document.getElementById('is').value='a';document.getElementById('dk').value='5';add();t('Listede olmayan proje reddedilir',/listede yok/.test(document.getElementById('er').textContent));
 kd('');document.getElementById('is').value='Atölye Temizliği';chkD();t('Diğer otomatik',document.getElementById('kd').value=='Diğer');
 }catch(e){t('Günü doldur testi',false,e.message)}
-if(bk.E)E[k]=bk.E;else delete E[k];if(bk.OT)OT[k]=bk.OT;else delete OT[k];if(bk.D)D[k]=bk.D;else delete D[k];S.onay=bk.onay;
+if(bk.E)E[k]=bk.E;else delete E[k];if(bk.OT)OT[k]=bk.OT;else delete OT[k];if(bk.D)D[k]=bk.D;else delete D[k];
 t('Refakat sınırı',function(){var y=2031,ks=[];for(var i=1;i<=S.ref;i++){var x=mk(y,3,i+1);if(lim(x)){D[x]='refakat';ks.push(x)}}var ok=refUsed(y)==ks.length;ks.forEach(function(x){delete D[x]});return ok});
 t('Hukuki uyarı hesaplanır',typeof rk().m=='string');
 var HD=['Tarih','Proje kodu','Parça no','İş tanımı','Süre (dk)','Ay (otomatik)','İş veriliş tarihi','İşe başlama tarihi','İzin türü'];

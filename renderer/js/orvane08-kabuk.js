@@ -228,7 +228,7 @@ ORV.ara=function(){if(typeof openPal=='function')openPal()};
 if(typeof openPal=='function'){var _openPal=openPal;openPal=function(){try{ORV.ustGoster(2500)}catch(e){}return _openPal.apply(this,arguments)}}
 
 // ---------- Açılış ekranı (ses açıkken ses süresi ≈6 sn, aksi halde ≈3 sn; Ayarlar'dan kapatılabilir: S.orvAcilis=false; ses: S.orvAcilisSes) ----------
-// 0.9.139: halka çizilir, parlar (ses zirvesi 1,0–1,3 sn), küçülüp adın "O"su olur, "rvane" belirir, renk dalgası geçer; açılış sesi çalar (orv-acilis-ses.js).
+// 0.9.140: halka çizilir, parlar (ses zirvesi 1,0–1,3 sn), küçülüp adın "O"su olur, "rvane" belirir, renk dalgası geçer; açılış sesi çalar (orv-acilis-ses.js).
 // Ses kapalıyken aynı akış --k ile sıkıştırılır. Hareketi azalt: durağan ~1 sn, ses yok. Hareketler yalnız CSS (orvane08-kabuk.css).
 function halka(az){var RENK=[[94,231,255],[122,108,255],[255,106,176],[255,184,107],[94,231,255]],
  ton=function(t){var x=t*4,i=Math.min(3,Math.floor(x)),f=x-i;return 'rgb('+RENK[i].map(function(v,k){return Math.round(v+(RENK[i+1][k]-v)*f)})+')'},

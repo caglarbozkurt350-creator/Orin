@@ -1,4 +1,4 @@
-// Orvane 0.9.139 · Uygulama simgeleri assets/ikon-{koyu,acik}[-kucuk].svg dosyalarından üretilir:  node tools/make-icon.js
+// Orvane 0.9.140 · Uygulama simgeleri assets/ikon-{koyu,acik}[-kucuk].svg dosyalarından üretilir:  node tools/make-icon.js
 //  koyu (Cam halka): icon.ico, icon.png (512), logo.png (64) · açık (beyaz halka): icon-acik.ico, icon-acik.png
 //  ≤32 px için -kucuk çizimi. Çizim için bilgisayardaki Chrome ya da Edge (başsız) kullanılır; ek paket gerekmez.
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');

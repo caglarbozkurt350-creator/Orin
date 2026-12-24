@@ -27,6 +27,7 @@ IP.bolum=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sa
     '<button type="button" class="oa-pst2'+(t?' ok':'')+'" onclick="OA.ilacTik(\''+jq(i.id)+'\')" aria-pressed="'+(t?'true':'false')+'">'+(t?'Alındı '+OA.saat(t):'Alınmadı')+'</button></div>'}).join('')+'</div>'}).join('');
  var sol=OA.hd(OA.ico('linear-gradient(160deg,#c4b5fd,#7c3aed)','nabiz'),'Bugün',c.top?'<span class="ip-bar" aria-hidden="true"><i style="width:'+Math.round(c.al/c.top*100)+'%"></i></span>':'')+(L.length?gun:OA.bos('nabiz',IP.liste().length?'Bugün için ilaç yok':'Henüz ilaç planı yok',IP.liste().length?'Plandaki ilaçlar bugün tekrarlanmıyor.':'Sağdaki formdan ilacı, miktarı ve saati bir kez gir.',150));
  // Form (ekle / düzelt)
+ if(U.duz&&!a.ilac.some(function(x){return x.id==U.duz}))U.duz='';
  var e=U.duz?a.ilac.filter(function(x){return x.id==U.duz})[0]:null,v=e||{ad:'',miktar:'',saat:'08:00',tekrar:'gun',actok:'',not:''},
   sec=function(id,L2,val){return '<select class="oa-in" id="'+id+'">'+L2.map(function(x){return '<option value="'+x[0]+'"'+((val||'')==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'};
  var form=OA.hd('',e?'İlacı düzelt':'İlaç ekle','')+'<div class="ob-form"><label class="oa-zl">İlaç<input class="oa-in" id="ipAd" placeholder="İlaç adı" maxlength="60" value="'+esc(v.ad)+'"></label>'+

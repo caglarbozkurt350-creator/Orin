@@ -31,6 +31,10 @@ window.__orvTest=function(){var R=[],bk={tema:S.orvTema,gecis:S.orvGecis,gizli:S
  t('Sağlık (0.9.138): bugüne planlı olmayan ilaç düğmeden işaretlenir ve kayda geçer',function(){var a=OA.st(),y=[JSON.stringify(a.ilac),JSON.stringify(a.ilacAl)];try{var h=new Date().getDay();a.ilac=[{id:'z9',ad:'Deneme',miktar:'1',saat:'08:00',tekrar:h>0&&h<6?'haftasonu':'haftaici'}];a.ilacAl={};ORV.git0('saglik');
   var b=document.querySelector('#oaIlac .ip-sr .oa-pst2');if(!b)throw new Error('işaret düğmesi yok');b.click();if(!a.ilacAl[OA.bugunKey()+'|z9'])throw new Error('kayıt yok');
   document.querySelector('#oaIlac .ip-sr .oa-pst2').click();return !a.ilacAl[OA.bugunKey()+'|z9']}finally{a.ilac=JSON.parse(y[0]);a.ilacAl=JSON.parse(y[1]);ORV.git0('anasayfa')}});
+ t('Sağlık (0.9.138): düzenlenen ilaç kaldırılınca form boş "İlaç ekle"ye döner ve Ekle gerçekten ekler',function(){var a=OA.st(),y=[JSON.stringify(a.ilac),JSON.stringify(a.ilacAl)],cb=confirmBox;try{a.ilac=[{id:'z8',ad:'Deneme',miktar:'1',saat:'08:00',tekrar:'gun'}];a.ilacAl={};IP.ui={duz:'',er:'',ok:''};ORV.git0('saglik');
+  var el=function(i){return document.getElementById(i)};IP.duzenle('z8');el('ipAd').value='Deneme değişti';confirmBox=function(m,f){f()};OA.ilacSil('z8');
+  if(IP.ui.duz!=''||el('ipAd').value!=''||a.ilac.length)throw new Error('form boşalmadı: '+IP.ui.duz+'/'+el('ipAd').value);
+  el('ipAd').value='Deneme yeni';el('ipMk').value='1';IP.kaydet();return a.ilac.length==1&&a.ilac[0].ad=='Deneme yeni'}finally{confirmBox=cb;IP.ui={duz:'',er:'',ok:''};a.ilac=JSON.parse(y[0]);a.ilacAl=JSON.parse(y[1]);ORV.git0('anasayfa')}});
  t('Dar sayfalar (0.9.111): Sigortalar, Emeklilik, Belgeler tekrar eden yol yazısı yok; içerik sınırsız genişlikte',function(){var y0=S.arayuz;try{S.arayuz='gece';ORV.ydUygula();
   var bak=function(id,k){ORV.git0(id);var e=document.querySelector('#ct .'+k);if(!e)throw new Error(id+': .'+k+' yok');if(document.querySelector('#ct .gn-yol'))throw new Error(id+': yol yazısı duruyor');var m=getComputedStyle(e).maxWidth;if(m!='none')throw new Error(id+': max-width '+m)};
   bak('sigortalar','sg');bak('emeklilik','em');bak('belgeler','bl');

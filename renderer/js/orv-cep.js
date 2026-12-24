@@ -133,7 +133,7 @@ OC.olay=function(e){var k=OC.OLAY[e&&e.tur];if(!k||!e.id)return false;var iz='co
   else if(tur=='cep_aktar')r=OC.aktar(k,v.yon=='aile'?'aile':'cep',tutarOku(v.tutar),kim,null)}catch(x){r={hata:x.message}}
  izEkle(iz);
  if(r.hata){if(typeof BKK!='undefined'&&BKK.not)BKK.not('cn'+e.id,AD[k]+' telefonundan gelen cep işlemi uygulanmadı',r.hata,0);if(window.console)console.warn('[cep]',e.tur,r.hata)}
- kaydet();try{if(typeof ORV!='undefined'&&ORV.disYenile)ORV.disYenile()}catch(x){}return !r.hata};
+ kaydet();try{if(typeof ORV!='undefined'&&ORV.yenile)ORV.yenile()}catch(x){}return !r.hata};
 if(typeof bulutUygula=='function'){var _bu=bulutUygula;bulutUygula=function(e){if(e&&OC.OLAY[e.tur]=='c')return OC.olay(e);return _bu.apply(this,arguments)}}
 if(typeof OAI!='undefined'&&OAI.uygula){Object.keys(OC.OLAY).forEach(function(t){if(OC.OLAY[t]=='e')OAI.ES_TUR[t]=1});
  var _uy=OAI.uygula;OAI.uygula=function(e,kaynak){if(e&&OC.OLAY[e.tur]){if(kaynak=='es'?OC.OLAY[e.tur]!='e':OC.OLAY[e.tur]!='c')return false;return OC.olay(e)}return _uy.apply(this,arguments)}}

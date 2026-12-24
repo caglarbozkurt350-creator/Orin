@@ -108,15 +108,21 @@ OA.saglik=function(){var a=OA.st(),dolu=a.ilac.length>0||Object.keys(a.kilo||{})
  var bol=function(id,ic){return '<section class="oa-bolum" id="sg-'+id+'" style="display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px">'+ic+'</section>'};
  return sar('saglik',dolu,git+bol('ilac',IP.bolum())+bol('kilo',KB.bolum())+
   bol('olcum',OA.kart(OA.hd('','Ölçüm takibi','<span class="oa-sub">Çağlar ve Kübra ortak</span>'),OA.bos('nabiz','Veri bekleniyor','Ölçümler girildikçe grafik burada oluşur.',120),.08)))};
-// Telefondan/eşten olay gelince yeniden çizim: Sağlık sayfasında yazılmakta olan (kaydedilmemiş) girişler, odak ve açık ayrıntılar korunur.
-// Kullanıcının kendi kaydı ORV.yenile kullanır (form temizlenir).
-ORV.disYenile=function(){var k=area=='orv'&&pg=='saglik'&&document.getElementById('oaAi_saglik');if(!k){render();return}
- var yazilan=[].filter.call(k.querySelectorAll('input,select,textarea'),function(e){if(!e.id)return false;if(e.type=='checkbox')return e.checked!=e.defaultChecked;
-   if(e.tagName=='SELECT')return [].some.call(e.options,function(o){return o.selected!=o.defaultSelected})&&e.selectedIndex!=(e.querySelector('[selected]')?e.querySelector('[selected]').index:0);return e.value!=e.defaultValue}).map(function(e){return[e.id,e.value,e.checked]}),
-  odak=k.contains(document.activeElement)?document.activeElement.id:'',acik=[].map.call(k.querySelectorAll('details'),function(d){return d.open});
- render();
+// TEK KORUMA NOKTASI: Sağlık sayfası açıkken aynı sayfa yeniden çizilirse (telefon, eş, cep, zamanlayıcı, widget… hangi yoldan olursa olsun)
+// yazılmakta olan alanlar, odak ve açık ayrıntılar korunur. Kullanıcının kaydettiği form OA.temiz(alanlar) ile bildirilir; yalnız onlar boşalır.
+OA.temiz=function(ids){OA._temiz=ids};
+var degisti=function(e){if(e.type=='checkbox')return e.checked!=e.defaultChecked;
+ if(e.tagName=='SELECT'){var v=e.querySelector('option[selected]');return e.selectedIndex!=(v?v.index:0)}return e.value!=e.defaultValue};
+var _render=render;render=function(){var at=OA._temiz||[];OA._temiz=null;
+ var k=area=='orv'&&pg=='saglik'&&document.getElementById('oaAi_saglik');if(!k)return _render.apply(this,arguments);
+ var yazilan=[].filter.call(k.querySelectorAll('input,select,textarea'),function(e){return e.id&&at.indexOf(e.id)<0&&degisti(e)}).map(function(e){return[e.id,e.value,e.checked]}),
+  a=document.activeElement,odak=a&&k.contains(a)&&at.indexOf(a.id)<0?a.id:'',bas=null,son=null,acik=[].map.call(k.querySelectorAll('details'),function(d){return d.open});
+ try{bas=a.selectionStart;son=a.selectionEnd}catch(e){}
+ var r=_render.apply(this,arguments);
  [].forEach.call(document.querySelectorAll('#oaAi_saglik details'),function(d,i){if(acik[i])d.open=true});
- yazilan.forEach(function(x){var e=document.getElementById(x[0]);if(e){e.value=x[1];e.checked=x[2]}});var o=odak&&document.getElementById(odak);if(o)o.focus()};
+ yazilan.forEach(function(x){var e=document.getElementById(x[0]);if(e){e.value=x[1];e.checked=x[2]}});
+ var o=odak&&document.getElementById(odak);if(o){o.focus({preventScroll:true});if(bas!=null)try{o.setSelectionRange(bas,son)}catch(e){}}
+ return r};
 OA.bolumGit=function(id){var e=document.getElementById('sg-'+id);if(e)e.scrollIntoView({block:'start'})};
 OA.ilacTik=function(id){var a=OA.st(),k=bugun()+'|'+id;if(a.ilacAl[k])delete a.ilacAl[k];else a.ilacAl[k]=Date.now();OA.kaydet();ORV.yenile();OA.telefonaGonder()};
 // 0.9.3: ilaç işareti telefona (ve eşin telefonuna) hemen yayınlanır

@@ -115,7 +115,7 @@ OAI._tick1=function(A){
  var gelen=0,bozuk=[],dolu=false;
  return call(API.bulut.ailePull(A.sira||0)).then(function(rows){dolu=(rows||[]).length>=500;(rows||[]).forEach(function(r){try{if(OAI.uygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)},'es'))gelen++}catch(e){bozuk.push((r.tur||'?')+' #'+(r.sira||'?')+': '+(e&&e.message||e));if(window.console)console.warn('[aile] olay',r.tur,e)}A.sira=Math.max(A.sira||0,+r.sira||0)});
   if(bozuk.length)OAI._bozuk='Eşinin telefonundan gelen '+bozuk.length+' işlem uygulanamadı ('+bozuk.join('; ').slice(0,200)+')';
-  if(gelen){toast(gelen+' işlem eşinin telefonundan geldi');try{if(typeof ORV!='undefined'&&ORV.disYenile)ORV.disYenile()}catch(e){}}
+  if(gelen){toast(gelen+' işlem eşinin telefonundan geldi');try{if(typeof ORV!='undefined'&&ORV.yenile)ORV.yenile()}catch(e){}}
   var oz=OAI.esOzet(),k=JSON.stringify(oz)+'|'+A.eposta;if(k==A.yayin)return;
   return call(API.bulut.aileYayin({veri:Object.assign(oz,{ts:Date.now()}),uyeler:[A.eposta]})).then(function(){A.yayin=k})})
  .then(function(){var h=OAI._bozuk||'';OAI._bozuk='';if((A.hata||'')!=h){A.hata=h;save()}else if(gelen)save();return dolu},function(e){A.hata=String(e&&e.message||e);if(/does not exist|orvane_aile/i.test(A.hata))A.hata='Supabase’de aile tabloları yok: güncel orvane.sql’i SQL Editor’da çalıştır';return false})};

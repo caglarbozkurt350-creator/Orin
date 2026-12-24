@@ -42,7 +42,7 @@ TEK.fotoGel=function(v,id){if(!v||KISI.indexOf(v.kim)<0||!window.S)return;var k=
  if(S.foto&&S.foto[k]&&((m&&m.ad==S.foto[k]&&m.h==h)||(c&&c.ad==S.foto[k]&&TEK.karma(c.v)==h)))return;
  var A=api();if(!A||!A.foto)return;
  return A.foto.kaydet({kim:k,b64:s.slice(s.indexOf(',')+1)}).then(function(r){if(!r||!r.ok)return;
-  if(ORV.fotoKaydet(k,r)){var km=Object.assign({},S.fotoKarma||{});km[k]={ad:r.ad,h:h};ORV.ayar('fotoKarma',km);TEK.c.foto[k]={ad:r.ad,v:r.veri};try{ORV.disYenile()}catch(e){}}})};
+  if(ORV.fotoKaydet(k,r)){var km=Object.assign({},S.fotoKarma||{});km[k]={ad:r.ad,h:h};ORV.ayar('fotoKarma',km);TEK.c.foto[k]={ad:r.ad,v:r.veri};try{ORV.yenile()}catch(e){}}})};
 TEK.belgeAc=function(v,e){if(!v||typeof v.klasor!='string'||typeof v.ad!='string')return false;
  if(bordro(v.klasor)||RISK.test(v.ad)||/[\\\/]/.test(v.ad))return false;
  if(e&&e.ts&&Date.now()-e.ts>300000){try{toast('Telefondan gelen "'+v.ad+'" açma isteği 5 dakikadan eski, açılmadı')}catch(x){}return false}

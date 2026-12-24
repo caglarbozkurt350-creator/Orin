@@ -33,7 +33,7 @@ IP.bolum=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sa
   '<div class="oa-grid2" style="gap:8px"><label class="oa-zl">Miktar<input class="oa-in" id="ipMk" placeholder="ör. 1 tablet" maxlength="30" value="'+esc(v.miktar)+'"></label><label class="oa-zl">Saat<input class="oa-in" id="ipSa" type="time" value="'+esc(v.saat)+'"></label></div>'+
   '<div class="oa-grid2" style="gap:8px"><label class="oa-zl">Tekrar'+sec('ipTk',IP.TEKRAR,v.tekrar||'gun')+'</label><label class="oa-zl">Kullanım'+sec('ipAt',IP.ACTOK,v.actok)+'</label></div>'+
   '<label class="oa-zl">Not<input class="oa-in" id="ipNt" placeholder="İsteğe bağlı" maxlength="80" value="'+esc(v.not||'')+'"></label>'+
-  '<div class="ob-satir"><button type="button" class="oa-btn" style="flex:1;justify-content:center" onclick="IP.kaydet()">'+(e?'Kaydet':'Ekle')+'</button>'+(e?'<button type="button" class="oa-btn ghost" onclick="IP.ui.duz=\'\';IP.ui.er=\'\';ORV.yenile()">Vazgeç</button>':'')+'</div>'+
+  '<div class="ob-satir"><button type="button" class="oa-btn" style="flex:1;justify-content:center" onclick="IP.kaydet()">'+(e?'Kaydet':'Ekle')+'</button>'+(e?'<button type="button" class="oa-btn ghost" onclick="IP.vazgec()">Vazgeç</button>':'')+'</div>'+
   '<span class="oa-sub">Plan yalnız senin girdiğin ilaçları izler; tanı koymaz, doz önermez. Dozu hekimine ve prospektüse göre gir.</span></div>';
  // Plan listesi (düzelt / kaldır)
  var tum=IP.liste(),plan=OA.hd('','Tüm plan',OA.kp(tum.length+' ilaç','n'))+(tum.length?'<div class="ob-liste">'+tum.map(function(i){var t=a.ilacAl[bk+'|'+i.id];return '<div class="ip-sr"><span class="ip-st">'+esc(i.saat)+'</span><span class="ip-ad"><b>'+esc(i.ad)+'</b><span class="oa-sub">'+esc(i.miktar)+' · '+esc((IP.TEKRAR.filter(function(x){return x[0]==(i.tekrar||'gun')})[0]||['','Her gün'])[1])+'</span></span>'+
@@ -47,9 +47,11 @@ IP.bolum=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sa
  var uyum=OA.hd('','Son 7 gün',topP?OA.kp('%'+Math.round(alP/topP*100)+' uyum',alP==topP?'g':'n'):'')+tbl;
  h+='<div class="oa-grid13">'+OA.kart('',sol,0)+OA.kart('',form,.06)+'</div><div class="oa-grid13">'+OA.kart('',uyum,.1)+OA.kart('',plan,.14)+'</div>';
  return h+'</div>'};
-IP.duzenle=function(id){IP.ui.duz=id;IP.ui.er='';IP.ui.ok='';ORV.yenile();setTimeout(function(){var e=document.getElementById('ipAd');if(e)e.focus()},30)};
+IP.ALAN=['ipAd','ipMk','ipSa','ipTk','ipAt','ipNt'];
+IP.vazgec=function(){IP.ui.duz='';IP.ui.er='';OA.temiz(IP.ALAN);ORV.yenile()};
+IP.duzenle=function(id){OA.temiz(IP.ALAN);IP.ui.duz=id;IP.ui.er='';IP.ui.ok='';ORV.yenile();setTimeout(function(){var e=document.getElementById('ipAd');if(e)e.focus()},30)};
 IP.kaydet=function(){var g=function(id){return ((document.getElementById(id)||{}).value||'').trim()},ad=g('ipAd'),mk=g('ipMk'),sa=g('ipSa');
  if(!ad||!mk||!sa){IP.ui.er='İlaç adı, miktar ve saati yaz';IP.ui.ok='';ORV.yenile();return false}
  var o={ad:ad,miktar:mk,saat:sa,tekrar:g('ipTk')||'gun',actok:g('ipAt'),not:g('ipNt')},a=OA.st();
  if(IP.ui.duz){var e=a.ilac.filter(function(x){return x.id==IP.ui.duz})[0];if(e)Object.assign(e,o);IP.ui.ok=ad+' güncellendi'}else{o.id=uid();o.eklendi=Date.now();a.ilac.push(o);IP.ui.ok=ad+' plana eklendi'}
- IP.ui.duz='';IP.ui.er='';OA.kaydet();ORV.yenile();return true};
+ IP.ui.duz='';IP.ui.er='';OA.kaydet();OA.temiz(IP.ALAN);ORV.yenile();return true};

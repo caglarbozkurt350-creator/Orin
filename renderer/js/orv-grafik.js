@@ -69,9 +69,9 @@ GRF.kiloGece=function(){var ol=null;if(GRF.ui.ortak){var v=[];['cagla','kubra'].
   '<div class="yg-iki">'+GRF.kisiGece('cagla',ol)+GRF.kisiGece('kubra',ol)+'</div>'+
   '<details class="yg-gec yg-eski"><summary>Ayrıntılı görünüm · hedef ayarları, tartı tablosu, yürüyüş bandı</summary><div class="kb-iki">'+KB.sutun('cagla')+KB.sutun('kubra')+'</div></details>'+
   '<div class="oa-sub kb-dip">Bant adımı Spor’daki günlük adıma eklenmez · eş Çağlar’ın kilosunu yalnız “Eşim kilomu görsün” açıksa görür</div></div>'};
-GRF.aralik=function(a){GRF.ui.aralik=a;yen()};GRF.ortak=function(v){GRF.ui.ortak=!!v;yen()};GRF.hedefDuz=function(k){GRF.ui.hedefDuz=k;yen()};
+GRF.aralik=function(a){GRF.ui.aralik=a;yen()};GRF.ortak=function(v){GRF.ui.ortak=!!v;yen()};GRF.hedefDuz=function(k){GRF.ui.hedefDuz=k;OA.temiz(['ygH_cagla','ygH_kubra','ygP_cagla']);yen()};
 var al=function(id){var e=document.getElementById(id);return e?e.value:''};
-GRF.hedefKaydet=function(kim){var p=document.getElementById('ygP_'+kim),h=al('ygH_'+kim).trim(),r=KB.hedefYaz(kim,h===''?null:h,p?p.checked:undefined);if(r.hata){tst(r.hata);return}GRF.ui.hedefDuz=null;tst('Hedef kaydedildi');yen()};
-GRF.kiloYaz=function(kim){var d=new Date(),r=KB.kiloYaz(kim,al('ygD_'+kim),al('ygK_'+kim),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));if(r.hata){tst(r.hata);return}tst('Tartı yazıldı');yen()};
+GRF.hedefKaydet=function(kim){var p=document.getElementById('ygP_'+kim),h=al('ygH_'+kim).trim(),r=KB.hedefYaz(kim,h===''?null:h,p?p.checked:undefined);if(r.hata){tst(r.hata);return}GRF.ui.hedefDuz=null;tst('Hedef kaydedildi');OA.temiz(['ygH_'+kim,'ygP_'+kim]);yen()};
+GRF.kiloYaz=function(kim){var d=new Date(),r=KB.kiloYaz(kim,al('ygD_'+kim),al('ygK_'+kim),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));if(r.hata){tst(r.hata);return}tst('Tartı yazıldı');OA.temiz(['ygD_'+kim,'ygK_'+kim]);yen()};
 window.GRF=GRF;
 })();

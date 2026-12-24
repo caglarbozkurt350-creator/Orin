@@ -77,7 +77,7 @@ KB.olay=function(e,kaynak){var v=e&&e.veri||{},kim=kaynak=='es'?'kubra':'cagla',
  else if(e.tur=='bant_hedef')r=KB.bantHedefYaz(kim,v);
  else r=KB.bantYaz(kim,v.k,v);
  if(r.hata){if(window.console)console.warn('[kilo]',e.tur,r.hata);return false}
- return true}; // ekranı olayları çeken taraf yeniden çizer (ORV.disYenile)
+ return true}; // ekranı olayları çeken taraf yeniden çizer
 if(typeof bulutUygula=='function'){var _bu=bulutUygula;bulutUygula=function(e){if(e&&KB.OLAY[e.tur])return KB.olay(e,'ben');return _bu.apply(this,arguments)}}
 if(typeof OAI!='undefined'&&OAI.uygula){Object.keys(KB.OLAY).forEach(function(t){OAI.ES_TUR[t]=1});var _uy=OAI.uygula;OAI.uygula=function(e,kaynak){if(e&&KB.OLAY[e.tur])return KB.olay(e,kaynak=='es'?'es':'ben');return _uy.apply(this,arguments)}}
 
@@ -127,10 +127,10 @@ KB.sayfa=function(){return '<div class="kb-pg" id="kbKok"><header class="kb-ust"
  '<div class="kb-iki">'+KB.sutun('cagla')+KB.sutun('kubra')+'</div><div class="oa-sub kb-dip">Eşin girişi telefondan aile senkronuyla gelir · eş Çağlar’ın kilosunu yalnız “Eşim kilomu görsün” açıksa görür · bant “yapıldı” işareti her zaman görünür</div></div>'};
 
 var alan=function(id){var e=document.getElementById(id);return e?e.value:''};
-KB.hedefUi=function(kim){var p=document.getElementById('kbP_'+kim),r=KB.hedefYaz(kim,alan('kbH_'+kim).trim()===''?null:alan('kbH_'+kim),p?p.checked:undefined);if(r.hata){tst(r.hata);return}tst('Hedef kaydedildi');yenile()};
-KB.kiloUi=function(kim){var r=KB.kiloYaz(kim,alan('kbD_'+kim),alan('kbK_'+kim),saatS());if(r.hata){tst(r.hata);return}tst('Tartı yazıldı');yenile()};
-KB.bantHedefUi=function(kim){var r=KB.bantHedefYaz(kim,{dk:alan('kbHd_'+kim),km:alan('kbHk_'+kim),adim:alan('kbHa_'+kim)});if(r.hata){tst(r.hata);return}tst('Bant hedefi kaydedildi');yenile()};
-KB.bantUi=function(kim){var o=KB.st().bant[bugun()+'|'+kim]||{},r=KB.bantYaz(kim,bugun(),{dk:alan('kbBd_'+kim),km:alan('kbBk_'+kim),adim:alan('kbBa_'+kim),ok:o.ok,s:saatS()});if(r.hata){tst(r.hata);return}tst('Bant kaydedildi');yenile()};
+KB.hedefUi=function(kim){var p=document.getElementById('kbP_'+kim),r=KB.hedefYaz(kim,alan('kbH_'+kim).trim()===''?null:alan('kbH_'+kim),p?p.checked:undefined);if(r.hata){tst(r.hata);return}tst('Hedef kaydedildi');OA.temiz(['kbH_'+kim,'kbP_'+kim]);yenile()};
+KB.kiloUi=function(kim){var r=KB.kiloYaz(kim,alan('kbD_'+kim),alan('kbK_'+kim),saatS());if(r.hata){tst(r.hata);return}tst('Tartı yazıldı');OA.temiz(['kbD_'+kim,'kbK_'+kim]);yenile()};
+KB.bantHedefUi=function(kim){var r=KB.bantHedefYaz(kim,{dk:alan('kbHd_'+kim),km:alan('kbHk_'+kim),adim:alan('kbHa_'+kim)});if(r.hata){tst(r.hata);return}tst('Bant hedefi kaydedildi');OA.temiz(['kbHd_'+kim,'kbHk_'+kim,'kbHa_'+kim]);yenile()};
+KB.bantUi=function(kim){var o=KB.st().bant[bugun()+'|'+kim]||{},r=KB.bantYaz(kim,bugun(),{dk:alan('kbBd_'+kim),km:alan('kbBk_'+kim),adim:alan('kbBa_'+kim),ok:o.ok,s:saatS()});if(r.hata){tst(r.hata);return}tst('Bant kaydedildi');OA.temiz(['kbBd_'+kim,'kbBk_'+kim,'kbBa_'+kim]);yenile()};
 KB.okUi=function(kim){var o=KB.st().bant[bugun()+'|'+kim]||{dk:0,km:0,adim:0,ok:0},r=KB.bantYaz(kim,bugun(),{dk:o.dk,km:o.km,adim:o.adim,ok:!o.ok,s:saatS()});if(r.hata){tst(r.hata);return}yenile()};
 KB.silOnay=function(kim,k){var x=KB.st().kilo[k+'|'+kim];if(!x)return;OA.dlg('<h3>Tartı silinsin mi?</h3><span>'+AD[kim]+' · '+gunAd(k)+' · '+f2(x.kg)+' kg</span><span class="oa-sub">Silinen tartı geri alınamaz; istersen yeniden yazabilirsin.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" style="background:#e5533d;color:#fff" onclick="KB.silUi(\''+kim+'\',\''+k+'\')">Sil</button></div>')};
 KB.silUi=function(kim,k){var r=KB.kiloSil(kim,k);OA.dlgKapat();if(r.hata){tst(r.hata);return}tst('Tartı silindi');yenile()};

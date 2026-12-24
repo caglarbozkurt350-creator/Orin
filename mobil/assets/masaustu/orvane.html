@@ -3648,6 +3648,9 @@ html.orv-tel #ct .gg-sag{flex-wrap:wrap;min-width:0;justify-content:flex-start}
 html.orv-tel #ct .gg-sag>*,html.orv-tel #ct .gg-gork>*{flex-shrink:0}
 html.orv-tel #ct .gg-sek{flex-wrap:nowrap!important;max-width:100%}
 html.orv-tel #ct .tel-kay{overflow-x:auto!important;max-width:100%;scrollbar-width:none} /* son.js: ekrana sığmayan her kutu kendi içinde yana kayar (yeni sekmeler dahil) */
+html.orv-tel #ct .bl-bas,html.orv-tel #ct .bl-ar,html.orv-tel #ct .bl-sb{flex-wrap:wrap}
+html.orv-tel.orv-acik{--tel-dock:#f4f5f7}
+html.orv-tel #orvNav,html.orv-tel #orvHap{background-color:var(--tel-dock,#17181c)!important}
 /* haftalık menü: gün hücreleri okunur genişlikte kalır, tablo yana kayar */
 html.orv-tel #ct .oa-mgrid{grid-template-columns:52px repeat(7,minmax(84px,1fr))}
 html.orv-tel #ct .oa-mgrid>*{min-width:0}
@@ -3730,7 +3733,7 @@ loadUyari:function(){return ''},
  surumNotlar:oku('surum:notlar'),
  images:function(){var r=ek('images:list')||{ok:false,items:[]};(r.items||[]).forEach(function(x){x.url=RESIM});return Promise.resolve(r)},
  notes:alan({list:function(){var r=ek('notes:list');return Promise.resolve(r||{ok:false})}}),
- belge:alan({liste:oku('belge:liste'),yol:function(){return ''}}),
+ belge:alan({liste:oku('belge:liste'),icerik:function(o){var r=ek('belge:icerik'),k=o&&o.klasor;return Promise.resolve(r&&r.v&&r.v[k]||{ok:true,klasor:k,yol:'',dosyalar:[]})},yol:function(){return ''}}),
  foto:alan({oku:function(ad){var f=T.v.foto||{},k=String(ad||'').split('-')[0];return Promise.resolve(f[k]&&f[k].v||null)}}),
  data:alan({info:function(){return Promise.resolve(ek('data:info')||{dir:'',file:'Bilgisayarda',custom:true})},dismiss:bos}),
  exp:alan({}),update:alan({}),surum:alan({liste:oku('surum:liste')}),

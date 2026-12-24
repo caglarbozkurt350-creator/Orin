@@ -26,17 +26,18 @@ function saf() {
 async function akis() { // sahte bulut: ağ yok
   const R = [], t = (n, ok, m) => R.push({ n: 'Tam yayın akışı: ' + n, ok: !!ok, m: ok ? '' : JSON.stringify(m) }); let yaz = [], st = { S: { w1: 1 } }, patla = false, oturum = null;
   const bulut = { status: () => ({ eposta: oturum }), tamDizin: async () => null, tamYaz: async s => { if (patla) throw new Error('relation "orvane_tam" does not exist'); yaz.push(s.map(x => x.bolum)); }, tamSil: async () => {} };
-  const Y = T.kur({ bulut, handlers: { 'data:info': () => ({ dir: 'x' }) }, oku: () => st, surum: '1', bekle: 1e6, yineleme: 1e6 });
+  const Y = T.kur({ bulut, handlers: { 'data:info': () => ({ dir: 'x' }), 'belge:liste': () => ({ ok: true, klasorler: [{ ad: 'K' }] }), 'belge:icerik': (e, o) => ({ ok: true, klasor: o.klasor, dosyalar: [] }) }, oku: () => st, surum: '1', bekle: 1e6, yineleme: 1e6 });
   await Y.calis(); t('giriş yoksa gitmez', !yaz.length, yaz); oturum = 'a'; const s0 = st; st = null; await Y.calis(); t('durum okunamazsa boş veri yayınlanmaz', !yaz.length, yaz); st = s0;
-  patla = true; await Y.calis(); t('tablo yoksa hata yalnız durumda', /0927-tam-veri/.test(Y.durum().hata), Y.durum()); patla = false; await Y.calis(); await Y.calis(); t('sonra yayınlanır, tekrarında gitmez', yaz.length === 1 && yaz[0].includes('_') && !Y.durum().hata, yaz);
+  patla = true; await Y.calis(); t('tablo yoksa hata yalnız durumda', /0927-tam-veri/.test(Y.durum().hata), Y.durum()); patla = false; await Y.calis(); await Y.calis(); t('sonra yayınlanır, tekrarında gitmez', yaz.length === 1 && yaz[0].includes('_') && yaz[0].includes('ek.belge:icerik') && !Y.durum().hata, yaz);
   return R;
 }
+const BEL_D = { ad: 'deneme-belgesi.txt', boyut: 10, ts: 1 }, BEL_EK = { 'belge:liste': { ok: true, kok: 'x', klasorler: [{ ad: 'Deneme', say: 1, cop: false }, { ad: 'Çöp Kutusu', say: 0, cop: true }], son: [{ klasor: 'Deneme', ...BEL_D }] }, 'belge:icerik': { ok: true, v: { Deneme: { ok: true, klasor: 'Deneme', yol: 'x', dosyalar: [{ yol: 'x', ...BEL_D }] } } } };
 async function calistir(st, dizin, cikti) {
   const { BrowserWindow } = require('electron'), R = saf().concat(await akis()), t = (n, ok, m) => R.push({ n: 'Telefon: ' + n, ok: !!ok, m: ok ? '' : (typeof m === 'string' ? m : JSON.stringify(m)) });
   fs.mkdirSync(dizin, { recursive: true }); if (cikti) fs.mkdirSync(cikti, { recursive: true });
   P.yaz(path.join(dizin, 'orvane.html'));
   const yayin = T.bolumle(st, {}), geri = { S: {} }; Object.keys(yayin).forEach(k => { const v = JSON.parse(yayin[k]); if (k.startsWith('S.')) geri.S[k.slice(2)] = v; else geri[k] = v; });
-  const durum = s => fs.writeFileSync(path.join(dizin, 'durum.js'), 'window.__ORV_VERI=JSON.parse(' + JSON.stringify(JSON.stringify({ st: s, ek: {}, eposta: 'x', ts: Date.now(), surum: 'test' })) + ')'); durum(geri);
+  const durum = s => fs.writeFileSync(path.join(dizin, 'durum.js'), 'window.__ORV_VERI=JSON.parse(' + JSON.stringify(JSON.stringify({ st: s, ek: BEL_EK, eposta: 'x', ts: Date.now(), surum: 'test' })) + ')'); durum(geri);
   const w = new BrowserWindow({ width: 390, height: 844, useContentSize: true, show: false, frame: false, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, partition: 'telefon-test' } }), konsol = [];
   w.webContents.on('console-message', (e, l, m) => { if (l >= 3) konsol.push(m); });
   const js = k => w.webContents.executeJavaScript(k), bekle = ms => new Promise(r => setTimeout(r, ms));
@@ -47,18 +48,22 @@ async function calistir(st, dizin, cikti) {
     const L = await js('[].concat.apply([],ORV.KAT.map(function(k){return k.alt.map(function(a){return a.id})}))');
     t('bütün sekmeler menüde', L.length >= 20, L);
     const temel = await js('JSON.stringify([E,D,OT,S.bordro,S.sigortalar,S.emeklilik])'), rapor = [];
-    for (const id of L) {
+    // Belgeler yalnız Gece dilinde menüye girer: ikinci tur bütün sekmeleri o dille açar
+    for (const dil of ['', 'gece']) { if (dil) { await js(`S.arayuz='gece';ORV.ydUygula();0`); await bekle(200); }
+    for (const id of dil ? L.concat('belgeler') : L) {
       const r = await js(`(async function(){ORV_TEL.hata.length=0;ORV_TEL.git(${JSON.stringify(id)});await new Promise(function(r){setTimeout(r,120)});
         var c=document.getElementById('ct'),W=innerWidth,tas=[];
         [].forEach.call(c.querySelectorAll('*'),function(e){var b=e.getBoundingClientRect();if(b.width<2||b.right<=W+2)return;for(var p=e.parentElement;p&&p!=c;p=p.parentElement){var s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowX))return}tas.push(e.tagName+'.'+String(e.className&&e.className.baseVal===undefined?e.className:'').split(' ').slice(0,2).join('.')+':'+Math.round(b.right))});
-        return {id:${JSON.stringify(id)},ak:ORV.aktif(),n:c.textContent.trim().length,h:ORV_TEL.hata.slice(),tas:tas.length,ilk:tas.slice(0,3),gen:document.documentElement.scrollWidth-W}})()`);
+        return {id:${JSON.stringify(id)},dil:${JSON.stringify(dil)},ak:ORV.aktif(),n:c.textContent.trim().length,h:ORV_TEL.hata.slice(),tas:tas.length,ilk:tas.slice(0,3),gen:document.documentElement.scrollWidth-W}})()`);
       rapor.push(r);
-      if (cikti) { await bekle(60); await w.webContents.capturePage(); fs.writeFileSync(path.join(cikti, id + '.png'), (await w.webContents.capturePage()).toPNG()); }
-    }
+      if (cikti) { await bekle(60); await w.webContents.capturePage(); fs.writeFileSync(path.join(cikti, id + dil + '.png'), (await w.webContents.capturePage()).toPNG()); }
+    } }
+    const bl = await js(`(async function(){BEL.sec('Deneme');await new Promise(function(r){setTimeout(r,150)});var c=document.getElementById('ct').textContent;return [/Yükleniyor/.test(c),c.split('deneme-belgesi').length]})()`); t('belge klasörü açılır, dosya adları görünür', !bl[0] && bl[1] >= 3, bl);
+    await js(`S.arayuz=undefined;ORV.ydUygula();0`);
     const kasa = rapor.filter(r => r.id === 'kasa')[0], sayfa = rapor.filter(r => r.id !== 'kasa');
     t('her sekme açılır ve dolu', sayfa.every(r => r.ak === r.id && r.n > 15), sayfa.filter(r => r.ak !== r.id || r.n <= 15));
     t('hiçbir sekmede betik hatası yok', sayfa.every(r => !r.h.length), sayfa.filter(r => r.h.length).map(r => [r.id, r.h]));
-    t('hiçbir sekme ekrandan yana taşmaz', sayfa.every(r => r.tas === 0 && r.gen <= 0), sayfa.filter(r => r.tas || r.gen > 0).map(r => [r.id, r.tas, r.gen, r.ilk]));
+    t('hiçbir sekme ekrandan yana taşmaz', sayfa.every(r => r.tas === 0 && r.gen <= 0), sayfa.filter(r => r.tas || r.gen > 0).map(r => [r.id + r.dil, r.tas, r.gen, r.ilk]));
     t('kasa web sayfasında açılmaz (telefonun kendi kasası)', kasa && kasa.ak !== 'kasa', kasa);
     t('gezinmek veriyi değiştirmez', temel === await js('JSON.stringify([E,D,OT,S.bordro,S.sigortalar,S.emeklilik])'));
     // salt okunur: kullanıcı dokunuşuyla gelen değişiklik geri alınır, tema gibi görünüm tercihi kalır

@@ -10,7 +10,7 @@ Ortak yol: her sekme `durum.json` içeriğini (`S, E, D, OT...`) okur; telefonda
 | Yatırım, Altın Hesabım | `piyasa:*` (ağ) | bilgisayarın son aldığı fiyatlarla görünür; telefondan yenilenmez |
 | Günlük, Özet, Projeler, İzinler | yok | tam görünür |
 | Görseller | `images:list`, yerel dosyalar | adlar görünür, resim yerine "Dosya bilgisayarda" |
-| Belgeler | `belge:*`, klasör açma | ağaç ve adlar görünür; dosya açılmaz (telefonun kendi Belgeler ekranındaki "Masaüstünde aç iste" yerinde) |
+| Belgeler (menüde yalnız Gece dilinde çıkar, masaüstündeki gibi) | `belge:*`, klasör açma | ağaç ve adlar görünür; dosya açılmaz (telefonun kendi Belgeler ekranındaki "Masaüstünde aç iste" yerinde) |
 | Bildirimler, Güncellemeler | `surum:*`, `gelistirme:*` | bilgisayardan gelen son hal; kurma/geri dönme yok |
 | Eşitleme, Ayarlar | `bulut:*`, `data:*` | görünür; ayar değişmez |
 | Zamanlanmış işler | zamanlayıcı | liste görünür; işi yalnız bilgisayar çalıştırır |

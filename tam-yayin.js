@@ -49,6 +49,10 @@ function kur({ bulut, handlers, oku, surum, kapali, bekle = 8000, yineleme = 600
       const s = bulut.status(); if (!s.eposta) return;
       const st = oku(); if (!st || !st.S) return; // durum okunamıyorsa boş veri yayınlanmaz
       for (const k of Object.keys(EK_SOR)) { try { const a = EK_SOR[k](st); if (handlers[k] && !(/^(notes|images):/.test(k) && !a)) ek[k] = await handlers[k](null, a); } catch (e) { /* bu ek bu turda gitmez */ } }
+      if (handlers['belge:icerik'] && ek['belge:liste'] && ek['belge:liste'].ok) { // klasör içleri: yalnız dosya adı ve bilgisi, içerik değil
+        const v = {}; for (const k of ek['belge:liste'].klasorler || []) { try { const r = await handlers['belge:icerik'](null, { klasor: k.ad }); if (r && r.ok) v[k.ad] = r; } catch (e) { /* bu klasör bu turda gitmez */ } }
+        ek['belge:icerik'] = { ok: true, v };
+      }
       if (uzakUid !== s.eposta) { uzak = await bulut.tamDizin(); uzakUid = s.eposta; }
       const f = fark(bolumle(st, ek), uzak, surum, Date.now());
       if (f.satir.length) { await bulut.tamYaz(f.satir); uzak = f.dizin; d.bayt = f.satir.reduce((n, r) => n + Buffer.byteLength(r.veri), 0); if (f.sil.length) await bulut.tamSil(f.sil); }

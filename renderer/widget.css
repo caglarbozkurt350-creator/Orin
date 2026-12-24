@@ -11,10 +11,9 @@ body.bekle #wg,body.bekle #balon,body.bekle #kart{visibility:hidden}
 body.sag-ust #wg{top:calc(16*var(--u));right:calc(16*var(--u))}
 body.alt-orta #wg{bottom:calc(20*var(--u));left:50%}
 #glass{position:absolute;overflow:hidden;width:calc(56*var(--u));height:calc(56*var(--u));border-radius:calc(28*var(--u));background:var(--gbg);border:1px solid var(--gbd);
- box-shadow:inset 0 1px 0 var(--hl),0 calc(14*var(--u)) calc(34*var(--u)) rgba(0,0,0,.34),0 2px calc(8*var(--u)) rgba(0,0,0,.2),0 0 calc(26*var(--u)) calc(-10*var(--u)) var(--acc);color:var(--tx);will-change:width,height}
+ box-shadow:inset 0 1px 0 var(--hl),0 calc(12*var(--u)) calc(30*var(--u)) rgba(0,0,0,.28),0 2px calc(6*var(--u)) rgba(0,0,0,.18);color:var(--tx);will-change:width,height}
 body.sag-ust #glass{top:0;right:0}
 body.alt-orta #glass{bottom:0;left:0;transform:translateX(-50%)}
-#glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--hl2),transparent 42%);pointer-events:none}
 /* 0.9.114 · ışık yansıması: fare konumunda yumuşak parıltı (JS --lx/--ly/--sp). "Hareketi azalt" açıksa kapalı */
 #glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--sp,0);transition:opacity .35s;
  background:radial-gradient(calc(150*var(--u)) circle at var(--lx,50%) var(--ly,0),var(--hl3,rgba(255,255,255,.2)),transparent 70%)}
@@ -24,11 +23,10 @@ body.sag-ust #row{top:0}body.alt-orta #row{bottom:0}
 .it{position:relative;width:calc(60*var(--u));height:calc(56*var(--u));display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:calc(4*var(--u));font-size:max(10px,calc(10*var(--u)));font-weight:500;color:var(--tx2);white-space:nowrap;opacity:0;transform:translateX(calc(16*var(--u))) scale(.6);transition:opacity .15s,transform .2s}
 .it.sm{width:calc(46*var(--u))}
 #wg.open .it{opacity:1;transform:none;transition:opacity .35s ease var(--d),transform .65s cubic-bezier(.34,1.56,.64,1) var(--d)}
-.tile{width:calc(34*var(--u));height:calc(34*var(--u));border-radius:30%;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;transform:translateY(calc(var(--m,0)*-1*var(--u))) scale(calc(1 + var(--m,0)*.22));transition:transform .14s ease-out;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 calc(3*var(--u)) calc(8*var(--u)) rgba(0,0,0,.25)}
+.tile{width:calc(34*var(--u));height:calc(34*var(--u));border-radius:30%;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;transform:translateY(calc(var(--m,0)*-1*var(--u))) scale(calc(1 + var(--m,0)*.22));transition:transform .14s ease-out}
 .sm .tile{background:var(--chip);box-shadow:inset 0 0 0 1px var(--sep);color:var(--tx)}
-.it::after{content:"";position:absolute;left:50%;bottom:calc(-3*var(--u));width:calc(40*var(--u));height:calc(12*var(--u));margin-left:calc(-20*var(--u));border-radius:50%;background:radial-gradient(closest-side,var(--acc),transparent);filter:blur(calc(3*var(--u)));opacity:calc(var(--m,0)*.85);pointer-events:none}
 .it.on{color:var(--tx);font-weight:600}
-.it.on::before{content:"";position:absolute;left:50%;bottom:calc(-2*var(--u));width:calc(5*var(--u));height:calc(5*var(--u));margin-left:calc(-2.5*var(--u));border-radius:50%;background:var(--acc);box-shadow:0 0 calc(8*var(--u)) var(--acc)}
+.it.on::before{content:"";position:absolute;left:50%;bottom:calc(-2*var(--u));width:calc(5*var(--u));height:calc(5*var(--u));margin-left:calc(-2.5*var(--u));border-radius:50%;background:var(--acc)}
 .sep{align-self:center;width:1px;height:calc(28*var(--u));margin:0 calc(6*var(--u));background:var(--sep);opacity:0;transition:opacity .3s}
 #wg.open .sep{opacity:1}
 .info{align-self:center;min-width:calc(76*var(--u));padding:0 calc(8*var(--u));text-align:right;line-height:1.2;opacity:0;transition:opacity .4s .3s;white-space:nowrap}
@@ -70,7 +68,7 @@ body.alt-orta #balon{bottom:calc(84*var(--u));left:50%;margin-left:calc(-190*var
 #kart .kb{display:flex;gap:calc(7*var(--u));margin-top:calc(11*var(--u))}
 #kart button{flex:1;border:1px solid var(--gbd);background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx);border-radius:calc(12*var(--u));padding:calc(7*var(--u)) calc(4*var(--u));font:600 calc(12.5*var(--u)) inherit;font-family:inherit;cursor:pointer}
 #kart button:hover{background:color-mix(in srgb,var(--tx) 16%,transparent)}
-#kart button.ok{background:var(--acc);border-color:var(--acc);color:#fff}
+#kart button.ok{background:color-mix(in srgb,var(--acc) 72%,#000);border-color:transparent;color:#fff}
 #kart .sn{height:calc(3*var(--u));border-radius:2px;margin-top:calc(10*var(--u));background:color-mix(in srgb,var(--tx) 14%,transparent);overflow:hidden}
 #kart .sn i{display:block;height:100%;background:var(--acc);width:100%;transform-origin:left;animation:kartSn linear forwards}
 @keyframes kartSn{to{transform:scaleX(0)}}

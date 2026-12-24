@@ -70,6 +70,13 @@ function writeJSON(f, v) {
 }
 function safeName(t) { return (String(t || '').trim() || 'Adsız not').replace(/[\\/:*?"<>|]/g, '-').replace(/[. ]+$/, '').slice(0, 120) || 'Adsız not'; }
 
+// Program ikonu temayla değişir: açık tema beyaz halka, koyu tema cam halka (pencere, görev çubuğu, tepsi)
+function ikonTema(win, acik) {
+  const yol = uz => path.join(__dirname, 'assets', (acik ? 'icon-acik.' : 'icon.') + uz);
+  try { win.setIcon(yol(process.platform === 'win32' ? 'ico' : 'png')); } catch (e) {}
+  if (ARKA) ARKA.ikonDegistir(yol('png'));
+}
+
 function createWindow() {
   const IS_WIN = process.platform === 'win32';
   const win = new BrowserWindow({

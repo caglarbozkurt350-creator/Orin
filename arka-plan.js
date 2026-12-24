@@ -166,6 +166,12 @@ function kur(ctx) {
     } catch (e) { st.tepsi = null; }
   }
 
+  function ikonDegistir(yol) {
+    ctx.ikon = yol; // tepsi sonradan kurulursa da aynı ikon
+    if (!st.tepsi) return;
+    const img = nativeImage.createFromPath(yol); if (!img.isEmpty()) st.tepsi.setImage(img.resize({ width: 16, height: 16 }));
+  }
+
   function ayarla(o) {
     const eski = st.ayar;
     st.ayar = dogrula(Object.assign({}, eski, o && typeof o === 'object' ? o : {}));
@@ -233,7 +239,7 @@ function kur(ctx) {
     setInterval(temaYokla, 1200).unref();
     ['display-metrics-changed', 'display-added', 'display-removed'].forEach(ev => screen.on(ev, wgYerlestir));
   }
-  return { widgetMenuSablon, basla, pencereBagla, tepsideKal, anaAc, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
+  return { widgetMenuSablon, basla, pencereBagla, tepsideKal, anaAc, ikonDegistir, widgetWc: () => (wgVar() ? st.wg.webContents : null), cikisIste: () => { st.cikis = true; }, ayar: () => st.ayar, ayarla };
 }
 
 module.exports = { kur, VARSAYILAN, ayarOku, dogrula, WG_W, WG_H };

@@ -4,6 +4,12 @@
 // Tanı koymaz, doz önermez; yalnız kullanıcının girdiği planı izler.
 // ========================================================================
 var IP={ui:{duz:'',er:'',ok:''}};
+// İşaret kaldırma geri alınır: eski saatiyle geri konur
+IP.geriSatir=function(yer){var g=IP.ui.geri;if(!g||g.yer!=yer)return '';return '<div class="ob-satir" role="status" style="align-items:center"><span class="oa-sub" style="flex:1;white-space:normal">'+esc(g.ad)+' · '+esc(lab(g.k.split('|')[0]))+' işareti kaldırıldı</span><button type="button" class="oa-btn ghost sm" onclick="IP.geriAl()">Geri al</button></div>'};
+IP.isaretle=function(k,t,yer){var a=OA.st(),eski=a.ilacAl[k];if(eski){var i=a.ilac.filter(function(x){return x.id==k.split('|')[1]})[0];IP.ui.geri={k:k,t:eski,ad:i?i.ad:'İlaç',yer:yer};delete a.ilacAl[k]}else{if(IP.ui.geri&&IP.ui.geri.k==k)IP.ui.geri=null;a.ilacAl[k]=t}OA.kaydet();ORV.yenile();OA.telefonaGonder()};
+IP.geriAl=function(){var g=IP.ui.geri;if(!g)return;IP.ui.geri=null;var a=OA.st();if(!a.ilacAl[g.k])a.ilacAl[g.k]=g.t;OA.kaydet();ORV.yenile();OA.telefonaGonder()};
+// Son 7 gün tablosundan düzeltme: geçmiş güne planlanan saat, bugüne şimdiki saat yazılır
+IP.gunTik=function(k,id){var i=OA.st().ilac.filter(function(x){return x.id==id})[0],g=k.split('-');if(!i||k>OA.bugunKey())return;var s=String(i.saat||'').split(':');IP.isaretle(k+'|'+id,k==OA.bugunKey()?Date.now():+new Date(+g[0],+g[1]-1,+g[2],+s[0]||0,+s[1]||0),'7')};
 IP.DILIM=[['sabah','Sabah','05:00','11:00','linear-gradient(160deg,#fde68a,#f59e0b)','gunes'],['ogle','Öğle','11:00','16:00','linear-gradient(160deg,#ffc24a,#ff7a2f)','gunes'],['aksam','Akşam','16:00','21:00','linear-gradient(160deg,#c4b0ff,#7c3aed)','ay'],['gece','Gece','21:00','05:00','linear-gradient(160deg,#5fe0f5,#3b82f6)','ay']];
 IP.TEKRAR=[['gun','Her gün'],['haftaici','Hafta içi'],['haftasonu','Hafta sonu']];
 IP.ACTOK=[['','Fark etmez'],['ac','Aç karnına'],['tok','Tok karnına']];
@@ -25,7 +31,7 @@ IP.bolum=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sa
   return '<div class="ip-dl"><div class="ip-dh">'+OA.ico(D[4],D[5],15)+'<b>'+D[1]+'</b><span class="oa-sub">'+D[2]+'–'+D[3]+'</span></div>'+dl.map(function(i){var t=a.ilacAl[bk+'|'+i.id];
    return '<div class="ip-sr'+(t?' ok':'')+'"><span class="ip-st">'+esc(i.saat)+'</span><span class="ip-ad"><b>'+esc(i.ad)+'</b><span class="oa-sub">'+esc(i.miktar)+(i.actok?' · '+esc((IP.ACTOK.filter(function(x){return x[0]==i.actok})[0]||['',''])[1]):'')+(i.not?' · '+esc(i.not):'')+'</span></span>'+
     '<button type="button" class="oa-pst2'+(t?' ok':'')+'" onclick="OA.ilacTik(\''+jq(i.id)+'\')" aria-pressed="'+(t?'true':'false')+'">'+(t?'Alındı '+OA.saat(t):'Alınmadı')+'</button></div>'}).join('')+'</div>'}).join('');
- var sol=OA.hd(OA.ico('linear-gradient(160deg,#c4b5fd,#7c3aed)','nabiz'),'Bugün',c.top?'<span class="ip-bar" aria-hidden="true"><i style="width:'+Math.round(c.al/c.top*100)+'%"></i></span>':'')+(L.length?gun:OA.bos('nabiz',IP.liste().length?'Bugün için ilaç yok':'Henüz ilaç planı yok',IP.liste().length?'Plandaki ilaçlar bugün tekrarlanmıyor.':'Sağdaki formdan ilacı, miktarı ve saati bir kez gir.',150));
+ var sol=OA.hd(OA.ico('linear-gradient(160deg,#c4b5fd,#7c3aed)','nabiz'),'Bugün',c.top?'<span class="ip-bar" aria-hidden="true"><i style="width:'+Math.round(c.al/c.top*100)+'%"></i></span>':'')+IP.geriSatir('bugun')+(L.length?gun:OA.bos('nabiz',IP.liste().length?'Bugün için ilaç yok':'Henüz ilaç planı yok',IP.liste().length?'Plandaki ilaçlar bugün tekrarlanmıyor.':'Sağdaki formdan ilacı, miktarı ve saati bir kez gir.',150));
  // Form (ekle / düzelt)
  if(U.duz&&!a.ilac.some(function(x){return x.id==U.duz}))U.duz='';
  var e=U.duz?a.ilac.filter(function(x){return x.id==U.duz})[0]:null,v=e||{ad:'',miktar:'',saat:'08:00',tekrar:'gun',actok:'',not:''},
@@ -44,8 +50,8 @@ IP.bolum=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sa
  var gunler=[];for(var g=6;g>=0;g--){var d=new Date();d.setDate(d.getDate()-g);gunler.push(d)}
  var GA=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],topP=0,alP=0;
  var tbl=tum.length?'<div class="ip-7" style="grid-template-columns:minmax(110px,1.6fr) repeat(7,minmax(30px,1fr))"><span></span>'+gunler.map(function(d){return '<span class="oa-sub ip-7h">'+GA[d.getDay()]+'<br>'+d.getDate()+'</span>'}).join('')+
-  tum.map(function(i){return '<span class="ip-7a">'+esc(i.ad)+'</span>'+gunler.map(function(d){if(!IP.gunde(i,d)||IP.anahtar(d)<IP.basla(i))return '<span class="ip-7c yok" title="Plan dışı">–</span>';var k=IP.anahtar(d),al=a.ilacAl[k+'|'+i.id],bugunMu=k==bk;topP++;if(al)alP++;return '<span class="ip-7c '+(al?'al':bugunMu?'bk':'yok2')+'" title="'+(al?'Alındı '+OA.saat(al):bugunMu?'Bekliyor':'İşaretlenmedi')+'">'+(al?'✓':bugunMu?'·':'✕')+'</span>'}).join('')}).join('')+'</div>':OA.bos('grafik','Veri bekleniyor','İlaç eklenip "Alındı" işaretlendikçe tablo dolar.',120);
- var uyum=OA.hd('','Son 7 gün',topP?OA.kp('%'+Math.round(alP/topP*100)+' uyum',alP==topP?'g':'n'):'')+tbl;
+  tum.map(function(i){return '<span class="ip-7a">'+esc(i.ad)+'</span>'+gunler.map(function(d){if(!IP.gunde(i,d)||IP.anahtar(d)<IP.basla(i))return '<span class="ip-7c yok" title="Plan dışı">–</span>';var k=IP.anahtar(d),al=a.ilacAl[k+'|'+i.id],bugunMu=k==bk;topP++;if(al)alP++;var durum=al?'Alındı '+OA.saat(al):bugunMu?'Bekliyor':'İşaretlenmedi';return '<button type="button" class="ip-7c '+(al?'al':bugunMu?'bk':'yok2')+'" style="border-width:'+(bugunMu&&!al?'1px':'0')+';padding:0;font-family:inherit;cursor:pointer" title="'+durum+' · değiştirmek için dokun" aria-label="'+esc(i.ad)+' '+d.getDate()+'. gün: '+durum+'" aria-pressed="'+(al?'true':'false')+'" onclick="IP.gunTik(\''+k+'\',\''+jq(i.id)+'\')">'+(al?'✓':bugunMu?'·':'✕')+'</button>'}).join('')}).join('')+'</div>':OA.bos('grafik','Veri bekleniyor','İlaç eklenip "Alındı" işaretlendikçe tablo dolar.',120);
+ var uyum=OA.hd('','Son 7 gün',topP?OA.kp('%'+Math.round(alP/topP*100)+' uyum',alP==topP?'g':'n'):'')+tbl+IP.geriSatir('7');
  h+='<div class="oa-grid13">'+OA.kart('',sol,0)+OA.kart('',form,.06)+'</div><div class="oa-grid13">'+OA.kart('',uyum,.1)+OA.kart('',plan,.14)+'</div>';
  return h+'</div>'};
 IP.ALAN=['ipAd','ipMk','ipSa','ipTk','ipAt','ipNt'];

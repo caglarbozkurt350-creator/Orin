@@ -21,6 +21,8 @@ function saf() {
   const f = T.fark(b, null, '1', 9), g = T.fark(b, f.dizin, '1', 10); t('ilk yayın hepsi + dizin, değişmeyince hiç', f.satir.length === Object.keys(b).length + 1 && !g.satir.length, [f.satir.length, g.satir.length]);
   const st2 = JSON.parse(JSON.stringify(st)); st2.S.w1 = 6; delete st2.E; const h = T.fark(T.bolumle(st2, {}), f.dizin, '1', 11);
   t('yalnız değişen bölüm gider, silinen dizinden çıkar, görülmeyen ek kalır', h.satir.map(x => x.bolum).join() === 'S.w1,_' && h.sil.join() === 'E' && h.dizin.b['ek.images:list'], h);
+  const oku = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ifade = (f, a) => { const m = oku(f).match(new RegExp(a + ' ?= ?(/.*/i?);')); return m && m[1]; };
+  for (const a of ['GIZLI_AD', 'GIZLI_DEGER']) t('telefon → bilgisayar süzgeci aynı ölçü: ' + a, ifade('tam-yayin.js', a) && ifade('tam-yayin.js', a) === ifade('renderer/js/orv-tel-yaz.js', 'TEL.' + a), [ifade('tam-yayin.js', a), ifade('renderer/js/orv-tel-yaz.js', 'TEL.' + a)]);
   return R;
 }
 async function akis() { // sahte bulut: ağ yok
@@ -94,6 +96,12 @@ async function calistir(st, dizin, cikti) {
     t('yazma: "bekliyor" şeritte ve Eşitleme kartında görünür', /^1 değişiklik bekliyor/.test(s.srt) && /bekliyor/.test(s.bek) && s.n === s.olay.length, [s.srt, s.bek, s.n]);
     t('yazma: görünüm seçimi gönderilmez ama çalışır', say('yalnız görünüm')[1] === 0 && s.gor === 'hafta');
     t('yazma: kimliksiz kaydın düzeltmesi geri alınır ve söylenir', s.kimsiz[0] && s.kimsiz[1] && say('kimliksiz düzelt')[1] === 0 && /kimliği yok/.test(s.kimsiz[2]), s.kimsiz);
+    // gizli bilgi telefondan gönderilmez
+    const gz = await js(`(async function(){var b=function(ms){return new Promise(function(r){setTimeout(r,ms)})},n=__m.filter(function(x){return x.t=='olay'}).length;document.body.click();D['2031-3-3']='sk-ant-'+'abcdefghijklmnopqrstuvwx';save();await b(60);return [__m.filter(function(x){return x.t=='olay'}).length-n,D['2031-3-3']===undefined,document.getElementById('ts').textContent]})()`);
+    t('yazma: gizli bilgi gönderilmez, geri alınır ve nedeni söylenir', gz[0] === 0 && gz[1] && /gizli bilgi/.test(gz[2]), gz);
+    // dokunuştan 3 sn'den uzun süren çizim: değişiklik yine gönderilir (ilaç işareti kayboluyordu)
+    const yv = await js(`(async function(){var b=function(ms){return new Promise(function(r){setTimeout(r,ms)})},n=__m.filter(function(x){return x.t=='olay'}).length;document.body.click();D['2031-4-4']='yillik';save();var t0=Date.now();while(Date.now()-t0<3400);render();await b(60);var o=__m.filter(function(x){return x.t=='olay'}).slice(n),v=D['2031-4-4'];if(o[0])ORV_TEL.yazilamadi(o[0].o.id,'deneme');await b(400);return [o.length,v]})()`);
+    t('yazma: yavaş çizimde de değişiklik gönderilir', yv[0] === 1 && yv[1] === 'yillik', yv);
     // yeni veri bekleyenleri silmez
     const yk = await js(`(async function(){ORV_TEL.yeni(true);await new Promise(function(r){setTimeout(r,400)});return [TEL.bekleyen().length,D['2031-1-2'],(E['2031-1-3']||[{}])[0].d,ORV_TEL.hata.slice()]})()`);
     t('yazma: yeni veri gelince bekleyenler üstünde kalır', yk[0] === s.olay.length && yk[1] === 'yillik' && yk[2] === 45 && !yk[3].length, yk);

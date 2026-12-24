@@ -4,22 +4,29 @@ var T=window.ORV_TEL,H=document.documentElement;H.classList.add('orv-tel');
 // ---- Yazma (0.9.135): formlar masaüstünün kendisidir. Kullanıcının kaydettiği her değişiklik tek olay olur (orv-tel-yaz.js),
 // uygulama önce telefonun diskine yazar, sonra gönderir; bilgisayar işleyene kadar "bekliyor" görünür. Yapılamayan değişiklik geri alınır ve söylenir.
 // Görünüm tercihleri (sekme, tema, süzgeç) bu oturumda çalışır, gönderilmez.
-var dokunma=0,SURE=3000,kullanici=function(){return Date.now()-dokunma<SURE};T.kuyruk=(window.__ORV_KUYRUK||[]).slice();
+var dokunma=0,SURE=3000,kirli=false,kullanici=function(){return Date.now()-dokunma<SURE};T.kuyruk=(window.__ORV_KUYRUK||[]).slice();
 ['pointerup','click','keydown','change','input','drop'].forEach(function(n){document.addEventListener(n,function(e){if(e.isTrusted||T.deneme)dokunma=Date.now()},true)});
 TEL.bekleyen=function(){var t=S.tel&&S.tel.islendi||{};return T.kuyruk.filter(function(o){return !(o.id in t)})};
 function taban(){if(TEL.kayitci)TEL.kayitci.temel=TEL.anlik()}
 function bekleyenKoy(){T.kuyruk=TEL.bekleyen();TEL.onizle(T.kuyruk);taban()}
-function bak(){if(TEL.isliyor)return false;if(!kullanici()&&TEL.kayitci.bas==null){taban();return false}
- var r=TEL.topla();if(!r)return false;
- if(r.hata){T.red=(T.red||0)+1;T.son=0;T.uyar(r.hata);clearTimeout(bak._r);bak._r=setTimeout(function(){try{render()}catch(e){}},0);return true}
+// Kullanıcının mı? Dokunuştan sonra çağrılan save() işareti koyar: ekran yavaş çizilip bak() geç çalışsa da değişiklik gönderilir
+function yeniden(){clearTimeout(bak._r);bak._r=setTimeout(function(){try{render()}catch(e){}},0)}
+function reddet(m){T.red=(T.red||0)+1;T.son=0;T.uyar(m);yeniden()}
+function bak(){if(TEL.isliyor)return false;if(!kullanici()&&!kirli&&TEL.kayitci.bas==null){taban();return false}
+ var r,once=TEL.kayitci.bas==null?TEL.kayitci.temel:TEL.kayitci.bas;kirli=false;
+ // Olay kurulamazsa değişiklik ekranda "kaydedildi" görünmesin
+ try{r=TEL.topla()}catch(e){TEL.geri(once);TEL.kayitci.p=[];TEL.kayitci.bas=null;taban();reddet('Kaydedilemedi, değişiklik geri alındı: '+e.message);return true}
+ if(!r)return false;
+ if(r.hata){reddet(r.hata);return true}
+ if(!window.ReactNativeWebView&&!T.deneme){TEL.geri(once);taban();reddet('Kaydedilemedi, değişiklik geri alındı: uygulamaya ulaşılamıyor');return true}
  T.kuyruk.push(r);T.rn({t:'olay',o:r});serit();return true}
 T.bak=bak;
 // Telefonun diskine yazılamadı: ekranda "kaydedildi" kalmasın
 T.yazilamadi=function(id,m){T.kuyruk=T.kuyruk.filter(function(o){return o.id!=id});T.son=0;T.uyar('Kaydedilemedi, değişiklik geri alındı: '+m);T.yeni(true)};
-save=function(){setTimeout(bak,0)};
+save=function(){if(!TEL.isliyor&&kullanici())kirli=true;setTimeout(bak,0)};
 saveNow=function(){bak();return Promise.resolve({ok:true})};
 var _nav=nav;nav=function(){bak();var r=_nav.apply(this,arguments);taban();return r}; // sayfanın kendi hazırladığı boş alanlar değişiklik sayılmaz
-var _rd=render;render=function(){var r=_rd.apply(this,arguments);if(!kullanici()&&TEL.kayitci.bas==null)taban();return r};
+var _rd=render;render=function(){var r=_rd.apply(this,arguments);if(!kullanici()&&!kirli&&TEL.kayitci.bas==null)taban();return r};
 // ---- Masaüstünün arka plan işleri telefonda çalışmaz (eşitleme, yedek, hatırlatma; bildirimleri telefon uygulaması verir)
 bulutTick=function(){return Promise.resolve()};if(window.OAI)OAI.tick=function(){return Promise.resolve()};
 if(typeof backupNow=='function')backupNow=function(m){if(m)T.uyar('Yedek bilgisayarda alınır')};

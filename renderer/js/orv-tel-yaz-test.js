@@ -1,7 +1,7 @@
 // Orvane 0.9.135 · Telefondan gelen olayların bilgisayarda işlenmesi. Yalnız `--smoke`: geçici veri, sahte sunucu, sonunda her şey geri konur.
 (function(){var a0=window.__asyncTest;window.__asyncTest=function(){return (a0?a0():Promise.resolve([])).then(async function(R){
  function t(n,c,m){var ok;try{ok=typeof c=='function'?c():c}catch(e){ok=false;m=e.message}R.push({n:'Telefondan yazma: '+n,ok:!!ok,m:ok?'':(typeof m=='function'&&(m=m()),typeof m=='string'?m:JSON.stringify(m)||'beklenmeyen sonuç')})}
- var kop=function(x){return JSON.parse(JSON.stringify(x))},y0=TEL.anlik(),tel0=S.tel,sn0=window.saveNow,ts0=window.toast,sv0=window.save,rd0=window.render,api0=TEL.api,yd0=TEL.yedek,no=0;
+ var kop=function(x){return JSON.parse(JSON.stringify(x))},y0=TEL.anlik(),tel0=S.tel,sn0=window.saveNow,ts0=window.toast,sv0=window.save,rd0=window.render,api0=TEL.api,ed0=EDIT,no=0;
  window.toast=function(){};window.save=function(){};window.render=function(){};
  var ol=function(p,ts){return{id:'dn'+(++no),ts:ts||Date.now(),v:1,p:p}},A=function(){return OA.st()},cak=function(){return TEL.st().cakisma},fin=function(id){return GG.bul(id)};
  function sifir(){S.tel={};S.orvA={ilac:[{id:'i1',ad:'Deneme',miktar:'1',saat:'09:00'}]};S.finans={kayit:[]};var a=A();a.bak={aile:{t:1000,ts:1,bts:1},cagla:{t:200,ts:1,bts:1},kubra:{t:100,ts:1,bts:1}};a.cep.mod='bakiye'}
@@ -46,8 +46,8 @@
   sifir();var once=TEL.anlik();TEL.isle([ol([{y:ILAC,k:'i5',ekle:{id:'i5'}},{k:'Yok.boyle',a:[]}]),{id:'dnBozuk'},ol([{y:['S','bulut','x'],n:1}]),ol([{y:['S','__proto__','x'],n:1}])]);
   t('işlenemeyen olay yarım uygulanmaz, kaybolmaz, nedeni yazar',function(){var a=JSON.parse(TEL.anlik()),b=JSON.parse(once);return TEL.esit(a.S.orvA.ilac,b.S.orvA.ilac)&&cak().length==4&&cak().every(function(c){return c.tur=='red'&&c.neden})&&!({}).x},function(){return cak()});
   // ---- sunucu akışı: çift teslim, yazma ortasında kapanma, kayıt hatası
-  var SV=[],kayitOk=true,ackOk=true,yedek=0,disk=null,kayit=0;TEL.yedek=0;
-  TEL.api=function(){return{tamOlay:function(){return Promise.resolve({ok:true,v:SV.filter(function(r){return !r.islendi}).map(function(r){return{id:r.id,veri:r.veri}})})},tamOlayBitti:function(L){if(!ackOk)return Promise.resolve({ok:false,err:'İnternet bağlantısı yok'});SV.forEach(function(r){if(L.indexOf(r.id)>=0)r.islendi=1});return Promise.resolve({ok:true,v:true})},telYedek:function(){yedek++;return Promise.resolve({ok:true})}}};
+  var SV=[],kayitOk=true,ackOk=true,yedek=0,disk=null,kayit=0,yedekAra=null;EDIT=null;
+  TEL.api=function(){return{tamOlay:function(){return Promise.resolve({ok:true,v:SV.filter(function(r){return !r.islendi}).map(function(r){return{id:r.id,veri:r.veri}})})},tamOlayBitti:function(L){if(!ackOk)return Promise.resolve({ok:false,err:'İnternet bağlantısı yok'});SV.forEach(function(r){if(L.indexOf(r.id)>=0)r.islendi=1});return Promise.resolve({ok:true,v:true})},telYedek:function(){yedek++;if(yedekAra)yedekAra();return Promise.resolve({ok:true})}}};
   var al=function(){return JSON.stringify({a:TEL.anlik(),t:S.tel})},yukle=function(d){d=JSON.parse(d);TEL.geri(d.a);S.tel=d.t};
   window.saveNow=function(){kayit++;if(!kayitOk)return Promise.resolve({ok:false,err:'disk dolu'});disk=al();return Promise.resolve({ok:true})};
   var koy=function(x){SV.push({id:x.id,veri:JSON.stringify(x)})},say=function(){return[fnS().kayit.length,A().bak.aile.t].join()};
@@ -56,10 +56,45 @@
   yukle(disk);t('kayıttan önce kapanma: değişiklik diskte yok',say()=='0,1000',say());kayitOk=true;ackOk=false;await TEL.tick(true);
   t('yeniden açılınca işlenir ve yazılır',say()=='1,900'&&!SV[0].islendi,say());yukle(disk);ackOk=true;await TEL.tick(true);
   t('kayıttan sonra, onaydan önce kapanma: ikinci kez işlenmez, yalnız onaylanır',say()=='1,900'&&SV[0].islendi==1&&!TEL.hata,[say(),SV,TEL.hata]);
-  t('işlemeden önce yedek alınır (saatte en çok bir)',yedek==1,yedek);var ks=kayit;await TEL.tick(true);t('yeni olay yoksa dosyaya yazılmaz',kayit==ks);
-  SV.push({id:'dnOkunmaz',veri:'{yarım'});koy(ol([{y:ILAC,k:'i8',ekle:{id:'i8',ad:'Deneme 8'}}]));await TEL.tick(true);t('okunamayan olay arkasındakini durdurmaz, kartta görünür',A().ilac.length==2&&cak().some(function(c){return /okunamadı/.test(c.neden)}),cak());
+  var yd=yedek,ks=kayit;await TEL.tick(true);t('yeni olay yoksa dosyaya yazılmaz, yedek alınmaz',kayit==ks&&yedek==yd,[yedek,yd]);
+  koy(ol([{y:ILAC,k:'y1',ekle:{id:'y1',ad:'Deneme y1'}}]));await TEL.tick(true);koy(ol([{y:ILAC,k:'y2',ekle:{id:'y2',ad:'Deneme y2'}}]));await TEL.tick(true);t('her olay turundan önce yedek alınır (saat sınırı yok)',yedek==yd+2,[yedek,yd]);
+  // ---- açık düzeltme formu: olay bekler
+  var sat=function(){return A().ilac.filter(function(i){return i.id=='y3'}).length};
+  koy(ol([{y:ILAC,k:'y3',ekle:{id:'y3',ad:'Deneme y3'}}]));EDIT=0;await TEL.tick(true);t('düzeltme açıkken (EDIT) telefondan gelen uygulanmaz, kartta söylenir',!sat()&&!SV[SV.length-1].islendi&&/bekliyor/.test(TEL.kart()),[sat(),TEL.ertele]);
+  EDIT=null;yedekAra=function(){EDIT=0};await TEL.tick(true);t('ağ ve yedek sürerken açılan form da bekletir',!sat()&&!SV[SV.length-1].islendi,sat());
+  yedekAra=null;EDIT=null;await TEL.tick(true);t('form kapanınca işlenir',sat()==1&&SV[SV.length-1].islendi==1&&!TEL.ertele,[sat(),TEL.ertele]);
+  SV.push({id:'dnOkunmaz',veri:'{yarım'});koy(ol([{y:ILAC,k:'i8',ekle:{id:'i8',ad:'Deneme 8'}}]));await TEL.tick(true);t('okunamayan olay arkasındakini durdurmaz, kartta görünür',A().ilac.some(function(i){return i.id=='i8'})&&cak().some(function(c){return /okunamadı/.test(c.neden)}),cak());
+  // ---- silinenler geri konabilir
+  var sil=function(){return TEL.silinenler()},sk=function(){return ol([{y:ILAC.concat({id:'i1'}),e:kop(A().ilac[0]),yok:1}])};
+  sifir();TEL.isle([sk()]);t('telefondan silinen kayıt kopyasıyla geçmişe yazılır ve kartta "Geri koy" olur',sil().length==1&&sil()[0].p[0].e.ad=='Deneme'&&/Geri koy/.test(TEL.kart())&&/Deneme/.test(TEL.kart()),function(){return TEL.st().gecmis});
+  for(var n=0;n<250;n++)TEL.st().cakisma.push({id:'kk'+n,ts:1,p:[],neden:'',tur:'red'});for(n=0;n<250;n++)TEL.coz('kk'+n,'pc');
+  t('200 kırpması geri konmamış silme kopyasını düşürmez',sil().length==1&&TEL.st().gecmis.length==200,[sil().length,TEL.st().gecmis.length]);
+  TEL.silGeri(sil()[0].id);t('geri koy: kayıt döner, listeden düşer',A().ilac.length==1&&A().ilac[0].id=='i1'&&A().ilac[0].saat=='09:00'&&!sil().length,[A().ilac,sil()]);
+  sifir();TEL.isle([ol([{y:K,k:'g1',ekle:gider('g1',150)}])]);TEL.isle([ol([{y:K.concat({id:'g1'}),e:kop(fin('g1')),yok:1}])]);var sid=sil()[0].id;TEL.silGeri(sid);
+  t('silinen gider geri konunca bakiye etkisi de geri gelir',fin('g1')&&+fin('g1').tutar==150&&fin('g1').bakDus=='aile'&&A().bak.aile.t==850,[fin('g1'),A().bak]);
+  TEL.silGeri(sid);t('ikinci kez geri koymak bir şey değiştirmez',fnS().kayit.length==1&&A().bak.aile.t==850,[fnS().kayit.length,A().bak]);
+  sifir();TEL.isle([sk()]);TEL.isle([ol([{k:'TEL.silGeri',a:[sil()[0].id]}])]);t('geri koy telefondan da verilir',A().ilac.length==1&&!sil().length&&!cak().length,[A().ilac,cak()]);
+  sifir();A().ilacAl={};var ik=bu+'|i1';A().ilacAl[ik]=1234;TEL.isle([ol([{y:['S','orvA','ilacAl',ik],e:1234,yok:1}])]);var kalkti=!(ik in A().ilacAl),kh=TEL.kart();t('silinen ilaç işareti kartta ilaç adıyla görünür',/İlaç işareti · Deneme/.test(kh)&&/Alındı \d/.test(kh),kh);TEL.silGeri(sil()[0].id);t('telefondan kaldırılan ilaç işareti eski saatiyle geri konur',kalkti&&A().ilacAl[ik]==1234,[kalkti,A().ilacAl]);
+  TEL.isle([ol([{y:['S','orvA','ilacAl',ik],n:9999}])]);t('iki yerde konan ilaç işareti çakışma sayılmaz',A().ilacAl[ik]==1234&&!cak().length,cak());
+  // ---- gizli bilgi (kural 10)
+  var giz='sk-ant-'+'abcdefghijklmnopqrstuvwx';sifir();TEL.isle([ol([{y:ILAC,k:'g2',ekle:{id:'g2',ad:'Deneme',not:giz}}]),ol([{y:ILAC.concat({id:'i1'},'sifre'),n:'deneme-parola'}])]);
+  t('gizli bilgi içeren olay uygulanmaz, nedeni yazar, asıl metin saklanmaz',A().ilac.length==1&&!A().ilac[0].sifre&&cak().length==2&&cak().every(function(c){return /gizli bilgi/.test(c.neden)})&&JSON.stringify(S.tel).indexOf(giz)<0&&!/Telefondakini uygula/.test(TEL.kart()),function(){return cak()});
+  sifir();A().ilac[0].not=giz;TEL.isle([ol([{y:ILAC,k:'i1',ekle:{id:'i1',ad:'Deneme yeni',miktar:'1',saat:'09:00',not:''}}])]);TEL.coz(cak()[0].id,'tel');
+  t('süzgecin boşalttığı alan "Telefondakini uygula" ile asıl metni silmez',A().ilac[0].ad=='Deneme yeni'&&A().ilac[0].not==giz,A().ilac[0]);
+  sifir();A().ilac[0].not=giz;TEL.isle([ol([{y:ILAC.concat({id:'i1'},'not'),e:'',n:''},{y:ILAC.concat({id:'i1'}),e:{id:'i1',ad:'Deneme',miktar:'1',saat:'09:00',not:''},yok:1}])]);
+  t('gizli metinli kayıt silinirse kopyada asıl hali durur',function(){cak().slice().forEach(function(c){TEL.coz(c.id,'tel')});return !A().ilac.length&&sil()[0].p[0].e.not==giz},function(){return[cak(),sil()]});
+  // ---- ilaç işareti: geri al ve geçmiş gün
+  var ui0=IP.ui,yen=ORV.yenile,tg=OA.telefonaGonder;ORV.yenile=function(){};OA.telefonaGonder=function(){};
+  try{sifir();IP.ui={duz:'',er:'',ok:''};A().ilacAl={};var ik2=OA.bugunKey()+'|i1';A().ilac[0].eklendi=Date.now()-10*864e5;
+   OA.ilacTik('i1');var t1=A().ilacAl[ik2];OA.ilacTik('i1');t('ilaç işareti kaldırılınca "Geri al" görünür',!A().ilacAl[ik2]&&/IP\.geriAl\(\)/.test(IP.bolum()),A().ilacAl);
+   IP.geriAl();t('"Geri al" işareti eski saatiyle döndürür',A().ilacAl[ik2]==t1&&!/IP\.geriAl\(\)/.test(IP.bolum()),[t1,A().ilacAl]);
+   var dg=new Date();dg.setDate(dg.getDate()-2);var gk=IP.anahtar(dg);t('7 gün tablosunda geçmiş gün dokunulabilir',IP.bolum().indexOf("IP.gunTik('"+gk+"','i1')")>0);
+   IP.gunTik(gk,'i1');var gt=A().ilacAl[gk+'|i1'];t('geçmiş günün işareti tablodan konur (o günün planlı saati)',gt&&IP.anahtar(new Date(gt))==gk&&new Date(gt).getHours()==9,[gk,gt]);
+   IP.gunTik(gk,'i1');t('tablodan kaldırılan işaret de geri alınabilir',!A().ilacAl[gk+'|i1']&&IP.ui.geri&&IP.ui.geri.t==gt,A().ilacAl);
+   var ya=new Date();ya.setDate(ya.getDate()+1);IP.gunTik(IP.anahtar(ya),'i1');t('gelecek gün işaretlenmez',!A().ilacAl[IP.anahtar(ya)+'|i1'])
+  }finally{IP.ui=ui0;ORV.yenile=yen;OA.telefonaGonder=tg}
   // ---- gerçek kayıtlarla gidiş-dönüş: üretilen fark uygulanınca aynı sonuç
   TEL.geri(y0);var a1=JSON.parse(TEL.anlik()),b=kop(a1);b.S.orvA=b.S.orvA||{};b.S.orvA.ilac=(b.S.orvA.ilac||[]).concat([{id:'yy1',ad:'Deneme'}]);b.D['2031-1-2']='yillik';b.S.w1=(+b.S.w1||0)+1;var f=TEL.fark(a1,b);S.tel={};TEL.isle([ol(f.p)]);t('fark → olay → uygulama aynı sonucu verir',TEL.esit(JSON.parse(TEL.anlik()),b)&&!f.engel&&!cak().length,[f.p.length,cak()]);
  }catch(e){R.push({n:'Telefondan yazma testleri',ok:false,m:e.stack||e.message})}
- finally{TEL.api=api0;TEL.yedek=yd0;TEL.hata='';window.saveNow=sn0;TEL.geri(y0);if(tel0===undefined)delete S.tel;else S.tel=tel0;window.toast=ts0;window.save=sv0;window.render=rd0}
+ finally{TEL.api=api0;EDIT=ed0;TEL.ertele=0;TEL.hata='';window.saveNow=sn0;TEL.geri(y0);if(tel0===undefined)delete S.tel;else S.tel=tel0;window.toast=ts0;window.save=sv0;window.render=rd0}
  return R})}})();

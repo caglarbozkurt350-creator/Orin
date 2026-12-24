@@ -126,7 +126,7 @@ var _render=render;render=function(){var at=OA._temiz||[];OA._temiz=null;
  var o=odak&&document.getElementById(odak);if(o){o.focus({preventScroll:true});if(bas!=null)try{o.setSelectionRange(bas,son)}catch(e){}}
  return r};
 OA.bolumGit=function(id){var e=document.getElementById('sg-'+id);if(e)e.scrollIntoView({block:'start'})};
-OA.ilacTik=function(id){var a=OA.st(),k=bugun()+'|'+id;if(a.ilacAl[k])delete a.ilacAl[k];else a.ilacAl[k]=Date.now();OA.kaydet();ORV.yenile();OA.telefonaGonder()};
+OA.ilacTik=function(id){IP.isaretle(bugun()+'|'+id,Date.now(),'bugun')};
 // 0.9.3: ilaç işareti telefona (ve eşin telefonuna) hemen yayınlanır
 OA.telefonaGonder=function(){clearTimeout(OA._tg);OA._tg=setTimeout(function(){try{if(typeof bulutTick=='function')bulutTick()}catch(e){}try{if(typeof OAI!='undefined'&&OAI.tick)OAI.tick()}catch(e){}},400)};
 OA.ilacSil=function(id){var i=OA.st().ilac.filter(function(x){return x.id==id})[0];if(!i)return;confirmBox(esc(i.ad)+' ilaç planından kaldırılsın mı?',function(){var a=OA.st();a.ilac=a.ilac.filter(function(x){return x.id!=id});OA.kaydet();if(IP.ui.duz==id){IP.ui.duz='';IP.ui.er='';OA.temiz(IP.ALAN)}ORV.yenile()},'Kaldır')};

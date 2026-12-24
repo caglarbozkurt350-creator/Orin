@@ -9,7 +9,7 @@ import { Ikon } from '@/bilesen/ortak';
 import { useDurum } from '@/lib/depo';
 import { useRol } from '@/lib/rol';
 import { istemci, onde } from '@/lib/senk';
-import { tamAc, tamDinle, tamEsitle, tamGonder, tamHata, tamOlayEkle } from '@/lib/tam';
+import { kuyrukUyari, tamAc, tamDinle, tamEsitle, tamGonder, tamHata, tamOlayEkle } from '@/lib/tam';
 import { R } from '@/lib/tema';
 
 export default function Masaustu() {
@@ -21,7 +21,7 @@ export default function Masaustu() {
   useEffect(() => {
     if (es) { cik(); return; } // eşin telefonunda bu ekran yok
     let canli = true;
-    const cek = async () => { const c = istemci(); if (c && hesap && onde()) { await tamEsitle(c, hesap); if (canli) setNot(tamHata); } };
+    const cek = async () => { const c = istemci(); if (c && hesap && onde()) { await tamEsitle(c, hesap); if (canli) setNot(kuyrukUyari || tamHata); } };
     tamAc().then((u) => { if (canli) setUri(u); }, (e) => { if (canli) setHata(String(e?.message || e)); }).then(cek);
     const birak = tamDinle(() => { if (hazir.current) de('ORV_TEL.yeni()'); }), t = setInterval(cek, 30000);
     return () => { canli = false; birak(); clearInterval(t); };

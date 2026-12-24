@@ -28,6 +28,22 @@ var finKayit=function(y){return y[0]=='S'&&y[1]=='finans'&&y[2]=='kayit'};
 var otoKayit=function(r){return !!r&&(r.kaynak=='bakiye'||!!r.kd)};
 TEL.esit=esit;TEL.kopya=kopya;
 
+// ---------- Gizli bilgi (kural 10) ----------
+// tam-yayin.js ile AYNI ölçü (bilgisayar → telefon süzgeci); telefon → bilgisayar yönünde de geçerli. tools/telefon-masaustu-test.js eşliği denetler.
+TEL.GIZLI_AD=/^(sifre|şifre|parola|password|passwd|pass|pwd|pin|secret|token|jwt|bearer|anahtar|api_?anahtar[ıi]?|oturum|session|cookie)$|(api|access|refresh|secret|private|service)[_-]?(key|token|role)|(sifre|şifre|parola|token|secret)(si|sı|ler|lar)?$/i;
+TEL.GIZLI_DEGER=/sk-ant-|\bsk-[A-Za-z0-9_-]{20,}|sb_secret_|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_|\bAKIA[0-9A-Z]{16}|\bAIza[0-9A-Za-z_-]{30,}|\beyJ[\w-]{10,}\.[\w-]{10,}\.|-----BEGIN [A-Z ]*PRIVATE KEY/;
+var gizliMetin=function(v,a){return typeof v=='string'&&!!v&&(!!(a&&TEL.GIZLI_AD.test(a))||TEL.GIZLI_DEGER.test(v))};
+function gizliVar(v,a){if(typeof v=='string')return gizliMetin(v,a);if(Array.isArray(v))return v.some(function(x){return gizliVar(x,a)});return ob(v)&&Object.keys(v).some(function(k){return gizliVar(v[k],k)})}
+// Parçanın taşıdığı her değer; alan adı yolun son ad basamağıdır
+function gizliParca(p){var y=p.y||[],a=typeof y[y.length-1]=='string'?y[y.length-1]:'';if(p.alan)return Object.keys(p.alan).some(function(k){return gizliVar(p.alan[k],k)})||gizliVar(p.tam);
+ return ['e','n','ekle'].some(function(k){return gizliVar(p[k],a)})||gizliVar(p.tam)||gizliVar(p.a)}
+TEL.gizli=function(L){return L.some(gizliParca)};
+var GIZLI_NEDEN='Parola, anahtar ya da token gibi gizli bilgi içeriyor';
+// Süzgeç telefona giden gizli metni boşaltır; o boş değer bilgisayardaki asıl metnin üstüne yazılmaz
+function koru(yeni,eski,a){if(yeni===''&&gizliMetin(eski,a))return eski;
+ if(Array.isArray(yeni)&&Array.isArray(eski))return yeni.map(function(x,i){var k=ob(x)&&x.id!=null?eski.filter(function(z){return ob(z)&&z.id==x.id})[0]:eski[i];return koru(x,k,a)});
+ if(ob(yeni)&&ob(eski)){var o={};Object.keys(yeni).forEach(function(k){if(!KOTU[k])o[k]=koru(yeni[k],eski[k],k)});return o}return yeni}
+
 // ---------- Kimlik ----------
 function kimlik(x,y){var a=ad(y);if(Array.isArray(x))return y[0]=='PR'&&y.length==2&&x[0]?String(x[0]):null;if(!ob(x))return null;
  if(a=='S/bordro/aylar'||/^S\/orvA\/cep\/aylik\/[ce]$/.test(a))return x.ay?String(x.ay):null;
@@ -77,9 +93,10 @@ TEL.KOMUT={
  'OC.aktar':{yaz:'Cep aktarımı',cal:function(a){return sonuc(OC.aktar(a[0],a[1],+a[2],'Çağlar telefondan'))}},
  'OC.aylikKaydet':{yaz:'Aylık cep harçlığı',sonra:function(a,ts){return OC.st().cep.aylik[a[0]].some(function(x){return x.ay==a[1]&&(+x.ts||0)>ts})},cal:function(a){return sonuc(OC.aylikKaydet(a[0],a[1],+a[2],'Çağlar telefondan',!!a[4]))}},
  'BR.butceEkle':{yaz:'Maaşı Aile Bütçesine ekleme',arg:function(a){return[a[0]&&a[0].ay,!!a[1]]},cal:function(a){var m=BR.st().aylar.filter(function(x){return x.ay==a[0]})[0];if(!m)throw new Red('Bordro ayı bulunamadı');if(!BR.butceEkle(m,a[1])&&!m.butce)throw new Red('Maaş eklenmedi: o ayın maaşı kayıtlı ya da net tutar yok')}},
- 'TEL.coz':{yaz:'Çakışma kararı',hep:1,cal:function(a){TEL.coz(a[0],a[1])}}};
+ 'TEL.coz':{yaz:'Çakışma kararı',hep:1,cal:function(a){TEL.coz(a[0],a[1])}},
+ 'TEL.silGeri':{yaz:'Silineni geri koyma',hep:1,cal:function(a){TEL.silGeri(a[0])}}};
 function komut(p,ts){var K=TEL.KOMUT[p.k];if(!K||!var_(TEL.KOMUT,p.k))throw new Red('Bilinmeyen işlem: '+p.k);var a=OA.st(),v={};fnS().kayit.concat(a.hareket||[]).forEach(function(x){v[x.id]=1});
- K.cal(p.a||[]);if(p.k=='TEL.coz')return;
+ K.cal(p.a||[]);if(p.k=='TEL.coz'||p.k=='TEL.silGeri')return;
  // İşin zamanı telefonda yapıldığı andır: sonraki bakiye bildirimi doğru karşılaştırılsın
  a=OA.st();fnS().kayit.concat(a.hareket||[]).forEach(function(x){if(!v[x.id])x.ts=ts});if(K.kasa&&a.bak&&a.bak[K.kasa(p.a)])a.bak[K.kasa(p.a)].bts=ts;
  if(p.k=='OC.aylikKaydet')OC.st().cep.aylik[p.a[0]].forEach(function(x){if(x.ay==p.a[1])x.ts=ts})}
@@ -92,12 +109,12 @@ TEL.basla=function(kullanici){TEL.kayitci={temel:TEL.anlik(),bas:null,p:[],bilgi
    ara();var arg=TEL.KOMUT[kad].arg?TEL.KOMUT[kad].arg(arguments):[].slice.call(arguments),once=k.temel,r;TEL._derin=1;try{r=asil.apply(this,arguments)}finally{TEL._derin=0}
    k.temel=TEL.anlik();if(k.temel!==once||TEL.KOMUT[kad].hep){k.p.push({k:kad,a:kopya(arg.map(function(x){return x===undefined?null:x}))});if(typeof save=='function')save()}return r}})};
 function ara(){var k=TEL.kayitci,n=TEL.anlik();if(k.bas==null)k.bas=k.temel;if(n===k.temel)return;var c=TEL.fark(JSON.parse(k.temel),JSON.parse(n));k.p=k.p.concat(c.p);['engel','sira','bak'].forEach(function(x){if(c[x])k.bilgi[x]=c[x]});k.temel=n}
-var finansMi=function(p){return !!p.k&&!p.y&&p.k!='TEL.coz'||!!p.y&&finKayit(p.y)};
+var finansMi=function(p){return !!p.k&&!p.y&&p.k!='TEL.coz'&&p.k!='TEL.silGeri'||!!p.y&&finKayit(p.y)};
 // Döner: null (değişiklik yok) | {hata} (geri alındı) | olay
 TEL.topla=function(){var k=TEL.kayitci;ara();var p=k.p,b=k.bilgi,bas=k.bas;k.p=[];k.bilgi={};k.bas=null;
  var fin=p.filter(function(x){return finansMi(x)&&!x.oto});if(fin.length)p=p.filter(function(x){return !x.oto}); // denge kaydını (kayıt dışı) bilgisayar yeniden hesaplar
  p=p.filter(function(x){return x.y||x.k});p.forEach(function(x){delete x.oto});
- var h=b.engel?'Bu listedeki kaydın kimliği yok: düzeltme ve silme bilgisayarda yapılır':!p.length&&b.sira?'Sıralama bilgisayarda değiştirilir':b.bak&&!p.some(finansMi)?'Bu bakiye işlemi telefondan yapılamıyor':'';
+ var h=TEL.gizli(p)?GIZLI_NEDEN+': telefondan gönderilmez, değişiklik geri alındı. Bilgisayarda yaz.':b.engel?'Bu listedeki kaydın kimliği yok: düzeltme ve silme bilgisayarda yapılır':!p.length&&b.sira?'Sıralama bilgisayarda değiştirilir':b.bak&&!p.some(finansMi)?'Bu bakiye işlemi telefondan yapılamıyor':'';
  if(h){TEL.geri(bas);k.temel=TEL.anlik();return{hata:h}}
  if(!p.some(function(x){return !x.bos}))return null;return{id:'t'+uid()+Math.random().toString(36).slice(2,8),ts:Date.now(),v:1,p:p}};
 
@@ -110,7 +127,9 @@ function hazirla(y,sonDizi){var o=window[y[0]];if(y.length==1){if(o==null)o=wind
 // 'temiz' | 'ayni' | 'cakisma' | 'yok' (düzeltilen kayıt bilgisayarda silinmiş)
 function bak(p,ts){if(p.k&&!p.y){var K=TEL.KOMUT[p.k];return K&&K.sonra&&K.sonra(p.a,ts)?'cakisma':'temiz'}
  if('ekle' in p){var L=bul(p.y);if(p.k!=null){var h=harita(Array.isArray(L)?L:[],p.y);if(!var_(h.m,p.k))return'temiz';return esit(h.m[p.k],p.ekle,finKayit(p.y)?KAYIT_TUREV:null)?'ayni':'cakisma'}return typeof p.ekle!='object'&&Array.isArray(L)&&L.indexOf(p.ekle)>=0?'ayni':'temiz'}
- var i=kayitSirasi(p.y);if(!p.yok&&i>0&&bul(p.y,i+1)===undefined)return'yok';var c=bul(p.y);
+ var i=kayitSirasi(p.y);if(!p.yok&&i>0&&bul(p.y,i+1)===undefined)return'yok'; var c=bul(p.y);
+ // İlaç işareti iki yerde de konmuşsa saatleri farklı olsa da aynı bilgidir
+ if(!p.alan&&!p.yok&&p.y[2]=='ilacAl'&&p.y.length==4&&p.n&&c)return'ayni';
  if(p.alan){var d='ayni';Object.keys(p.alan).forEach(function(k){var v=c[k]===undefined?null:c[k];if(esit(v,p.alan[k][1]))return;if(!esit(v,p.alan[k][0]))d='cakisma';else if(d=='ayni')d='temiz'});return d}
  if(p.bos)return c===undefined?'temiz':'ayni';if(p.yok)return c===undefined?'ayni':esit(c,p.e,finKayit(p.y)?KAYIT_TUREV:null)?'temiz':'cakisma';
  return esit(c,p.n)?'ayni':esit(c,p.e)?'temiz':'cakisma'}
@@ -119,27 +138,53 @@ function kayitEkle(x){var r=kopya(x),kas=r.bakDus,be=r.bakEk,ay=String(r.tarih||
  delete r.bakDus;if(be!='duzeltme'&&!otoKayit(r))delete r.bakEk;fnS().kayit.push(r);var L=BKK.silinen(),i=L.indexOf(String(r.id));if(i>=0)L.splice(i,1);
  if(be=='duzeltme'||otoKayit(r)||!(kas||be))return;if(BKR.kapali(ay,r.id)){BKR.isle(r);return}var kk=kas||(OA.KASA_AD[be]?be:null);if(kk&&OA.bakIsle(kk,is*(+r.tutar||0)).length)r.bakDus=kk}
 function kayitDuzelt(p){var id=p.y[3].id,r=GG.bul(id),A=p.alan,o={},ana={tur:1,tutar:1,kalem:1,tarih:1,not:1,kisi:1,hk:1},g=kopya(r);Object.keys(A).forEach(function(k){g[k]=A[k][1]});gelirDenet(g,id);
- if(Object.keys(A).some(function(k){return ana[k]})){Object.keys(ana).forEach(function(k){if(A[k]&&k!='hk')o[k]=k=='tutar'?String(A[k][1]).replace('.',','):A[k][1]==null?'':A[k][1]});if(A.hk)o.kasa=GG.kasa({hk:A.hk[1]});if(!GG.guncelle(id,o))throw new Red('Kayıt düzeltilemedi')}
- r=GG.bul(id);Object.keys(A).forEach(function(k){if(ana[k]||KAYIT_TUREV[k]||KOTU[k])return;if(A[k][1]==null)delete r[k];else r[k]=kopya(A[k][1])})}
+ if(Object.keys(A).some(function(k){return ana[k]})){Object.keys(ana).forEach(function(k){if(A[k]&&k!='hk'&&!(A[k][1]===''&&gizliMetin(r[k],k)))o[k]=k=='tutar'?String(A[k][1]).replace('.',','):A[k][1]==null?'':A[k][1]});if(A.hk)o.kasa=GG.kasa({hk:A.hk[1]});if(!GG.guncelle(id,o))throw new Red('Kayıt düzeltilemedi')}
+ r=GG.bul(id);Object.keys(A).forEach(function(k){if(ana[k]||KAYIT_TUREV[k]||KOTU[k]||A[k][1]===''&&gizliMetin(r[k],k))return;if(A[k][1]==null)delete r[k];else r[k]=kopya(A[k][1])})}
 function yap(p,ts){if(p.k&&!p.y)return komut(p,ts);var y=p.y,c;
- if('ekle' in p){if(finKayit(y))return kayitEkle(p.ekle);var L=hazirla(y,true);if(!Array.isArray(L))throw new Red('Liste bulunamadı');if(p.k!=null&&var_(harita(L,y).m,p.k)){L[L.indexOf(harita(L,y).m[p.k])]=kopya(p.ekle);return}c=kopya(p.ekle);L.push(c);if(y[0]=='E')entryAdded(y[1],c);return}
+ if('ekle' in p){if(finKayit(y))return kayitEkle(p.ekle);var L=hazirla(y,true);if(!Array.isArray(L))throw new Red('Liste bulunamadı');if(p.k!=null&&var_(harita(L,y).m,p.k)){c=harita(L,y).m[p.k];L[L.indexOf(c)]=koru(kopya(p.ekle),c);return}c=kopya(p.ekle);L.push(c);if(y[0]=='E')entryAdded(y[1],c);return}
  if(p.alan)return kayitDuzelt(p);
  var son=y[y.length-1];
  if(p.yok){if(bul(y)===undefined)return;if(finKayit(y)&&y.length==4){if(!BKR.silHer(son.id))throw new Red('Kayıt silinemedi');return}
   var u=bul(y,y.length-1);if(ob(son)){c=bul(y);u.splice(u.indexOf(c),1);if(y[0]=='E'){entryRemoved(c);if(!u.length)delete E[y[1]]}}else if(y.length==1)throw new Red('Bölüm silinemez');else delete u[son];if(y[0]=='D')dayTypeChanged(y[1]);return}
  if(y.length==1){window[y[0]]=kopya(p.n);return}
- var ust=hazirla(y.slice(0,-1));if(ob(son)){c=bul(y);ust[ust.indexOf(c)]=kopya(p.n)}else ust[son]=kopya(p.n);if(y[0]=='E'&&ob(y[2]))entryEdited(y[1],bul(y,3));if(y[0]=='D')dayTypeChanged(y[1])}
+ var ust=hazirla(y.slice(0,-1));if(ob(son)){c=bul(y);ust[ust.indexOf(c)]=koru(kopya(p.n),c)}else ust[son]=koru(kopya(p.n),ust[son],son);if(y[0]=='E'&&ob(y[2]))entryEdited(y[1],bul(y,3));if(y[0]=='D')dayTypeChanged(y[1])}
 // Bilgisayarda silinmiş kaydı telefondaki tam haliyle geri koyar
 function geriKoy(p){var i=kayitSirasi(p.y),ly=p.y.slice(0,i);if(!p.tam)throw new Red('Kayıt bilgisayarda silinmiş');yap({y:ly,k:p.y[i].id,ekle:p.tam})}
-function calis(p,ts,zorla){var d=bak(p,ts);if(d=='ayni')return d;if(d=='yok'&&zorla){geriKoy(p);return'temiz'}if(d=='temiz'||zorla)yap(p,ts);return d}
+// ---------- Silinenlerin kopyası ----------
+// Silmeden hemen önce bilgisayardaki asıl hali alınır (telefondaki süzülmüş kopya değil)
+function silKopya(p){if(!p.y||p.y[2]=='cep'&&p.y[3]=='cepCop')return null;var c;
+ if(!p.yok){if(!Array.isArray(p.e)||!Array.isArray(p.n)||p.n.length>=p.e.length)return null;c=bul(p.y);return Array.isArray(c)?{p:{y:kopya(p.y),e:kopya(c),n:kopya(p.n)}}:null}
+ c=bul(p.y);if(c===undefined)return null;var d={p:{y:kopya(p.y),e:kopya(c),yok:1}};
+ if(finKayit(p.y)&&p.y.length==4&&GG.kilit(c)&&typeof BR!='undefined'){var m=(BR.st().aylar||[]).filter(function(x){return x.butce&&x.butce.id==c.id})[0];if(m)d.ek={ay:m.ay,butce:kopya(m.butce)}}
+ return d}
+function calis(p,ts,zorla,sil){var d=bak(p,ts);if(d=='ayni')return d;if(d=='yok'&&zorla){geriKoy(p);return'temiz'}if(d=='temiz'||zorla){var k=sil&&silKopya(p);yap(p,ts);if(k)sil.push(k)}return d}
+// 200 kırpması geri konmamış silme kopyasını düşürmez
+function kirp(t){var fazla=t.gecmis.length-200;if(fazla>0)t.gecmis=t.gecmis.filter(function(g){if(fazla>0&&!(g.sil&&!g.geri)){fazla--;return false}return true})}
+function silYaz(kimlik,ts,L){if(!L.length)return;var t=TEL.st();L.forEach(function(d,i){t.gecmis.push({id:'sil-'+kimlik+'-'+t.gecmis.length+'-'+i,ts:ts,p:[d.p],ek:d.ek,sil:1,sec:'tel',kts:Date.now()})});kirp(t)}
+TEL.silinenler=function(){return ob(S.tel)?TEL.st().gecmis.filter(function(g){return g.sil&&!g.geri}).reverse():[]};
+function kayitGeri(d){var r=kopya(d.p.e),ay=String(r.tarih||'').slice(0,7),is=GG.isaret(r.tur),kap=r.kim!='sirket'&&!GG.kdHer(r)&&!GG.kilit(r)&&BKR.kapali(ay,r.id);
+ gelirDenet(r);fnS().kayit.push(r);var L=BKK.silinen(),i=L.indexOf(String(r.id));if(i>=0)L.splice(i,1);
+ if(GG.kilit(r)){var m=d.ek&&(BR.st().aylar||[]).filter(function(x){return x.ay==d.ek.ay})[0];if(m&&!m.butce){m.butce=kopya(d.ek.butce);if(m.butce.bak&&OA.KASA_AD[m.butce.k])OA.bakIsle(m.butce.k,+m.butce.t||0)}return}
+ if(kap){BKR.dengele(ay,is*(+r.tutar||0));return}var e=GG.islenen(r);if(e)OA.bakIsle(e.k,is*(+r.tutar||0))}
+function silKoy(d){var p=d.p,y=p.y,son=y[y.length-1],c;
+ if(!p.yok){c=bul(y);if(!Array.isArray(c))throw new Red('Liste bulunamadı');if(esit(c,p.n)){yap({y:y,n:p.e});return}eksi(eksi(p.e,p.n),c).forEach(function(x){c.push(kopya(x))});return}
+ if(finKayit(y)&&y.length==4){if(!GG.bul(son.id))kayitGeri(d);return}
+ if(ob(son)){var L=bul(y.slice(0,-1));if(Array.isArray(L)&&var_(harita(L,y.slice(0,-1)).m,son.id))return;yap({y:y.slice(0,-1),k:son.id,ekle:p.e});return}
+ c=bul(y);if(c!==undefined){if(!esit(c,p.e))throw new Red('Bilgisayarda yeni bir değer var; üstüne yazılmadı');return}yap({y:y,n:p.e})}
+TEL.silGeri=function(id){var g=TEL.st().gecmis.filter(function(x){return x.id==id&&x.sil&&!x.geri})[0];if(!g)return false;
+ var once=TEL.anlik(),h=sessiz(function(){try{silKoy({p:g.p[0],ek:g.ek});return''}catch(e){TEL.geri(once);return e.message||'hata'}});if(h){toast('Geri konamadı: '+h);return false}
+ g.geri=Date.now();if(typeof save=='function')save();return true};
+TEL.geriKoyUi=function(id){if(TEL.silGeri(id))toast('Silinen kayıt geri kondu');ORV.yenile()};
 function sessiz(f){var t=window.toast,s=window.save;window.toast=function(){};window.save=function(){};TEL.isliyor=(TEL.isliyor||0)+1;try{return f()}finally{TEL.isliyor--;window.toast=t;window.save=s}}
 function beklet(o,p,neden,tur){TEL.st().cakisma.push({id:o.id+'-'+TEL.st().cakisma.length,ts:o.ts,p:p,neden:neden||'',tur:tur})}
 var NEDEN='Aynı bilgi bilgisayarda da değişmiş';
 // Bütçeye dokunan olay bölünmez: bir parçası uymuyorsa hepsi bekler (ör. iki yerde "ödendi" → iki gider olmasın).
-TEL.uygula=function(o){var once=TEL.anlik();return sessiz(function(){try{
-  var fin=o.p.some(finansMi),d=[],cak=[];for(var i=0;i<o.p.length;i++){var x=calis(o.p[i],o.ts,false);d.push(x);if(x=='cakisma'||x=='yok')cak.push(o.p[i])}
-  if(fin){var ay=d.filter(function(x,i){return x=='ayni'&&!o.p[i].bos}).length,tm=d.filter(function(x,i){return x=='temiz'&&!o.p[i].bos}).length;if(cak.length||(ay&&tm)){TEL.geri(once);beklet(o,o.p,NEDEN,'cakisma');return'cakisma'}return'tamam'}
-  cak.forEach(function(p){beklet(o,[p],NEDEN,'cakisma')});return cak.length?'cakisma':'tamam'}
+TEL.uygula=function(o){
+ if(TEL.gizli(o.p)){beklet(o,[],GIZLI_NEDEN+': uygulanmadı. Bilgisayarda elle yaz','red');return'red'}
+ var once=TEL.anlik(),sil=[];return sessiz(function(){try{
+  var fin=o.p.some(finansMi),d=[],cak=[];for(var i=0;i<o.p.length;i++){var x=calis(o.p[i],o.ts,false,sil);d.push(x);if(x=='cakisma'||x=='yok')cak.push(o.p[i])}
+  if(fin){var ay=d.filter(function(x,i){return x=='ayni'&&!o.p[i].bos}).length,tm=d.filter(function(x,i){return x=='temiz'&&!o.p[i].bos}).length;if(cak.length||(ay&&tm)){TEL.geri(once);beklet(o,o.p,NEDEN,'cakisma');return'cakisma'}silYaz(o.id,o.ts,sil);return'tamam'}
+  silYaz(o.id,o.ts,sil);cak.forEach(function(p){beklet(o,[p],NEDEN,'cakisma')});return cak.length?'cakisma':'tamam'}
  catch(e){TEL.geri(once);if(e.gelir)BKK.telefonRed(o.id,'Çağlar’ın',+e.gelir.tutar,e.message,e.gelir);beklet(o,o.p,e.red?e.message:'Uygulanamadı: '+e.message,'red');return'red'}})};
 // Kimliği görülmüş olay ikinci kez uygulanmaz. Döner {n, cakisma}
 TEL.isle=function(L){var t=TEL.st(),n=0,ck=0;L.forEach(function(o){if(!o||!o.id||var_(TEL.st().islendi,o.id))return;
@@ -147,13 +192,13 @@ TEL.isle=function(L){var t=TEL.st(),n=0,ck=0;L.forEach(function(o){if(!o||!o.id|
  t=TEL.st();var eski=Object.keys(t.islendi);if(eski.length>5000)eski.sort(function(a,b){return t.islendi[a]-t.islendi[b]}).slice(0,eski.length-5000).forEach(function(k){if(Date.now()-t.islendi[k]>180*864e5)delete t.islendi[k]});return{n:n,cakisma:ck}};
 
 // Telefonda: bekleyen olaylar taze verinin üstünde gösterilir. Kararı bilgisayar verir; burada çakışma kaydı açılmaz.
-TEL.onizle=function(L){L.forEach(function(o){if(!o||!Array.isArray(o.p)||var_(TEL.st().islendi,o.id))return;var a=TEL.anlik(),t=JSON.stringify(S.tel),r='';try{r=TEL.uygula(o)}catch(e){}if(r!='tamam'){TEL.geri(a);S.tel=JSON.parse(t)}})};
+TEL.onizle=function(L){L.forEach(function(o){if(!o||!Array.isArray(o.p)||var_(TEL.st().islendi,o.id))return;var a=TEL.anlik(),t=JSON.stringify(S.tel),r='';try{r=TEL.uygula(o)}catch(e){}if(r!='tamam')TEL.geri(a);S.tel=JSON.parse(t)})};
 
 // ---------- Çakışma kararı ----------
 // sec 'pc': bilgisayardaki kalır · 'tel': telefondaki uygulanır. Karar geçmişte durur, telefondaki değer silinmez.
 TEL.coz=function(cid,sec){var t=TEL.st(),c=t.cakisma.filter(function(x){return x.id==cid})[0];if(!c)return false;
- if(sec=='tel'){var once=TEL.anlik(),h=sessiz(function(){try{c.p.forEach(function(p){calis(p,c.ts,true)});return''}catch(e){TEL.geri(once);return e.message||'hata'}});if(h){c.neden=h;c.tur='red';toast('Uygulanamadı: '+h);if(typeof save=='function')save();return false}}
- t=TEL.st();t.cakisma=t.cakisma.filter(function(x){return x.id!=cid});t.gecmis.push(Object.assign({},c,{sec:sec,kts:Date.now()}));if(t.gecmis.length>200)t.gecmis.splice(0,t.gecmis.length-200);if(typeof save=='function')save();return true};
+ var sil=[];if(sec=='tel'){var once=TEL.anlik(),h=sessiz(function(){try{c.p.forEach(function(p){calis(p,c.ts,true,sil)});return''}catch(e){TEL.geri(once);return e.message||'hata'}});if(h){c.neden=h;c.tur='red';toast('Uygulanamadı: '+h);if(typeof save=='function')save();return false}}
+ t=TEL.st();t.cakisma=t.cakisma.filter(function(x){return x.id!=cid});t.gecmis.push(Object.assign({},c,{sec:sec,kts:Date.now()}));kirp(t);silYaz(c.id,c.ts,sil);if(typeof save=='function')save();return true};
 TEL.cozUi=function(cid,sec){if(TEL.coz(cid,sec))toast(sec=='tel'?'Telefondaki değer uygulandı':'Bilgisayardaki değer kaldı');ORV.yenile()};
 
 // ---------- Anlatım ----------
@@ -161,6 +206,8 @@ var BOL={'S/finans':'Bütçe kaydı','S/bordro':'Bordro','S/orvA/ilac':'İlaç',
 var ALAN={tutar:'tutar',tarih:'tarih',kalem:'kalem',not:'not',tur:'tür',ad:'ad',saat:'saat',miktar:'miktar',odendi:'ödendi',d:'süre',i:'iş',k:'proje',hk:'kasa',kisi:'kişi',al:'alındı',bitti:'bitti',hedef:'hedef'};
 function deger(v){if(v===undefined||v===null||v==='')return'(boş)';if(v===true)return'evet';if(v===false)return'hayır';if(typeof v=='object'){if(Array.isArray(v))return v.join(' · ').slice(0,80);var a=[v.ad||v.kalem||v.i||v.ay||v.kod||v.no||'',v.tutar!=null?OA.tl(v.tutar):v.d!=null?v.d+' dk':'',v.tarih||v.vade||''].filter(Boolean);return a.length?a.join(' · ').slice(0,80):'kayıt'}return typeof v=='number'?v.toLocaleString('tr-TR'):String(v).slice(0,80)}
 TEL.anlat=function(p){if(p.k&&!p.y)return{ad:(TEL.KOMUT[p.k]||{}).yaz||p.k,pc:'',tel:(p.a||[]).filter(function(x){return typeof x=='number'}).map(deger).join(' · ')};
+ // İlaç işareti: zaman damgası yerine ilaç adı ve gün yazılır
+ if(p.y[1]=='orvA'&&p.y[2]=='ilacAl'&&p.y.length==4){var kk=String(p.y[3]).split('|'),il=OA.st().ilac.filter(function(i){return i.id==kk[1]})[0];return{ad:'İlaç işareti · '+(il?il.ad:'silinmiş ilaç')+' · '+kk[0],pc:OA.st().ilacAl[p.y[3]]?'alındı':'alınmadı',tel:p.yok?'alınmadı':'alındı'}}
  var a='',y=p.y;for(var i=Math.min(3,y.length);i>0&&!a;i--)a=BOL[y.slice(0,i).join('/')]||'';var c;try{c=bul(y)}catch(e){}
  if('ekle' in p)return{ad:(a||'Kayıt')+' ekleme',pc:p.k!=null&&Array.isArray(c)?deger(harita(c,y).m[p.k]):'',tel:deger(p.ekle)};
  if(p.yok)return{ad:(a||'Kayıt')+' silme',pc:deger(c),tel:'silinsin'};
@@ -168,24 +215,26 @@ TEL.anlat=function(p){if(p.k&&!p.y)return{ad:(TEL.KOMUT[p.k]||{}).yaz||p.k,pc:''
  var s=y[y.length-1];return{ad:(a||'Kayıt')+(p.tam?' · '+deger(p.tam):'')+(ob(s)?'':' · '+(ALAN[s]||s)),pc:c===undefined&&p.tam?'silinmiş':deger(c),tel:deger(p.n)}};
 var satir=function(b,s,d){return '<div class="ob-es"><span class="tx"><b>'+b+'</b><span class="oa-sub" style="white-space:normal">'+s+'</span></span>'+(d||'')+'</div>'};
 // Merkez › Eşitleme › Durum'a eklenen kart: bekleyenler (telefonda) ve çakışmalar (iki tarafta)
-TEL.kart=function(){var t=ob(S.tel)?TEL.st():{cakisma:[]},B=TEL.bekleyen?TEL.bekleyen():[],C=t.cakisma,h='';if(!B.length&&!C.length&&!TEL.hata)return'';
+TEL.kart=function(){var t=ob(S.tel)?TEL.st():{cakisma:[]},B=TEL.bekleyen?TEL.bekleyen():[],C=t.cakisma,X=TEL.silinenler(),h='';if(!B.length&&!C.length&&!X.length&&!TEL.hata&&!TEL.ertele)return'';
+ if(TEL.ertele)h+=satir('Telefondan gelenler bekliyor','Açık bir düzeltme formu var. Kaydet ya da vazgeç; sonra işlenir.');
  if(TEL.hata)h+=satir('Telefondan gelenler alınamadı',esc(TEL.hata));
  h+=B.map(function(o){var x=o.p.filter(function(p){return !p.bos}),a=TEL.anlat(x[0]||{k:'?'});return satir(esc(a.ad)+(x.length>1?' <span class="oa-sub">+'+(x.length-1)+'</span>':''),esc(a.tel||'')+' · '+esc(OA.tarihSaat(o.ts)),OA.kp('bekliyor','n'))}).join('');
  h+=C.map(function(c){var L=c.p.filter(function(p){return !p.bos}).map(TEL.anlat);return '<div class="ob-es" style="flex-wrap:wrap" data-cakisma="'+esc(c.id)+'"><span class="tx"><b>'+(L.length?esc(L[0].ad):'Okunamayan işlem')+'</b><span class="oa-sub" style="white-space:normal">'+esc(c.neden)+' · '+esc(OA.tarihSaat(c.ts))+'</span>'+
   L.slice(0,4).map(function(x,i){return '<span class="oa-sub" style="white-space:normal">'+(i?esc(x.ad)+': ':'')+(x.pc?'Bilgisayarda: <b>'+esc(x.pc)+'</b> · ':'')+'Telefonda: <b>'+esc(x.tel)+'</b></span>'}).join('')+'</span>'+
   '<span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="oa-btn ghost sm" onclick="TEL.cozUi(\''+jq(c.id)+'\',\'pc\')">Bilgisayardaki kalsın</button>'+(L.length?'<button type="button" class="oa-btn sm" onclick="TEL.cozUi(\''+jq(c.id)+'\',\'tel\')">Telefondakini uygula</button>':'')+'</span></div>'}).join('');
+ if(X.length)h+='<div style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto">'+X.map(function(g){var p=g.p[0];return '<div class="ob-es" data-silinen="'+esc(g.id)+'"><span class="tx"><b>'+esc(TEL.anlat(p.yok?p:{y:p.y,yok:1}).ad)+'</b><span class="oa-sub" style="white-space:normal">'+esc(p.y[2]=='ilacAl'&&p.yok?'Alındı '+OA.saat(p.e):p.yok?deger(p.e):deger(eksi(p.e,p.n)))+' · '+esc(OA.tarihSaat(g.ts))+'</span></span><button type="button" class="oa-btn ghost sm" onclick="TEL.geriKoyUi(\''+jq(g.id)+'\')">Geri koy</button></div>'}).join('')+'</div>';
  return OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffd38a,#f59e0b)','esitleA'),'Telefondan gelenler',C.length?OA.kp(C.length+' çakışma','r'):''),'<div class="ob-liste">'+h+'</div>',.06)};
 
 // ---------- Bilgisayar: olayları al, işle, kaydet, sonra "işlendi" de ----------
 TEL.api=function(){return API&&API.bulut};
-// Bilgisayarda biri o an pencere açmış ya da kayıt düzeltiyorsa beklenir (5 dakika dokunulmazsa beklenmez)
-var son=0;['pointerdown','keydown'].forEach(function(n){document.addEventListener(n,function(){son=Date.now()},true)});
-function duzenliyor(){if(Date.now()-son>3e5)return false;var o=document.getElementById('ov');return EDIT!=null||!!(o&&o.style.display&&o.style.display!='none')}
-TEL.tick=function(zorla){if(TEL.mesgul||(!zorla&&(INFO.smoke||INFO.telefon||!BL.st||!BL.st.eposta||!navigator.onLine)))return Promise.resolve();var A=TEL.api();if(!A||!A.tamOlay)return Promise.resolve();if(!zorla&&duzenliyor())return Promise.resolve();TEL.mesgul=true;var R=null;
+// Açık düzeltme formu sıra numarasıyla (EDIT) ya da eski değerlerle kaydeder: süre sınırı yok, olay bekler
+function duzenliyor(){var o=document.getElementById('ov');return EDIT!=null||!!(o&&o.style.display&&o.style.display!='none')||!!document.getElementById('ggEd')}
+TEL.tick=function(zorla){if(TEL.mesgul||(!zorla&&(INFO.smoke||INFO.telefon||!BL.st||!BL.st.eposta||!navigator.onLine)))return Promise.resolve();var A=TEL.api();if(!A||!A.tamOlay)return Promise.resolve();if(!zorla&&duzenliyor()){TEL.ertele=1;return Promise.resolve()}TEL.mesgul=true;var R=null;
  return call(A.tamOlay()).then(function(L){L=(L||[]).map(function(r){var o=null;try{o=JSON.parse(r.veri)}catch(e){}return o&&o.id===r.id?o:{id:r.id}});if(!L.length)return;
-  var yeni=L.filter(function(o){return !var_(TEL.st().islendi,o.id)}),yd=yeni.length&&Date.now()-(TEL.yedek||0)>36e5?A.telYedek():Promise.resolve({ok:true});
-  return yd.then(function(y){if(!y||!y.ok)throw new Error('Yedek alınamadı, telefondan gelenler bekletildi'+(y&&y.err?': '+y.err:''));if(yeni.length)TEL.yedek=TEL.yedek&&Date.now()-TEL.yedek<=36e5?TEL.yedek:Date.now();
-   R=TEL.isle(yeni);return saveNow()}).then(function(k){if(!k||k.ok===false)throw new Error('Kaydedilemedi, telefondan gelenler sırada kaldı'+(k&&k.err?': '+k.err:''));return call(A.tamOlayBitti(L.map(function(o){return o.id})))})})
+  var yeni=L.filter(function(o){return !var_(TEL.st().islendi,o.id)}),yd=yeni.length?A.telYedek():Promise.resolve({ok:true});
+  return yd.then(function(y){if(!y||!y.ok)throw new Error('Yedek alınamadı, telefondan gelenler bekletildi'+(y&&y.err?': '+y.err:''));
+   // Ağ ve yedek sürerken form açılmış olabilir: uygulamadan hemen önce yeniden bakılır
+   TEL.ertele=yeni.length&&duzenliyor()?1:0;if(TEL.ertele)return;R=TEL.isle(yeni);return saveNow().then(function(k){if(!k||k.ok===false)throw new Error('Kaydedilemedi, telefondan gelenler sırada kaldı'+(k&&k.err?': '+k.err:''));return call(A.tamOlayBitti(L.map(function(o){return o.id})))})})})
  .then(function(){TEL.hata=''},function(e){TEL.hata=/orvane_tam_olay|tabloları yok|schema cache/i.test(e.message)?'Supabase’de orvane_tam_olay tablosu yok (0935-tam-olay.sql)':/bağlantısı yok/.test(e.message)?'':e.message})
  .then(function(){TEL.mesgul=false;if(R&&R.n){toast(R.n+' değişiklik telefondan geldi'+(R.cakisma?' · '+R.cakisma+' tanesi karar bekliyor (Eşitleme)':''));var ov=document.getElementById('ov'),a=document.activeElement;if(!(ov&&ov.style.display&&ov.style.display!='none')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}})};
 if(typeof INFO!='undefined'&&!INFO.smoke&&!INFO.telefon){setInterval(TEL.tick,10000);setTimeout(TEL.tick,4000)}

@@ -154,7 +154,7 @@ AH.agKart=function(T){var ag=AH._ag,A=AH.alimGucu(T,ag),u=A.satir.filter(functio
 var gec=function(s){return 'animation-delay:'+s.toFixed(3)+'s'};
 var kart=function(ic,d,sinif){return '<section class="gg-k'+(sinif?' '+sinif:'')+'" style="'+gec(d)+'">'+ic+'</section>'};
 var ok=function(d){return d>0?'▲':d<0?'▼':''};
-var renk=function(d){return d>0?'#7ee2a0':d<0?'#ff9a85':'var(--yazi2)'};
+var renk=function(d){return d>0?'var(--g-iyi)':d<0?'var(--g-kotu)':'var(--yazi2)'};
 var degY=function(tlD,p){if(tlD==null)return '<span class="soluk">—</span>';return '<span class="ah-dg" style="color:'+renk(tlD)+'">'+ok(tlD)+' '+tl(Math.abs(tlD))+' ₺'+(p!=null?' <small>%'+sayi(Math.abs(p),2)+'</small>':'')+'</span>'};
 AH.sayfa=function(){AH.cek();AH.agCek();var f=AH.fiyat(),T=AH.hesap(f),say=function(v,fm,d){return GG.say(v,fm,d)};
  var kyn=f?'<span class="gg-pil g ah-kyn" title="Fiyat zamanı">'+E((f.eski?'Son bilinen · ':'')+(f.t.gram&&f.t.gram.kaynak=='Kapalıçarşı'?'Kapalıçarşı + Truncgil':f.kaynak||'Truncgil')+(f.tarih?' · '+f.tarih.slice(0,16):''))+'</span>':'<span class="gg-pil ah-kyn">Fiyat bekleniyor</span>';

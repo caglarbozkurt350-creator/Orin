@@ -10,7 +10,7 @@
 .gg-hap{position:absolute;width:124px;transition:left .45s var(--ease-ana)}
 .gg-sb{position:relative;z-index:1;width:124px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;gap:7px;transition:color .3s ease}
 .gg-sb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.gg-nk{width:7px;height:7px;border-radius:4px;background:transparent;transition:background .3s}.gg-sb.on .gg-nk{background:var(--acc)}
+
 .gg-sag{display:flex;align-items:center;gap:10px;min-width:200px;justify-content:flex-end}
 .gg-ays{display:flex;align-items:center;gap:2px;border:1px solid var(--cam-kenar);padding:3px}
 .gg-ays b{text-align:center}

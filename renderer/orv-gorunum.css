@@ -1,5 +1,5 @@
 /* Orvane 0.9.137 · Görünüm: kabuk, ortak öğeler, sayfa yerleşimleri. En son yüklenir.
-   Renk, yazı ve boşluk belirteçleri (--g-*, --k1..7, --y-*, --a1..6) tasarim/temalar/*.json dosyalarından üretilir (tema.uretilen.css); burada renk yazılmaz. */
+   Renk, yazı ve boşluk belirteçleri (--g-*, --k1..7, --y-*, --a1..6) tasarim/temalar/*.json dosyalarından üretilir (tema.uretilen.css); burada yalnız gölge ve örtü tonları ile takvim simgesinin kendi rengi yazılıdır. */
 /* ================= 2. KABUK ================= */
 html.orv[data-gorunum] .w{background:var(--g-zemin)!important}
 html.orv[data-gorunum] body{background:var(--g-zemin)!important}
@@ -117,7 +117,7 @@ html.orv[data-gorunum] .oa-stack{height:16px;border-radius:5px;background:none}
 /* pencere (form) */
 html.orv[data-gorunum] .ov{background:rgba(12,14,22,.42)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 html.orv[data-gorunum] .dl{background:var(--g-kart)!important;border:1px solid var(--g-cizgi2)!important;border-radius:20px!important;box-shadow:var(--g-golge2)!important;padding:24px!important;min-width:min(440px,92vw);color:var(--g-yazi);max-height:calc(100vh - 48px);overflow:auto}
-html.orv[data-gorunum][data-gorunum$="cam-acik"] .dl{background:#fdfdff!important}html.orv[data-gorunum][data-gorunum$="cam-koyu"] .dl{background:#262b3b!important}
+html.orv[data-gorunum][data-gorunum*="cam"] .dl{background:var(--g-pencere)!important}
 html.orv[data-gorunum] .dl :is(h3,[style*="font-size:16px"]){font-size:19px!important;line-height:26px;font-weight:700!important;margin:0 0 14px!important;color:var(--g-yazi)!important;letter-spacing:-.01em}
 html.orv[data-gorunum] .dl label:not(.tpc){font-size:var(--y-s)!important;font-weight:600;color:var(--g-yazi2)!important}
 html.orv[data-gorunum] .dl :is(input:not([type=radio],[type=checkbox],[type=hidden]),select,textarea){width:100%!important;box-sizing:border-box;min-height:44px;font-size:15px!important;padding:0 13px}

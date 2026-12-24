@@ -96,6 +96,7 @@
   "parlak": "inset 0 1px 0 rgba(255,255,255,.05)",
   "panel": "rgba(17,20,30,.5)",
   "cam": "rgba(40,46,64,.62)",
-  "dolgu": "#1d69c8"
+  "dolgu": "#1d69c8",
+    "pencere": "#262b3b"
  }
 }

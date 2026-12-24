@@ -268,7 +268,13 @@ var _render=render;render=function(){_render();
  if(df&&typeof df.sonra=='function'){try{df.sonra(arg)}catch(e){console.error(e)}}
  try{ORV.erisim();ORV.erisim(document.getElementById('mb'))}catch(e){}
  ORV.navGuncelle();ORV.ustGuncelle()};
-var _nav=nav;nav=function(a,p,g,noh){var ch=(a!=area||p!=pg);_nav(a,p,g,noh);if(ch&&!ORV._g0&&!_gcBusyFlag())gecisGiris()};
+// 0.9.136: eski listesiz sayfalara giden her çağrı (üst menü, kısayol, arama, eski kenar çubuğu) Merkez'deki yeni yerine gider
+var ESKI_SAYFA={'set|huk':['ayarlar','hakkinda'],'set|kur':['ayarlar','veri'],'set|ice':['ayarlar','veri'],'set|aktar':['ayarlar','veri'],'set|tema':['ayarlar','gorunum'],
+ 'set|telefon':['esitleme','telefon'],'set|oturum':['esitleme',''],'set|baglanti':['esitleme',''],'set|sorun':['guncellemeler','sorun'],'set|kisa':['guncellemeler','kisa'],'set|belge':['guncellemeler','belge'],
+ 'msg|haber':['bildirimler','']};
+var _nav=nav;nav=function(a,p,g,noh){var y=!ORV._g0&&ESKI_SAYFA[a+'|'+p];
+ if(y&&ORV.sayfalar[y[0]]){var yeni=!(area=='orv'&&pg==y[0]);ORV.git0(y[0],a=='msg'?(g=='bil'?'bil':'gel'):y[1]);if(yeni&&!_gcBusyFlag())gecisGiris();return}
+ var ch=(a!=area||p!=pg);_nav(a,p,g,noh);if(ch&&!ORV._g0&&!_gcBusyFlag())gecisGiris()};
 function _gcBusyFlag(){return ORV.gecisMesgul()}
 var _menu=menu;menu=function(n){_menu(n);var dd=document.getElementById('dd'),m=document.getElementById('m_'+n),w=document.getElementById('app');
  if(dd&&m&&dd.style.display=='block'){var r=m.getBoundingClientRect(),wr=w.getBoundingClientRect();dd.style.left=Math.max(8,r.left-wr.left-dd.offsetWidth-8)+'px';dd.style.top=Math.max(8,r.top-wr.top)+'px'}};

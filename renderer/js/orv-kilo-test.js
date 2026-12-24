@@ -6,7 +6,7 @@ window.__kiloTest=function(){var R=[];
   window.toast=function(){};ORV.yenile=function(){};
   S.orvA={};OA.st();
   var g=OA.bugunKey(),d=function(n){var x=new Date(g+'T12:00');x.setDate(x.getDate()-n);return OT9.pad(x)},ileri=(function(){var x=new Date(g+'T12:00');x.setDate(x.getDate()+1);return OT9.pad(x)})();
-  t('Menü: Sağlık bölüm şeridinde İlaç Planı’ndan sonra; sayfa kayıtlı',function(){var L=ORV.grup('saglik').map(function(a){return a.id});return L.join(',')=='saglik,ilac,kilo'&&!!ORV.sayfalar.kilo&&ORV.altBul('kilo').ust=='saglik'});
+ t('Menü: ayrı sayfa değil, Sağlık sayfasının bölümü; eski kilo kimliği Sağlık’ı açar',function(){var a=ORV.altBul('kilo');ORV.git0('kilo');var ok=!!a&&a.bolum==1&&!ORV.sayfalar.kilo&&ORV.aktif()=='saglik'&&!!document.getElementById('sg-kilo');ORV.git0('anasayfa');return ok});
   t('Boş durum: örnek kilo yok, iki sütun, boş grafik metni',function(){var h=KB.sayfa();return /Çağlar/.test(h)&&/Kübra/.test(h)&&(h.match(/İlk tartıyı yazınca/g)||[]).length==2&&(h.match(/Henüz tartı yok/g)||[]).length==2});
   t('ES_TUR beş yeni türü içerir',function(){return ['kilo_yaz','kilo_sil','kilo_hedef','bant_hedef','bant_yaz'].every(function(x){return OAI.ES_TUR[x]})});
 

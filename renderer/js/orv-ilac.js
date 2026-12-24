@@ -16,9 +16,9 @@ IP.basla=function(i){var a=OA.st(),en=i.eklendi||0;if(!en)Object.keys(a.ilacAl).
 IP.liste=function(){return OA.st().ilac.slice().sort(function(x,y){return IP.dk(x.saat)-IP.dk(y.saat)})};
 IP.bugunL=function(){var d=new Date();return IP.liste().filter(function(i){return IP.gunde(i,d)})};
 IP.sayac=function(){var a=OA.st(),bk=OA.bugunKey(),L=IP.bugunL(),al=L.filter(function(i){return a.ilacAl[bk+'|'+i.id]}).length;return{top:L.length,al:al}};
-IP.sayfa=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sayac(),simdi=new Date(),sdk=simdi.getHours()*60+simdi.getMinutes();
+IP.bolum=function(){var a=OA.st(),U=IP.ui,bk=OA.bugunKey(),L=IP.bugunL(),c=IP.sayac(),simdi=new Date(),sdk=simdi.getHours()*60+simdi.getMinutes();
  var sag=c.top?OA.kp(c.al+' / '+c.top+' alındı',c.al==c.top?'g':'n'):'';
- var h='<div class="oa-pg ip-pg" id="oaIlac">'+OA.baslik('İlaç Planı',(c.top?(c.al==c.top?'Bugünkü ilaçların hepsi alındı':(c.top-c.al)+' ilaç bekliyor'):'Bugün için plan yok')+' · '+esc(lab(bk)),sag);
+ var h='<div class="ip-pg" id="oaIlac"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:18px">İlaç planı</h2><span class="oa-sub">'+(c.top?(c.al==c.top?'Bugünkü ilaçların hepsi alındı':(c.top-c.al)+' ilaç bekliyor'):'Bugün için plan yok')+' · '+esc(lab(bk))+' · akşam kontrol 21:30</span><span style="margin-left:auto">'+sag+'</span></div>';
  if(U.er)h+='<div class="ob-uy" role="alert">'+esc(U.er)+'</div>';if(U.ok)h+='<span class="ob-ok" role="status">'+esc(U.ok)+'</span>';
  // Bugün: saat dilimlerine göre
  var gun=IP.DILIM.map(function(D){var dl=L.filter(function(i){return IP.dilim(i.saat)==D[0]});if(!dl.length)return '';
@@ -52,4 +52,3 @@ IP.kaydet=function(){var g=function(id){return ((document.getElementById(id)||{}
  var o={ad:ad,miktar:mk,saat:sa,tekrar:g('ipTk')||'gun',actok:g('ipAt'),not:g('ipNt')},a=OA.st();
  if(IP.ui.duz){var e=a.ilac.filter(function(x){return x.id==IP.ui.duz})[0];if(e)Object.assign(e,o);IP.ui.ok=ad+' güncellendi'}else{o.id=uid();o.eklendi=Date.now();a.ilac.push(o);IP.ui.ok=ad+' plana eklendi'}
  IP.ui.duz='';IP.ui.er='';OA.kaydet();ORV.yenile();return true};
-ORV.sayfa('ilac',{ciz:IP.sayfa,baslik:'Ailem › İlaç Planı'});

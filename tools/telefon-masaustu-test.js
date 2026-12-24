@@ -61,7 +61,8 @@ async function calistir(st, dizin, cikti) {
     const bl = await js(`(async function(){BEL.sec('Deneme');await new Promise(function(r){setTimeout(r,150)});var c=document.getElementById('ct').textContent;return [/Yükleniyor/.test(c),c.split('deneme-belgesi').length]})()`); t('belge klasörü açılır, dosya adları görünür', !bl[0] && bl[1] >= 3, bl);
     await js(`S.arayuz=undefined;ORV.ydUygula();0`);
     const kasa = rapor.filter(r => r.id === 'kasa')[0], sayfa = rapor.filter(r => r.id !== 'kasa');
-    t('her sekme açılır ve dolu', sayfa.every(r => r.ak === r.id && r.n > 15), sayfa.filter(r => r.ak !== r.id || r.n <= 15));
+    const hedef = id => (id === 'ilac' || id === 'kilo') ? 'saglik' : id; // 0.9.138: ilac ve kilo Sağlık sayfasının bölümü
+    t('her sekme açılır ve dolu', sayfa.every(r => r.ak === hedef(r.id) && r.n > 15), sayfa.filter(r => r.ak !== hedef(r.id) || r.n <= 15));
     t('hiçbir sekmede betik hatası yok', sayfa.every(r => !r.h.length), sayfa.filter(r => r.h.length).map(r => [r.id, r.h]));
     t('hiçbir sekme ekrandan yana taşmaz', sayfa.every(r => r.tas === 0 && r.gen <= 0), sayfa.filter(r => r.tas || r.gen > 0).map(r => [r.id + r.dil, r.tas, r.gen, r.ilk]));
     t('kasa web sayfasında açılmaz (telefonun kendi kasası)', kasa && kasa.ak !== 'kasa', kasa);

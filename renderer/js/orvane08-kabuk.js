@@ -52,7 +52,7 @@ ORV.KAT=[
   {id:'anasayfa',ad:'Anasayfa',renk:'#ffb020',ikon:'evA',hedef:function(){nav('home','gun',sel)}}]},
  {id:'aile',ad:'Ailem',ikon:'kalpA',renk:['#ff9ad4','#e14fa0'],sinif:'ic-aile',alt:[
   {id:'saglik',ad:'Sağlık',kisa:'Sağlık',renk:'#c4b5fd',ikon:'nabizA'},
-  {id:'ilac',ad:'İlaç Planı',kisa:'İlaç Planı',renk:'#a5f3fc',ust:'saglik',hedef:['home','gun','']},
+  {id:'ilac',ad:'İlaç Planı',kisa:'İlaç Planı',renk:'#a5f3fc',ust:'saglik',bolum:1},
   {id:'market',ad:'Menü & Market',kisa:'Menü & Market',renk:'#fda4af',ikon:'sepetA'},
   {id:'satinalma',ad:'Satın Alma',kisa:'Satın Alma',renk:'#f9a8d4',ikon:'cantaA'},
   {id:'evisleri',ad:'Ev İşleri',kisa:'Ev İşleri',renk:'#e9d5ff',ikon:'supurge',hedef:['cal','takvim','']}]},
@@ -82,7 +82,7 @@ ORV.altKat=function(id){var r=null;ORV.KAT.forEach(function(k){k.alt.forEach(fun
 // hapta görünen alt sekmeler (ust'u olanlar sayfa içi şeritte)
 ORV.altGor=function(k){return (k&&k.alt||[]).filter(function(a){return !a.ust})};
 ORV.grupBas=function(id){var a=ORV.altBul(id);return a&&a.ust?a.ust:id};
-ORV.grup=function(id){var b=ORV.grupBas(id),k=ORV.altKat(b);if(!k)return null;var L=k.alt.filter(function(a){return a.id==b||a.ust==b});return L.length>1?L:null};
+ORV.grup=function(id){var b=ORV.grupBas(id),k=ORV.altKat(b);if(!k)return null;var L=k.alt.filter(function(a){return (a.id==b||a.ust==b)&&!a.bolum});return L.length>1?L:null};
 // 0.9.30: eski sayfa kimlikleri / yolları yeni yerlerine (hiçbiri silinmedi)
 ORV.ESKI_ID={aylikbutce:'butce',bordro:'bordro',altin:'altin',fuzulev:'fuzulev',ilac:'ilac',zp:'zamanlanmis',zamanlanmisisler:'zamanlanmis'};
 
@@ -114,7 +114,8 @@ window.orvPage=function(){var d=ORV.sayfalar[pg];if(!d||typeof d.ciz!='function'
 // 0.9.30: başlık menüden gelir (sayfaların eski "Ailem › …" başlıkları yeni yerini göstersin); menüde olmayan sayfa kendi başlığını kullanır
 window.orvBaslik=function(){var d=ORV.sayfalar[pg],a=ORV.altBul(pg),k=ORV.altKat(pg);if(a&&k)return k.alt.length>1?k.ad+' › '+(a.kisa||a.ad):a.ad;if(d&&d.baslik)return typeof d.baslik=='function'?d.baslik(arg):d.baslik;return 'Orvane'};
 ORV.yenile=function(){render()};
-ORV.git0=function(id,ar){id=ORV.ESKI_ID[id]||id;var a=ORV.altBul(id);if(!a)return;ORV._g0=true;ORV.son=id;ORV.sonKonum=null;
+// bolum:1 olan kimlik ayrı sayfa değil: ust sayfasını açar, o bölüme kaydırır (0.9.138: ilac, kilo → Sağlık)
+ORV.git0=function(id,ar){id=ORV.ESKI_ID[id]||id;var a=ORV.altBul(id);if(!a)return;if(a.bolum){ar=a.id;id=a.ust;a=ORV.altBul(id)}ORV._g0=true;ORV.son=id;ORV.sonKonum=null;
  try{if(ORV.sayfalar[id])nav('orv',id,ar||'');else if(typeof a.hedef=='function')a.hedef();else nav(a.hedef[0],a.hedef[1],a.hedef[2]||'')}finally{ORV._g0=false}
  ORV.son=id;ORV.sonKonum=area+'|'+pg+'|'+arg;ORV.sonSayfaKaydet(id);ORV.ustGuncelle();ORV.navGuncelle()};
 // Açılış sayfası (0.9.48): program her açılışta yeni Anasayfa ile başlar; Ayarlar › Görünüm › Açılış sayfası “Son açılan” ise son gidilen sayfa açılır.
@@ -260,7 +261,7 @@ var _render=render;render=function(){_render();
  if(df&&typeof df.sonra=='function'){try{df.sonra(arg)}catch(e){console.error(e)}}
  try{ORV.erisim();ORV.erisim(document.getElementById('mb'))}catch(e){}
  ORV.navGuncelle();ORV.ustGuncelle()};
-var _nav=nav;nav=function(a,p,g,noh){var ch=(a!=area||p!=pg);_nav(a,p,g,noh);if(ch&&!ORV._g0&&!_gcBusyFlag())gecisGiris()};
+var _nav=nav;nav=function(a,p,g,noh){if(a=='orv'){var bl=ORV.altBul(p);if(bl&&bl.bolum){g=p;p=bl.ust}if(p=='saglik')OA._bolum=g||'ust'}var ch=(a!=area||p!=pg);_nav(a,p,g,noh);if(ch&&!ORV._g0&&!_gcBusyFlag())gecisGiris()};
 function _gcBusyFlag(){return ORV.gecisMesgul()}
 var _menu=menu;menu=function(n){_menu(n);var dd=document.getElementById('dd'),m=document.getElementById('m_'+n),w=document.getElementById('app');
  if(dd&&m&&dd.style.display=='block'){var r=m.getBoundingClientRect(),wr=w.getBoundingClientRect();dd.style.left=Math.max(8,r.left-wr.left-dd.offsetWidth-8)+'px';dd.style.top=Math.max(8,r.top-wr.top)+'px'}};

@@ -31,7 +31,10 @@ html.orv #orvNav.orv-dock8.gizli{display:none}
 html.orv #orvNav.orv-dock8 .orv-it{width:60px;height:64px;padding:3px 0 0;flex-direction:column;justify-content:flex-start;align-items:center;gap:3px;border-radius:18px;font:500 10.5px var(--font-ana);letter-spacing:.01em;color:#c9c9cf;text-align:center}
 .orv-dock8 .orv-it:hover{background:none}
 .orv-dock8 .orv-it.act{color:#fff}
-.orv-dock8 .orv-it.act::before{left:50%;top:auto;bottom:-5px;margin:0 0 0 -2.5px;box-shadow:0 0 8px #fff}
+/* 0.9.132: seçili sekme noktası etiketin (Finans → "Fin•ns") üstüne biniyordu; etiketin altında yer yok ve dock yüksekliği büyütülmez → nokta kalktı, seçili sekme yazının rengi + kalınlığıyla gösterilir. */
+html.orv #orvNav.orv-dock8 .orv-it.act::before{display:none}
+html.orv #orvNav.orv-dock8 .orv-it.act{color:#fff}
+html.orv #orvNav.orv-dock8 .orv-it.act .orv-dl{font-weight:700}
 .orv-dock8 .orv-sq{--bs:36px;border-radius:30%;transition:transform .35s var(--ease-yay)}
 .orv-dock8 .orv-it.act .orv-sq:not([style*="transform"]){transform:translateY(-3px) scale(1.06)}
 .orv-dock8 .orv-sq.duz{background:linear-gradient(160deg,#5fe0f5,#0e7fa8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px rgba(0,0,0,.28)}
@@ -85,8 +88,10 @@ html.orv.orv-acik .orv-dock8 .orv-it.act,html.orv.orv-acik .orv-hb.on,html.orv.o
 html.orv.orv-acik .orv-hb.on,html.orv.orv-acik .orv-sgb.on{background:rgba(20,22,28,.08)}
 html.orv.orv-acik #orvHapCizgi{background:rgba(20,22,28,.3)}
 html.orv.orv-acik .orv-dock8 .orv-dyan{background:none;color:#2a2c33}
+/* 0.9.132: koyu zeminde #orvNav kimlikli kural (html.orv #orvNav.orv-dock8 .orv-it, renk #c9c9cf) açık temadaki rengi eziyordu → etiketler ve arama/zil simgeleri silik kalıyordu. Aynı özgüllükte açık tema rengi. */
+html.orv.orv-acik #orvNav.orv-dock8 .orv-it{color:#2a2c33}
+html.orv.orv-acik #orvNav.orv-dock8 .orv-it.act{color:#0d0f14}
 html.orv.orv-acik .orv-dock8 .orv-dsep{background:rgba(20,22,28,.14)}
-html.orv.orv-acik .orv-dock8 .orv-it.act::before{background:#14161c;box-shadow:none}
 html.orv.orv-acik .orv-seg{background:rgba(20,22,28,.04);border-color:rgba(20,22,28,.1)}
 
 /* ---------- Hareketli simgeler: duruşta durur; üzerine gelince ve seçiliyken oynar ---------- */

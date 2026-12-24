@@ -97,7 +97,7 @@ var finansMi=function(p){return !!p.k&&!p.y&&p.k!='TEL.coz'||!!p.y&&finKayit(p.y
 TEL.topla=function(){var k=TEL.kayitci;ara();var p=k.p,b=k.bilgi,bas=k.bas;k.p=[];k.bilgi={};k.bas=null;
  var fin=p.filter(function(x){return finansMi(x)&&!x.oto});if(fin.length)p=p.filter(function(x){return !x.oto}); // denge kaydını (kayıt dışı) bilgisayar yeniden hesaplar
  p=p.filter(function(x){return x.y||x.k});p.forEach(function(x){delete x.oto});
- var h=b.engel?'Bu listedeki kaydın kimliği yok: düzeltme ve silme bilgisayarda yapılır':!p.length&&b.sira?'Sıralama bilgisayarda değiştirilir':b.bak&&!p.some(finansMi)?'Bu bakiye işlemi telefondan yapılamıyor':p.some(function(x){return x.yok})?'Silme bilgisayarda yapılır':p.some(function(x){return 'n' in x&&!x.bos&&'e' in x||x.alan})?'Düzeltme bilgisayarda yapılır':'';
+ var h=b.engel?'Bu listedeki kaydın kimliği yok: düzeltme ve silme bilgisayarda yapılır':!p.length&&b.sira?'Sıralama bilgisayarda değiştirilir':b.bak&&!p.some(finansMi)?'Bu bakiye işlemi telefondan yapılamıyor':p.some(function(x){return x.yok})?'Silme bilgisayarda yapılır':'';
  if(h){TEL.geri(bas);k.temel=TEL.anlik();return{hata:h}}
  if(!p.some(function(x){return !x.bos}))return null;return{id:'t'+uid()+Math.random().toString(36).slice(2,8),ts:Date.now(),v:1,p:p}};
 

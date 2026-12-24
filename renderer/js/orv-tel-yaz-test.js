@@ -17,6 +17,24 @@
   t('gelir sınırı: Bordro karşılığı olmayan gelir bütçeye girmez, neden ve kayıt saklanır',function(){TEL.isle([ol([{y:K,k:'gl',ekle:gider('gl',5000,{tur:'gelir',kalem:'Ek gelir'})}])]);return !fin('gl')&&A().bak.aile.t==850&&cak().length==1&&cak()[0].tur=='red'&&cak()[0].p[0].ekle.tutar==5000&&BKK.gelirRed().length==1},function(){return[cak(),A().bak]});
   sifir();TEL.isle([ol([{k:'BR.butceEkle',a:[oncekiAy,true]}])]);var mk=fin('br'+oncekiAy),mb=A().bak.aile.t;TEL.isle([ol([{k:'BR.butceEkle',a:[oncekiAy,true]}])]);t('maaş telefondan eklenir, ikinci istek ikinci maaş yazmaz',mk&&+mk.tutar==1000&&fnS().kayit.length==1&&A().bak.aile.t==mb&&!cak().length,[mk,fnS().kayit.length,cak()]);
   if(br0===undefined)delete S.bordro;else S.bordro=br0;
+  // ---- düzeltme ve çakışma
+  sifir();TEL.isle([ol([{y:ILAC.concat({id:'i1'},'saat'),e:'09:00',n:'10:00'}])]);t('düzeltme uygulanır',A().ilac[0].saat=='10:00'&&!cak().length);
+  A().ilac[0].saat='11:00';A().ilac[0].miktar='1';TEL.isle([ol([{y:ILAC.concat({id:'i1'},'saat'),e:'10:00',n:'12:00'},{y:ILAC.concat({id:'i1'},'miktar'),e:'1',n:'2'}])]);
+  t('iki tarafta değişen alan: bilgisayardaki kalır, karar bekler; öteki alan işlenir',A().ilac[0].saat=='11:00'&&A().ilac[0].miktar=='2'&&cak().length==1,[A().ilac,cak()]);
+  t('çakışma kartı iki değeri ve iki düğmeyi gösterir',function(){var h=TEL.kart();return /11:00/.test(h)&&/12:00/.test(h)&&/Bilgisayardaki kalsın/.test(h)&&/Telefondakini uygula/.test(h)&&/1 çakışma/.test(h)},function(){return TEL.kart()});
+  t('Eşitleme sayfası kartı içerir',function(){var g=window.arg;window.arg='';try{return /data-cakisma/.test(OB.esitleme())}finally{window.arg=g}});
+  var cid=cak()[0].id;TEL.coz(cid,'tel');t('karar: telefondaki uygulanır, geçmişte iz kalır',A().ilac[0].saat=='12:00'&&!cak().length&&TEL.st().gecmis.length==1);
+  A().ilac[0].saat='13:00';TEL.isle([ol([{y:ILAC.concat({id:'i1'},'saat'),e:'12:00',n:'14:00'}])]);TEL.isle([ol([{k:'TEL.coz',a:[cak()[0].id,'pc']}])]);t('karar telefondan da verilir (bilgisayardaki kalır)',A().ilac[0].saat=='13:00'&&!cak().length,cak());
+  TEL.isle([ol([{y:ILAC.concat({id:'i1'},'saat'),e:'09:00',n:'13:00'}])]);t('iki tarafta aynı değer çakışma sayılmaz',!cak().length);
+  sifir();TEL.isle([ol([{y:K,k:'g1',ekle:gider('g1',150)}])]);TEL.isle([ol([{y:K.concat({id:'g1'}),alan:{tutar:[150,200]},tam:gider('g1',200)}])]);t('gider düzeltmesi bakiyeye fark olarak yansır',fin('g1').tutar==200&&A().bak.aile.t==800,[fin('g1'),A().bak]);
+  GG.guncelle('g1',{tutar:'300'});var b1=JSON.stringify(A().bak);TEL.isle([ol([{y:K.concat({id:'g1'}),alan:{tutar:[200,250]},tam:gider('g1',250)}])]);t('bütçe çakışması: kayıt ve bakiye aynı kalır',fin('g1').tutar==300&&JSON.stringify(A().bak)==b1&&cak().length==1,[fin('g1'),A().bak]);
+  TEL.coz(cak()[0].id,'tel');t('bütçe kararı bakiyeyi de düzeltir',fin('g1').tutar==250&&A().bak.aile.t==750,[fin('g1'),A().bak]);
+  // İki tarafta "ödendi": iki gider olmamalı
+  sifir();A().odeme=[{id:'o1',ad:'Deneme fatura',tutar:100,tarih:bu,odendi:false}];fnKaydet({tur:'gider',kim:'cagla',tutar:100,kalem:'Deneme fatura',tarih:bu,hk:'aile'});A().odeme[0].odendi=true;var nk=fnS().kayit.length,bk=A().bak.aile.t;
+  TEL.isle([ol([{y:['S','orvA','odeme',{id:'o1'},'odendi'],e:false,n:true},{y:K,k:'g9',ekle:gider('g9',100)}])]);t('aynı fatura iki yerde ödenince ikinci gider yazılmaz, sorulur',fnS().kayit.length==nk&&A().bak.aile.t==bk&&cak().length==1,[fnS().kayit.length,A().bak,cak()]);
+  // Bakiye bildirimi
+  sifir();TEL.isle([ol([{k:'OA.bakBildir',a:['cagla',150,'x']}])]);t('bakiye bildirimi: fark kayıt dışı harcama olur, gelir yazılmaz',A().bak.cagla.t==150&&fnS().kayit.length==1&&fnS().kayit[0].tur=='gider'&&+fnS().kayit[0].tutar==50,[A().bak,fnS().kayit]);
+  TEL.isle([ol([{k:'OA.bakBildir',a:['cagla',120,'x']}],Date.now()-6e4)]);t('daha eski bakiye bildirimi yenisini ezmez, sorulur',A().bak.cagla.t==150&&cak().length==1,[A().bak,cak()]);
   // ---- işlenemeyen olay
   sifir();var once=TEL.anlik();TEL.isle([ol([{y:ILAC,k:'i5',ekle:{id:'i5'}},{k:'Yok.boyle',a:[]}]),{id:'dnBozuk'},ol([{y:['S','bulut','x'],n:1}]),ol([{y:['S','__proto__','x'],n:1}])]);
   t('işlenemeyen olay yarım uygulanmaz, kaybolmaz, nedeni yazar',function(){var a=JSON.parse(TEL.anlik()),b=JSON.parse(once);return TEL.esit(a.S.orvA.ilac,b.S.orvA.ilac)&&cak().length==4&&cak().every(function(c){return c.tur=='red'&&c.neden})&&!({}).x},function(){return cak()});

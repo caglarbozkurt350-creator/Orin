@@ -7,6 +7,7 @@ import { AppState, Platform } from 'react-native';
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
 import { durum, guncelle, Olay, Ozet } from '@/lib/depo';
 import { fotoOzettenAl } from '@/lib/foto';
+import { tamEsitle, tamSil } from '@/lib/tam';
 import { temaOzettenAl } from '@/lib/tema';
 
 // Masaüstüyle aynı Supabase projesi. Ayarlar ekranından değiştirilebilir.
@@ -57,6 +58,7 @@ export async function cikis() {
   if (n) console.warn('[senk] çıkış: ' + n + ' gönderilmemiş olay telefonda kalıyor (hesabına bağlı, silinmedi)');
   if (c) await c.auth.signOut();
   _ozTs = '';
+  await tamSil(); // 0.9.127: tam masaüstü verisi (bordro, sağlık...) oturumla birlikte telefondan kalkar; asıl kayıt bilgisayarda
   guncelle((d) => ({ ...d, ozet: null, ayar: { ...d.ayar, rol: undefined, sahip: undefined, hesap: undefined } }));
 }
 
@@ -156,6 +158,7 @@ export async function esitle(): Promise<void> {
       return { ...d, ozet: ozet || d.ozet, olaylar, senk: { son: Date.now(), calisiyor: false } };
     });
     basarili = true;
+    tamEsitle(c, uidS).catch(() => {}); // 0.9.127: tam veri arkada alınır (çevrimdışıyken de açılsın); hatası bu eşitlemeyi etkilemez
   } catch (e) {
     guncelle((d) => ({ ...d, senk: { ...d.senk, calisiyor: false, hata: hataMetni(e) } }));
   } finally {

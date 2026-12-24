@@ -196,6 +196,6 @@ OC.silKaydet=function(id){var r=OC.sil(id,'masaüstünden');if(r.hata){toast(r.h
 OC.geriAlUi=function(cid){var r=OC.geriAl(cid,'masaüstünden');if(r.hata){toast(r.hata);return}toast(r.zaten?'Kayıt zaten yerinde':'Geri alındı · bakiye güncellendi');geri()};
 
 // Ay başında (ve uygulama açıkken ay değişince) aylık harçlık bir kez aktarılır. Denemede (smoke) çalışmaz.
-OC.zamanla=function(){var L=OC.aylikIsle();if(L.length){try{toast('Aylık cep harçlığı aktarıldı: '+L.map(function(x){return AD[x.k]+' '+tl2(Math.abs(x.d))}).join(', '))}catch(e){}yenile()}};
+OC.zamanla=function(){if(INFO.telefon)return; /* 0.9.127 */ var L=OC.aylikIsle();if(L.length){try{toast('Aylık cep harçlığı aktarıldı: '+L.map(function(x){return AD[x.k]+' '+tl2(Math.abs(x.d))}).join(', '))}catch(e){}yenile()}};
 if(typeof INFO!='undefined'&&INFO&&!INFO.smoke){setTimeout(OC.zamanla,3500);setInterval(OC.zamanla,36e5)}
 })();

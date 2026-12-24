@@ -14,6 +14,7 @@
     },
     "android": {
       "package": "com.caglar.orvane",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#19191b",
         "foregroundImage": "./assets/icon.png"
@@ -60,7 +61,8 @@
           "cameraPermission": "Masaüstü şifre kasasının QR kodunu okumak için kamera gerekir.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false
@@ -79,6 +81,6 @@
     "updates": {
       "url": "https://u.expo.dev/6d799722-ce59-4713-a7b2-1b1e663ab274"
     },
-    "runtimeVersion": "4"
+    "runtimeVersion": "5"
   }
 }

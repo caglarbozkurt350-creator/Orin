@@ -55,4 +55,9 @@ async function push(veri) { const s = await erisim(); await istek('/rest/v1/orva
 async function aileYayin({ veri, uyeler }) { const s = await erisim(); await istek('/rest/v1/orvane_aile?on_conflict=sahip', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { sahip: s.uid, uyeler: (uyeler || []).map((x) => String(x).trim().toLowerCase()).filter(Boolean), veri, ts: new Date().toISOString() } }); return true; }
 async function ailePull(sira) { const s = await erisim(); return istek('/rest/v1/orvane_aile_olay?select=id,tur,veri,ts,sira&sahip=eq.' + s.uid + '&sira=gt.' + (Number(sira) || 0) + '&order=sira.asc&limit=500', { headers: { Authorization: 'Bearer ' + s.access } }); }
 
-module.exports = { status, setCfg, login, signup, logout, pull, push, aileYayin, ailePull };
+// 0.9.127 · Tam veri (orvane_tam): yalnız kendi hesabı; bölüm bölüm (tam-yayin.js)
+async function tamDizin() { const s = await erisim(); const r = await istek('/rest/v1/orvane_tam?select=veri&bolum=eq._&user_id=eq.' + s.uid, { headers: { Authorization: 'Bearer ' + s.access } }); try { return r && r[0] ? JSON.parse(r[0].veri) : null; } catch (e) { return null; } }
+async function tamYaz(satir) { const s = await erisim(), ts = new Date().toISOString(); await istek('/rest/v1/orvane_tam?on_conflict=user_id,bolum', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: satir.map(r => ({ user_id: s.uid, bolum: r.bolum, ozet: r.ozet, veri: r.veri, ts })) }); return true; }
+async function tamSil(bolumler) { const s = await erisim(); await istek('/rest/v1/orvane_tam?user_id=eq.' + s.uid + '&bolum=in.(' + bolumler.map(b => encodeURIComponent('"' + b.replace(/["\\]/g, '\\$&') + '"')).join(',') + ')', { method: 'DELETE', headers: { Authorization: 'Bearer ' + s.access, Prefer: 'return=minimal' } }); return true; }
+
+module.exports = { tamDizin, tamYaz, tamSil, status, setCfg, login, signup, logout, pull, push, aileYayin, ailePull };

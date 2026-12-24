@@ -1,7 +1,7 @@
 // ========================================================================
 // BORDRO (0.8.3) — aylık bordro, kâğıttaki düzenle birebir: Kazançlar · Yasal Kesintiler · Özel Kesintiler.
 // Her değerin yanında yalnız önceki aya göre artış/azalış; her satırda düzeltme düğmesi.
-// Veri yalnız yerel durum dosyasında (S.bordro); buluta/telefona gönderilmez.
+// Asıl veri yerel durum dosyasında (S.bordro). 0.9.127: kullanıcının kendi telefonuna kendi hesabıyla gider (orvane_tam); eşe gitmez.
 // ========================================================================
 var BR={};
 // Alan tanımları: [kimlik, etiket, tür, yön, ondalık]
@@ -62,11 +62,11 @@ BR.sayfa=function(){var L=BR.st().aylar,i=BR.secili(),U=BR.ui;
  var m=L[i],o=i>0?L[i-1]:null,alt=m?(o?'Değişimler '+BR.ayAd(o.ay)+' bordrosuna göre · ▲ artış ▼ azalış':'İlk kayıtlı ay · karşılaştırma bir sonraki aydan itibaren'):'Henüz bordro yok';
  var h='<div class="ob-pg br-pg" id="obBordro">'+OA.baslik('Bordro',alt,arac);
  if(U.er)h+='<div class="ob-uy" role="alert">'+esc(U.er)+'</div>';if(U.ok)h+='<span class="ob-ok" role="status">'+esc(U.ok)+'</span>';
- if(!m)return h+OA.kart('','<div class="oa-hd"><span class="oa-tl">Bordro kaydı yok</span></div><span class="oa-sub">Bordroyu "İçe aktar" ile bir JSON dosyasından yükleyebilir ya da "Yeni ay" ile boş bir ay açıp satırları ✎ ile doldurabilirsin. Veriler yalnız bu bilgisayarda tutulur.</span>',0)+'</div>';
+ if(!m)return h+OA.kart('','<div class="oa-hd"><span class="oa-tl">Bordro kaydı yok</span></div><span class="oa-sub">Bordroyu "İçe aktar" ile bir JSON dosyasından yükleyebilir ya da "Yeni ay" ile boş bir ay açıp satırları ✎ ile doldurabilirsin. Asıl kayıt bu bilgisayarda durur; kendi telefonuna yalnız kendi hesabınla gider, eşine gitmez.</span>',0)+'</div>';
  h+=BR.basBlok(m)+'<div class="br-grid">'+
   BR.sutun('KAZANÇLAR',BR.KAZ,m,o,'<div class="br-sr br-kb"><span class="br-et"></span><span class="br-dg"><span class="br-c oa-sub">Birim</span><span class="br-c oa-sub">Tutar</span></span><span class="br-bt"></span></div>')+
   BR.sutun('YASAL KESİNTİLER',BR.YAS,m,o)+BR.sutun('ÖZEL KESİNTİLER',BR.OZL,m,o)+BR.sgkBlok(m,o)+'</div>'+BR.butceSatir(m)+
-  '<div class="br-alt"><span class="oa-sub">Veriler yalnız bu bilgisayarda (durum dosyası) tutulur; buluta ve telefona gönderilmez. ✎ ile düzeltilen satırlar • işaretiyle gösterilir. Toplamlar bordrodaki gibi saklanır, otomatik yeniden hesaplanmaz.</span><button type="button" class="oa-btn sm ghost br-sil" onclick="BR.sil()">'+(U.silOnay==m.ay?'Emin misin? '+esc(BR.ayAd(m.ay))+' silinsin':'Bu ayı sil')+'</button></div>';
+  '<div class="br-alt"><span class="oa-sub">Asıl kayıt bu bilgisayarda (durum dosyası) durur; kendi telefonuna yalnız kendi hesabınla gider, eşine gitmez. ✎ ile düzeltilen satırlar • işaretiyle gösterilir. Toplamlar bordrodaki gibi saklanır, otomatik yeniden hesaplanmaz.</span><button type="button" class="oa-btn sm ghost br-sil" onclick="BR.sil()">'+(U.silOnay==m.ay?'Emin misin? '+esc(BR.ayAd(m.ay))+' silinsin':'Bu ayı sil')+'</button></div>';
  return h+'</div>'};
 BR.git=function(d){var L=BR.st().aylar,i=BR.secili()+d;if(i<0||i>=L.length)return;BR.ui.ay=L[i].ay;BR.ui.duz='';BR.ui.bas=false;BR.ui.silOnay='';ORV.yenile()};
 BR.alan=function(id){var r=null;[BR.KAZ,BR.YAS,BR.OZL,BR.SGK].forEach(function(L){L.forEach(function(f){if(f[0]==id)r=f})});return r};

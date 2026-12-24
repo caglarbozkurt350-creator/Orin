@@ -27,11 +27,11 @@ cat('Kısayollar','ti-keyboard',[['En çok kullanılanlar',li(['Ctrl+K arama · 
 
 // ---------- Haftalık yedek ----------
 function backupNow(manual){if(!API||!API.data||!API.data.backup)return;saveNow();setTimeout(function(){API.data.backup().then(function(r){if(r&&r.ok){S.lastBackup=Date.now();save();if(manual)toast('Yedek alındı: '+r.file)}else if(manual)toast('Yedeklenemedi: '+(r&&r.err))})},300)}
-function autoBackup(){if(INFO.smoke)return;if(!S.lastBackup||Date.now()-S.lastBackup>7*864e5)backupNow(false)}
+function autoBackup(){if(INFO.smoke||INFO.telefon)return;if(!S.lastBackup||Date.now()-S.lastBackup>7*864e5)backupNow(false)}
 
 // ---------- Gün sonu hatırlatması ----------
 var _rem=null;
-function remindTick(){if(!S.remind||INFO.smoke)return;var now=new Date(),k=key(now),L=lim(k);if(!L||D[k]||S.remindDay==k)return;var hm=S.remind.split(':'),t=new Date(now);t.setHours(+hm[0]||17,+hm[1]||0,0,0);if(now<t)return;var s=tot(k);if(s>=L+(OT[k]||0))return;
+function remindTick(){if(!S.remind||INFO.smoke||INFO.telefon)return;var now=new Date(),k=key(now),L=lim(k);if(!L||D[k]||S.remindDay==k)return;var hm=S.remind.split(':'),t=new Date(now);t.setHours(+hm[0]||17,+hm[1]||0,0,0);if(now<t)return;var s=tot(k);if(s>=L+(OT[k]||0))return;
 S.remindDay=k;save();try{var n=new Notification(APPNAME+' · gün sonu',{body:(s?'Bugün '+dk(s)+' dk girildi, '+dk(L-s)+' dk eksik.':'Bugünün kaydı henüz girilmedi.')+' Kaydetmek için tıkla.',silent:false});n.onclick=function(){window.focus();nav('home','gun',k)}}catch(e){toast('Bugünün kaydı eksik')}}
 _rem=setInterval(remindTick,60000);
 

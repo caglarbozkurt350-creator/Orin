@@ -1,6 +1,6 @@
 // ========================================================================
 // BORDRO GÖRSELİ/PDF İÇE AKTARMA (0.9.35) — dosya bu bilgisayarda okunur (main: bordro-oku.js), burada alanlara çevrilir,
-// toplamlar denetlenir, önizlemede gösterilir; kullanıcı onaylayınca BR.yukle ile o ay eklenir. Buluta/yapay zekâya gitmez.
+// toplamlar denetlenir, önizlemede gösterilir; kullanıcı onaylayınca BR.yukle ile o ay eklenir. PDF dosyası buluta/yapay zekâya gitmez.
 // OCR'dan bağımsız: BR.metinCoz(satırlar|metin) ve BR.denetle(öneri) yalnız metin/sayı ile çalışır (smoke testleri bunları dener).
 // ========================================================================
 BR.TRK={'ç':'c','ğ':'g','ı':'i','i̇':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};

@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.125",
+  "version": "0.9.127",
   "description": "Orvane Â· iÅŸ gÃ¼nleri, aile bÃ¼tÃ§esi ve belgeler iÃ§in masaÃ¼stÃ¼ uygulamasÄ±",
   "main": "main.js",
   "author": "Ã‡aÄŸlar",
@@ -63,6 +63,7 @@
       "!renderer/js/kisisel.js",
       "export.js",
       "bulut.js",
+      "tam-yayin.js",
       "surum.js",
       "kasa.js",
       "kasa-lan.js",

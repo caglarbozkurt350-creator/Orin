@@ -78,6 +78,7 @@ contextBridge.exposeInMainWorld('api', {
   pencere: { bas: mod => ipcRenderer.send('pencere:bas', { mod }), bit: () => ipcRenderer.send('pencere:bit') },
   bulut: {
     status: () => ipcRenderer.invoke('bulut:status'),
+    tamDurum: () => ipcRenderer.invoke('bulut:tamDurum'),
     config: c => ipcRenderer.invoke('bulut:config', c),
     login: o => ipcRenderer.invoke('bulut:login', o),
     signup: o => ipcRenderer.invoke('bulut:signup', o),

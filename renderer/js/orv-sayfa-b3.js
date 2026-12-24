@@ -46,7 +46,7 @@ OB.zVade=function(j,n){n=n||new Date();if(j.durum!='aktif')return false;var hm=S
  if(j.tekrar=='hi'&&(w==0||w==6))return false;if(j.tekrar=='pz'&&w!=0)return false;
  if(j.tekrar=='bir')return !j.son&&(!j.tarih||j.tarih<=ymd(n));
  return !j.son||new Date(j.son)<slot};
-OB.zTick=function(){var n=new Date(),c=0;OB.zIsler().slice().forEach(function(j){if(OB.zVade(j,n)){OB.zCalistir(j.id,true);c++}});return c};
+OB.zTick=function(){if(window.INFO&&INFO.telefon)return 0; /* 0.9.127: telefonda yalnız görüntüleme, işi bilgisayar yapar */ var n=new Date(),c=0;OB.zIsler().slice().forEach(function(j){if(OB.zVade(j,n)){OB.zCalistir(j.id,true);c++}});return c};
 if(!SMOKE()){setInterval(OB.zTick,30000);setTimeout(OB.zTick,6000)}
 
 // ---------- Panel ----------

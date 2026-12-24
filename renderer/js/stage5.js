@@ -45,7 +45,7 @@ P.gun=function(){var h=_gun(),m='<div style="margin-top:8px">',i=h.indexOf(m);re
 
 // ---------- Bildirimler: Cuma haftalık özet, onaysız izin ----------
 function notify(title,body,go){try{var n=new Notification(title,{body:body});n.onclick=function(){window.focus();if(go)go()}}catch(e){toast(body)}}
-function weeklyTick(){if(INFO.smoke||!S.remind)return;var now=new Date(),k=key(now);
+function weeklyTick(){if(INFO.smoke||INFO.telefon||!S.remind)return;var now=new Date(),k=key(now);
 if(now.getDay()==5&&S.weekDay!=k){var hm=S.remind.split(':'),t=new Date(now);t.setHours(+hm[0]||17,(+hm[1]||0)+5,0,0);if(now>=t){S.weekDay=k;save();var m=monday(k),s=0,ok=0,er=0;for(var i=0;i<5;i++){var d=pk(m);d.setDate(d.getDate()+i);var kk=key(d),ty=typ(kk);s+=tot(kk);if(ty=='tam'||ty=='mesai')ok++;if(ty=='hata'||ty=='girdi'||ty=='bos'&&d<=now)er++}
 notify(APPNAME+' · haftalık özet','Bu hafta '+dk(s)+' dk ('+sa(s)+') · '+ok+' gün tamam'+(er?' · '+er+' gün eksik':'')+'.',function(){S.calView='hafta';calW=m;nav('cal','takvim')})}}
 var u=unap();if(u&&u.d<=3&&S.izinDay!=k){S.izinDay=k;save();notify(APPNAME+' · izin onayı',lab(u.k)+' tarihli izin henüz onaylanmadı ('+(u.d<=0?'bugün':u.d+' gün kaldı')+').',function(){nav('home','yil','')})}}

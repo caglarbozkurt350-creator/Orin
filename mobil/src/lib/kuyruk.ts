@@ -54,5 +54,7 @@ export function kuyrukKur(depo: KuyrukDepo, gonder: Gonder) {
     if (kal.length !== L.length || !L.length) await koy(y);
     return kal.length;
   });
-  return { bekleyen, ekle, temizle, bosalt, cikis };
+  /** Sıradaki disk yazmaları bitince döner (yeniden başlatmadan önce beklenir) */
+  const bitir = () => kilit(async () => {});
+  return { bekleyen, ekle, temizle, bosalt, cikis, bitir };
 }

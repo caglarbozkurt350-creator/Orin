@@ -19,10 +19,14 @@ function bak(){if(TEL.isliyor)return false;if(!kullanici()&&!kirli&&TEL.kayitci.
  if(!r)return false;
  if(r.hata){reddet(r.hata);return true}
  if(!window.ReactNativeWebView&&!T.deneme){TEL.geri(once);taban();reddet('Kaydedilemedi, değişiklik geri alındı: uygulamaya ulaşılamıyor');return true}
- T.kuyruk.push(r);T.rn({t:'olay',o:r});serit();return true}
+ T.kuyruk.push(r);bekletir(r.id);T.rn({t:'olay',o:r});serit();return true}
 T.bak=bak;
+// Uygulama "diske yazdım" diyene kadar şeritte "Kaydediliyor" durur; yanıt gelmezse söylenir
+var yaziliyor={};
+function bekletir(id){yaziliyor[id]=setTimeout(function(){delete yaziliyor[id];T.son=0;T.uyar('Kaydedildiği doğrulanamadı. Uygulamayı yeniden açıp kontrol et.');serit()},8000)}
+T.yazildi=function(id){clearTimeout(yaziliyor[id]);delete yaziliyor[id];serit()};
 // Telefonun diskine yazılamadı: ekranda "kaydedildi" kalmasın
-T.yazilamadi=function(id,m){T.kuyruk=T.kuyruk.filter(function(o){return o.id!=id});T.son=0;T.uyar('Kaydedilemedi, değişiklik geri alındı: '+m);T.yeni(true)};
+T.yazilamadi=function(id,m){clearTimeout(yaziliyor[id]);delete yaziliyor[id];T.kuyruk=T.kuyruk.filter(function(o){return o.id!=id});T.son=0;T.uyar('Kaydedilemedi, değişiklik geri alındı: '+m);T.yeni(true)};
 save=function(){if(!TEL.isliyor&&kullanici())kirli=true;setTimeout(bak,0)};
 saveNow=function(){bak();return Promise.resolve({ok:true})};
 var _nav=nav;nav=function(){bak();var r=_nav.apply(this,arguments);taban();return r}; // sayfanın kendi hazırladığı boş alanlar değişiklik sayılmaz
@@ -47,7 +51,7 @@ var _rs=render;render=function(){var r=_rs.apply(this,arguments);try{T.sigdir()}
 // ---- Durum şeridi: bekleyen değişiklik, karar bekleyen çakışma ve verinin saati. Dokununca Eşitleme açılır.
 function serit(){var e=document.getElementById('telSerit');if(!e){e=document.createElement('div');e.id='telSerit';e.setAttribute('role','status');e.onclick=function(){ORV.git0('esitleme')};document.body.appendChild(e)}
  var d=T.v.ts?new Date(T.v.ts):null,n=TEL.bekleyen().length,c=S.tel&&S.tel.cakisma?S.tel.cakisma.length:0;
- e.textContent=(n?n+' değişiklik bekliyor · ':'')+(c?c+' karar bekliyor · ':'')+'bilgisayardan '+(d?d.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'henüz veri gelmedi')}
+ e.textContent=(Object.keys(yaziliyor).length?'Kaydediliyor… · ':'')+(n?n+' değişiklik bekliyor · ':'')+(c?c+' karar bekliyor · ':'')+'bilgisayardan '+(d?d.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'henüz veri gelmedi')}
 // Açık pencere ya da yarım yazılmış alan varken yenileme bekler (yazılan silinmesin); 3 dakika dokunulmazsa beklemez
 function yarim(){var o=document.getElementById('ov');if(o&&o.style.display&&o.style.display!='none')return true;return Date.now()-dokunma<18e4&&[].some.call(document.querySelectorAll('#ct input:not([type=checkbox]):not([type=radio]):not([type=range]),#ct textarea'),function(x){return x.value!==x.defaultValue})}
 // ---- Uygulamadan gelen: yeni veri (açık sayfa korunur) ve sayfa isteği

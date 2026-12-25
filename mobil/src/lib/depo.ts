@@ -3,7 +3,8 @@
 // Ekranda görünen = özet + henüz özete girmemiş olaylar (iyimser uygulama).
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
+import { saklaKur } from '@/lib/sakla';
 
 export type Karar = { ts: number; ok: 0 | 1; neden?: string; kim?: string; oto?: 1 };
 /** e: [proje kodu, iş, dakika, durum?] · durum: baslanacak | devam | bitti | beklemede */
@@ -160,45 +161,64 @@ export type Durum = {
 };
 
 const ANAHTAR = 'orvane-durum-v1';
-let D: Durum = yukle();
+const sakla = saklaKur<Durum>(
+  { oku: () => Storage.getItemSync(ANAHTAR), yaz: (m) => Storage.setItemSync(ANAHTAR, m), ayir: (m) => Storage.setItemSync(ANAHTAR + '-okunamadi-' + Date.now(), m) },
+  (d) => ({ ozet: d.ozet ?? null, olaylar: d.olaylar ?? [], ayar: d.ayar ?? { url: '', anahtar: '' }, senk: { son: d.senk?.son } }),
+);
+let D: Durum = sakla.oku();
 const dinleyenler = new Set<() => void>();
+const bildir = () => dinleyenler.forEach((x) => x());
 
-function yukle(): Durum {
-  try {
-    const s = Storage.getItemSync(ANAHTAR);
-    if (s) {
-      const d = JSON.parse(s) as Durum;
-      return { ozet: d.ozet ?? null, olaylar: d.olaylar ?? [], ayar: d.ayar ?? { url: '', anahtar: '' }, senk: { son: d.senk?.son } };
-    }
-  } catch (e) { console.warn('[depo] okuma hatası', e); }
-  return { ozet: null, olaylar: [], ayar: { url: '', anahtar: '' }, senk: {} };
+let _sonUyari = 0;
+/** Kayıt sorunu sessiz kalmaz. Döngüde art arda gelen aynı hata tek pencere açar. */
+function uyar(m: string) {
+  if (Date.now() - _sonUyari < 3000) return;
+  _sonUyari = Date.now();
+  Alert.alert('Orvane', m);
 }
+if (sakla.uyari()) setTimeout(() => uyar(sakla.uyari()), 1500); // açılışta arayüz hazır olunca
 
-let _t: ReturnType<typeof setTimeout> | null = null;
+let _t: ReturnType<typeof setTimeout> | null = null, _yazilamadi = false;
 function kaydet() {
   if (_t) clearTimeout(_t);
   _t = setTimeout(kaydetHemen, 200);
 }
 /** Bekleyen yazmayı hemen diske indirir. Android'de uygulama arka plana geçince JS zamanlayıcıları durur;
- *  200 ms'lik gecikme dolmadan sistem uygulamayı kapatırsa yeni olay (ör. ilaç işareti) kaybolurdu. */
-export function kaydetHemen() {
+ *  200 ms'lik gecikme dolmadan sistem uygulamayı kapatırsa yeni olay (ör. ilaç işareti) kaybolurdu.
+ *  Yazılamazsa false döner ve kullanıcı uyarılır. */
+export function kaydetHemen(): boolean {
   if (_t) { clearTimeout(_t); _t = null; }
-  try { Storage.setItemSync(ANAHTAR, JSON.stringify({ ...D, senk: { son: D.senk.son } })); } catch (e) { console.warn('[depo] yazma hatası', e); }
+  try {
+    const once = { ...D, senk: { son: D.senk.son } }, y = sakla.yaz(once);
+    if (y !== once) { D = { ...y, senk: D.senk }; bildir(); } // ilk okuma başarısızdı, diskteki olaylar geri geldi
+    _yazilamadi = false;
+    return true;
+  } catch (e) {
+    console.warn('[depo] yazma hatası', e);
+    if (!_yazilamadi) { _yazilamadi = true; uyar('Telefona yazılamadı. Depolama alanını kontrol et; son değişiklikler uygulama kapanınca kaybolabilir.'); }
+    return false;
+  }
 }
 AppState.addEventListener('change', (s) => { if (s !== 'active') kaydetHemen(); });
 
 export function durum() { return D; }
-export function guncelle(f: (d: Durum) => Durum) { D = f(D); kaydet(); dinleyenler.forEach((x) => x()); }
+export function guncelle(f: (d: Durum) => Durum) { D = f(D); kaydet(); bildir(); }
 export function useDurum<T>(sec: (d: Durum) => T): T {
   return useSyncExternalStore((cb) => { dinleyenler.add(cb); return () => dinleyenler.delete(cb); }, () => sec(D));
 }
 
 export function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-/** Yeni olay: yerelde hemen uygulanır, eşitlemede gönderilir */
-export function olayEkle(tur: string, veri: any) {
+/** Yeni olay: önce telefonun diskine yazılır, sonra ekranda görünür ve eşitlemede gönderilir.
+ *  Yazılamazsa eklenmez (ör. ilaç "içildi" görünmez), kullanıcıya söylenir ve null döner. */
+export function olayEkle(tur: string, veri: any): Olay | null {
   const o: Olay = { id: uid(), tur, veri, ts: Date.now(), hesap: durum().ayar.hesap };
-  guncelle((d) => ({ ...d, olaylar: [...d.olaylar, o] }));
-  kaydetHemen(); // kullanıcının girdiği veri beklemeden diske yazılır
+  D = { ...D, olaylar: [...D.olaylar, o] };
+  if (!kaydetHemen()) {
+    D = { ...D, olaylar: D.olaylar.filter((x) => x.id !== o.id) };
+    _sonUyari = 0; uyar('Kaydedilemedi: telefona yazılamadı. Depolama alanını kontrol edip yeniden dene.');
+    return null;
+  }
+  bildir();
   return o;
 }

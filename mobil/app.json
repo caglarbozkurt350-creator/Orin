@@ -17,7 +17,7 @@
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#19191b",
-        "foregroundImage": "./assets/icon.png"
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },

@@ -3,7 +3,9 @@
 // 2) Yeni APK gerektiğinde (yerel modül değişince runtimeVersion artar): GitHub'daki mobil/apk.json okunur, "Yeni sürüm var" ile indirme bağlantısı gösterilir.
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import { Alert, AppState, Linking } from 'react-native';
+import { kaydetHemen } from '@/lib/depo';
+import { tamYazmaBitsin } from '@/lib/tam';
 import { zFetch } from '@/lib/zfetch';
 
 const APK_JSON = 'https://raw.githubusercontent.com/caglarbozkurt350-creator/Orin/main/mobil/apk.json';
@@ -30,7 +32,12 @@ export async function apkDenetle(): Promise<ApkBilgi | null> {
     return j && j.runtime && j.url && j.runtime !== calisan && Number(j.runtime) > Number(calisan) ? j : null;
   } catch { return null; }
 }
-export const yenidenBaslat = () => Updates.reloadAsync().catch(() => {});
+/** Yeniden başlatma yarım yazma bırakmaz: önce yerel durum ve masaüstü kuyruğu diske iner. Yazılamazsa başlatılmaz. */
+export async function yenidenBaslat() {
+  if (!kaydetHemen()) { Alert.alert('Orvane', 'Yeniden başlatılmadı: son değişiklikler telefona yazılamıyor.'); return; }
+  await tamYazmaBitsin();
+  await Updates.reloadAsync().catch(() => {});
+}
 export const apkIndir = (b: ApkBilgi) => Linking.openURL(b.url).catch(() => {});
 
 /** Açılışta ve öne gelince denetler; bekleyen güncelleme ve yeni APK bilgisini döner */

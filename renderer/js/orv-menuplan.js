@@ -68,37 +68,40 @@ MP.TARZ=[['klasik','Klasik Menü','🌾'],['sporcu','Sporcu Menüsü','💪'],['
 MP.GUN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 MP.GRUP=[['Et, tavuk ve balık',/Tavuk|Kıyma|Kuşbaşı|Somon|Levrek|Ton balığı|bonfile|Sucuk/],['Süt ürünleri ve yumurta',/Yumurta|Yoğurt|Peynir|Kaşar|Süt|Tereyağı|Krema/],['Sebze ve meyve',/Domates|Biber|Kabak|Mantar|Avokado|Muz|Patlıcan|Patates|Havuç|Soğan|Sarımsak|Ispanak|Marul|Roka|Salatalık|Limon|Elma|Mandalina|Maydanoz|Dereotu|Taze fasulye/],['Bakliyat ve kuru gıda',/Yulaf|Bulgur|Pirinç|Makarna|Şehriye|Mercimek|mercimek|Nohut|Kuru fasulye|Kinoa|Un|Ceviz|Badem|Mısır/]];
 MP.st=function(){var a=OA.st();if(!a.mplan)a.mplan={kisi:2,kcal:2000,og:{k:1,a:1},butce:1,tarz:'klasik',dolap:{},plan:null,tohum:1,alindi:{}};var m=a.mplan;m.og=m.og||{};m.dolap=m.dolap||{};m.alindi=m.alindi||{};return m};
-MP.ui={tab:'liste',ok:'',er:''};
+MP.ui={tab:'mm',ok:'',er:''};
+// 0.9.149: tek bulma işlevi — hazır tarif sıra numarasıyla, kullanıcı tarifi "t:<id>" ile
+MP.bul=function(k){if(typeof k=='string'&&k.indexOf('t:')===0){var r=typeof TR!='undefined'&&TR.al(k.slice(2));return r?TR.planBicimi(r):undefined}return MP.TARIF[k]};
+MP.tumTarif=function(){return typeof TR=='undefined'?MP.TARIF:MP.TARIF.concat(TR.liste().filter(function(r){return r.plan!==false&&r.ogun}).map(TR.planBicimi))};
 MP.kip=function(k){return k<1700?['Diyet','🥗']:k<2500?['Dengeli','🏃']:k<3200?['Aktif','🚴']:['Yüksek enerji','🏋️']};
 MP.ogunler=function(){var m=MP.st();return MP.OGUN.filter(function(o){return m.og[o[0]]})};
 MP.pay=function(){var L=MP.ogunler(),t=L.reduce(function(s,o){return s+o[3]},0)||1,m=MP.st(),r={};L.forEach(function(o){r[o[0]]=Math.round(m.kcal*o[3]/t)});return r};
 MP.rng=function(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
-MP.uygun=function(r,og){var m=MP.st();if(r.og.indexOf(og)<0||r.b>m.butce)return false;if(m.tarz=='vejetaryen'&&r.et.indexOf('v')<0)return false;return true};
+MP.uygun=function(r,og){var m=MP.st();if(r.og.indexOf(og)<0||(r.b&&r.b>m.butce))return false;if(m.tarz=='vejetaryen'&&r.et!=null&&r.et.indexOf('v')<0)return false;return true};
 MP.puan=function(r,og,hedef,kul,rnd){var m=MP.st(),p=0;r.mz.forEach(function(z){if(m.dolap[z.ad])p+=3});
- if(m.tarz=='sporcu'&&r.et.indexOf('p')>=0)p+=3;if(m.tarz=='saglikli'&&r.et.indexOf('h')>=0)p+=3;
- return p-(kul[r.i]||0)*6-Math.abs(r.kcal-hedef)/120+rnd()*3};
+ if(m.tarz=='sporcu'&&r.et&&r.et.indexOf('p')>=0)p+=3;if(m.tarz=='saglikli'&&r.et&&r.et.indexOf('h')>=0)p+=3;
+ return p-(kul[r.i]||0)*6-(r.kcal?Math.abs(r.kcal-hedef)/120:0)+rnd()*3};
 MP.olustur=function(){var m=MP.st(),L=MP.ogunler();if(!L.length){MP.ui.er='En az bir öğün seç';MP.ui.ok='';ORV.yenile();return false}
  m.tohum=(m.tohum||1)+1;var rnd=MP.rng(m.tohum*7919),pay=MP.pay(),kul={},plan={};
- for(var g=0;g<7;g++)L.forEach(function(o){var A=MP.TARIF.filter(function(r){return MP.uygun(r,o[0])});if(!A.length)return;var en=null,ep=-1e9;A.forEach(function(r){var p=MP.puan(r,o[0],pay[o[0]],kul,rnd);if(p>ep){ep=p;en=r}});plan[g+'-'+o[0]]=en.i;kul[en.i]=(kul[en.i]||0)+1});
+ for(var g=0;g<7;g++)L.forEach(function(o){var A=MP.tumTarif().filter(function(r){return MP.uygun(r,o[0])});if(!A.length)return;var en=null,ep=-1e9;A.forEach(function(r){var p=MP.puan(r,o[0],pay[o[0]],kul,rnd);if(p>ep){ep=p;en=r}});plan[g+'-'+o[0]]=en.i;kul[en.i]=(kul[en.i]||0)+1});
  m.plan=plan;m.alindi={};MP.ui.er='';MP.ui.ok='7 günlük menü hazır · alışveriş listesi aşağıda';OA.kaydet();ORV.yenile();
  setTimeout(function(){var e=document.getElementById('mpSonuc');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return true};
 MP.degistir=function(k){var m=MP.st();if(!m.plan||m.plan[k]==null)return;var og=k.split('-')[1],su=m.plan[k],kul={};Object.keys(m.plan).forEach(function(x){kul[m.plan[x]]=(kul[m.plan[x]]||0)+1});
- var rnd=MP.rng((m.tohum||1)*31+Date.now()%9973),A=MP.TARIF.filter(function(r){return MP.uygun(r,og)&&r.i!=su});if(!A.length)return;
- var en=null,ep=-1e9;A.forEach(function(r){var p=MP.puan(r,og,MP.pay()[og]||r.kcal,kul,rnd);if(p>ep){ep=p;en=r}});m.plan[k]=en.i;OA.kaydet();ORV.yenile()};
+ var rnd=MP.rng((m.tohum||1)*31+Date.now()%9973),A=MP.tumTarif().filter(function(r){return MP.uygun(r,og)&&r.i!=su});if(!A.length)return;
+ var en=null,ep=-1e9;A.forEach(function(r){var p=MP.puan(r,og,MP.pay()[og]||r.kcal||0,kul,rnd);if(p>ep){ep=p;en=r}});m.plan[k]=en.i;OA.kaydet();ORV.yenile()};
 // Alışveriş listesi: kişi sayısıyla çarpılır, birim bazında toplanır; dolaptakiler ayrı gösterilir
-MP.liste=function(){var m=MP.st(),T={};if(!m.plan)return [];Object.keys(m.plan).forEach(function(k){var r=MP.TARIF[m.plan[k]];if(!r)return;r.mz.forEach(function(z){var id=z.ad+'|'+z.b;T[id]=T[id]||{ad:z.ad,b:z.b,m:0};T[id].m+=z.m*m.kisi})});
+MP.liste=function(){var m=MP.st(),T={};if(!m.plan)return [];Object.keys(m.plan).forEach(function(k){var r=MP.bul(m.plan[k]);if(!r)return;r.mz.forEach(function(z){var id=z.ad+'|'+z.b;T[id]=T[id]||{ad:z.ad,b:z.b,m:0};T[id].m+=z.m*(r.sabit?1:m.kisi)})});
  return Object.keys(T).map(function(id){var x=T[id];x.id=id;x.dolap=!!m.dolap[x.ad];x.grup=(MP.GRUP.filter(function(g){return g[1].test(x.ad)})[0]||['Diğer'])[0];return x}).sort(function(a,b){return a.ad.localeCompare(b.ad,'tr')})};
-MP.miktar=function(x){var v=x.m;if(x.b=='g')return v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' kg':Math.ceil(v/10)*10+' g';if(x.b=='ml')return v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' L':Math.ceil(v/10)*10+' ml';return Math.ceil(v-1e-9)+' '+x.b};
+MP.miktar=function(x){var v=x.m;if(!v)return '';if(x.b=='g')return v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' kg':Math.ceil(v/10)*10+' g';if(x.b=='ml')return v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' L':Math.ceil(v/10)*10+' ml';return Math.ceil(v-1e-9)+' '+x.b};
 MP.sec=function(alan,v){var m=MP.st();if(alan=='og')m.og[v]=m.og[v]?0:1;else if(alan=='dolap'){if(m.dolap[v])delete m.dolap[v];else m.dolap[v]=1}else m[alan]=v;MP.ui.er='';OA.kaydet();ORV.yenile()};
 MP.kcal=function(v){var m=MP.st();m.kcal=Math.max(1200,Math.min(4000,Math.round(+v/50)*50));var e=document.getElementById('mpKcalV');if(e)e.textContent=BR.fmt(m.kcal,0)+' kcal';var k=document.getElementById('mpKip');if(k){var p=MP.kip(m.kcal);k.textContent=p[1]+' '+p[0]}var d=document.getElementById('mpDag');if(d)d.innerHTML=MP.dagilim();clearTimeout(MP._kt);MP._kt=setTimeout(function(){OA.kaydet()},300)};
 MP.dagilim=function(){var p=MP.pay();return MP.ogunler().map(function(o){return '<span class="mp-dg"><span>'+o[1]+'</span><b>~'+p[o[0]]+' kcal</b></span>'}).join('')||'<span class="oa-sub">Öğün seçilmedi</span>'};
 MP.tik=function(id){var m=MP.st();if(m.alindi[id])delete m.alindi[id];else m.alindi[id]=1;OA.kaydet();ORV.yenile()};
 MP.marketeEkle=function(){var a=OA.st(),m=MP.st(),var0=a.market.map(function(x){return x.ad.toLocaleLowerCase('tr')}),n=0;
- MP.liste().forEach(function(x){if(x.dolap||m.alindi[x.id])return;var ad=x.ad+' · '+MP.miktar(x);if(var0.some(function(v){return v.indexOf(x.ad.toLocaleLowerCase('tr'))===0}))return;a.market.push({id:uid(),ad:ad.slice(0,60),al:false});n++});
+ MP.liste().forEach(function(x){if(x.dolap||m.alindi[x.id])return;var mik=MP.miktar(x),ad=x.ad+(mik?' · '+mik:'');if(var0.some(function(v){return v.indexOf(x.ad.toLocaleLowerCase('tr'))===0}))return;a.market.push({id:uid(),ad:ad.slice(0,60),al:false});n++});
  OA.kaydet();MP.ui.er='';MP.ui.ok=n?n+' madde market listesine eklendi':'Eklenecek yeni madde yok (zaten listede ya da dolapta)';ORV.yenile();return n};
-MP.menuyeAktar=function(){var a=OA.st(),m=MP.st(),n=0;if(!m.plan)return 0;for(var g=0;g<7;g++){[['o','ogle'],['a','aksam']].forEach(function(x){var r=MP.TARIF[m.plan[g+'-'+x[0]]];if(r){a.menu[g+'-'+x[1]]=r.ad.slice(0,60);n++}})}
- OA.kaydet();MP.ui.er='';MP.ui.ok=n?'Haftalık menüye '+n+' öğün aktarıldı (Menü & Liste sekmesi)':'Aktarılacak öğle/akşam yemeği yok';ORV.yenile();return n};
-MP.tabH=function(){return '<div class="mp-tabs"><div class="oa-tabs" role="tablist" aria-label="Menü & Market">'+[['liste','Menü & Liste'],['plan','🪄 Menü Planlayıcı']].map(function(x){var on=MP.ui.tab==x[0];return '<button type="button" role="tab" aria-selected="'+on+'" class="mp-tab'+(on?' on':'')+'" onclick="MP.sekme(\''+x[0]+'\')">'+esc(x[1])+'</button>'}).join('')+'</div></div>'};
+MP.menuyeAktar=function(){var a=OA.st(),m=MP.st(),n=0;if(!m.plan)return 0;for(var g=0;g<7;g++){[['o','ogle'],['a','aksam']].forEach(function(x){var r=MP.bul(m.plan[g+'-'+x[0]]);if(r){a.menu[g+'-'+x[1]]=r.ad.slice(0,60);n++}})}
+ OA.kaydet();MP.ui.er='';MP.ui.ok=n?'Haftalık menüye '+n+' öğün aktarıldı (Menü ve Market › Haftalık şablon)':'Aktarılacak öğle/akşam yemeği yok';ORV.yenile();return n};
+MP.tabH=function(){return '<div class="mp-tabs"><div class="oa-tabs" role="tablist" aria-label="Menü & Market">'+[['mm','Menü ve Market'],['tarif','Tariflerim'],['plan','🪄 Menü Planlayıcı']].map(function(x){var on=MP.ui.tab==x[0];return '<button type="button" role="tab" aria-selected="'+on+'" class="mp-tab'+(on?' on':'')+'" onclick="MP.sekme(\''+x[0]+'\')">'+esc(x[1])+'</button>'}).join('')+'</div></div>'};
 MP.sekme=function(t){MP.ui.tab=t;MP.ui.ok='';MP.ui.er='';ORV.yenile()};
 MP.bolum=function(ikon,baslik,ic){return '<div class="mp-bl"><div class="mp-bh"><span aria-hidden="true">'+ikon+'</span>'+baslik+'</div>'+ic+'</div>'};
 MP.secim=function(alan,deger,aktif,ic,sinif){return '<button type="button" class="mp-sc'+(sinif?' '+sinif:'')+(aktif?' on':'')+'" aria-pressed="'+(aktif?'true':'false')+'" onclick="MP.sec(\''+alan+'\','+(typeof deger=='number'?deger:'\''+jq(deger)+'\'')+')">'+ic+'</button>'};
@@ -115,8 +118,8 @@ MP.form=function(){var m=MP.st(),kp=MP.kip(m.kcal),y=(m.kcal-1200)/28;
 MP.sonuc=function(){var m=MP.st();if(!m.plan)return '';var L=MP.ogunler().filter(function(o){return Object.keys(m.plan).some(function(k){return k.split('-')[1]==o[0]})}),pay=m.kcal,lst=MP.liste();
  if(!L.length)L=MP.OGUN.filter(function(o){return Object.keys(m.plan).some(function(k){return k.split('-')[1]==o[0]})});
  var tablo='<div class="mp-plan" style="grid-template-columns:110px repeat('+L.length+',minmax(150px,1fr)) 92px"><span></span>'+L.map(function(o){return '<span class="mp-ph">'+o[2]+' '+o[1]+'</span>'}).join('')+'<span class="mp-ph">Toplam</span>';
- for(var g=0;g<7;g++){var top=0;tablo+='<span class="mp-gn">'+MP.GUN[g]+'</span>'+L.map(function(o){var k=g+'-'+o[0],r=MP.TARIF[m.plan[k]];if(!r)return '<span class="mp-hc bos">—</span>';top+=r.kcal;var dl=r.mz.filter(function(z){return m.dolap[z.ad]}).length;
-   return '<span class="mp-hc"><b>'+esc(r.ad)+'</b><span class="oa-sub">'+r.kcal+' kcal · '+'₺₺₺'.slice(0,r.b)+(dl?' · <span class="mp-dl">dolaptan '+dl+'</span>':'')+'</span><button type="button" class="br-ib mp-sw" onclick="MP.degistir(\''+k+'\')" aria-label="'+MP.GUN[g]+' '+o[1]+' yemeğini değiştir" title="Değiştir">↻</button></span>'}).join('');
+ for(var g=0;g<7;g++){var top=0;tablo+='<span class="mp-gn">'+MP.GUN[g]+'</span>'+L.map(function(o){var k=g+'-'+o[0],r=MP.bul(m.plan[k]);if(!r)return '<span class="mp-hc bos">—</span>';top+=r.kcal||0;var dl=r.mz.filter(function(z){return m.dolap[z.ad]}).length;
+   return '<span class="mp-hc"><b>'+esc(r.ad)+'</b><span class="oa-sub">'+(r.kcal||'—')+' kcal'+(r.b?' · '+'₺₺₺'.slice(0,r.b):'')+(dl?' · <span class="mp-dl">dolaptan '+dl+'</span>':'')+'</span><button type="button" class="br-ib mp-sw" onclick="MP.degistir(\''+k+'\')" aria-label="'+MP.GUN[g]+' '+o[1]+' yemeğini değiştir" title="Değiştir">↻</button></span>'}).join('');
   var fark=top-pay,renk=Math.abs(fark)<=pay*0.12?'#6be585':fark<0?'#f5a524':'#f87171';tablo+='<span class="mp-tp" style="color:'+renk+'"><b>'+BR.fmt(top,0)+'</b><span class="oa-sub">/ '+BR.fmt(pay,0)+'</span></span>'}
  tablo+='</div>';
  var gruplar={};lst.forEach(function(x){(gruplar[x.grup]=gruplar[x.grup]||[]).push(x)});var sira=MP.GRUP.map(function(g){return g[0]}).concat(['Diğer']),kalan=lst.filter(function(x){return !x.dolap&&!m.alindi[x.id]}).length;
@@ -127,7 +130,3 @@ MP.sonuc=function(){var m=MP.st();if(!m.plan)return '';var L=MP.ogunler().filter
   OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','sepet'),'Alışveriş Listesi',OA.kp(kalan+' kaldı','n')),'<div class="mp-lw">'+liste+'</div><div class="ob-satir" style="flex-wrap:wrap;gap:8px"><button type="button" class="oa-btn sm" onclick="MP.marketeEkle()">Market listesine ekle</button><span class="oa-sub">'+m.kisi+' kişi için 7 günün toplamı. Dolaptakiler ve işaretlenenler eklenmez.</span></div>',.06)+'</div>'};
 MP.sayfa=function(){return '<div class="mp-pg">'+(MP.ui.ok?'<span class="ob-ok" role="status">'+esc(MP.ui.ok)+'</span>':'')+'<div class="mp-hero"><b>Haftalık planın, akıllı alışverişin.</b><span class="oa-sub">Kişi sayısına, bütçene ve beslenme tarzına uygun 7 günlük menü; otomatik alışveriş listesi. İnternet gerekmez.</span></div>'+MP.form()+MP.sonuc()+
  '<div class="mp-ozellik">'+[['📅','7 Günlük Plan'],['🛒','Otomatik Alışveriş Listesi'],['🔥','Kalori Takibi'],['💰','Bütçeye Göre Menü']].map(function(x){return '<span><i aria-hidden="true">'+x[0]+'</i>'+x[1]+'</span>'}).join('')+'</div></div>'};
-// Menü & Market sayfasına alt sekme olarak bağlanır (görünümü ve mevcut listeyi bozmadan)
-(function(){var d=ORV.sayfalar.market;if(!d||d._mp)return;var c=d.ciz;d._mp=1;d.ciz=function(a){var h=c.apply(this,arguments),bas=OA.aiBas('market',true),bas2=OA.aiBas('market',false),i=h.indexOf(bas),j=i<0?h.indexOf(bas2):-1,b=i>=0?bas:bas2,k=i>=0?i:j;
- if(MP.ui.tab=='plan')return '<div class="oa-pg" id="oaAi_market">'+(k>=0?h.slice(k,k+b.length):'')+MP.tabH()+MP.sayfa()+'</div>';
- return k>=0?h.slice(0,k+b.length)+MP.tabH()+h.slice(k+b.length):MP.tabH()+h}})();

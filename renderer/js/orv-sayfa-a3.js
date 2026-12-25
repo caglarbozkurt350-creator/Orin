@@ -2,7 +2,7 @@
 // 0.9.23: ekip kaldırıldı; sayfalar çalışansız, kayıtlar elle girilir. Program tanı koymaz, doz önermez; satın alma kararını Çağlar verir.
 (function(){
 var AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],GUN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
-OA.AILE_ALT={butce:'Gelir, gider ve bakiyeler · elle girilen kayıtlar',saglik:'İlaç planı, kilo ve bant, ölçümler · elle girilen kayıtlar',market:'Haftalık menü ve market listesi',satinalma:'Satın alma önerileri ve kararlar',evisleri:'Ev işleri ve aile takvimi'};
+OA.AILE_ALT={butce:'Gelir, gider ve bakiyeler · elle girilen kayıtlar',saglik:'İlaç planı, kilo ve bant, ölçümler · elle girilen kayıtlar',market:'Menü, market listesi ve tarifler',satinalma:'Satın alma önerileri ve kararlar',evisleri:'Ev işleri ve aile takvimi'};
 OA.aiBas=function(id,dolu){
  return OA.baslik('Ailem',esc(OA.AILE_ALT[id]||'Aile kayıtları')+' · Kübra da kullanır <span class="oa-pill '+(dolu?'g':'o')+'"><span class="oa-sw" style="background:'+(dolu?'#3ecf5a':'#f5a524')+'"></span>'+(dolu?'Gerçek veri':'Veri bekleniyor')+'</span>',
   '',ORV.ikon('kalp',{renk:['#ff9ad4','#e14fa0'],sinif:'ic-aile'}))};
@@ -131,19 +131,14 @@ OA.ilacSil=function(id){var i=OA.st().ilac.filter(function(x){return x.id==id})[
 ORV.sayfa('saglik',{ciz:OA.saglik,baslik:'Ailem › Sağlık',sonra:function(){var b=OA._bolum;if(!b)return;OA._bolum=null;if(b=='ust'){var c=document.getElementById('ct');if(c)c.scrollTop=0;return}OA.bolumGit(b);setTimeout(function(){OA.bolumGit(b)},60)}});
 
 // ---------------- MENÜ & MARKET ----------------
-OA.market=function(){var a=OA.st(),kalan=a.market.filter(function(m){return !m.al}).length,dolu=a.market.length>0||Object.keys(a.menu).length>0,gun=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
- var grid='<div class="oa-mgrid"><span></span>'+gun.map(function(g){return '<span class="oa-mh">'+g+'</span>'}).join('');
- ['ogle','aksam'].forEach(function(og){grid+='<span class="oa-mh" style="text-align:left">'+(og=='ogle'?'Öğle':'Akşam')+'</span>';gun.forEach(function(g,i){var v=a.menu[i+'-'+og];grid+='<button type="button" class="oa-mslot'+(v?' dolu':'')+'" onclick="OA.menuDlg('+i+',\''+og+'\')" aria-label="'+g+' '+(og=='ogle'?'öğle':'akşam')+' menüsü">'+(v?esc(v):'+')+'</button>'})});grid+='</div>';
- var mk=a.market.length?a.market.map(function(m){return '<button type="button" class="oa-chk'+(m.al?' on':'')+'" onclick="OA.marketTik(\''+jq(m.id)+'\')" aria-pressed="'+(m.al?'true':'false')+'"><span class="oa-ck">'+ORV.svg('tik',12,3.4)+'</span><span class="oa-ct">'+esc(m.ad)+'</span></button>'}).join(''):OA.bos('sepet','Liste boş','Aşağıdan madde ekle; işaretlenince üstü çizilir.',110);
- var h='<div class="oa-grid21">'+OA.kart(OA.hd(OA.ico('linear-gradient(160deg,#fda4af,#e11d48)','liste'),'Haftalık menü'),grid+'<span class="oa-sub">Boş kutuya tıkla, yemeği yaz.</span>')+
-  OA.kart(OA.hd('','Market listesi',OA.kp(kalan+' kaldı','n')),mk+'<div style="display:flex;gap:8px"><input class="oa-in" id="oaMi" placeholder="Madde ekle" aria-label="Market maddesi" style="flex:1" maxlength="60" onkeydown="if(event.key===\'Enter\')OA.marketEkle()"><button type="button" class="oa-btn" onclick="OA.marketEkle()" aria-label="Maddeyi ekle">'+ORV.svg('ekle',18,2.4)+'</button></div><div style="display:flex;gap:8px"><button type="button" class="oa-btn ghost sm" style="height:44px" onclick="OA.marketTemizle()">Alınanları kaldır</button></div>',.08)+'</div>';
- return sar('market',dolu,h)};
+// 0.9.149: ekran orv-mm.js'de (MM.sayfa); burada ortak yazma işlevleri kalır
 OA.menuDlg=function(i,og){var v=OA.st().menu[i+'-'+og]||'';OA.dlg('<h3>'+GUN[i]+' · '+(og=='ogle'?'Öğle':'Akşam')+' menüsü</h3><label class="oa-zl">Yemek<input class="oa-in" id="oaMn" maxlength="60" value="'+esc(v)+'" onkeydown="if(event.key===\'Enter\')OA.menuKaydet('+i+',\''+og+'\')"></label><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.menuKaydet('+i+',\''+og+'\',1)">Boşalt</button><button type="button" class="oa-btn" onclick="OA.menuKaydet('+i+',\''+og+'\')">Kaydet</button></div>')};
-OA.menuKaydet=function(i,og,bos){var a=OA.st(),v=bos?'':document.getElementById('oaMn').value.trim();if(v)a.menu[i+'-'+og]=v.slice(0,60);else delete a.menu[i+'-'+og];OA.kaydet();OA.dlgKapat();ORV.yenile()};
-OA.marketEkle=function(){var e=document.getElementById('oaMi'),t=e&&e.value.trim();if(!t)return;OA.st().market.push({id:uid(),ad:t.slice(0,60),al:false});OA.kaydet();ORV.yenile();setTimeout(function(){var x=document.getElementById('oaMi');if(x)x.focus()},30)};
-OA.marketTik=function(id){var m=OA.st().market.filter(function(x){return x.id==id})[0];if(m){m.al=!m.al;OA.kaydet();ORV.yenile()}};
-OA.marketTemizle=function(){var a=OA.st(),n=a.market.filter(function(m){return m.al}).length;if(!n){toast('İşaretlenen madde yok');return}confirmBox('Alınan '+n+' madde listeden kaldırılsın mı?',function(){a.market=a.market.filter(function(m){return !m.al});OA.kaydet();ORV.yenile()},'Kaldır')};
-ORV.sayfa('market',{ciz:OA.market,baslik:'Ailem › Menü & Market'});
+OA.menuKaydet=function(i,og,bos){var a=OA.st(),v=bos?'':document.getElementById('oaMn').value.trim();if(v)a.menu[i+'-'+og]=v.slice(0,60);else delete a.menu[i+'-'+og];OA.kaydet();OA.dlgKapat();OA.telefonaGonder();ORV.yenile()};
+OA.marketEkle=function(){var e=document.getElementById('oaMi'),t=e&&e.value.trim();if(!t)return;var U=MM.ui,g=function(id){var x=document.getElementById(id);return x?x.value:''};
+ OA.st().market.push(MM.yeniMadde(t,g('mmMk').trim(),g('mmKat'),g('mmGun')));U.ekle='';U.mk='';U.kat='';MM.bitir();setTimeout(function(){var x=document.getElementById('oaMi');if(x)x.focus()},30)};
+OA.marketTik=function(id){var m=OA.st().market.filter(function(x){return x.id==id})[0];if(m){m.al=!m.al;MM.bitir()}};
+OA.marketTemizle=function(){var X=OA.st().market.filter(function(m){return m.al&&MM.uyar(m)});if(!X.length){toast('İşaretlenen madde yok');return}MM.kaldir(X.map(function(m){return m.id}))};
+ORV.sayfa('market',{ciz:function(){return ''},baslik:'Ailem › Menü & Market'});
 
 // ---------------- SATIN ALMA ----------------
 OA.satinalma=function(){var a=OA.st(),L=a.oneri,dolu=L.length>0,P={bekliyor:['Karar bekliyor','n'],onay:['Onaylandı','g'],ertele:['Ertelendi','o'],red:['Reddedildi','r']};

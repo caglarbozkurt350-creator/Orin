@@ -65,11 +65,21 @@ OT9.spor=function(v,a){if(!/^\d{4}-\d{2}-\d{2}$/.test(v.k||'')||(v.kim!='cagla'&
  if(!o.adim&&!o.dk&&!o.tdk)delete a.spor[key];else a.spor[key]=o;OA.kaydet()};
 // Ailem kategorileri (menü, market, satın alma, ev işleri): telefondan gelen olaylar. Masaüstündeki OA.menuKaydet / marketEkle / oneriKarar / evTik ile aynı kurallar.
 OT9.KARAR={bekliyor:1,onay:1,ertele:1,red:1};
+// 0.9.149: market_sil/duzelt/toplu_sil/toplu_ata ve tarif_* yalnız Çağlar'ın telefonundan (eşte ES_TUR'da yok → reddedilir)
+OT9.kimlik=function(x){return typeof x=='string'&&/^[\w-]{1,40}$/.test(x)};
+/** mk/kat/gun: alan yoksa dokunulmaz, '' siler, geçersiz değer yok sayılır */
+OT9.alan=function(m,v){if(v.mk!=null){var mk=String(v.mk).trim().slice(0,20);if(mk)m.mk=mk;else delete m.mk}
+ if(v.kat==='')delete m.kat;else if(['et','sut','sebze','temel','diger'].indexOf(v.kat)>=0)m.kat=v.kat;
+ if(v.gun==='')delete m.gun;else if(/^\d{4}-\d{2}-\d{2}$/.test(v.gun||''))m.gun=v.gun};
 OT9.aileOlay=function(e,v,a){var t=e.tur,bul=function(L){return L.filter(function(x){return x.id==v.id})[0]},ok=function(){OA.kaydet();return true};
  if(t=='menu_yaz'){if(!/^([0-6]|\d{4}-\d{2}-\d{2})-(ogle|aksam)$/.test(v.k||''))return true;var mv=String(v.v||'').trim().slice(0,60);if(mv)a.menu[v.k]=mv;else delete a.menu[v.k];return ok()}
  if(t=='market_ekle'){var ma=String(v.ad||'').trim().slice(0,60);if(!v.id||!ma||bul(a.market))return true;var mx={id:v.id,ad:ma,al:false},mm=String(v.mk||'').trim().slice(0,20);if(/^\d{4}-\d{2}-\d{2}$/.test(v.gun||''))mx.gun=v.gun;if({et:1,sut:1,sebze:1,temel:1,diger:1}[v.kat])mx.kat=v.kat;if(mm)mx.mk=mm;a.market.push(mx);return ok()}
  if(t=='market_tik'){var m=bul(a.market);if(!m)return true;m.al=!!v.al;return ok()}
  if(t=='market_temizle'){a.market=a.market.filter(function(x){return !x.al});return ok()}
+ if(t=='market_sil'){if(!OT9.kimlik(v.id)||!bul(a.market))return true;a.market=a.market.filter(function(x){return x.id!=v.id});return ok()}
+ if(t=='market_duzelt'){var md=OT9.kimlik(v.id)&&bul(a.market);if(!md)return true;var da=String(v.ad==null?'':v.ad).trim().slice(0,60);if(da)md.ad=da;OT9.alan(md,v);return ok()}
+ if(t=='market_toplu_sil'||t=='market_toplu_ata'){var I={},L=Array.isArray(v.ids)?v.ids.slice(0,200):[];L.forEach(function(x){if(OT9.kimlik(x))I['#'+x]=1});if(t=='market_toplu_sil')a.market=a.market.filter(function(x){return !I['#'+x.id]});else a.market.forEach(function(x){if(I['#'+x.id])OT9.alan(x,{kat:v.kat,gun:v.gun})});return ok()}
+ if(/^tarif_(ekle|duzelt|sil)$/.test(t))return typeof TR!='undefined'?TR.olay(t,v):true;
  if(t=='oneri_ekle'){var oa=String(v.ad||'').trim().slice(0,80);if(!v.id||!oa||bul(a.oneri))return true;a.oneri.push({id:v.id,ad:oa,fiyat:String(v.fiyat||'').slice(0,30),alt:String(v.alt||'').slice(0,200),otto:'',karar:'bekliyor',ts:e.ts||Date.now()});return ok()}
  if(t=='oneri_karar'){var o=bul(a.oneri);if(!o||!OT9.KARAR[v.karar])return true;o.karar=v.karar;o.kts=e.ts||Date.now();return ok()}
  if(t=='ev_ekle'){var ea=String(v.ad||'').trim().slice(0,80);if(!v.id||!ea||bul(a.ev))return true;a.ev.push({id:v.id,ad:ea,kim:['Ortak','Çağlar','Kübra'].indexOf(v.kim)>=0?v.kim:'Ortak',bitti:false});return ok()}

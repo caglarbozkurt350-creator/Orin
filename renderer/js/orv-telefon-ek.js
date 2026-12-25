@@ -6,7 +6,7 @@
 // Mevcut kayıt değişmez; yalnız özet alanları ve iki yeni olay eklenir.
 (function(){
 var TEK=window.TEK={c:{foto:{},belge:null}};
-var KISI=['cagla','kubra'],RISK=/\.(exe|bat|cmd|com|scr|msi|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|lnk|pif|reg|hta|jar|dll|cpl)$/i;
+var KISI=['cagla','kubra'],IZINLI=/\.(pdf|jpe?g|png|webp|gif|bmp|heic|txt|csv|xlsx?|docx?|pptx?|odt|ods|rtf)$/i; // telefondan yalnız belge/görsel açtırılır
 // FNV-1a 32 bit: telefondaki mobil/src/lib/foto.ts › karma ile aynı
 TEK.karma=function(s){s=String(s||'');var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)+'-'+s.length};
 function iso(d){return d?d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2):null}
@@ -44,7 +44,7 @@ TEK.fotoGel=function(v,id){if(!v||KISI.indexOf(v.kim)<0||!window.S)return;var k=
  return A.foto.kaydet({kim:k,b64:s.slice(s.indexOf(',')+1)}).then(function(r){if(!r||!r.ok)return;
   if(ORV.fotoKaydet(k,r)){var km=Object.assign({},S.fotoKarma||{});km[k]={ad:r.ad,h:h};ORV.ayar('fotoKarma',km);TEK.c.foto[k]={ad:r.ad,v:r.veri};try{ORV.yenile()}catch(e){}}})};
 TEK.belgeAc=function(v,e){if(!v||typeof v.klasor!='string'||typeof v.ad!='string')return false;
- if(bordro(v.klasor)||RISK.test(v.ad)||/[\\\/]/.test(v.ad))return false;
+ if(bordro(v.klasor)||!IZINLI.test(v.ad)||/[\\\/]/.test(v.ad))return false;
  if(e&&e.ts&&Date.now()-e.ts>300000){try{toast('Telefondan gelen "'+v.ad+'" açma isteği 5 dakikadan eski, açılmadı')}catch(x){}return false}
  var anah=(e&&e.id)||v.klasor+'/'+v.ad;if(acildi[anah])return false;acildi[anah]=1;
  var A=api();if(!A||!A.belge||!A.belge.ac)return false;A.belge.ac({klasor:v.klasor,ad:v.ad});return true};

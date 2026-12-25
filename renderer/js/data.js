@@ -33,18 +33,8 @@ var IT=[
 var WS0=[['2025-11-10',510,485],['2026-7-6',525,465],['2026-8-1',525,390],['2026-9-1',525,435]];
 
 // Hazır projeler (menüsüz)
-var PR0={SY88:[],SY78:[['78.26.03.19','Sancak GC'],['78.26.13.51','Fly Dayhead']]};
+var PR0={}; // boş başlangıç: model grupları proje eklenince oluşur (kayıtlı listeler aynen kalır)
 
 // Varsayılan ayarlar
 var S0={w1:525,w2:435,cts:true,hak:14,kul:8,dev:0,ref:5,rap:4,top:true,cak:true,blk:true,hire:'10.11.2025',sgk:'',path:'',npath:'',theme:'dark',remind:'17:50',motion:'kapali',mspeed:'normal',mdens:'hafif',calView:'ay'};
 
-// Örnek veri (Aşama 1). Sheets bağlanınca yerini gerçek kayıtlar alır.
-function sampleE(){var E={},a=[
-['2026-11-2',[['78.26.03.19','Sancak GC montajı',300],['78.26.13.51','Fly Dayhead kapak',225]]],
-['2026-11-3',[['78.26.03.19','Sancak GC montajı',525]]],
-['2026-11-4',[['78.26.13.51','Fly Dayhead tavan',405],['Diğer','Atölye Temizliği',120],['78.26.13.51','Akşam mesaisi',180]],180],
-['2026-11-5',[['78.26.13.51','Fly Dayhead tavan',465],['Diğer','Tezgah Düzenleme',60]]],
-['2026-11-6',[['78.26.03.19','Sancak GC revizyon',435]]],
-['2026-11-9',[['78.26.03.19','Sancak GC montajı',525]]],
-['2026-11-10',[['78.26.13.51','Fly Dayhead kapak',300],['Diğer','Yarı Mamül Üretimi',225]]]];
-var OT={};a.forEach(function(x){E[x[0]]=x[1].map(function(r){return{k:r[0],i:r[1],d:r[2],st:1}});if(x[2])OT[x[0]]=x[2]});return{E:E,OT:OT}}

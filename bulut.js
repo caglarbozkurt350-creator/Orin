@@ -9,8 +9,15 @@ const CFG = () => path.join(app.getPath('userData'), 'bulut.json');
 const SES = () => path.join(app.getPath('userData'), 'bulut-oturum.bin');
 const VARSAYILAN = { url: 'https://fhoakoxqvhmqvvovsbfo.supabase.co', anahtar: 'sb_publishable_MlUnQDC2yHt2xMVITQyDFA_f0J1MLj0' }; // Orvane Supabase projesi (herkese açık anahtar; güvenlik RLS ile)
 
-function cfg() { try { const c = JSON.parse(fs.readFileSync(CFG(), 'utf8')); return { url: c.url || VARSAYILAN.url, anahtar: c.anahtar || VARSAYILAN.anahtar }; } catch (e) { return { ...VARSAYILAN }; } }
-function setCfg(c) { fs.writeFileSync(CFG(), JSON.stringify({ url: String(c.url || '').trim().replace(/\/+$/, ''), anahtar: String(c.anahtar || '').trim() })); return status(); }
+// Yalnız https://<proje>.supabase.co kabul edilir; oturum ve veriler başka sunucuya gitmez.
+function adres(u) { try { const x = new URL(String(u || '').trim()); return x.protocol === 'https:' && /^[a-z0-9-]+\.supabase\.co$/.test(x.hostname) && !x.port && !x.username && !x.password ? x.origin : ''; } catch (e) { return ''; } }
+function cfg() { try { const c = JSON.parse(fs.readFileSync(CFG(), 'utf8')); return { url: adres(c.url) || VARSAYILAN.url, anahtar: c.anahtar || VARSAYILAN.anahtar }; } catch (e) { return { ...VARSAYILAN }; } }
+function setCfg(c) {
+  const ham = String(c.url || '').trim(), url = adres(ham);
+  if (ham && !url) throw new Error('Adres https://<proje>.supabase.co biçiminde olmalı');
+  if ((url || VARSAYILAN.url) !== cfg().url) saveSes(null); // adres değişti: eski oturum yeni adrese gönderilmez
+  fs.writeFileSync(CFG(), JSON.stringify({ url, anahtar: String(c.anahtar || '').trim() })); return status();
+}
 function loadSes() { try { return JSON.parse(safeStorage.decryptString(fs.readFileSync(SES()))); } catch (e) { return null; } }
 function saveSes(s) { if (!s) { try { fs.unlinkSync(SES()); } catch (e) {} return; } if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows şifreleme kullanılamıyor'); fs.writeFileSync(SES(), safeStorage.encryptString(JSON.stringify(s))); }
 

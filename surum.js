@@ -6,9 +6,11 @@ const path = require('path');
 const crypto = require('crypto');
 const { Readable, Transform } = require('stream');
 const { pipeline } = require('stream/promises');
+const ADRES = require('./adresler');
+const imza = require('./imza');
 
-const REPO = 'caglarbozkurt350-creator/Orin';
-const LISTE_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/onayli-surumler.json';
+const REPO = ADRES.REPO;
+const LISTE_URL = ADRES.ONAYLI_LISTE;
 const SURUM_RE = /^\d+\.\d+\.\d+$/;
 
 function karsilastir(a, b) {
@@ -31,13 +33,21 @@ async function liste(cur, yerel, cevrimdisi) {
   if (!l || !Array.isArray(l.surumler)) { l = yerel; kaynak = 'yerel'; }
   return { kaynak, surumler: oncekiler(l, cur) };
 }
-async function indir(v, dir, ilerle) {
+const OZET = new Map(); // indirilen dosya -> doğrulanan sha512
+async function yenidenDenetle(f) {
+  if (!OZET.has(f) || await imza.dosyaSha(f) !== OZET.get(f)) throw new Error('Kurulum dosyası indirildikten sonra değişmiş, kurulmadı');
+}
+// Açık anahtar varken imzasız / yanlış imzalı sürüm indirilmez. test: { anahtar }
+const DENEME = process.argv.includes('--smoke') || process.argv.includes('--seed');
+async function indir(v, dir, ilerle, test) {
+  if (DENEME) throw new Error('Deneme modunda kapalı'); // paketli olsa da indirme yok
   if (!SURUM_RE.test(v)) throw new Error('Geçersiz sürüm');
-  const base = 'https://github.com/' + REPO + '/releases/download/v' + v + '/';
+  const base = ADRES.SURUM_TABANI(v), anahtar = test ? test.anahtar : imza.ACIK_ANAHTAR;
   const yr = await fetch(base + 'latest.yml');
   if (!yr.ok) throw new Error('Sürüm bilgisi alınamadı (' + yr.status + ')');
   const y = ymlOku(await yr.text());
   if (!y || /[\\/]/.test(y.path) || !/\.exe$/i.test(y.path)) throw new Error('Sürüm bilgisi okunamadı');
+  if (anahtar) imza.dogrula(await imza.getir(v), v, y.sha512, anahtar);
   fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, y.path), part = f + '.part';
   const r = await fetch(base + encodeURIComponent(y.path));
@@ -49,8 +59,9 @@ async function indir(v, dir, ilerle) {
   if (h.digest('base64') !== y.sha512) { try { fs.unlinkSync(part); } catch (e) {} throw new Error('Kurulum dosyası doğrulanamadı (sha512 uyuşmadı)'); }
   try { fs.unlinkSync(f); } catch (e) {}
   fs.renameSync(part, f);
+  OZET.set(f, y.sha512);
   if (ilerle) ilerle(n, top || n);
   return f;
 }
 
-module.exports = { karsilastir, oncekiler, ymlOku, liste, indir, REPO };
+module.exports = { karsilastir, oncekiler, ymlOku, liste, indir, yenidenDenetle, REPO };

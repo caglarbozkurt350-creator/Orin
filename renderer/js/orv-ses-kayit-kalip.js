@@ -71,7 +71,7 @@
   var KALEM = [
     ['Market', /\b(market\w*|bakkal\w*|manav\w*|kasap\w*|migros|bim|a101|sok)\b/],
     ['Fatura', /\b(fatura\w*|elektrik\w*|dogalgaz\w*|internet\w*)\b/],
-    ['Kira', /\bkira\w*\b/],
+    ['Ev', /\bkira\w*\b/],
     ['Ulaşım', /\b(ulasim\w*|otobus\w*|taksi\w*|benzin\w*|yakit\w*|akbil\w*|metro\w*|dolmus\w*)\b/],
     ['Sağlık', /\b(saglik\w*|doktor\w*|eczane\w*|hastane\w*|ilac\w*)\b/],
     ['Eğitim', /\b(egitim\w*|okul\w*|kurs\w*|kitap\w*)\b/],

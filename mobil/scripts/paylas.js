@@ -11,4 +11,5 @@ require('../masaustu/paketle').yaz(require('../masaustu/paketle').HEDEF); // 0.9
 const acilis = require('../masaustu/acilis'); fs.writeFileSync(acilis.HEDEF, acilis.uret()); // 0.9.146: masaüstünün açılış sahnesi ve sesi
 const pj = JSON.parse(fs.readFileSync(path.join(R, 'package.json'), 'utf8'));
 fs.writeFileSync(path.join(M, 'src/veri/surum.ts'), `// Otomatik üretilir (npm run paylas): masaüstüyle aynı sürüm\nexport const SURUM = '${pj.version}';\n`);
+fs.writeFileSync(path.join(M, 'src/veri/adresler.ts'), `// Otomatik üretilir (npm run paylas): kaynak ../../adresler.js\nexport const APK_BILGI = '${require(path.join(R, 'adresler.js')).APK_BILGI}';\n`);
 console.log('paylaşıldı: sürüm ' + pj.version);

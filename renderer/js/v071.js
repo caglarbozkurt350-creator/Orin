@@ -34,8 +34,8 @@ SURUM=r.ok?r.v:null;ORV.git0('guncellemeler'); // geri dönüş kartı Merkez �
 var ks=document.getElementById('obSurum'),dv=ks?[].map.call(ks.querySelectorAll('button[onclick^="surumSor"]'),function(x){return x.getAttribute('data-v')}).join(','):null,bek=r.ok?r.v.surumler.slice(0,3).map(function(s){return s.v}).join(','):'';
 t('Merkez › Durum: sürüm geçmişi kartı ve geri dönüş düğmeleri',dv===bek&&/Geri dön|eski onaylı sürüm yok|Liste alınamadı/.test(ks.textContent),'düğmeler '+dv+' beklenen '+bek);
 SURUM={surumler:[],pin:{from:INFO.version}};ORV.yenile();t('Merkez › Durum: duraklatılmışsa "Güncellemeleri aç" görünür',!!document.querySelector('#ct button[onclick="surumDevam()"]'));SURUM=r.ok?r.v:null;
-return API.surum.don('9.9.9')}).then(function(r){t('Listede olmayan sürüme dönülmez',!r.ok&&/listesinde yok/.test(r.err),JSON.stringify(r));
-return API.surum.don(SURUM&&SURUM.surumler[0]?SURUM.surumler[0].v:'0.7.0')}).then(function(r){t('Geliştirmede geri dönüş çalışmaz (kurulu değil)',!r.ok&&/kurulu uygulamada/.test(r.err),JSON.stringify(r));
+return API.surum.don('9.9.9')}).then(function(r){t('Deneme modunda listede olmayan sürüm isteği reddedilir',!r.ok&&r.err==='Deneme modunda kapalı',JSON.stringify(r));
+return API.surum.don(SURUM&&SURUM.surumler[0]?SURUM.surumler[0].v:'0.7.0')}).then(function(r){t('Deneme modunda geri dönüş çalışmaz (paketli olsa da)',!r.ok&&r.err==='Deneme modunda kapalı',JSON.stringify(r));
 var bk=_svWarnT;_svWarnT=0;var tt=document.getElementById('toast');saveBlocked({ok:false,err:'deneme reddi'});t('Kayıt reddi uyarısı',_svWarnT>0);_svWarnT=bk;
 return API.data.backup()}).then(function(r){t('Elle yedek hâlâ çalışır',r.ok,JSON.stringify(r));nav('home','gun',TODAY);return R})};
 var __at13=window.__asyncTest;window.__asyncTest=function(){return __at13().then(function(a){return window.__v071Test().then(function(b){return a.concat(b)})})};

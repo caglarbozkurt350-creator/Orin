@@ -5,7 +5,7 @@
 //  • Gelir = bu ayın Bordro sınırı (önceki ay bordrosu Net Ödenen + SGK ödeneği, BKR.sinir). Bordro yoksa bu ay girilen gelir.
 //    Bakiye bildirimi gelir değildir; sınır dışı gelir (avans, BES) sayılmaz.
 //  • Bugüne kadarki gider = bu ayın bugüne kadarki tüm giderleri (Şirket hariç).
-//  • Günlük hız = (bugüne kadarki gider − tek seferlik sabit ödemeler: Kira, FuzulEv taksiti, ödenmiş beklenen ödeme) / geçen gün.
+//  • Günlük hız = (bugüne kadarki gider − tek seferlik sabit ödemeler: Kira (kalemi "Ev" olup açıklamasında "kira" geçen dahil), FuzulEv taksiti, ödenmiş beklenen ödeme) / geçen gün.
 //  • Bilinen gelecek ödemeler = ödenmemiş beklenen ödemeler (OA.odemeler) + bu ay vadeli, tutarı girilmiş ödenmemiş FuzulEv taksitleri.
 //  • Tahmini kalan = gelir − (gider + kalan gün × hız + bilinen ödemeler).
 //  • Veri az (ayın ilk 3 günü ya da gider yok) ya da gelir yoksa değer gösterilmez ("—").
@@ -19,7 +19,7 @@ var tl=function(n){return Math.round(+n||0).toLocaleString('tr-TR')+' ₺'};
 var p2=function(n){return String(n).padStart(2,'0')};
 var gk=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 TH.SABIT=['Kira'];
-TH.sabit=function(k){return TH.SABIT.indexOf(k.kalem)>=0||k.kalem==(typeof FE!='undefined'&&FE.KALEM||'FuzulEv taksiti')||k.not=='Beklenen ödeme'};
+TH.sabit=function(k){return TH.SABIT.indexOf(k.kalem)>=0||(typeof GG!='undefined'&&!!GG.kiraMi&&GG.kiraMi(k))||k.kalem==(typeof FE!='undefined'&&FE.KALEM||'FuzulEv taksiti')||k.not=='Beklenen ödeme'};
 
 // d: bugün (Date, test için verilebilir). Döner: {ay, gun, ayGun, kalanGun, az, neden, gelir, gelirKay, gider, sabit, hiz, bilinen, bilL, tahmin, yeter, durum}
 OA.ayTahmin=function(d){d=d||new Date();var ay=d.getFullYear()+'-'+p2(d.getMonth()+1),bugun=gk(d),gun=d.getDate(),ayGun=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();

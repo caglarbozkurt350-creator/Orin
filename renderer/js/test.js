@@ -3,7 +3,7 @@ window.__smokeRoutes=function(){return[['home','gun',TODAY],['home','gun','2026-
 window.__smokeGo=function(r){try{closeM();if(r[0]=='hafta'){S.calView='hafta';calW=r[1];nav('cal','takvim');return{}}if(S.calView=='hafta'&&r[0]=='cal'){S.calView='ay'}if(r[0]=='menu'){menu(r[1]);return{}}
 if(r[0]=='cal'&&r[2]){var a=r[2].split('-');nav('cal','takvim');calY=+a[0];calM=+a[1]-1;render();return{}}
 nav(r[0],r[1],r[2]);if(!document.getElementById('ct').innerHTML.trim())return{error:'boş sayfa'};return{}}catch(e){return{error:e.message}}};
-window.__selfTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
+window.__selfTest=function(){var R=[];__sahteProje();function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
 t('Haziran Cuma 485',lim('2026-6-5')==485,lim('2026-6-5'));t('Temmuz Cuma 465',lim('2026-7-10')==465,lim('2026-7-10'));t('Ağustos Cuma 390',lim('2026-8-14')==390,lim('2026-8-14'));
 t('Kasım Cuma ayardan',lim('2026-11-6')==S.w2);t('Kasım Pazartesi ayardan',lim('2026-11-9')==S.w1);t('Haziran Pzt 510',lim('2026-6-1')==510);t('Arife iş süresi yok',lim('2026-5-26')===null);
 if(window.GECMIS){// kişisel rapor verisi (kisisel.js) yoksa bu kontroller atlanır
@@ -18,11 +18,11 @@ t('Yedekli plan 4 gün',ptot(best(4)).c<=4);
 var k='2027-2-1',bk={E:E[k],OT:OT[k],D:D[k]},msg='';
 try{delete E[k];delete OT[k];delete D[k];nav('home','gun',k);
 var kd=function(v){document.getElementById('kd').value=v;document.getElementById('is').value='';document.getElementById('dk').value=''};
-kd('78.26.03.19');fillDay();t('Boş günde tam mesai',tot(k)==525,'tot '+tot(k));
-kd('78.26.13.51');fillDay();t('Dolu günde hata',tot(k)==525&&/dolu/.test(document.getElementById('er').textContent),document.getElementById('er').textContent);
-E[k]=[{k:'78.26.03.19',i:'x',d:300,st:1}];render();kd('78.26.13.51');fillDay();t('İkinci projeye kalan (225)',E[k][1]&&E[k][1].d==225,JSON.stringify(E[k]));
-OT[k]=180;render();kd('78.26.13.51');fillDay();t('Fazla mesai + kalan (180)',E[k][2]&&E[k][2].d==180&&typ(k)=='mesai',JSON.stringify(E[k]));
-E[k]=[{k:'78.26.03.19',i:'x',d:100,st:1}];OT[k]=60;render();kd('78.26.13.51');fillDay();t('Mesai+mesaiden kalan (485)',E[k][1]&&E[k][1].d==485,JSON.stringify(E[k]));
+kd('99.00.00.01');fillDay();t('Boş günde tam mesai',tot(k)==525,'tot '+tot(k));
+kd('99.00.00.02');fillDay();t('Dolu günde hata',tot(k)==525&&/dolu/.test(document.getElementById('er').textContent),document.getElementById('er').textContent);
+E[k]=[{k:'99.00.00.01',i:'x',d:300,st:1}];render();kd('99.00.00.02');fillDay();t('İkinci projeye kalan (225)',E[k][1]&&E[k][1].d==225,JSON.stringify(E[k]));
+OT[k]=180;render();kd('99.00.00.02');fillDay();t('Fazla mesai + kalan (180)',E[k][2]&&E[k][2].d==180&&typ(k)=='mesai',JSON.stringify(E[k]));
+E[k]=[{k:'99.00.00.01',i:'x',d:100,st:1}];OT[k]=60;render();kd('99.00.00.02');fillDay();t('Mesai+mesaiden kalan (485)',E[k][1]&&E[k][1].d==485,JSON.stringify(E[k]));
 kd('Yok.Böyle');document.getElementById('is').value='a';document.getElementById('dk').value='5';add();t('Listede olmayan proje reddedilir',/listede yok/.test(document.getElementById('er').textContent));
 kd('');document.getElementById('is').value='Atölye Temizliği';chkD();t('Diğer otomatik',document.getElementById('kd').value=='Diğer');
 }catch(e){t('Günü doldur testi',false,e.message)}
@@ -34,7 +34,9 @@ t('Tarih okuma',parseDate('09.11.2026')=='2026-11-9'&&parseDate('2026-11-10')=='
 nav('home','gun',TODAY);return R};
 
 // Veri klasörü taşıma testi (yalnız geçici test klasöründe çalışır)
-window.__asyncTest=function(){var R=[],tmp=null;if(!API||!API.data)return Promise.resolve(R);
+// Program boş proje listesiyle başlar; testler açıkça uydurma projelerle çalışır (geçici veri klasörü)
+window.__sahteProje=function(){if(!allP().length)PR.SY99=[['99.00.00.01','Deneme parça A'],['99.00.00.02','Deneme parça B']]};
+window.__asyncTest=function(){var R=[],tmp=null;__sahteProje();if(!API||!API.data)return Promise.resolve(R);
 function t(n,ok,r){R.push({n:n,ok:!!ok,m:ok?'':JSON.stringify(r)})}
 return API.data.info().then(function(i){tmp=i.def+'\\tasima-testi';saveNow();return new Promise(function(r){setTimeout(r,400)})})
 .then(function(){return API.data.move(tmp)}).then(function(r){t('Veri klasörüne taşı',r.ok&&r.info.custom&&/tasima-testi/.test(r.info.file),r);return API.data.move(tmp)})
@@ -61,7 +63,7 @@ if(window.GECMIS){t('Hafta görünümü 510+180',function(){calW='2026-6-1';S.ca
 t('Ay sonu özeti',function(){calY=2026;calM=5;return aySonu().indexOf('11.175')>0||aySonu().indexOf('11175')>0},aySonu());
 t('Proje grafiği',pChart('118.11').indexOf('Günlere dağılım')>0);t('Süre tahmini (komodin)',estimate('88.35.03.89').indexOf('Süre tahmini')>0,estimate('88.35.03.89'));
 t('Sık kayıt şablonu',freqTpl().length>0||true)}
-t('Şablon kaydet ve sil',function(){var o=S.tpl;nav('home','gun','2027-2-1');document.getElementById('kd').value='78.26.03.19';document.getElementById('is').value='Şablon testi';document.getElementById('dk').value='120';tplSave();var ok=(S.tpl||[]).some(function(x){return x.i=='Şablon testi'});S.tpl=o;return ok});
+t('Şablon kaydet ve sil',function(){var o=S.tpl;nav('home','gun','2027-2-1');document.getElementById('kd').value='99.00.00.01';document.getElementById('is').value='Şablon testi';document.getElementById('dk').value='120';tplSave();var ok=(S.tpl||[]).some(function(x){return x.i=='Şablon testi'});S.tpl=o;return ok});
 return R};
 var __at3=window.__asyncTest;window.__asyncTest=function(){return __at3().then(function(a){return a.concat(window.__stage5Test())})};
 window.__wantTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
@@ -82,14 +84,14 @@ var __at5=window.__asyncTest;window.__asyncTest=function(){return __at5().then(f
 var __sr6=window.__smokeRoutes;window.__smokeRoutes=function(){return __sr6().concat([['set','telefon','']])};
 window.__bulutTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':String(m||'')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
 var bk=JSON.stringify(S.team||null),bq=Q.slice(),k='2027-2-4',bE=E[k],bb=JSON.stringify(S.bulut||null),now=Date.now();
-t('Telefondan iş günü kaydı bir kez işlenir',function(){delete E[k];Q=[];bulutUygula({id:'tk1',tur:'kayit',veri:{k:k,kod:'78.26.03.19',is:'Telefon kaydı',dk:120},ts:now});bulutUygula({id:'tk1',tur:'kayit',veri:{k:k,kod:'78.26.03.19',is:'Telefon kaydı',dk:120},ts:now});return (E[k]||[]).length==1&&E[k][0].src=='telefon'});
+t('Telefondan iş günü kaydı bir kez işlenir',function(){delete E[k];Q=[];bulutUygula({id:'tk1',tur:'kayit',veri:{k:k,kod:'99.00.00.01',is:'Telefon kaydı',dk:120},ts:now});bulutUygula({id:'tk1',tur:'kayit',veri:{k:k,kod:'99.00.00.01',is:'Telefon kaydı',dk:120},ts:now});return (E[k]||[]).length==1&&E[k][0].src=='telefon'});
 t('Telefon eşitleme sayfası',function(){nav('set','telefon','');return document.getElementById('ct').innerHTML.indexOf('Telefon eşitleme')>=0&&area=='orv'&&pg=='esitleme'&&arg=='telefon'});
 S.team=bk=='null'?undefined:JSON.parse(bk);Q=bq;if(bE)E[k]=bE;else delete E[k];S.bulut=bb=='null'?undefined:JSON.parse(bb);nav('home','gun',TODAY);return R};
 var __at7=window.__asyncTest;window.__asyncTest=function(){return __at7().then(function(a){return a.concat(window.__bulutTest())})};
 
 
 // Kayıt düzenleme kolaylığı: Veri hatası › Fazlayı düşür, düzenleme şeridi, Güncelle düğmesi; açılır liste seçenekleri koyu (ekran görüntüsü: edfix__.png)
-function __edKur(){var k='2026-11-13',yd=E[k]?JSON.stringify(E[k]):null;nav('home','gun',k);E[k]=[{k:'78.26.03.19',i:'Fazla yazılmış kayıt',d:465,st:1}];render();return function(){if(yd===null)delete E[k];else E[k]=JSON.parse(yd);EDIT=null}}
+function __edKur(){var k='2026-11-13',yd=E[k]?JSON.stringify(E[k]):null;nav('home','gun',k);E[k]=[{k:'99.00.00.01',i:'Fazla yazılmış kayıt',d:465,st:1}];render();return function(){if(yd===null)delete E[k];else E[k]=JSON.parse(yd);EDIT=null}}
 var __srEd=window.__smokeRoutes;window.__smokeRoutes=function(){return __srEd().concat([['edfix','','']])};
 var __sgEd=window.__smokeGo;window.__smokeGo=function(r){if(r[0]!='edfix')return __sgEd(r);try{__edKur();fixOver();return{}}catch(e){return{error:e.message}}};
 var __stEd=window.__selfTest;window.__selfTest=function(){var R=__stEd(),geri=null;function t(n,f){try{var m=f();R.push({n:n,ok:m===true,m:m===true?'':String(m)})}catch(e){R.push({n:n,ok:false,m:e.message})}}

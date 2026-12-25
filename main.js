@@ -754,7 +754,7 @@ function surumNotlari(n) {
 ipcMain.handle('surum:notlar', (e, o) => { try { return surumNotlari(10); } catch (x) { return { ok: false, err: x.message }; } });
 // 0.9.92 · Uygulama Geliştirme tablosu. Öneriler: repodaki gelistirme/oneriler.json (GitHub main ham adresi; okunamazsa Veriler\Gelistirme\oneriler-son.json).
 // Geliştir: Veriler\Gelistirme\kuyruk\<zaman>.json {ts, oneriler:[id], istekler:[metin], durum:'gonderildi'}; durumu ana sekme değiştirir. Hiçbir kuyruk dosyası silinmez. Bordro/şirket verisi yazılmaz.
-const GEL_URL = 'https://raw.githubusercontent.com/caglarbozkurt350-creator/Orin/main/gelistirme/oneriler.json';
+const GEL_URL = require('./adresler').ONERILER;
 const GEL_KOK = () => { const d = SMOKE ? DATA() : dataDir(); return d ? path.join(d, 'Gelistirme') : null; };
 const gelMetin = (v, n) => String(v == null ? '' : v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').slice(0, n);
 function gelAyikla(a) {
@@ -983,7 +983,24 @@ const PIN = () => path.join(DATA(), 'guncelleme-durdur.json');
 function pinOku() { const p = readJSON(PIN(), null); if (p && p.v !== app.getVersion()) { try { fs.unlinkSync(PIN()); } catch (e) {} return null; } return p; }
 let UPD_HAZIR = null;
 function updSend(s) { BrowserWindow.getAllWindows().forEach(w => w.webContents.send('upd', s)); }
-if (updater) {
+// Güncelleme imzası: açık anahtar tanımlıysa imzasız/eski sürüm inmez, onaysız kurulmaz (imza.js). Tanımsızsa eski davranış.
+const imza = require('./imza');
+let IMZALI = null, DURDU = false;
+async function kurOnayi(v) {
+  const r = await dialog.showMessageBox(BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0], { type: 'question', buttons: ['Kur', 'Vazgeç'], defaultId: 1, cancelId: 1, noLink: true, title: 'Orvane', message: 'Orvane ' + v + ' kurulsun mu?', detail: 'Program kapanır ve kurulum başlar.' });
+  return r.response === 0;
+}
+if (updater && imza.ACIK_ANAHTAR) {
+  DURDU = !SMOKE && !!pinOku();
+  IMZALI = imza.bagla(updater, {
+    anahtar: imza.ACIK_ANAHTAR, cur: app.getVersion(), izinli: () => !DURDU, getir: v => imza.getir(v),
+    indiriliyor: v => updSend({ s: 'indiriliyor', v }), durduruldu: v => updSend({ s: 'durduruldu', v }),
+    hazir: v => { const y = yedekAl('guncelleme-oncesi-' + v); updSend({ s: 'hazir', v, yedek: y.ok ? y.file : null }); },
+    hata: er => updSend({ s: 'hata', m: String(er && er.message || er).slice(0, 200) })
+  });
+  updater.on('update-not-available', () => updSend({ s: 'guncel' }));
+  updater.on('error', er => updSend({ s: 'hata', m: String(er && er.message || er).slice(0, 200) }));
+} else if (updater) {
   const pin = SMOKE ? null : pinOku();
   updater.autoDownload = !pin; updater.autoInstallOnAppQuit = !pin;
   updater.on('update-available', i => updSend({ s: updater.autoDownload ? 'indiriliyor' : 'durduruldu', v: i.version }));
@@ -993,8 +1010,8 @@ if (updater) {
 }
 app.on('before-quit', () => { if (UPD_HAZIR && updater && updater.autoInstallOnAppQuit) yedekAl('guncelleme-oncesi-' + UPD_HAZIR); });
 ipcMain.handle('update:check', async () => { if (!app.isPackaged || !updater) return { s: 'gelistirme' }; try { await updater.checkForUpdates(); return { s: 'denetleniyor' }; } catch (er) { return { s: 'hata', m: er.message }; } });
-ipcMain.handle('update:install', () => { if (!updater) return; yedekAl('guncelleme-oncesi-' + (UPD_HAZIR || 'yeni')); UPD_HAZIR = null; updater.quitAndInstall(); });
-ipcMain.handle('update:resume', async () => { try { fs.unlinkSync(PIN()); } catch (e) {} if (updater) { updater.autoDownload = true; updater.autoInstallOnAppQuit = true; if (app.isPackaged) updater.checkForUpdates().catch(() => {}); } return { ok: true }; });
+ipcMain.handle('update:install', async () => { if (!updater) return; if (IMZALI) { try { if (!await kurOnayi(await IMZALI.hazirDogrula())) return; } catch (er) { updSend({ s: 'hata', m: er.message }); return; } } yedekAl('guncelleme-oncesi-' + (UPD_HAZIR || 'yeni')); UPD_HAZIR = null; updater.quitAndInstall(); });
+ipcMain.handle('update:resume', async () => { try { fs.unlinkSync(PIN()); } catch (e) {} DURDU = false; if (updater) { if (!IMZALI) { updater.autoDownload = true; updater.autoInstallOnAppQuit = true; } if (app.isPackaged) updater.checkForUpdates().catch(() => {}); } return { ok: true }; });
 // Önceki onaylı sürüme dönüş
 const surum = require('./surum');
 const YEREL_LISTE = () => readJSON(path.join(__dirname, 'onayli-surumler.json'), { surumler: [] });
@@ -1009,8 +1026,9 @@ ipcMain.handle('surum:don', wrap(async (v, e) => {
   try {
     const y = yedekAl('geri-donus-oncesi-' + app.getVersion());
     const exe = await surum.indir(v, path.join(app.getPath('temp'), 'orvane-geri-donus'), (n, top) => { try { e.sender.send('surum:ilerle', { v, n, top }); } catch (er) {} });
+    if (imza.ACIK_ANAHTAR && !await kurOnayi(v)) throw new Error('Kurulum iptal edildi');
     if (surum.karsilastir(v, '0.7.1') >= 0) writeJSON(PIN(), { v, t: new Date().toISOString(), from: app.getVersion() });
-    if (updater) { updater.autoDownload = false; updater.autoInstallOnAppQuit = false; } // inen yeni sürüm kapanışta kurulmasın
+    DURDU = true; if (updater) { updater.autoDownload = false; updater.autoInstallOnAppQuit = false; } // inen yeni sürüm kapanışta kurulmasın
     require('child_process').spawn(exe, [], { detached: true, stdio: 'ignore' }).unref();
     setTimeout(() => app.quit(), 1200);
     return { exe, yedek: y.ok ? y.file : null, pin: surum.karsilastir(v, '0.7.1') >= 0 };

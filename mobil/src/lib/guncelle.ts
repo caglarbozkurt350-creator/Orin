@@ -7,8 +7,9 @@ import { Alert, AppState, Linking } from 'react-native';
 import { kaydetHemen } from '@/lib/depo';
 import { tamYazmaBitsin } from '@/lib/tam';
 import { zFetch } from '@/lib/zfetch';
+import { APK_BILGI } from '@/veri/adresler';
 
-const APK_JSON = 'https://raw.githubusercontent.com/caglarbozkurt350-creator/Orin/main/mobil/apk.json';
+const APK_JSON = APK_BILGI; // tek kaynak: depo kökündeki adresler.js
 export type ApkBilgi = { runtime: string; surum: string; url: string; not?: string };
 
 let son = 0;

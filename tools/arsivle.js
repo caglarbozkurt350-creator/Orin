@@ -31,7 +31,7 @@ async function main() {
   }
   fs.writeFileSync(path.join(HEDEF, 'OKU.txt'),
     'Orvane ' + v + '\r\n\r\n' + yaz.join('\r\n') + '\r\n\r\n' +
-    'Masaüstü sürüm sayfası: https://github.com/caglarbozkurt350-creator/Orin/releases/tag/v' + v + '\r\n' +
+    'Masaüstü sürüm sayfası: ' + require('../adresler').SURUM_SAYFASI(v) + '\r\n' +
     'Kurulu Orvane güncellemeyi kendisi bulur; bu klasör yedek ve elle kurulum içindir.\r\n' +
     'Telefon: APK yalnız ilk kurulumda ya da "Yeni sürüm var" uyarısında gerekir; diğer düzeltmeler uzaktan gelir.\r\n');
   console.log('Arşivlendi: ' + HEDEF + '\n  ' + yaz.join('\n  '));

@@ -134,7 +134,7 @@ export function AileTakvimi() {
   const tarihEt = (k: string) => { const d = tarihOf(k.slice(0, 10)); return d.getDate() + ' ' + AY[d.getMonth()].slice(0, 3) + ' ' + GK[d.getDay()]; };
   return (
     <>
-      <KartK ad="aileTakvim" baslik="Aile Takvimi" ozet={yak.length + ' yaklaşan · ' + randevular.length + ' randevu'}>
+      <KartK ad="aileTakvim" baslik="Yaklaşanlar" ozet={yak.length + ' yaklaşan · ' + randevular.length + ' randevu'}>
         {yak.length ? yak.map((x) => { const sahip = x.tip === 'etk' && duzenler(rol, x.e!.kim); return (
           <Pressable key={x.k} disabled={!sahip} onPress={() => ac({ e: x.e })} accessibilityRole={sahip ? 'button' : undefined} accessibilityLabel={x.baslik + ', ' + x.alt + (sahip ? ', düzelt' : '')}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: x.tip === 'etk' && x.e?.tur === 'randevu' ? saydam(RANDEVU, 0.1) : R.ic }}>
@@ -165,7 +165,7 @@ export function OzelGunler() {
   const ozeller = O.ozel.map((g) => ({ g, ...ozelSonraki(g) })).sort((a, b) => a.kalan - b.kalan);
   return (
     <>
-      <KartK ad="ozelGun" baslik="Özel Günler" ozet={ozeller.length ? ozelAd(ozeller[0].g, rol) + ' · ' + (ozeller[0].kalan ? ozeller[0].kalan + ' gün' : 'bugün') : 'kayıt yok'} sag={<Pressable onPress={() => ac({})} accessibilityRole="button" accessibilityLabel="Özel gün ekle" hitSlop={4} style={{ height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: 'rgba(251,191,36,0.18)', justifyContent: 'center' }}><Text style={{ color: rk('#fbbf24'), fontSize: 12.5, fontWeight: '700' }}>+ Ekle</Text></Pressable>}>
+      <KartK ad="ozelGun" baslik="Sıradaki günler" ozet={ozeller.length ? ozelAd(ozeller[0].g, rol) + ' · ' + (ozeller[0].kalan ? ozeller[0].kalan + ' gün' : 'bugün') : 'kayıt yok'} sag={<Pressable onPress={() => ac({})} accessibilityRole="button" accessibilityLabel="Özel gün ekle" hitSlop={4} style={{ height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: 'rgba(251,191,36,0.18)', justifyContent: 'center' }}><Text style={{ color: rk('#fbbf24'), fontSize: 12.5, fontWeight: '700' }}>+ Ekle</Text></Pressable>}>
         {ozeller.length ? ozeller.map(({ g, kalan, yil, d }) => { const sahip = duzenler(rol, g.kim); return (
           <Pressable key={g.id} disabled={!sahip} onPress={() => ac({ g })} accessibilityRole={sahip ? 'button' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 10, borderRadius: 14, backgroundColor: kalan <= 7 ? 'rgba(251,191,36,0.1)' : R.ic }}>
             <Ikon ad={g.tur === 'dogum' ? 'yildiz' : g.tur === 'yildonumu' ? 'kalp' : 'gun'} boy={17} renk={rk('#fbbf24')} kalin={2} />

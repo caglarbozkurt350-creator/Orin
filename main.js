@@ -93,13 +93,20 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => gezinme(e, url, win.webContents.getURL(), u => shell.openExternal(u)));
   ANA = win; win.on('closed', () => { if (ANA === win) ANA = null; });
   if (ARKA) ARKA.pencereBagla(win); // 0.9.97: kapatınca tepside kal (ayar açıksa)
   if (KASA) KASA.pencereBagla(win); // 0.9.54: pencere küçülünce şifre kasası kilitlenir (ayar açıksa)
   if (SMOKE) smoke(win);
   if (SEED) win.webContents.on('did-finish-load', () => setTimeout(() => win.close(), 2500));
   return win;
+}
+
+// Pencere başka adrese gitmez (yalnız aynı sayfanın yeniden yüklenmesi serbest); dışarıda yalnız http/https açılır.
+function gezinme(e, url, simdiki, ac) {
+  if (url === simdiki) return;
+  e.preventDefault();
+  if (/^https?:/i.test(url)) ac(url);
 }
 
 // Otomatik kontrol: sayfaları gezer, hataları toplar, ekran görüntüsü alır, kapanır

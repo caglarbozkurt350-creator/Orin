@@ -125,8 +125,8 @@ MM.bosalt=function(){var a=OA.st(),D={},G=MM.ui.sec?Object.keys(MM.ui.sec.g):[];
 /** Görünen 7 günün tarihli yemekleri sonraki haftaya: boşlar hemen, dolular ayrıca sorulur */
 MM.haftaKopyala=function(){var a=OA.st(),bos={},dolu={};MM.gunler().forEach(function(k){['ogle','aksam'].forEach(function(og){var v=a.menu[k+'-'+og],h=MM.ekGun(k,7)+'-'+og;if(!v)return;if(!a.menu[h])bos[h]=v;else if(a.menu[h]!=v)dolu[h]=v})});
  var nb=Object.keys(bos).length,nd=Object.keys(dolu).length;if(!nb&&!nd){toast('Kopyalanacak yemek yok');return}
- if(nb)MM.menuYaz(bos,nb+' öğün sonraki haftaya kopyalandı');
- if(nd)confirmBox('Sonraki haftada '+nd+' öğün dolu. Üstüne yazılsın mı?',function(){var D=Object.assign({},bos,dolu),eski=MM.ui.geri;MM.menuYaz(dolu,(nb+nd)+' öğün sonraki haftaya kopyalandı');if(eski&&nb){var g=MM.ui.geri,f=g.fn;g.fn=function(){f();eski.fn()}}},'Üstüne yaz')};
+ var ilk=null;if(nb){MM.menuYaz(bos,nb+' öğün sonraki haftaya kopyalandı');ilk=MM.ui.geri} // onay beklerken Geri al süresi dolabilir
+ if(nd)confirmBox('Sonraki haftada '+nd+' öğün dolu. Üstüne yazılsın mı?',function(){MM.menuYaz(dolu,(nb+nd)+' öğün sonraki haftaya kopyalandı');if(ilk){var g=MM.ui.geri,f=g.fn;g.fn=function(){f();ilk.fn()}}},'Üstüne yaz')};
 
 // ---------- Toplu ekle ----------
 MM.topluAc=function(tur){MM.ui.toplu={tur:tur||'market',metin:'',sat:[]};MM.ui.sec=null;ORV.yenile()};

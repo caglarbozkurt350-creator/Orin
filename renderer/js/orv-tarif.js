@@ -45,12 +45,15 @@ TR.duzDlg=function(id,aktarSira){var r=aktarSira!=null?TR.ui.aktar.L[aktarSira].
  OA.dlg('<h3>'+(id||aktarSira!=null?'Tarifi düzenle':'Yeni tarif')+'</h3><label class="oa-zl">Tarif adı<input class="oa-in" id="trAd" maxlength="60" value="'+esc(r.ad||'')+'"></label>'+
   '<div class="ym-por2"><label class="oa-zl">Kaç kişilik<input class="oa-in" id="trKs" type="number" min="1" max="50" value="'+(r.kisi||'')+'"></label><label class="oa-zl">Kalori (kişi başı)<input class="oa-in" id="trKc" type="number" min="1" max="5000" value="'+(r.kcal||'')+'"></label></div>'+
   '<div class="mm-ust">'+Object.keys(TR.OGUN).map(function(k){return '<label class="mm-hap"><input type="checkbox" id="trO_'+k+'"'+(og.indexOf(k)>=0?' checked':'')+'> '+TR.OGUN[k]+'</label>'}).join('')+'</div>'+
-  '<label class="oa-zl">Malzemeler (her satıra bir: ad miktar birim)<textarea class="oa-in ym-ta" id="trMz" rows="6">'+esc(r.mz.map(function(z){return z.ad+(z.m?' '+TR.sayiYaz(z.m)+' '+(z.b||'adet'):'')}).join('\n'))+'</textarea></label>'+
+  '<label class="oa-zl">Malzemeler (her satıra bir: ad miktar birim)<textarea class="oa-in ym-ta" id="trMz" rows="6">'+esc(r.mz.map(TR.satirYaz).join('\n'))+'</textarea></label>'+
   '<label class="oa-zl">Yapılışı<textarea class="oa-in ym-ta" id="trYp" rows="4" maxlength="1500">'+esc(r.yap||'')+'</textarea></label><label class="mm-hap"><input type="checkbox" id="trPl"'+(r.plan!==false?' checked':'')+'> Planlayıcı önerilerine kat</label>'+
   '<div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="TR.kaydet(\''+jq(id||'')+'\''+(aktarSira!=null?','+aktarSira:'')+')">Kaydet</button></div>')};
+TR.satirYaz=function(z){return z.ad+(z.m?' '+TR.sayiYaz(z.m)+' '+(z.b||'adet'):'')};
 TR.malzeme=function(satir){var t=String(satir||'').replace(/^\s*(?:[-•*]\s*|\d{1,3}[.)]\s+)/,'').trim(),p=MM.bol(t,TR.BIRIM),q=/^(\d+(?:[.,]\d+)?)\s?(.*)$/.exec(p.mk);if(!t)return null;return q?{ad:p.ad,m:+q[1].replace(',','.'),b:MM.kucuk(q[2])}:{ad:t}};
 TR.kaydet=function(id,aktarSira){var g=function(i){var e=document.getElementById(i);return e?e.value:''},ok=function(i){var e=document.getElementById(i);return !!(e&&e.checked)};
- var r=TR.temizle({ad:g('trAd'),kisi:g('trKs'),kcal:g('trKc'),ogun:Object.keys(TR.OGUN).filter(function(k){return ok('trO_'+k)}).join(''),mz:g('trMz').split('\n').map(TR.malzeme).filter(Boolean),yap:g('trYp'),plan:ok('trPl')});
+ // değişmeyen malzeme satırı yeniden ayrıştırılmaz: m/b/ad aynen kalır
+ var es=aktarSira!=null?TR.ui.aktar.L[aktarSira].r:TR.al(id),eski=((es&&es.mz)||[]).slice(),mzOku=function(s){var i=eski.findIndex(function(z){return TR.satirYaz(z).trim()==s.trim()});return i<0?TR.malzeme(s):eski.splice(i,1)[0]};
+ var r=TR.temizle({ad:g('trAd'),kisi:g('trKs'),kcal:g('trKc'),ogun:Object.keys(TR.OGUN).filter(function(k){return ok('trO_'+k)}).join(''),mz:g('trMz').split('\n').map(mzOku).filter(Boolean),yap:g('trYp'),plan:ok('trPl')});
  if(!r){toast('Tarif adını yaz');return}
  if(aktarSira!=null){var x=TR.ui.aktar.L[aktarSira];x.r=r;x.var=TR.ayniAd(r.ad);OA.dlgKapat();ORV.yenile();return}
  var a=OA.st();a.tarifler=a.tarifler||[];var i=a.tarifler.findIndex(function(z){return z.id==id});if(i>=0){r.id=id;a.tarifler[i]=r}else{r.id=uid();a.tarifler.push(r)}TR.ui.id=r.id;OA.dlgKapat();MM.bitir()};

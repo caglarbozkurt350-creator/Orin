@@ -32,6 +32,8 @@ window.__yemek0950Test=function(){var R=[];
   MM.filtSec('bugun');t('Gün süzgeci ve o günün akşam yemeği satırı',/1 kaldı/.test(document.getElementById('ct').textContent)&&/Bugün akşam/.test(ct()));MM.filtSec('tum');
   document.getElementById('oaMi').value='3 adet limon';OA.marketEkle();var y1=a.market[a.market.length-1];
   t('Tek satır ekleme: ad, miktar, reyon ayrılır',y1.ad=='limon'&&y1.mk=='3 adet'&&y1.kat=='sebze');
+  var gs=MM.ekGun(bg,3);MM.ui.egun=gs;document.getElementById('mmGun').value=gs;document.getElementById('oaMi').value='Gün denemesi';OA.marketEkle();var g1=a.market[a.market.length-1];document.getElementById('oaMi').value='Sonraki';OA.marketEkle();var g2=a.market[a.market.length-1];
+  t('Elle seçilen gün yalnız o maddeye yazılır',g1.gun==gs&&g2.gun!=gs&&!MM.ui.egun);
   var n0=a.market.length;MM.kaldir(['e1','e3']);var az=a.market.length;MM.geriYap();
   t('Kaldır ve Geri al: aynı kayıtlar aynı sırada döner',az==n0-2&&a.market.length==n0&&a.market[0].id=='e1'&&a.market[2].id=='e3');
   MM.duzelt('e2');document.getElementById('mmDa').value='Laktozsuz süt';document.getElementById('mmDm').value='1 lt';document.getElementById('mmDg').value='';MM.duzeltKaydet('e2');
@@ -49,11 +51,15 @@ window.__yemek0950Test=function(){var R=[];
   t('Seç: reyon, gün, alındı yalnız seçilene',bul('s1').kat=='et'&&bul('s1').gun==bg&&bul('s1').al&&!bul('s2').kat&&!bul('s2').al);
   MM.secKaldir();t('Seç: kaldır ve geri al',a.market.length==1&&(MM.geriYap(),a.market.length==2));
   a.menu={};a.menu[bg+'-ogle']='K';MM.haftaKopyala();t('Haftayı kopyala: sonraki haftanın boş öğününe',a.menu[MM.ekGun(bg,7)+'-ogle']=='K'&&a.menu[bg+'-ogle']=='K');
+  a.menu={};a.menu[bg+'-ogle']='K';a.menu[bg+'-aksam']='L';a.menu[MM.ekGun(bg,7)+'-aksam']='Eski';var cb0=window.confirmBox,onay;window.confirmBox=function(m,fn){onay=fn};try{MM.haftaKopyala();MM.ui.geri=null;onay();MM.geriYap()}finally{window.confirmBox=cb0}
+  t('Haftayı kopyala: onay geç gelse de Geri al hepsini geri alır',!a.menu[MM.ekGun(bg,7)+'-ogle']&&a.menu[MM.ekGun(bg,7)+'-aksam']=='Eski');a.menu={};a.menu[bg+'-ogle']='K';
   MM.ui.sec.g[bg]=1;MM.bosalt();var bos=!a.menu[bg+'-ogle'];MM.geriYap();t('Seçili günleri boşalt ve geri al',bos&&a.menu[bg+'-ogle']=='K');MM.secKapat();
   // tarifler
   kur();MP.ui.tab='tarif';ORV.git('market');t('Boş Tariflerim açılır',/Henüz tarif yok/.test(ct()));
   var L=TR.oku('Test tarif\nUn 200 g\n2 adet yumurta\nTuz\nKaç kişilik: 2\nÖğün: akşam\nYapılışı: karıştır\npişir\n\nTek satır');
   t('Metinden tarif: malzeme, kişi, öğün, yapılış; malzemesiz blok anlaşılmadı',L.length==2&&L[0].r.mz.length==3&&L[0].r.mz[0].m==200&&L[0].r.mz[1].ad=='yumurta'&&L[0].r.kisi==2&&L[0].r.ogun=='a'&&L[0].r.yap=='karıştır\npişir'&&!L[1].r,JSON.stringify(L));
+  var tl=a.tarifler,mz=[{ad:'%3 yağlı süt',m:1,b:'lt'},{ad:'Salça',m:2,b:'çorba kaşığı'},{ad:'Un',m:0.125,b:'kg'},{ad:'Yumurta',m:2}];a.tarifler=[{id:'tk',ad:'Deneme',mz:JSON.parse(JSON.stringify(mz)),plan:true}];TR.duzDlg('tk');document.getElementById('trAd').value='Yeni ad';TR.kaydet('tk');
+  t('Tarif düzenle: değişmeyen malzeme satırı aynen kalır',a.tarifler[0].ad=='Yeni ad'&&JSON.stringify(a.tarifler[0].mz)==JSON.stringify(mz));a.tarifler=tl;
   var C=TR.oku('tarif;malzeme;miktar;birim;kişi;öğün;yapılış\nCsv tarif;"Süt; tam";1;lt;4;öğle;x\nCsv tarif;Un;;;;;');
   t('CSV: ayraç, tırnak, aynı adın satırları tek tarif',C.length==1&&C[0].r.mz.length==2&&C[0].r.mz[0].ad=='Süt; tam'&&C[0].r.kisi==4&&C[0].r.ogun=='o');
   TR.aktarAc();TR.aktarOku('Test tarif\nUn 200 g\nKaç kişilik: 2\nÖğün: akşam');TR.aktar();var rc=a.tarifler[0];

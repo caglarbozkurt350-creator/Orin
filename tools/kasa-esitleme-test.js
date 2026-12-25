@@ -29,6 +29,11 @@ let hata = 0; const t = (ad, ok) => { if (!ok) { hata++; console.log('  ✗ ' + 
   await new Promise(s => setTimeout(s, 100));
   t('telefonla eşitleme sonrası bekleyen 0', K.durum().esBekle === 0 && L.durum().sonuc && L.durum().sonuc.ok === true);
   L.dur(); K.kilitle();
+  // eşitlemeyi sor kapatılınca "bekliyor" işareti hemen temizlenir (arayüz işlevi, sahte çağrıyla)
+  const satir = fs.readFileSync(path.join(__dirname, '../renderer/js/orv-kasa.js'), 'utf8').split('\n').find(s => s.startsWith('KS.ayarYaz='));
+  const pc = [], KS = {}; new Function('KS', 'KI', 'cagir', 'st', 'ciz', 'tst', satir)(KS, { pc: v => pc.push(v) }, () => Promise.resolve({ ayar: {} }), {}, () => {}, () => {});
+  KS.ayarYaz('esSor', true); KS.ayarYaz('esSor', false); await new Promise(s => setTimeout(s, 10));
+  t('eşitlemeyi sor kapanınca bekliyor işareti temizlenir', pc.length === 1 && pc[0] === false);
 })().catch(e => { hata++; console.log('  ✗ ' + e.stack); }).finally(() => {
   fs.rmSync(d, { recursive: true, force: true });
   console.log(hata ? 'KASA EŞİTLEME HATA (' + hata + ')' : 'KASA EŞİTLEME TAMAM'); process.exit(hata ? 1 : 0);

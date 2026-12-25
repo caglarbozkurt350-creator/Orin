@@ -10,7 +10,7 @@ import { Dugme, Hap, KartK, s } from '@/bilesen/ortak';
 import { olayEkle } from '@/lib/depo';
 import type { Ozet } from '@/lib/depo';
 import { esitleSonra, hizliBekle } from '@/lib/senk';
-import { R, rk } from '@/lib/tema';
+import { R } from '@/lib/tema';
 
 const KATLAR = ['Yapısal', 'Görsel', 'İşlevsel', 'Kullanım', 'Kullanımına göre', 'Senin fikrin'];
 const ADIM = ['gonderildi', 'isleniyor', 'pr_acildi', 'yayinda'] as const;
@@ -38,7 +38,7 @@ export function GelistirmeTablosu({ o }: { o: Ozet }) {
     Alert.alert('Ana sekmeye gönderilsin mi?', [...secili.map((x) => '• ' + x.baslik), ...yazili.map((x) => '• ' + (x.k ? '[' + x.k + '] ' : '') + (x.m.length > 120 ? x.m.slice(0, 120) + '…' : x.m.trim()))].join('\n') + '\n\nBordro ve şirket verisi gönderilmez.', [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Gönder', onPress: () => {
-        olayEkle('gelistirme_gonder', { oneriler: secili.map((x) => x.id), istekler: yazili.map((x) => x.m.trim()), istekKategori: yazili.map((x) => x.k), basliklar, ts: Date.now() });
+        if (!olayEkle('gelistirme_gonder', { oneriler: secili.map((x) => x.id), istekler: yazili.map((x) => x.m.trim()), istekKategori: yazili.map((x) => x.k), basliklar, ts: Date.now() })) return;
         setSec({}); setIst((a) => a.map((x) => ({ ...x, on: false, m: '', k: '' }))); setGonderildi(Date.now()); esitleSonra(); hizliBekle(90);
       } },
     ]);
@@ -47,11 +47,11 @@ export function GelistirmeTablosu({ o }: { o: Ozet }) {
   const bitti = L.filter((x) => x.uygulandi && (!kat || x.kategori === kat));
   const bos = !kategoriler.some((k) => (!kat || kat === k) && grup(k).length);
   return (
-    <KartK ad="gelistirmeTablo" baslik="UYGULAMA GELİŞTİRME" ozet={n ? 'seçili ' + n : 'seç ve gönder'} kapali>
+    <KartK ad="gelistirmeTablo" baslik="Uygulama geliştirme" ozet={n ? 'seçili ' + n : 'seç ve gönder'} kapali>
       <Text style={s.sub}>Önerileri aç, kendi isteğini yaz, Geliştir ile ana sekmeye gönder.{!o.ts ? ' Öneriler masaüstü Orvane ile eşitlenince görünür.' : ''}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {['', ...kategoriler].map((k) => (
-          <Pressable key={k || 'tum'} onPress={() => setKat(kat === k ? '' : k)} accessibilityRole="button" accessibilityState={{ selected: kat === k }} style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: kat === k ? R.ana : R.cizgi }}>
+          <Pressable key={k || 'tum'} onPress={() => setKat(kat === k ? '' : k)} accessibilityRole="button" accessibilityState={{ selected: kat === k }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: kat === k ? R.ana : R.cizgi }}>
             <Text style={{ color: kat === k ? R.yazi : R.yazi2, fontSize: 12.5 }}>{k || 'Tümü'}</Text>
           </Pressable>
         ))}
@@ -92,12 +92,12 @@ export function GelistirmeTablosu({ o }: { o: Ozet }) {
         {ist.map((b, i) => (
           <View key={b.id} style={{ gap: 6, borderWidth: 1, borderColor: R.cizgi, borderRadius: 12, padding: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TextInput value={b.m} onChangeText={(t) => setIst((a) => a.map((x, j) => (j === i ? { ...x, m: t } : x)))} multiline maxLength={2000} placeholder="İsteğini buraya yaz…" placeholderTextColor={R.soluk} accessibilityLabel={'İstek ' + (i + 1)} style={{ flex: 1, minHeight: 44, color: R.yazi, fontSize: 14, backgroundColor: rk('#252528'), borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 }} />
+              <TextInput value={b.m} onChangeText={(t) => setIst((a) => a.map((x, j) => (j === i ? { ...x, m: t } : x)))} multiline maxLength={2000} placeholder="İsteğini buraya yaz…" placeholderTextColor={R.soluk} accessibilityLabel={'İstek ' + (i + 1)} style={{ flex: 1, minHeight: 44, color: R.yazi, fontSize: 14, backgroundColor: R.ic, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 }} />
               <Switch value={b.on} onValueChange={(v) => setIst((a) => a.map((x, j) => (j === i ? { ...x, on: v } : x)))} accessibilityLabel={'İsteği seç: ' + (i + 1)} />
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {KATLAR.map((k) => (
-                <Pressable key={k} onPress={() => setIst((a) => a.map((x, j) => (j === i ? { ...x, k: x.k === k ? '' : k } : x)))} accessibilityRole="button" accessibilityState={{ selected: b.k === k }} style={{ minHeight: 32, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: b.k === k ? R.ana : R.cizgi }}>
+                <Pressable key={k} onPress={() => setIst((a) => a.map((x, j) => (j === i ? { ...x, k: x.k === k ? '' : k } : x)))} accessibilityRole="button" accessibilityState={{ selected: b.k === k }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: b.k === k ? R.ana : R.cizgi }}>
                   <Text style={{ color: b.k === k ? R.yazi : R.yazi2, fontSize: 12 }}>{k}</Text>
                 </Pressable>
               ))}
@@ -121,7 +121,7 @@ export function GelistirmeTablosu({ o }: { o: Ozet }) {
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
               {ADIM.map((a, i) => (
-                <Text key={a} style={{ color: a === x.durum ? R.yazi : R.yazi2, fontSize: 11.5, fontWeight: a === x.durum ? '700' : '400' }}>{ADIM_AD[a]}{i < ADIM.length - 1 ? ' →' : ''}</Text>
+                <Text key={a} style={{ color: a === x.durum ? R.yazi : R.yazi2, fontSize: 12, fontWeight: a === x.durum ? '700' : '400' }}>{ADIM_AD[a]}{i < ADIM.length - 1 ? ' →' : ''}</Text>
               ))}
             </View>
           </View>

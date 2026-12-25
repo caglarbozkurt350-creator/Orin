@@ -213,33 +213,70 @@
   "turuncu": {
    "ad": "Turuncu",
    "acc": "#ff5b37",
-   "acc2": "#ffb020"
+   "acc2": "#ffb020",
+   "dugme": "#c23a17",
+   "vurguAcik": "#b43412",
+   "vurguKoyu": "#ffa68e"
   },
   "nane": {
    "ad": "Nane",
    "acc": "#2fbf8a",
-   "acc2": "#9be7c4"
+   "acc2": "#9be7c4",
+   "dugme": "#0f7a55",
+   "vurguAcik": "#0c6b4a",
+   "vurguKoyu": "#7be0b8"
   },
   "okyanus": {
    "ad": "Okyanus",
    "acc": "#3b82f6",
-   "acc2": "#5fe0f5"
+   "acc2": "#5fe0f5",
+   "dugme": "#2160d8",
+   "vurguAcik": "#1d58c9",
+   "vurguKoyu": "#9cc3ff"
   },
   "lavanta": {
    "ad": "Lavanta",
    "acc": "#8b5cf6",
-   "acc2": "#c4b0ff"
+   "acc2": "#c4b0ff",
+   "dugme": "#6d3fdc",
+   "vurguAcik": "#6d3fdc",
+   "vurguKoyu": "#c0acff"
   },
   "gul": {
    "ad": "Gül",
    "acc": "#e1488f",
-   "acc2": "#ff9ad4"
+   "acc2": "#ff9ad4",
+   "dugme": "#c02a70",
+   "vurguAcik": "#ad2263",
+   "vurguKoyu": "#ff9fc9"
   },
   "altin": {
    "ad": "Altın",
    "acc": "#d4921c",
-   "acc2": "#fde68a"
+   "acc2": "#fde68a",
+   "dugme": "#8f5c08",
+   "vurguAcik": "#7d4f04",
+   "vurguKoyu": "#f2c768"
   }
+ },
+ "olcu": {
+  "yazi": {
+   "xs": "12px",
+   "s": "13px",
+   "m": "14px",
+   "l": "16px",
+   "xl": "20px",
+   "2xl": "28px",
+   "3xl": "44px"
+  },
+  "bosluk": [
+   "4px",
+   "8px",
+   "12px",
+   "16px",
+   "20px",
+   "24px"
+  ]
  },
  "sira": [
   "turuncu",
@@ -282,7 +319,30 @@
     "#78aaff",
     "#ffaae6"
    ],
-   "efekt": "sade"
+   "efekt": "sade",
+   "belirtec": {
+    "cizgi2": "rgba(23,24,28,.17)",
+    "ic": "#f4f5f8",
+    "ic2": "#e9ebf0",
+    "secili": "#fff",
+    "iyi": "#0b6b2e",
+    "iyi-z": "#e4f4e8",
+    "kotu": "#b3211d",
+    "kotu-z": "#fdeceb",
+    "kotu-k": "#f3c3c0",
+    "uyari": "#7d4e00",
+    "uyari-z": "#fdf1d8",
+    "k1": "#257de0",
+    "k2": "#f47230",
+    "k3": "#00b894",
+    "k4": "#f2a600",
+    "k5": "#ee7fac",
+    "k6": "#008a17",
+    "k7": "#8b8f99",
+    "panel": "rgba(249,250,252,.78)",
+    "cam": "rgba(255,255,255,.74)",
+    "dolgu": "#1d69c8"
+   }
   },
   "mac-cam-acik": {
    "ad": "Mac Cam Açık",
@@ -316,7 +376,31 @@
     "#78aaff",
     "#ffaae6"
    ],
-   "efekt": "sade"
+   "efekt": "sade",
+   "belirtec": {
+    "cizgi2": "rgba(23,24,28,.17)",
+    "ic": "rgba(244,246,251,.9)",
+    "ic2": "#e9ebf0",
+    "secili": "#fff",
+    "iyi": "#0b6b2e",
+    "iyi-z": "#e4f4e8",
+    "kotu": "#b3211d",
+    "kotu-z": "#fdeceb",
+    "kotu-k": "#f3c3c0",
+    "uyari": "#7d4e00",
+    "uyari-z": "#fdf1d8",
+    "k1": "#257de0",
+    "k2": "#f47230",
+    "k3": "#00b894",
+    "k4": "#f2a600",
+    "k5": "#ee7fac",
+    "k6": "#008a17",
+    "k7": "#8b8f99",
+    "panel": "rgba(255,255,255,.42)",
+    "cam": "rgba(255,255,255,.55)",
+    "dolgu": "#1d69c8",
+    "pencere": "#fdfdff"
+   }
   },
   "mac-cam-koyu": {
    "ad": "Mac Cam Koyu",
@@ -350,7 +434,31 @@
     "#6fa0ff",
     "#c86eff"
    ],
-   "efekt": "sade"
+   "efekt": "sade",
+   "belirtec": {
+    "cizgi2": "rgba(255,255,255,.17)",
+    "ic": "rgba(58,64,84,.72)",
+    "ic2": "rgba(78,85,108,.8)",
+    "secili": "#474a57",
+    "iyi": "#6fdc8c",
+    "iyi-z": "rgba(63,190,100,.16)",
+    "kotu": "#ff9d96",
+    "kotu-z": "rgba(255,95,85,.13)",
+    "kotu-k": "rgba(255,95,85,.34)",
+    "uyari": "#f7c566",
+    "uyari-z": "rgba(245,180,60,.14)",
+    "k1": "#338ced",
+    "k2": "#e76624",
+    "k3": "#00a888",
+    "k4": "#d28e05",
+    "k5": "#e24d8b",
+    "k6": "#0aac23",
+    "k7": "#8f939e",
+    "panel": "rgba(17,20,30,.5)",
+    "cam": "rgba(40,46,64,.62)",
+    "dolgu": "#1d69c8",
+    "pencere": "#262b3b"
+   }
   },
   "mac-grafit-acik": {
    "ad": "Mac Grafit Açık",
@@ -384,7 +492,30 @@
     "#f7f7f9",
     "#ffffff"
    ],
-   "efekt": "sade"
+   "efekt": "sade",
+   "belirtec": {
+    "cizgi2": "rgba(23,24,28,.17)",
+    "ic": "#f2f2f5",
+    "ic2": "#e6e6ea",
+    "secili": "#fff",
+    "iyi": "#0b6b2e",
+    "iyi-z": "#e4f4e8",
+    "kotu": "#b3211d",
+    "kotu-z": "#fdeceb",
+    "kotu-k": "#f3c3c0",
+    "uyari": "#7d4e00",
+    "uyari-z": "#fdf1d8",
+    "k1": "#257de0",
+    "k2": "#f47230",
+    "k3": "#00b894",
+    "k4": "#f2a600",
+    "k5": "#ee7fac",
+    "k6": "#008a17",
+    "k7": "#8b8f99",
+    "panel": "#f1f1f4",
+    "cam": "#f8f8fa",
+    "dolgu": "#1d69c8"
+   }
   },
   "mac-grafit-koyu": {
    "ad": "Mac Grafit Koyu",
@@ -418,7 +549,30 @@
     "#232427",
     "#2b2c30"
    ],
-   "efekt": "sade"
+   "efekt": "sade",
+   "belirtec": {
+    "cizgi2": "rgba(255,255,255,.17)",
+    "ic": "#2b2b2f",
+    "ic2": "#38383d",
+    "secili": "#4a4a50",
+    "iyi": "#6fdc8c",
+    "iyi-z": "rgba(63,190,100,.16)",
+    "kotu": "#ff9d96",
+    "kotu-z": "rgba(255,95,85,.13)",
+    "kotu-k": "rgba(255,95,85,.34)",
+    "uyari": "#f7c566",
+    "uyari-z": "rgba(245,180,60,.14)",
+    "k1": "#338ced",
+    "k2": "#e76624",
+    "k3": "#00a888",
+    "k4": "#d28e05",
+    "k5": "#e24d8b",
+    "k6": "#0aac23",
+    "k7": "#8f939e",
+    "panel": "#18181a",
+    "cam": "#222225",
+    "dolgu": "#1d69c8"
+   }
   },
   "mac-koyu": {
    "ad": "Mac Koyu",
@@ -452,7 +606,30 @@
     "#6fa0ff",
     "#c86eff"
    ],
-   "efekt": "sade"
+   "efekt": "sade",
+   "belirtec": {
+    "cizgi2": "rgba(255,255,255,.17)",
+    "ic": "#2c2e37",
+    "ic2": "#383b46",
+    "secili": "#474a57",
+    "iyi": "#6fdc8c",
+    "iyi-z": "rgba(63,190,100,.16)",
+    "kotu": "#ff9d96",
+    "kotu-z": "rgba(255,95,85,.13)",
+    "kotu-k": "rgba(255,95,85,.34)",
+    "uyari": "#f7c566",
+    "uyari-z": "rgba(245,180,60,.14)",
+    "k1": "#338ced",
+    "k2": "#e76624",
+    "k3": "#00a888",
+    "k4": "#d28e05",
+    "k5": "#e24d8b",
+    "k6": "#0aac23",
+    "k7": "#8f939e",
+    "panel": "rgba(25,26,32,.74)",
+    "cam": "rgba(44,46,56,.72)",
+    "dolgu": "#1d69c8"
+   }
   }
  },
  "katalog": [

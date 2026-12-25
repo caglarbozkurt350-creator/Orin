@@ -22,12 +22,12 @@ function useTik(acik: boolean) {
 
 function Seg<T extends string>({ l, v, sec, ad }: { l: [T, string][]; v: T; sec: (k: T) => void; ad: string }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={ad} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: rk('rgba(255,255,255,0.06)') }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={ad} style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: R.ic }}>
       {l.map(([k, y]) => {
         const on = k === v;
         return (
           <Pressable key={k} onPress={() => sec(k)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={ad + ': ' + y}
-            style={({ pressed }) => ({ flex: 1, minHeight: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? R.ana : 'transparent', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+            style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? R.ana : 'transparent', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
             <Text style={{ color: on ? '#fff' : R.yazi, fontSize: 13, fontWeight: '700' }}>{y}</Text>
           </Pressable>
         );
@@ -53,7 +53,7 @@ function SureSatiri({ k, ad, deger }: { k: SureAnahtari; ad: string; deger: numb
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
       <Text style={{ flex: 1, color: R.yazi, fontSize: 14 }}>{ad}</Text>
       <TextInput value={t} onChangeText={setT} onEndEditing={bitir} onBlur={bitir} keyboardType="number-pad" maxLength={4} accessibilityLabel={ad + ' süresi, milisaniye'}
-        style={{ width: 72, minHeight: 38, borderRadius: 10, borderWidth: 1, borderColor: hata ? '#ff3b30' : rk('rgba(255,255,255,0.16)'), color: R.yazi, textAlign: 'right', paddingHorizontal: 8, fontSize: 14 }} />
+        style={{ width: 72, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: hata ? '#ff3b30' : R.cizgi, color: R.yazi, textAlign: 'right', paddingHorizontal: 8, fontSize: 14 }} />
       <Text style={s.sub}>ms</Text>
     </View>
   );
@@ -73,11 +73,11 @@ export function HareketAyar() {
       <Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Genel hız</Text>
       <Seg ad="Genel hız" l={[['yavas', 'Yavaş'], ['normal', 'Normal'], ['hizli', 'Hızlı']] as [HizAnahtari, string][]} v={a.hiz} sec={hizSec} />
       <Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700', marginTop: 4 }}>Simge hareketleri</Text>
-      <View style={{ borderRadius: 16, backgroundColor: rk('rgba(255,255,255,0.04)'), paddingVertical: 4 }}>
+      <View style={{ borderRadius: 16, backgroundColor: R.ic, paddingVertical: 4 }}>
         {L.map((x) => (
           <Pressable key={x.ik} onPress={() => setSec(x.ik)} accessibilityRole="button" accessibilityLabel={x.ad + ' simgesi, hareket: ' + pAd(x.ik)}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 10, backgroundColor: pressed ? rk('rgba(255,255,255,0.06)') : 'transparent' })}>
-            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: rk('rgba(255,255,255,0.08)'), alignItems: 'center', justifyContent: 'center' }}><MenuIkon ad={x.ik} boy={18} renk={R.yazi} tetik={tik} kalin={1.9} /></View>
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 10, backgroundColor: pressed ? R.ic : 'transparent' })}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: R.ic, alignItems: 'center', justifyContent: 'center' }}><MenuIkon ad={x.ik} boy={18} renk={R.yazi} tetik={tik} kalin={1.9} /></View>
             <Text style={{ flex: 1, color: R.yazi, fontSize: 14 }}>{x.ad}</Text>
             <Text style={{ color: R.ana2, fontSize: 13 }}>{pAd(x.ik)}</Text>
             <Text style={{ color: rk('#6b6b73'), fontSize: 16 }}>›</Text>
@@ -91,10 +91,10 @@ export function HareketAyar() {
 
       <Modal visible={!!cur} transparent animationType="slide" onRequestClose={() => setSec(null)} statusBarTranslucent navigationBarTranslucent>
         <Pressable onPress={() => setSec(null)} accessibilityLabel="Kapat" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} />
-        {cur && <View style={{ borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: rk('#26262a'), borderTopWidth: 1, borderColor: rk('rgba(255,255,255,0.12)'), padding: 16, paddingBottom: 32, gap: 12 }}>
-          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: rk('rgba(255,255,255,0.3)'), alignSelf: 'center' }} />
+        {cur && <View style={{ borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: rk('#26262a'), borderTopWidth: 1, borderColor: R.cizgi, padding: 16, paddingBottom: 32, gap: 12 }}>
+          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: R.cizgi2, alignSelf: 'center' }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 56, height: 56, borderRadius: 17, backgroundColor: rk('rgba(255,255,255,0.1)'), alignItems: 'center', justifyContent: 'center' }}><MenuIkon ad={cur.ik} boy={28} renk={R.yazi} tetik={tik} kalin={1.8} /></View>
+            <View style={{ width: 56, height: 56, borderRadius: 17, backgroundColor: R.cizgi, alignItems: 'center', justifyContent: 'center' }}><MenuIkon ad={cur.ik} boy={28} renk={R.yazi} tetik={tik} kalin={1.8} /></View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{cur.ad}</Text>
               <Text style={s.sub}>{secP === 'ozgun' ? 'Özgün · ' + ozgunAd(cur.ik) : onayar(secP)!.ad + ' · ' + (onayar(secP)!.ms ? Math.round(onayar(secP)!.ms! * HIZ[a.hiz]) + ' ms' : 'hareketsiz')}{az ? ' · hareket azaltıldı' : ''}</Text>
@@ -105,9 +105,9 @@ export function HareketAyar() {
               const on = p.id === secP;
               return (
                 <Pressable key={p.id} onPress={() => simgeOnayarSec(cur.ik, p.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={p.ad + ', ' + p.ac}
-                  style={({ pressed }) => ({ width: '23.5%', minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 12, borderWidth: 1, borderColor: on ? saydam(R.ana, 0.6) : rk('rgba(255,255,255,0.08)'), backgroundColor: on ? saydam(R.ana, 0.18) : rk('rgba(255,255,255,0.04)'), transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+                  style={({ pressed }) => ({ width: '23.5%', minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 12, borderWidth: 1, borderColor: on ? saydam(R.ana, 0.6) : R.ic, backgroundColor: on ? saydam(R.ana, 0.18) : R.ic, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
                   <MenuIkon ad={cur.ik} boy={20} renk={R.yazi} tetik={tik} kalin={1.9} onayar={p.id} />
-                  <Text style={{ color: R.yazi, fontSize: 11, fontWeight: '700' }}>{p.ad}</Text>
+                  <Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>{p.ad}</Text>
                 </Pressable>
               );
             })}

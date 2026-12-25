@@ -32,11 +32,11 @@ export const ilacAlt = (i: Ilac) => [i.miktar, donem(i.saat), i.actok === 'ac' ?
 export function IlacSatiri({ o, i, no, duzenle, ek }: { o: Ozet; i: Ilac; no?: number; duzenle?: () => void; ek?: string }) {
   const bugun = useBugun(), ok = alindiMi(o, i, bugun), rol = useRol(), benim = duzenler(rol, i.kim), iki = (o.aile?.ilac || []).some((x) => x.kim === 'kubra');
   // Tarih dokunulduğu anda alınır: ekran gece yarısından önce çizilmiş olsa da işaret o günün tarihine yazılır
-  const degis = (v: boolean) => { const k = bugunAnahtari(); if (v === alindiMi(o, i, k)) return; olayEkle(ilacTur(rol, 'ilac_al'), { k, id: i.id, al: v ? 1 : 0 }); esitleSonra(); };
+  const degis = (v: boolean) => { const k = bugunAnahtari(); if (v === alindiMi(o, i, k)) return; if (olayEkle(ilacTur(rol, 'ilac_al'), { k, id: i.id, al: v ? 1 : 0 })) esitleSonra(); };
   const alt = [iki ? AD[i.kim || 'cagla'] : '', ilacAlt(i), ek].filter(Boolean).join(' · ');
   const Govde = (
     <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      {no != null && <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? R.yesil : rk('rgba(255,255,255,0.08)') }}><Text style={{ color: ok ? '#fff' : R.yazi, fontSize: 12.5, fontWeight: '800' }}>{no}</Text></View>}
+      {no != null && <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? R.yesil : R.ic }}><Text style={{ color: ok ? R.zemin : R.yazi, fontSize: 12.5, fontWeight: '800' }}>{no}</Text></View>}
       <View style={{ flex: 1, gap: 1 }}>
         <Text numberOfLines={1} style={{ color: ok ? R.yazi2 : R.yazi, fontSize: 14.5, fontWeight: '600' }}>{i.ad}</Text>
         <Text numberOfLines={1} style={s.sub}>{alt}</Text>
@@ -45,9 +45,9 @@ export function IlacSatiri({ o, i, no, duzenle, ek }: { o: Ozet; i: Ilac; no?: n
     </View>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingLeft: 10, paddingRight: 6, borderRadius: 16, backgroundColor: ok ? 'rgba(62,207,90,0.10)' : rk('rgba(255,255,255,0.05)') }}>
-      {duzenle ? <Pressable onPress={duzenle} accessibilityRole="button" accessibilityLabel={i.ad + ' düzelt'} style={{ flex: 1 }}>{Govde}</Pressable> : Govde}
-      <Switch value={ok} onValueChange={degis} disabled={!benim} trackColor={{ true: R.yesil, false: rk('#3a3a40') }} thumbColor="#fff"
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingLeft: 10, paddingRight: 6, borderRadius: 16, backgroundColor: ok ? 'rgba(62,207,90,0.10)' : R.ic }}>
+      {duzenle ? <Pressable onPress={duzenle} accessibilityRole="button" accessibilityLabel={i.ad + ' düzelt'} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>{Govde}</Pressable> : Govde}
+      <Switch value={ok} onValueChange={degis} disabled={!benim} trackColor={{ true: R.yesil, false: R.cizgi2 }} thumbColor="#fff"
         accessibilityLabel={(no != null ? no + '. ' : '') + i.ad + ' ' + i.saat + (ok ? ', içildi' : ', içilmedi') + (benim ? '' : ', ' + AD[i.kim || 'cagla'] + ' işaretler')} />
     </View>
   );
@@ -59,17 +59,17 @@ export function SekerSatiri({ o }: { o: Ozet }) {
   const son = Object.keys(o.aile?.seker || {}).sort().reverse().find((x) => x < k);
   const [v, setV] = useState(String(kayitli ?? (son ? o.aile!.seker[son] : 100))), [duz, setDuz] = useState(kayitli == null);
   const n = parseInt(v, 10), gecerli = n >= 20 && n <= 600, dis = gecerli && (n > 130 || n < 80);
-  const kaydet = () => { if (!gecerli) return; const d = new Date(); olayEkle(es ? 'es_seker' : 'seker', { k: bugunAnahtari(d), v: n, s: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }); esitleSonra(); setDuz(false); };
+  const kaydet = () => { if (!gecerli) return; const d = new Date(); if (!olayEkle(es ? 'es_seker' : 'seker', { k: bugunAnahtari(d), v: n, s: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') })) return; esitleSonra(); setDuz(false); };
   const art = (d: number) => setV(String(Math.max(20, Math.min(600, (gecerli ? n : 100) + d))));
   if (!duz && kayitli != null) return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(SEKER_RENK, 0.1) }}>
       <Ikon ad="damla" boy={20} renk={SEKER_RENK} kalin={2.1} />
-      <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }}>Açlık şekeri · {kayitli} mg/dL{saat ? ' · ' + saat : ''}</Text><Text style={[s.sub, (kayitli > 130 || kayitli < 80) && { color: rk('#f7bd55') }]}>{kayitli > 130 ? 'Hedefin üstünde (80–130)' : kayitli < 80 ? 'Hedefin altında (80–130)' : 'Hedef aralıkta · bugün kaydedildi'}</Text></View>
+      <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '600' }}>Açlık şekeri · {kayitli} mg/dL{saat ? ' · ' + saat : ''}</Text><Text style={[s.sub, (kayitli > 130 || kayitli < 80) && { color: R.uyari }]}>{kayitli > 130 ? 'Hedefin üstünde (80–130)' : kayitli < 80 ? 'Hedefin altında (80–130)' : 'Hedef aralıkta · bugün kaydedildi'}</Text></View>
       <Pressable onPress={() => { setV(String(kayitli)); setDuz(true); }} accessibilityRole="button" accessibilityLabel="Şeker değerini düzelt" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600' }}>Düzelt</Text></Pressable>
     </View>
   );
   const Dg = ({ y, d }: { y: string; d: number }) => (
-    <Pressable onPress={() => art(d)} accessibilityRole="button" accessibilityLabel={(d > 0 ? 'Artır ' : 'Azalt ') + Math.abs(d)} style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.08)'), transform: [{ scale: pressed ? 0.9 : 1 }] })}>
+    <Pressable onPress={() => art(d)} accessibilityRole="button" accessibilityLabel={(d > 0 ? 'Artır ' : 'Azalt ') + Math.abs(d)} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: R.ic, transform: [{ scale: pressed ? 0.9 : 1 }] })}>
       <Text style={{ color: R.yazi, fontSize: 20, fontWeight: '600', marginTop: -2 }}>{y}</Text>
     </Pressable>
   );
@@ -80,14 +80,14 @@ export function SekerSatiri({ o }: { o: Ozet }) {
         <Text style={{ flex: 1, color: R.yazi, fontSize: 14, fontWeight: '600' }}>Sabah açlık şekeri</Text>
         <Dg y="−" d={-5} />
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
-          <TextInput value={v} onChangeText={(t) => setV(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" accessibilityLabel="Açlık şekeri mg/dL" style={{ minWidth: 44, color: dis ? rk('#f7bd55') : '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', padding: 0 }} />
-          <Text style={[s.sub, { fontSize: 10.5 }]}>mg/dL</Text>
+          <TextInput value={v} onChangeText={(t) => setV(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" accessibilityLabel="Açlık şekeri mg/dL" style={{ width: 56, color: dis ? R.uyari : R.yazi, fontSize: 20, fontWeight: '700', textAlign: 'center', padding: 0 }} />
+          <Text style={[s.sub, { fontSize: 12 }]}>mg/dL</Text>
         </View>
         <Dg y="+" d={5} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={[s.sub, { flex: 1, fontSize: 11.5 }, dis && { color: rk('#f7bd55') }]}>{!gecerli ? '20–600 arası bir değer yaz' : dis ? 'Hedef aralık dışında (80–130)' : 'Hedef 80–130 · aylık ilaç PDF’inde çizelge olur'}</Text>
-        <Pressable onPress={kaydet} disabled={!gecerli} accessibilityRole="button" style={({ pressed }) => ({ height: 34, paddingHorizontal: 16, borderRadius: 17, justifyContent: 'center', backgroundColor: R.ana, opacity: gecerli ? 1 : 0.4, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+        <Text style={[s.sub, { flex: 1, fontSize: 12 }, dis && { color: R.uyari }]}>{!gecerli ? '20–600 arası bir değer yaz' : dis ? 'Hedef aralık dışında (80–130)' : 'Hedef 80–130 · aylık ilaç PDF’inde çizelge olur'}</Text>
+        <Pressable onPress={kaydet} disabled={!gecerli} accessibilityRole="button" style={({ pressed }) => ({ height: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: R.ana, opacity: gecerli ? 1 : 0.4, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
           <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Kaydet</Text>
         </Pressable>
       </View>
@@ -118,7 +118,7 @@ export function sporOzet(o: Ozet, kim: Kisi) {
 
 function Cubuk({ v, h, renk }: { v: number; h: number; renk: string }) {
   return (
-    <View style={{ height: 7, borderRadius: 4, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden' }}>
+    <View style={{ height: 7, borderRadius: 4, backgroundColor: R.ic, overflow: 'hidden' }}>
       <View style={{ width: `${Math.min(100, Math.round((v / h) * 100))}%`, height: '100%', backgroundColor: renk, borderRadius: 4 }} />
     </View>
   );
@@ -127,7 +127,7 @@ function Cubuk({ v, h, renk }: { v: number; h: number; renk: string }) {
 function Sayac({ et, v, setV, adim, en, birim }: { et: string; v: string; setV: (s: string) => void; adim: number; en: number; birim: string }) {
   const n = parseInt(v, 10) || 0, art = (d: number) => setV(String(Math.max(0, Math.min(en, n + d))));
   const Dg = ({ y, d }: { y: string; d: number }) => (
-    <Pressable onPress={() => art(d)} accessibilityRole="button" accessibilityLabel={et + (d > 0 ? ' artır ' : ' azalt ') + Math.abs(d)} style={({ pressed }) => ({ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.08)'), transform: [{ scale: pressed ? 0.9 : 1 }] })}>
+    <Pressable onPress={() => art(d)} accessibilityRole="button" accessibilityLabel={et + (d > 0 ? ' artır ' : ' azalt ') + Math.abs(d)} style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: R.ic, transform: [{ scale: pressed ? 0.9 : 1 }] })}>
       <Text style={{ color: R.yazi, fontSize: 19, fontWeight: '600', marginTop: -2 }}>{y}</Text>
     </Pressable>
   );
@@ -137,8 +137,8 @@ function Sayac({ et, v, setV, adim, en, birim }: { et: string; v: string; setV: 
       <Dg y="−" d={-adim} />
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3, minWidth: 82, justifyContent: 'center' }}>
         <TextInput value={v} onChangeText={(t) => setV(t.replace(/\D/g, '').slice(0, String(en).length))} keyboardType="number-pad" selectTextOnFocus accessibilityLabel={et}
-          style={{ minWidth: 40, color: R.yazi, fontSize: 18, fontWeight: '700', textAlign: 'center', padding: 0, fontVariant: ['tabular-nums'] }} />
-        <Text style={[s.sub, { fontSize: 10.5 }]}>{birim}</Text>
+          style={{ width: 60, color: R.yazi, fontSize: 18, fontWeight: '700', textAlign: 'center', padding: 0, fontVariant: ['tabular-nums'] }} />
+        <Text style={[s.sub, { fontSize: 12 }]}>{birim}</Text>
       </View>
       <Dg y="+" d={adim} />
     </View>
@@ -156,12 +156,12 @@ export function SporKarti({ o }: { o: Ozet }) {
   const ac = () => { setAdim(String(x?.adim ?? 0)); setDk(String(x?.dk ?? 0)); setTur(x?.tur || ''); setTdk(String(x?.tdk ?? 0)); setDuz(true); };
   const kaydet = () => {
     const d = new Date(), tn = tur ? parseInt(tdk, 10) || 0 : 0;
-    olayEkle('spor', { k, kim: ben, adim: parseInt(adim, 10) || 0, dk: parseInt(dk, 10) || 0, tur, tdk: tn, s: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') });
+    if (!olayEkle('spor', { k, kim: ben, adim: parseInt(adim, 10) || 0, dk: parseInt(dk, 10) || 0, tur, tdk: tn, s: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') })) return;
     esitleSonra(); setDuz(false);
   };
   const enAdim = Math.max(ADIM_HEDEF, ...oz.gun.map((g) => g.x?.adim || 0));
   return (
-    <View style={{ gap: 10, padding: 12, borderRadius: 16, backgroundColor: saydam(SPOR_RENK, 0.07), borderWidth: 1, borderColor: saydam(SPOR_RENK, 0.22) }}>
+    <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ikon ad="adim" boy={18} renk={SPOR_RENK} kalin={2} />
         <Text style={{ flex: 1, color: R.yazi, fontSize: 14, fontWeight: '700' }}>Bugün · spor</Text>
@@ -181,7 +181,7 @@ export function SporKarti({ o }: { o: Ozet }) {
               const on = v === tur;
               return (
                 <Pressable key={v || 'yok'} onPress={() => setTur(v)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                  style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : rk('rgba(255,255,255,0.12)'), backgroundColor: on ? saydam(SPOR_RENK, 0.3) : 'transparent' }}>
+                  style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: on ? 'transparent' : R.cizgi, backgroundColor: on ? saydam(SPOR_RENK, 0.3) : 'transparent' }}>
                   <Text style={{ color: on ? '#fff' : R.soluk, fontSize: 13, fontWeight: on ? '600' : '400' }}>{y}</Text>
                 </Pressable>
               );
@@ -189,9 +189,9 @@ export function SporKarti({ o }: { o: Ozet }) {
           </View>
           {!!tur && <Sayac et={SPOR_TUR[tur]} v={tdk} setV={setTdk} adim={5} en={600} birim="dk" />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Text style={[s.sub, { flex: 1, fontSize: 11.5 }]}>Hedef {binlik(ADIM_HEDEF)} adım ya da {DK_HEDEF} dk hareket</Text>
+            <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>Hedef {binlik(ADIM_HEDEF)} adım ya da {DK_HEDEF} dk hareket</Text>
             {x && <Pressable onPress={() => setDuz(false)} accessibilityRole="button" hitSlop={6}><Text style={{ color: R.soluk, fontSize: 13 }}>Vazgeç</Text></Pressable>}
-            <Pressable onPress={kaydet} accessibilityRole="button" style={({ pressed }) => ({ height: 34, paddingHorizontal: 16, borderRadius: 17, justifyContent: 'center', backgroundColor: R.ana, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
+            <Pressable onPress={kaydet} accessibilityRole="button" style={({ pressed }) => ({ height: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: R.ana, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
               <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Kaydet</Text>
             </Pressable>
           </View>
@@ -216,13 +216,13 @@ export function SporKarti({ o }: { o: Ozet }) {
             const a = g.x?.adim || 0, ok = hedefte(g.x);
             return (
               <View key={g.k} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
-                <View style={{ width: '70%', height: Math.max(3, Math.round((a / enAdim) * 46)), borderRadius: 4, backgroundColor: ok ? SPOR_RENK : a ? saydam(SPOR_RENK, 0.45) : rk('rgba(255,255,255,0.08)') }} />
-                <Text style={{ color: i === 6 ? R.yazi : R.solukk, fontSize: 10.5, fontWeight: i === 6 ? '700' : '500' }}>{g.h}</Text>
+                <View style={{ width: '70%', height: Math.max(3, Math.round((a / enAdim) * 46)), borderRadius: 4, backgroundColor: ok ? SPOR_RENK : a ? saydam(SPOR_RENK, 0.45) : R.ic }} />
+                <Text style={{ color: i === 6 ? R.yazi : R.solukk, fontSize: 12, fontWeight: i === 6 ? '700' : '500' }}>{g.h}</Text>
               </View>
             );
           })}
         </View>
-        <Text style={[s.sub, { fontSize: 11.5 }]}>7 gün · ort. {binlik(oz.ortAdim)} adım · toplam {oz.dk} dk · {oz.aktif} gün kayıt</Text>
+        <Text style={[s.sub, { fontSize: 12 }]}>7 gün · ort. {binlik(oz.ortAdim)} adım · toplam {oz.dk} dk · {oz.aktif} gün kayıt</Text>
       </View>
 
       {/* 0.9.25: eşler birbirinin yalnız günlük adım sayısını görür */}

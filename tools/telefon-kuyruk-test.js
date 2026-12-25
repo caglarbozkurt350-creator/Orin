@@ -39,5 +39,62 @@ const path = require('path'), { pathToFileURL } = require('url');
   K2.okuHata = false; d = s.yaz({ ...d, olaylar: [{ id: 'i3' }] }); t('okuma düzelince eski olaylar yeni olayla birleşir', kimlik(d) === 'i1,i3' && kimlik(yeni().oku()) === 'i1,i3', K2.m);
   for (const bozuk of ['{yarım', 'null', '{"olaylar":{}}']) { K2.m = bozuk; K2.ayrilan = []; s = yeni(); d = s.oku(); s.yaz(d); t('bozuk kayıt (' + bozuk + ') sessizce silinmez: kopyası ayrılır ve söylenir', K2.ayrilan[0] === bozuk && !!s.uyari(), [K2.ayrilan, s.uyari()]); }
   K2.m = '{yarım'; K2.yazHata = true; s = yeni(); d = s.oku(); t('bozuk kaydın kopyası alınamıyorsa üstüne yazılmaz', firlatir(() => s.yaz(d)) && K2.m === '{yarım', K2.m); K2.yazHata = false;
+  // 0.9.146: harcama açıklaması her yoldan olaya girer (cep harçlığından harcamada kayboluyordu)
+  const H = await import(pathToFileURL(path.join(__dirname, '..', 'mobil', 'src', 'lib', 'harcama.ts')).href);
+  for (const es of [false, true]) for (const kasa of ['cep', 'ortak']) {
+    const [tur, v] = H.harcamaOlayi(es, { gelir: false, kasa, kat: 'Market', tutar: 5, ad: ' sınama açıklaması ', tarih: '2000-01-01' });
+    t('açıklama olayda: ' + (es ? 'eş' : 'Çağlar') + ' · ' + kasa, (es ? v.ad : v.not) === 'sınama açıklaması' && tur === (es ? 'es_harcama' : 'finans_kayit'), [tur, v]);
+  }
+  t('cep harcaması Çağlar’ın cebine yazılmaya devam eder', (([, v]) => v.hk === 'c' && v.kalem === 'Cep harçlığı · Çağlar')(H.harcamaOlayi(false, { gelir: false, kasa: 'cep', kat: 'Market', tutar: 5, ad: '', tarih: '2000-01-01' })));
+  // 0.9.146: eski alt çubuk stili ve "açık sıvı cam" anahtarı olan kayıtlar açılışta takılmadan okunur
+  const G = await import(pathToFileURL(path.join(__dirname, '..', 'mobil', 'src', 'lib', 'gorunumKayit.ts')).href);
+  const modlar = Object.fromEntries(Object.entries(require('../mobil/src/veri/tema.json').mobilTemalar).map(([k, v]) => [k, v.mod]));
+  const coz = d => { const r = G.temaKaydiCoz(d, modlar); return r.ad + '/' + r.acikCam; };
+  for (const cubuk of ['centik', 'kemer', 'spot', 'hap', 'yok-boyle']) t('eski alt çubuk (' + cubuk + ') kaydı temayı bozmaz', coz({ cubuk, menu49: true, ad: 'mac-grafit-koyu', acikCam: false }) === 'mac-grafit-koyu/false');
+  t('açık tema seçimi açık açılır', coz({ ad: 'mac-cam-acik', acikCam: false }) === 'mac-cam-acik/true', coz({ ad: 'mac-cam-acik', acikCam: false }));
+  t('anahtarla açık görünen koyu tema aynı ailenin açığına geçer', coz({ ad: 'mac-grafit-koyu', acikCam: true }) === 'mac-grafit-acik/true' && coz({ ad: 'mac-koyu', acikCam: true }) === 'mac-acik/true');
+  t('anahtarla kapatılmış Mac Açık koyu kalır; bozuk ve boş kayıt varsayılana düşer', coz({ ad: 'mac-acik', acikCam: false }) === 'mac-koyu/false' && coz({ ad: 'gece' }) === 'mac-koyu/false' && coz({}) === 'mac-koyu/false' && coz({ acikCam: true }) === 'mac-acik/true' && coz({ ad: '__proto__' }) === 'mac-koyu/false');
+  // 0.9.146: olayEkle yazamazsa null döner; çağıran bakmazsa form kapanır ve "Kaydedildi" çıkar. Her çağrı sonucu kullanmalı.
+  const fs = require('fs'), kok = path.join(__dirname, '..', 'mobil', 'src'), bakmayan = [];
+  for (const f of fs.readdirSync(kok, { recursive: true }).filter(f => /\.tsx?$/.test(f)))
+    fs.readFileSync(path.join(kok, f), 'utf8').split('\n').forEach((s, i) => {
+      for (const m of s.matchAll(/\bolayEkle\(/g)) if (!/(!|if \(|&& |return )$/.test(s.slice(0, m.index)) && !/function $/.test(s.slice(0, m.index)) && !s.trim().startsWith('//')) bakmayan.push(f + ':' + (i + 1));
+    });
+  t('olayEkle sonucu her yerde denetlenir (yazılamazsa form kapanmaz)', !bakmayan.length, bakmayan);
+  // 0.9.146 sekme ayrımı: Ailem sayfalarında para yok, finans kartı Ailem'e geri dönemez.
+  // Tablo (sekme → sayfa → veri): Ailem → saglik (ilaç, kilo, ölçüm) · market (menü, liste) · satinalma · evisleri · takvim (etkinlik, randevu, izin) · ozelgun · banaozel
+  //                              Finans → butce (ortak bütçe, cep, kasa, ödemeler, grafik) · aylikbutce · birikim · altin · fuzulev · yatirim · sigortalar · bordro
+  {
+    const oku = f => fs.readFileSync(path.join(kok, f), 'utf8');
+    const menu = oku('lib/menu.ts'), grup = (id, son) => [...menu.slice(menu.indexOf("{ id: '" + id + "', ad:"), menu.indexOf("{ id: '" + son + "', ad:")).matchAll(/\{ id: '(\w+)', ad: [^\n]*hedef:/g)].map(m => m[1]).filter(x => x !== id);
+    const aile = grup('aile', 'finans'), finans = grup('finans', 'isgunu');
+    t('Ailem menüsü: yalnız aile sayfaları', aile.join() === 'saglik,market,satinalma,evisleri,takvim,ozelgun,banaozel', aile);
+    t('Finans menüsü: ilaç, menü, takvim yok', finans.join() === 'butce,aylikbutce,bordro,birikim,yatirim,altin,fuzulev,sigortalar,arac,ev,tasarruf', finans);
+    const para = /OrtakButce|CepDuzen|lib\/harcama|FinansFormu|finans_kayit|es_harcama|es_gelir|cep_iste|\.fin\b|\.(kasa|hareket|odeme|trend|cepX)\b|\bO\.(cep|kat)\b/;
+    const kirli = ['bilesen/AileOrtak.tsx', 'bilesen/AileKat.tsx'].filter(f => para.test(oku(f)));
+    t('Ailem bileşenlerinde bütçe/harcama verisi ve kaydı yok', !kirli.length, kirli);
+    const ekran = oku('ekran/Ailem.tsx');
+    t('OrtakButce yalnız Finans dalında', ekran.includes('{finans ? <OrtakButce /> :') && ekran.split('<OrtakButce').length === 2);
+    const but = oku('bilesen/OrtakButce.tsx');
+    t('Finans Bütçe: harcama, gelir, cep ve ödemeler yerinde', ['harcamaOlayi', 'cep_iste', 'CepPaneli', 'O.odeme', 'O.hareket', 'TrendGrafik'].every(x => but.includes(x)));
+    t('İlaç, menü, takvim Finans Bütçe içinde yok', !/\.(ilac|menu|takvim|ozel)\b/.test(but));
+  }
+  // 0.9.146 açılış: telefondaki sahne masaüstü kaynağından üretilir (kopya değil), ses içinde, dış kaynak yok
+  {
+    const acilis = require('../mobil/masaustu/acilis'), html = acilis.html();
+    const eski = fs.readFileSync(acilis.HEDEF, 'utf8').replace(/\r\n/g, '\n');
+    t('Açılış sahnesi güncel (npm run paylas)', eski === acilis.uret());
+    t('Açılış: masaüstü sahnesi, sesi ve halka simgesi pakette', ['ORV.acilis=function', 'function halka(', 'data:audio/mpeg;base64,', '@keyframes orvSplOut'].every(x => html.includes(x)));
+    let bozuk = null; for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) { try { new Function(m[1].replace('__SES__', 'true')); } catch (e) { bozuk = e.message; } }
+    t('Açılış betiği ayrıştırılıyor', !bozuk, bozuk);
+  }
+  // 0.9.146 güvenlik iyileştirmesi: dışarı açılan adresler
+  {
+    const A = await import(require('url').pathToFileURL(path.join(kok, 'lib/adres.ts')).href);
+    t('APK adresi: beklenen kabul', A.apkAdresiUygun('https://expo.dev/artifacts/eas/a.apk'));
+    t('APK adresi: diğerleri ret', ['http://expo.dev/artifacts/a', 'https://expo.dev.example.org/artifacts/a', 'https://expo.dev/artifacts/../a', 'https://example.org/a.apk', 'intent://a', '', null].every(u => !A.apkAdresiUygun(u)));
+    t('Dış adres: https alan adı', A.disAlanAdi('https://Ornek.com.tr/yol?a=1') === 'ornek.com.tr');
+    t('Dış adres: diğerleri ret', ['http://a.com', 'file:///a', 'intent://a', 'javascript:1', 'market://a', 'https://a.com@b.com/', 'https://a.com\\@b.com', 'https://', null].every(u => A.disAlanAdi(u) === null));
+  }
   console.log(hata ? 'KUYRUK HATA: ' + hata : 'KUYRUK TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

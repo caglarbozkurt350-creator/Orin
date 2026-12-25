@@ -99,17 +99,19 @@ function cssUret(vurgu, temalar, olcu) {
 }
 
 // ---- telefon tema.json: eski ortak dosya biçimi (taban + vurgu birleşimi) ----
-function telefonUret(temalar, vurgu) {
+function telefonUret(temalar, vurgu, olcu) {
   const taban = temalar.find(t => t.id === 'taban');
   const { id, ad, aile, mod, surum, arsiv, not, ...eski } = taban;
   const cikti = {
     not: 'Otomatik üretilir (npm run tema, tools/tema-uret.js). Kaynak: tasarim/temalar/*.json. Elle değiştirme.',
     ...eski,
     vurgu: { varsayilan: vurgu.varsayilan, degisken: vurgu.degisken },
-    temalar: Object.fromEntries(Object.entries(vurgu.renkler).map(([k, v]) => [k, { ad: v.ad, acc: v.acc, acc2: v.acc2 }])),
+    temalar: Object.fromEntries(Object.entries(vurgu.renkler).map(([k, v]) => [k, { ad: v.ad, acc: v.acc, acc2: v.acc2, dugme: v.dugme, vurguAcik: v.vurguAcik, vurguKoyu: v.vurguKoyu }])),
+    // 0.9.146: masaüstünün ölçü ve görünüm belirteçleri (yalnız renk olanlar; gölge ve gradyan telefonda kullanılmaz)
+    olcu: { yazi: olcu.yazi, bosluk: olcu.bosluk },
     sira: vurgu.sira,
     // 0.9.86: telefon Mac temaları (mod, renk, yaricap, leke, efekt); yalnız aile 'mac' olanlar
-    mobilTemalar: Object.fromEntries(temalar.filter(t => t.mobil).map(t => [t.id, { ad: t.ad, mod: t.mod, renk: t.mobil.renk, yaricap: t.mobil.yaricap, leke: t.mobil.leke, efekt: t.mobil.efekt || 'sade' }])),
+    mobilTemalar: Object.fromEntries(temalar.filter(t => t.mobil).map(t => [t.id, { ad: t.ad, mod: t.mod, renk: t.mobil.renk, yaricap: t.mobil.yaricap, leke: t.mobil.leke, efekt: t.mobil.efekt || 'sade', belirtec: Object.fromEntries(Object.entries(t.belirtec || {}).filter(([, v]) => /^(#|rgba?\()/.test(v))) }])),
     katalog: temalar.filter(t => t.aile !== 'taban').map(t => ({ id: t.id, ad: t.ad, aile: t.aile, mod: t.mod, arsiv: !!t.arsiv, surum: t.surum }))
   };
   return JSON.stringify(cikti, null, 1) + '\n';
@@ -119,7 +121,7 @@ function main() {
   const kontrolMu = process.argv.includes('--kontrol');
   const { hata, temalar, vurgu, olcu } = yukle();
   if (hata.length) { console.error('TEMA HATA:\n - ' + hata.join('\n - ')); process.exit(1); }
-  const css = cssUret(vurgu, temalar, olcu), tel = telefonUret(temalar, vurgu);
+  const css = cssUret(vurgu, temalar, olcu), tel = telefonUret(temalar, vurgu, olcu);
   const bak = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : null;
   if (kontrolMu) {
     const sap = [];

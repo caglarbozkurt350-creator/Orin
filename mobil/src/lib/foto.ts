@@ -49,7 +49,7 @@ export function fotoOncekiKapat(k: Kisi) { const o = O[k]; if (o) yazO({ ...O, [
 function gonder(k: Kisi, v: string | undefined) {
   if (durum().ayar.rol === 'es') return;
   K.bekle[k] = { h: v ? karma(v) : '', ts: Date.now() }; yazK();
-  olayEkle('foto_ese', v ? { kim: k, veri: v, h: K.bekle[k]!.h } : { kim: k, kaldir: 1 });
+  if (!olayEkle('foto_ese', v ? { kim: k, veri: v, h: K.bekle[k]!.h } : { kim: k, kaldir: 1 })) { delete K.bekle[k]; yazK(); return; }
   try { require('./senk').esitleSonra(); } catch { /* sonraki turda gider */ }
 }
 /** Masaüstü özetindeki fotoğraflar: farklıysa yerele alınır (yeniden yüklenmez), masaüstünde kaldırıldıysa yerel de kalkar. İlk eşitlemede yalnız telefonda olan masaüstüne gider. */

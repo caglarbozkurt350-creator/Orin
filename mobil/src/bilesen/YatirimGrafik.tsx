@@ -49,7 +49,7 @@ function KurKarti({ o, no, baslik, kaynak, simge, renk, mum, uc }: { o: Ozet; no
       <Text style={{ color: R.yazi, fontSize: 26, fontWeight: '800' }}>{son != null ? para(son) : '— ₺'}</Text>
       <Bolumler secenek={[['h', '1H'], ['a', '1A'], ['y', '1Y']]} deger={ar} sec={setAr} />
       {mum && v.length > 1 && v.length <= 60 ? <><Mum key={ar} v={v} deger={para} erisim={erisim} /><View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingLeft: 52 }}>{eksen.map((x, i) => <Text key={i} style={[s.sub, { fontSize: 12 }]}>{x}</Text>)}</View></>
-        : <Cizgi key={ar} seri={[{ v: v.length ? v.map((x) => x.v) : [null, null], renk, alan: true }]} etiket={v.length ? v.map((x) => kisaTarih(x.k)) : ['', '']} eksen={eksen} deger={para} yazi={(n) => sayiTr(n, 0)} sifirdan={false} erisim={erisim} />}
+        : <Cizgi key={ar} seri={[{ v: v.length ? v.map((x) => x.v) : [null, null], renk, alan: true }]} etiket={v.length ? v.map((x) => kisaTarih(x.k)) : ['', '']} eksen={eksen} deger={para} yazi={(n) => sayiTr(n, n < 100 ? 2 : 0)} sifirdan={false} erisim={erisim} />}
       {uc && <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
         <Text style={s.sub}>En düşük {v.length ? para(Math.min(...v.map((x) => x.v))) : '— ₺'}</Text><Text style={s.sub}>En yüksek {v.length ? para(Math.max(...v.map((x) => x.v))) : '— ₺'}</Text>
       </View>}

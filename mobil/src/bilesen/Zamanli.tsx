@@ -5,17 +5,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos, Secim } from '@/bilesen/formlar';
-import { Dugme, Ekran, s } from '@/bilesen/ortak';
+import { Dugme, Ekran, s, SayfaYolu } from '@/bilesen/ortak';
 import { olayEkle, uid, useDurum } from '@/lib/depo';
 import type { Ozet, ZpIs } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
-import { yeniGoruldu } from '@/lib/yeni';
-import { R, rk } from '@/lib/tema';
+import { R } from '@/lib/tema';
 import { AY } from '@/lib/zaman';
 
-const kart = { borderRadius: 22, padding: 16, gap: 4, backgroundColor: rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: rk('rgba(255,255,255,0.10)') } as const;
-const kutu = { color: R.yazi, backgroundColor: rk('#252528'), borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 } as const;
+const kart = { borderRadius: 22, padding: 16, gap: 4, backgroundColor: R.ic, borderWidth: 1, borderColor: R.cizgi } as const;
+const kutu = { color: R.yazi, backgroundColor: R.ic, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 } as const;
 export const SIK: [string, string][] = [['gun', 'Her gün'], ['hi', 'Hafta içi'], ['pz', 'Haftalık · Pazar'], ['bir', 'Bir kez']];
 const TUR: [string, string][] = [['hatirlat', 'Hatırlatma'], ['yedek', 'Yedek al'], ['sheets', 'Sheets kopyası']];
 const KOMUT: Record<string, string> = { calistir: 'Çalıştırma', beklet: 'Bekletme', surdur: 'Sürdürme', arsivle: 'Arşivleme' };
@@ -42,7 +41,7 @@ function Formu({ kapat }: { kapat: () => void }) {
     const ad = baslik.trim() || (tur === 'yedek' ? 'Yedek al' : 'Google Sheets kopyası');
     Alert.alert('Önizleme', `${ad} · ${sikY(sik)} · ${saat.trim()} (İstanbul saati). Masaüstü işleyince listede görünür.`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Gönder', onPress: () => { olayEkle('zp_yeni', { id: 'zt' + uid(), tur, baslik: baslik.trim().slice(0, 60), metin: tur === 'hatirlat' ? metin.trim().slice(0, 300) : '', sik, saat: saat.trim() }); esitleSonra(); kapat(); } },
+      { text: 'Gönder', onPress: () => { if (!olayEkle('zp_yeni', { id: 'zt' + uid(), tur, baslik: baslik.trim().slice(0, 60), metin: tur === 'hatirlat' ? metin.trim().slice(0, 300) : '', sik, saat: saat.trim() })) return; esitleSonra(); kapat(); } },
     ]);
   };
   return (
@@ -56,7 +55,7 @@ function Formu({ kapat }: { kapat: () => void }) {
       <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>Sıklık</Text><Secim secenek={SIK} deger={sik} sec={setSik} /></View>
       <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>Saat</Text>
         <TextInput value={saat} onChangeText={setSaat} keyboardType="numbers-and-punctuation" maxLength={5} placeholder="18:30" placeholderTextColor={R.soluk} accessibilityLabel="Saat" style={kutu} /></View>
-      <Text style={[s.sub, { fontSize: 11.5, lineHeight: 17, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: rk('rgba(255,255,255,0.12)') }]}>Rastgele komut veya betik yok. Yalnız hatırlatma, yedek ve Sheets kopyası.</Text>
+      <Text style={[s.sub, { fontSize: 12, lineHeight: 17, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: R.cizgi }]}>Rastgele komut veya betik yok. Yalnız hatırlatma, yedek ve Sheets kopyası.</Text>
       <Dugme yazi="Önizle ve gönder" onPress={kaydet} />
     </View>
   );
@@ -66,32 +65,29 @@ function Detay({ z, kuyruk, gonder }: { z: ZpIs; kuyruk?: string; gonder?: (komu
   return (
     <View style={{ gap: 12 }}>
       <View style={kart}>
-        <Text style={[s.sub, { fontSize: 11, letterSpacing: 1.4 }]}>DURUM</Text>
+        <Text style={[s.sub, { fontSize: 12, letterSpacing: 1.4 }]}>DURUM</Text>
         <Text style={{ color: R.yazi, fontSize: 14 }}>{z.durum === 'aktif' ? 'Aktif' : 'Bekletildi'} · son çalışma {tarihSaat(z.son)}</Text>
-        {!!z.sonSonuc && <Text style={[s.sub, { fontSize: 11.5 }]}>{z.sonSonuc}</Text>}
-        {z.durum === 'aktif' && <Text style={[s.sub, { fontSize: 11 }]}>Sıradaki {sira(z.siradaki)}</Text>}
-        {!!kuyruk && <Text style={{ color: rk('#f7bd55'), fontSize: 12, marginTop: 4 }}>Kuyrukta: {kuyruk} komutu masaüstünü bekliyor</Text>}
+        {!!z.sonSonuc && <Text style={[s.sub, { fontSize: 12 }]}>{z.sonSonuc}</Text>}
+        {z.durum === 'aktif' && <Text style={[s.sub, { fontSize: 12 }]}>Sıradaki {sira(z.siradaki)}</Text>}
+        {!!kuyruk && <Text style={{ color: R.uyari, fontSize: 12, marginTop: 4 }}>Kuyrukta: {kuyruk} komutu masaüstünü bekliyor</Text>}
       </View>
-      {!!z.metin && <View style={kart}><Text style={[s.sub, { fontSize: 11, letterSpacing: 1.4 }]}>METİN</Text><Text style={{ color: R.yazi, fontSize: 13 }}>{z.metin}</Text></View>}
+      {!!z.metin && <View style={kart}><Text style={[s.sub, { fontSize: 12, letterSpacing: 1.4 }]}>METİN</Text><Text style={{ color: R.yazi, fontSize: 13 }}>{z.metin}</Text></View>}
       {gonder && <View style={{ gap: 8 }}>
         <Dugme yazi="Şimdi çalıştır iste" tur="ikinci" onPress={() => gonder('calistir')} />
         <Dugme yazi={z.durum === 'aktif' ? 'Beklet' : 'Sürdür'} tur="ikinci" onPress={() => gonder(z.durum === 'aktif' ? 'beklet' : 'surdur')} />
         <Dugme yazi="Arşivle" tur="ikinci" onPress={() => Alert.alert('Arşivle', `“${z.ad}” arşive alınır ve çalışmaz. Silinmez; masaüstünde Sürdür ile geri açılır.`, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Arşivle', onPress: () => gonder('arsivle') }])} />
       </View>}
-      <Text style={[s.sub, { fontSize: 11.5, lineHeight: 17, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: rk('rgba(255,255,255,0.12)') }]}>Her komut önce “Kuyrukta” görünür; masaüstü işleyince durum güncellenir.</Text>
+      <Text style={[s.sub, { fontSize: 12, lineHeight: 17, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: R.cizgi }]}>Her komut önce “Kuyrukta” görünür; masaüstü işleyince durum güncellenir.</Text>
     </View>
   );
 }
 
 export function ZamanliSayfa() {
   const o: Ozet = useGorunum(), [id, setId] = useState<string | null>(null), [form, setForm] = useState(false), q = useKuyruk(o.olaySira || 0);
-  useEffect(() => { yeniGoruldu('zamanli'); }, []);
   const L = o.zp || [], z = id ? L.find((x) => x.id === id) || null : null, ac = !!o.ts;
-  const gonder = (komut: string) => { if (!z) return; olayEkle('zp_komut', { id: z.id, komut }); esitleSonra(); if (komut === 'arsivle') setId(null); };
+  const gonder = (komut: string) => { if (!z) return; if (!olayEkle('zp_komut', { id: z.id, komut })) return; esitleSonra(); if (komut === 'arsivle') setId(null); };
   return (
-    <Ekran geri baslik={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Text style={{ color: R.soluk, fontSize: 13 }}>{z ? 'Zamanlanmış ›' : 'Merkez ›'}</Text>
-      <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 17, fontWeight: '600', flexShrink: 1 }}>{z ? z.ad : 'Zamanlanmış işler'}</Text></View>}
+    <Ekran geri baslik={<SayfaYolu grup={z ? 'Zamanlanmış' : 'Merkez'} ad={z ? z.ad : 'Zamanlanmış işler'} />}
       sag={z ? <Pressable onPress={() => setId(null)} accessibilityRole="button" accessibilityLabel="İş listesine dön" style={{ padding: 8 }}><Text style={{ color: R.ana, fontWeight: '600' }}>Liste</Text></Pressable> : undefined}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
         {z ? <Detay z={z} kuyruk={q.k[z.id]} gonder={ac ? gonder : undefined} /> : <>
@@ -99,19 +95,19 @@ export function ZamanliSayfa() {
             <View style={{ ...kart, paddingVertical: 6, paddingHorizontal: 16, gap: 0 }}>
               {L.map((x, i) => (
                 <Pressable key={x.id} onPress={() => setId(x.id)} accessibilityRole="button" accessibilityLabel={`${x.ad}, ${sikY(x.sik)} ${x.saat}, ${x.durum === 'aktif' ? 'aktif' : 'bekletildi'}`}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderTopWidth: i ? 1 : 0, borderTopColor: rk('rgba(255,255,255,0.06)') }}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderTopWidth: i ? 1 : 0, borderTopColor: R.ic }}>
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5 }}>{x.ad}</Text>
-                    <Text style={[s.sub, { fontSize: 11 }]}>{sikY(x.sik)} · {x.saat} · son: {tarihSaat(x.son)}</Text>
+                    <Text style={[s.sub, { fontSize: 12 }]}>{sikY(x.sik)} · {x.saat} · son: {tarihSaat(x.son)}</Text>
                   </View>
-                  <Text style={[s.sub, { fontSize: 11, color: q.k[x.id] ? rk('#f7bd55') : R.soluk }]}>{q.k[x.id] ? 'Kuyrukta' : x.durum === 'aktif' ? 'Aktif' : 'Bekletildi'}</Text>
+                  <Text style={[s.sub, { fontSize: 12, color: q.k[x.id] ? R.uyari : R.soluk }]}>{q.k[x.id] ? 'Kuyrukta' : x.durum === 'aktif' ? 'Aktif' : 'Bekletildi'}</Text>
                 </Pressable>
               ))}
             </View>
           ) : <Bos ikon="alarm" yazi={ac ? 'Zamanlanmış iş yok.' : 'İşler masaüstüyle eşitlenince burada görünür.'} />}
-          {(o.zpArsiv || 0) > 0 && <Text style={[s.sub, { fontSize: 12, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: rk('rgba(255,255,255,0.1)') }]}>Arşiv ({o.zpArsiv}) · silinmez, masaüstünde görünür</Text>}
-          {q.yeni > 0 && <Text style={[s.sub, { fontSize: 11.5, color: rk('#f7bd55') }]}>{q.yeni} yeni iş masaüstünü bekliyor.</Text>}
-          <Text style={[s.sub, { fontSize: 11.5 }]}>Masaüstü kapalıysa komutlar bekler; program açılınca çalışır. Saatler İstanbul saatidir.</Text>
+          {(o.zpArsiv || 0) > 0 && <Text style={[s.sub, { fontSize: 12, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: R.cizgi }]}>Arşiv ({o.zpArsiv}) · silinmez, masaüstünde görünür</Text>}
+          {q.yeni > 0 && <Text style={[s.sub, { fontSize: 12, color: R.uyari }]}>{q.yeni} yeni iş masaüstünü bekliyor.</Text>}
+          <Text style={[s.sub, { fontSize: 12 }]}>Masaüstü kapalıysa komutlar bekler; program açılınca çalışır. Saatler İstanbul saatidir.</Text>
           {ac && <Dugme yazi="+ İş ekle" tur="ikinci" onPress={() => setForm(true)} />}
         </>}
       </ScrollView>

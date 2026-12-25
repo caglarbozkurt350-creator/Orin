@@ -1,42 +1,51 @@
-// Açılış ekranı (bir kez, yaklaşık 2,7 sn): tema renginde parlayan kutucuk → ORVANE harfleri netleşerek açılır → ekran kaybolur.
-// Ayarlar › Açılış ekranı ile kapatılabilir; "hareketi azalt" açıksa gösterilmez.
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
-import { Logo } from '@/bilesen/ortak';
-import { R, saydam } from '@/lib/tema';
+// Açılış ekranı (uygulama başına bir kez): masaüstünün kendi sahnesi ve sesi WebView içinde (kaynak renderer/, veri/acilis.ts).
+// Dokununca atlanır; köşedeki düğme sesi kapatır (Ayarlar › Açılış sesi ile aynı ayar). "Hareketi azalt" açıksa sahne de ses de yok.
+// Sahne 1,5 sn içinde başlamazsa doğrudan uygulamaya geçilir; uygulama arka plana gidince kapanır (ses durur).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import { Ikon } from '@/bilesen/ortak';
+import { azMi } from '@/lib/hareket';
+import { acikMi, acilisSesiSec, gorunum, useGorunumAyari } from '@/lib/tema';
+import { ACILIS_HTML } from '@/veri/acilis';
 
-const HARF = ['O', 'R', 'V', 'A', 'N', 'E'];
+const BEKLEME = 1500;
 
 export function Acilis({ bitti }: { bitti: () => void }) {
-  const kutu = useRef(new Animated.Value(0)).current, kay = useRef(new Animated.Value(0)).current, harf = useRef(HARF.map(() => new Animated.Value(0))).current, cik = useRef(new Animated.Value(0)).current;
-  const [goster, setGoster] = useState(true), bt = useRef(bitti);
+  const w = useRef<WebView<object>>(null), bt = useRef(bitti), basladi = useRef(false), ust = useSafeAreaInsets().top;
   bt.current = bitti;
+  const ses = useGorunumAyari().acilisSesi, acik = acikMi(), zemin = acik ? '#ffffff' : '#131317';
+  const [izin, setIzin] = useState(false), [hazir, setHazir] = useState(false);
+  // ses anahtarının ilk değeri sayfaya yazılır; sonraki değişiklik betikle iletilir (sayfa yeniden yüklenmez)
+  const html = useMemo(() => ACILIS_HTML.replace('__SINIF__', () => (acik ? ' orv-acik' : '')).replace('__ZEMIN__', () => zemin).replace('__SES__', () => String(gorunum().acilisSesi)), [acik, zemin]);
+
   useEffect(() => {
     let iptal = false;
+    const sure = setTimeout(() => { if (!basladi.current) bt.current(); }, BEKLEME);
+    const durum = AppState.addEventListener('change', (d) => { if (d !== 'active') bt.current(); });
     AccessibilityInfo.isReduceMotionEnabled().then((azalt) => {
       if (iptal) return;
-      if (azalt) { setGoster(false); bt.current(); return; }
-      Animated.parallel([
-        Animated.timing(kutu, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-        Animated.sequence([Animated.delay(650), Animated.timing(kay, { toValue: 1, duration: 750, easing: Easing.inOut(Easing.cubic), useNativeDriver: true })]),
-        ...harf.map((h, i) => Animated.sequence([Animated.delay(900 + i * 90), Animated.timing(h, { toValue: 1, duration: 650, easing: Easing.out(Easing.exp), useNativeDriver: true })])),
-        Animated.sequence([Animated.delay(2150), Animated.timing(cik, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.cubic), useNativeDriver: true })]),
-      ]).start(({ finished }) => { if (finished) { setGoster(false); bt.current(); } });
-    });
-    return () => { iptal = true; };
-  }, [kutu, kay, harf, cik]);
-  if (!goster) return null;
+      if (azalt || azMi() || Platform.OS === 'web') bt.current(); else setIzin(true);
+    }).catch(() => bt.current());
+    return () => { iptal = true; clearTimeout(sure); durum.remove(); };
+  }, []);
+
+  const sesDegistir = () => { acilisSesiSec(!ses); w.current?.injectJavaScript(ses ? 'window.sus&&sus();true;' : 'window.sesAc&&sesAc();true;'); };
   return (
-    <Animated.View accessibilityLabel="ORVANE açılıyor" style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: R.zemin, alignItems: 'center', justifyContent: 'center', gap: 14, opacity: cik.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ scale: cik.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }] }]}>
-      <View pointerEvents="none" style={{ position: 'absolute', width: 420, height: 420, borderRadius: 210, backgroundColor: saydam(R.ana, 0.1) }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Animated.View style={{ opacity: kutu, transform: [{ scale: kutu.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }, { translateX: kay.interpolate({ inputRange: [0, 1], outputRange: [82, 0] }) }] }}><Logo boy={54} /></Animated.View>
-        <View style={{ flexDirection: 'row', marginLeft: 6 }}>
-          {HARF.slice(1).map((l, i) => (
-            <Animated.Text key={l + i} style={{ color: R.yazi, fontSize: 46, fontWeight: '700', letterSpacing: 3, opacity: harf[i + 1], transform: [{ translateX: harf[i + 1].interpolate({ inputRange: [0, 1], outputRange: [-18, 0] }) }, { scale: harf[i + 1].interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }}>{l}</Animated.Text>
-          ))}
-        </View>
-      </View>
-    </Animated.View>
+    <View accessibilityLabel="ORVANE açılıyor" style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: zemin }]}>
+      {izin && (
+        <WebView<object> ref={w} source={{ html }} originWhitelist={['*']} javaScriptEnabled mediaPlaybackRequiresUserAction={false} allowsInlineMediaPlayback
+          scrollEnabled={false} bounces={false} overScrollMode="never" setSupportMultipleWindows={false}
+          style={{ flex: 1, backgroundColor: zemin, opacity: hazir ? 1 : 0 }}
+          onMessage={(e) => { const m = e.nativeEvent.data; if (m === 'hazir') { basladi.current = true; setHazir(true); } else bt.current(); }}
+          onShouldStartLoadWithRequest={(r) => r.url === 'about:blank'}
+          onError={() => bt.current()} onRenderProcessGone={() => bt.current()} onContentProcessDidTerminate={() => bt.current()} />
+      )}
+      <Pressable onPress={sesDegistir} accessibilityRole="button" accessibilityLabel={ses ? 'Sesi kapat' : 'Sesi aç'}
+        style={({ pressed }) => ({ position: 'absolute', right: 14, top: ust + 10, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: acik ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.22)', opacity: pressed ? 0.6 : 1 })}>
+        <Ikon ad={ses ? 'sesAcik' : 'sesKapali'} boy={22} renk={acik ? '#14161c' : '#f5f5f7'} />
+      </Pressable>
+    </View>
   );
 }

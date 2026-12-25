@@ -8,7 +8,7 @@ import { Dugme, s } from '@/bilesen/ortak';
 import { olayEkle, uid, useDurum } from '@/lib/depo';
 import type { AltinKalem } from '@/lib/depo';
 import { esitleSonra } from '@/lib/senk';
-import { R, rk } from '@/lib/tema';
+import { R } from '@/lib/tema';
 import { tamAnahtar } from '@/lib/zaman';
 
 export const VARLIK_OLAY = ['altin_kaydet', 'fe_taksit', 'fe_odendi'];
@@ -34,11 +34,11 @@ export function trTarih(x: string): string | null {
 }
 export const tarihGos = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(k) ? +k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4) : '');
 
-const kutu = { color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 } as const;
+const kutu = { color: R.yazi, fontSize: 15, backgroundColor: R.ic, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 } as const;
 function Alan({ et, ...p }: { et: string; value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: 'decimal-pad' | 'number-pad' | 'default'; editable?: boolean }) {
   return <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>{et}</Text><TextInput {...p} accessibilityLabel={et} placeholderTextColor={R.soluk} style={[kutu, p.editable === false && { opacity: 0.5 }]} /></View>;
 }
-const gonder = (tur: string, veri: any, kapat: () => void) => { olayEkle(tur, veri); esitleSonra(); kapat(); };
+const gonder = (tur: string, veri: any, kapat: () => void) => { if (!olayEkle(tur, veri)) return; esitleSonra(); kapat(); };
 const NOT = 'Bilgisayardaki Orvane işleyince iki telefonda da güncellenir.';
 
 /** Altın alımı ekle / düzelt */
@@ -120,5 +120,5 @@ export function OdendiFormu({ r, kapat, kilit }: { r: TaksitS; kapat: () => void
 export function BekleyenNot({ olaySira }: { olaySira: number }) {
   const n = useDurum((d) => d.olaylar.filter((o) => VARLIK_OLAY.includes(o.tur) && !(o.sira && o.sira <= olaySira)).length);
   if (!n) return null;
-  return <Text style={[s.sub, { fontSize: 11.5, color: rk('#f7bd55') }]}>{n} değişiklik bilgisayarın işlemesini bekliyor.</Text>;
+  return <Text style={[s.sub, { fontSize: 12, color: R.uyari }]}>{n} değişiklik bilgisayarın işlemesini bekliyor.</Text>;
 }

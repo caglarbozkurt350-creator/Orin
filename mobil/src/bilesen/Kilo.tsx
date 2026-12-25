@@ -22,7 +22,7 @@ const sayi = (x: string) => { const v = parseFloat(String(x || '').trim().replac
 const gunAd = (k: string) => k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4);
 const saat = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const tarihGir = (x: string) => { const m = String(x || '').trim().match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
-const gonder = (tur: string, veri: any) => { olayEkle(tur, veri); esitleSonra(); };
+const gonder = (tur: string, veri: any): boolean => { if (!olayEkle(tur, veri)) return false; esitleSonra(); return true; };
 
 type Sat = { k: string; kg: number; g: number | null; t: number; kal: number | null; d: 'b' | 'y' | 'k' | 'n' };
 /** Masaüstündeki KB.hesap ile aynı */
@@ -50,7 +50,7 @@ function Kutu({ children, renk }: { children: React.ReactNode; renk: string }) {
 function Giris({ et, v, setV, ph, klavye = 'decimal-pad' }: { et: string; v: string; setV: (s: string) => void; ph?: string; klavye?: 'decimal-pad' | 'number-pad' | 'default' }) {
   return (
     <View style={{ flex: 1, gap: 3 }}>
-      <Text style={[s.sub, { fontSize: 11.5 }]}>{et}</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>{et}</Text>
       <TextInput value={v} onChangeText={setV} placeholder={ph} placeholderTextColor={R.soluk} keyboardType={klavye} accessibilityLabel={et}
         style={{ color: R.yazi, fontSize: 16, backgroundColor: R.giris, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: R.cizgi }} />
     </View>
@@ -58,7 +58,7 @@ function Giris({ et, v, setV, ph, klavye = 'decimal-pad' }: { et: string; v: str
 }
 function Btn({ yazi, onPress, renk, dolu }: { yazi: string; onPress: () => void; renk: string; dolu?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: dolu ? renk : 'transparent', borderWidth: dolu ? 0 : 1, borderColor: rk('rgba(255,255,255,0.14)'), transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: dolu ? renk : 'transparent', borderWidth: dolu ? 0 : 1, borderColor: R.cizgi, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
       <Text style={{ color: dolu ? '#0b0b0d' : R.yazi, fontSize: 13, fontWeight: '700' }}>{yazi}</Text>
     </Pressable>
   );
@@ -76,11 +76,11 @@ function Grafik({ sat, hedef, renk }: { sat: Sat[]; hedef: number | null; renk: 
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: H }} accessible accessibilityLabel={'Kilo grafiği: ' + sat.map((s0) => gunAd(s0.k) + ' ' + f2(s0.kg)).join(', ')}>
       {W > 0 && (
         <Svg width={W} height={H}>
-          {izler.map((v) => [<Line key={'l' + v} x1={L} x2={W - Rr} y1={y(v)} y2={y(v)} stroke={R.cizgi} />, <SText key={'t' + v} x={L - 6} y={y(v) + 4} fontSize={10.5} fill={R.soluk} textAnchor="end">{String(v)}</SText>])}
+          {izler.map((v) => [<Line key={'l' + v} x1={L} x2={W - Rr} y1={y(v)} y2={y(v)} stroke={R.cizgi} />, <SText key={'t' + v} x={L - 6} y={y(v) + 4} fontSize={12} fill={R.soluk} textAnchor="end">{String(v)}</SText>])}
           {hedef != null && <Line x1={L} x2={W - Rr} y1={y(hedef)} y2={y(hedef)} stroke={renk} strokeDasharray="6 5" strokeWidth={1.5} />}
           {sat.slice(1).map((p, i) => <Line key={'s' + p.k} x1={x(i)} y1={y(sat[i].kg)} x2={x(i + 1)} y2={y(p.kg)} stroke={p.kg > sat[i].kg ? kirmizi : yesil} strokeWidth={2.5} strokeLinecap="round" />)}
           {sat.map((p, i) => <Circle key={'c' + p.k} cx={x(i)} cy={y(p.kg)} r={4.5} fill={i === 0 ? renk : p.d === 'k' ? kirmizi : yesil} />)}
-          {sat.map((p, i) => (i % her === 0 || i === n - 1 ? <SText key={'d' + p.k} x={x(i)} y={H - 6} fontSize={10.5} fill={R.soluk} textAnchor="middle">{p.k.slice(8, 10) + '.' + p.k.slice(5, 7)}</SText> : null))}
+          {sat.map((p, i) => (i % her === 0 || i === n - 1 ? <SText key={'d' + p.k} x={x(i)} y={H - 6} fontSize={12} fill={R.soluk} textAnchor="middle">{p.k.slice(8, 10) + '.' + p.k.slice(5, 7)}</SText> : null))}
         </Svg>
       )}
     </View>
@@ -90,8 +90,8 @@ function Grafik({ sat, hedef, renk }: { sat: Sat[]; hedef: number | null; renk: 
 function Ozetler({ h, renk }: { h: ReturnType<typeof kiloHesap>; renk: string }) {
   const s0 = h.son, kal = s0 && h.hedef != null ? r2(s0.kg - h.hedef) : null;
   const K = ({ et, v, cls, alt }: { et: string; v: string; cls?: string; alt?: React.ReactNode }) => (
-    <View style={{ width: '48.5%', backgroundColor: rk('rgba(255,255,255,0.05)'), borderRadius: 14, padding: 10, gap: 2 }}>
-      <Text style={[s.sub, { fontSize: 11.5 }]}>{et}</Text>
+    <View style={{ width: '48.5%', backgroundColor: R.ic, borderRadius: 14, padding: 10, gap: 2 }}>
+      <Text style={[s.sub, { fontSize: 12 }]}>{et}</Text>
       <Text style={{ color: cls || R.yazi, fontSize: 19, fontWeight: '800' }}>{v}<Text style={[s.sub, { fontSize: 12, fontWeight: '400' }]}>{v === '—' || v.startsWith('%') ? '' : ' kg'}</Text></Text>
       {alt}
     </View>
@@ -102,7 +102,7 @@ function Ozetler({ h, renk }: { h: ReturnType<typeof kiloHesap>; renk: string })
       <K et="Toplam verilen" v={s0 ? f2(-s0.t) : '—'} cls={s0 && s0.t < 0 ? R.yesil : s0 && s0.t > 0 ? R.kirmizi : undefined} />
       <K et="Hedefe kalan" v={kal == null ? '—' : f2(kal)} />
       <K et="Hedef ilerlemesi" v={h.ilr == null ? '—' : '%' + h.ilr.toLocaleString('tr-TR')}
-        alt={<View style={{ height: 7, borderRadius: 4, backgroundColor: rk('rgba(255,255,255,0.08)'), overflow: 'hidden', marginTop: 4 }}><View style={{ width: `${h.ilr || 0}%`, height: '100%', backgroundColor: renk }} /></View>} />
+        alt={<View style={{ height: 7, borderRadius: 4, backgroundColor: R.ic, overflow: 'hidden', marginTop: 4 }}><View style={{ width: `${h.ilr || 0}%`, height: '100%', backgroundColor: renk }} /></View>} />
     </View>
   );
 }
@@ -111,7 +111,7 @@ function Tablo({ h, kim, sil }: { h: ReturnType<typeof kiloHesap>; kim: Kisi; si
   const L = h.sat.slice().reverse().slice(0, 14);
   if (!L.length) return <Text style={[s.sub, { textAlign: 'center', paddingVertical: 8 }]}>Henüz tartı yok</Text>;
   const sor = (x: Sat) => Alert.alert('Tartı silinsin mi?', gunAd(x.k) + ' · ' + f2(x.kg) + ' kg. Silinen tartı geri alınamaz; istersen yeniden yazabilirsin.', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Sil', style: 'destructive', onPress: () => gonder('kilo_sil', { k: x.k, kim }) }]);
-  const H = ({ t, f = 1, sag = true }: { t: string; f?: number; sag?: boolean }) => <Text style={{ flex: f, color: R.soluk, fontSize: 10.5, fontWeight: '600', textAlign: sag ? 'right' : 'left' }}>{t}</Text>;
+  const H = ({ t, f = 1, sag = true }: { t: string; f?: number; sag?: boolean }) => <Text style={{ flex: f, color: R.soluk, fontSize: 12, fontWeight: '600', textAlign: sag ? 'right' : 'left' }}>{t}</Text>;
   const renkD = { b: 'transparent', y: R.yesil, k: R.kirmizi, n: R.soluk };
   return (
     <View style={{ gap: 2 }}>
@@ -119,7 +119,7 @@ function Tablo({ h, kim, sil }: { h: ReturnType<typeof kiloHesap>; kim: Kisi; si
         <H t="Tarih" f={1.3} sag={false} /><H t="Kilo" /><H t="Günlük" /><H t="Toplam" /><H t="Kalan" /><View style={{ width: sil ? 46 : 16 }} />
       </View>
       {L.map((x) => (
-        <View key={x.k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 34, borderBottomWidth: 1, borderColor: R.cizgi }}>
+        <View key={x.k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, borderBottomWidth: 1, borderColor: R.cizgi }}>
           <Text style={{ flex: 1.3, color: R.yazi, fontSize: 12.5 }}>{x.k.slice(8, 10) + '.' + x.k.slice(5, 7)}</Text>
           <Text style={{ flex: 1, color: R.yazi, fontSize: 12.5, textAlign: 'right', fontWeight: '600' }}>{f2(x.kg)}</Text>
           <Text style={{ flex: 1, color: x.g == null ? R.soluk : x.g < 0 ? R.yesil : x.g > 0 ? R.kirmizi : R.yazi2, fontSize: 12, textAlign: 'right' }}>{x.g == null ? 'Başl.' : isr(x.g)}</Text>
@@ -140,12 +140,12 @@ function Hafta({ o, kim, renk }: { o: Ozet; kim: Kisi; renk: string }) {
       <View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={'Son 7 gün bant: ' + b.gun.map((g) => g.h + (g.ok ? ' yapıldı' : ' yok')).join(', ')}>
         {b.gun.map((g, i) => (
           <View key={g.k} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
-            <View style={{ width: '100%', height: 26, borderRadius: 8, backgroundColor: g.ok ? renk : rk('rgba(255,255,255,0.04)'), borderWidth: g.ok ? 0 : 1, borderStyle: 'dashed', borderColor: R.cizgi }} />
-            <Text style={{ color: i === 6 ? R.yazi : R.solukk, fontSize: 10.5, fontWeight: i === 6 ? '700' : '500' }}>{g.h}</Text>
+            <View style={{ width: '100%', height: 26, borderRadius: 8, backgroundColor: g.ok ? renk : R.ic, borderWidth: g.ok ? 0 : 1, borderStyle: 'dashed', borderColor: R.cizgi }} />
+            <Text style={{ color: i === 6 ? R.yazi : R.solukk, fontSize: 12, fontWeight: i === 6 ? '700' : '500' }}>{g.h}</Text>
           </View>
         ))}
       </View>
-      <Text style={[s.sub, { fontSize: 11.5 }]}>Seri: {b.seri} gün</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>Seri: {b.seri} gün</Text>
     </View>
   );
 }
@@ -160,7 +160,7 @@ function Benim({ o, ben }: { o: Ozet; ben: Kisi }) {
   const [bd, setBd] = useState(yz(b.dk)), [bk, setBk] = useState(yz(b.km)), [ba, setBa] = useState(yz(b.adim));
   const hata = (m: string) => Alert.alert('Kaydedilmedi', m);
   const hedefKaydet = () => { const v = hedef.trim() ? sayi(hedef) : null; if (v != null && !(v >= 30 && v <= 300)) return hata('Hedef 30–300 kg arasında olmalı.'); gonder('kilo_hedef', { kim: ben, hedef: v == null ? null : r2(v), paylas: paylas ? 1 : 0 }); };
-  const kiloKaydet = () => { const t = tarihGir(tarih), v = sayi(kg); if (!t || t > k) return hata('Tarih GG.AA.YYYY olmalı ve ileri tarih olmamalı.'); if (!(v >= 30 && v <= 300)) return hata('Kilo 30–300 kg arasında olmalı.'); gonder('kilo_yaz', { k: t, kim: ben, kg: r2(v), s: saat() }); setKg(''); };
+  const kiloKaydet = () => { const t = tarihGir(tarih), v = sayi(kg); if (!t || t > k) return hata('Tarih GG.AA.YYYY olmalı ve ileri tarih olmamalı.'); if (!(v >= 30 && v <= 300)) return hata('Kilo 30–300 kg arasında olmalı.'); if (gonder('kilo_yaz', { k: t, kim: ben, kg: r2(v), s: saat() })) setKg(''); };
   const n = (x: string) => { const v = sayi(x); return isFinite(v) && v > 0 ? v : 0; };
   const bantHedefKaydet = () => gonder('bant_hedef', { kim: ben, dk: Math.round(n(hd)), km: r2(n(hk)), adim: Math.round(n(ha)) });
   const bantKaydet = (ok: boolean) => gonder('bant_yaz', { k, kim: ben, dk: Math.round(n(bd)), km: r2(n(bk)), adim: Math.round(n(ba)), ok: ok ? 1 : 0, s: saat() });
@@ -172,7 +172,7 @@ function Benim({ o, ben }: { o: Ozet; ben: Kisi }) {
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><Giris et="Hedef (kg)" v={hedef} setV={setHedef} ph="kg" /><Btn yazi="Kaydet" onPress={hedefKaydet} renk={renk} /></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ flex: 1, color: R.yazi2, fontSize: 13 }}>Eşim kilomu görsün</Text>
-          <Switch value={paylas} onValueChange={(v) => { setPaylas(v); gonder('kilo_hedef', { kim: ben, hedef: h.hedef, paylas: v ? 1 : 0 }); }} accessibilityLabel="Eşim kilomu görsün" />
+          <Switch value={paylas} onValueChange={(v) => { if (gonder('kilo_hedef', { kim: ben, hedef: h.hedef, paylas: v ? 1 : 0 })) setPaylas(v); }} accessibilityLabel="Eşim kilomu görsün" />
         </View>
       </Kutu>
       <Ozetler h={h} renk={renk} />
@@ -192,7 +192,7 @@ function Benim({ o, ben }: { o: Ozet; ben: Kisi }) {
           <Btn yazi={b.ok ? '✓ Yapıldı' : 'Yapıldı olarak işaretle'} onPress={() => bantKaydet(!b.ok)} renk={R.yesil} dolu={!!b.ok} />
         </View>
         <Hafta o={o} kim={ben} renk={renk} />
-        <Text style={[s.sub, { fontSize: 11 }]}>Bant adımı Spor’daki günlük adıma eklenmez.</Text>
+        <Text style={[s.sub, { fontSize: 12 }]}>Bant adımı Spor’daki günlük adıma eklenmez.</Text>
       </Kutu>
     </>
   );

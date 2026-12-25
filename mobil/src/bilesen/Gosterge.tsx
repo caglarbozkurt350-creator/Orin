@@ -11,7 +11,7 @@ export function Gosterge({ baslik, deger, renk, ayrinti, git, stil }: { baslik: 
   return (
     <View style={[{ borderRadius: 14, borderWidth: 1, borderColor: ac ? saydam(R.ana, 0.6) : R.cizgi, backgroundColor: R.kart, overflow: 'hidden' }, stil]}>
       <Pressable onPress={() => setAc(!ac)} accessibilityRole="button" accessibilityState={{ expanded: ac }} accessibilityLabel={baslik + ', ' + deger} style={{ paddingVertical: 10, paddingHorizontal: 12, gap: 2 }}>
-        <Text numberOfLines={1} style={{ color: R.yazi2, fontSize: 11.5 }}>{baslik}</Text>
+        <Text numberOfLines={1} style={{ color: R.yazi2, fontSize: 12 }}>{baslik}</Text>
         <Text numberOfLines={1} style={{ color: renk || R.yazi, fontSize: 14, fontWeight: '700' }}>{deger}</Text>
       </Pressable>
       {ac && (

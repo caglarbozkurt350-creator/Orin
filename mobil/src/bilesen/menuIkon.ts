@@ -26,5 +26,6 @@ export const MENU_IKON: Record<string, [string, Hareket]> = {
   surgu: ["<path d=\"M4 6h16M4 12h16M4 18h16\" stroke-opacity=\".45\"/><circle class=\"ia-slide\" cx=\"16\" cy=\"6\" r=\"2\"/><circle class=\"ia-slide2\" cx=\"10\" cy=\"12\" r=\"2\"/><circle class=\"ia-slide\" cx=\"18\" cy=\"18\" r=\"2\"/>", 'slide'],
   kronoA: ["<circle cx=\"12\" cy=\"13\" r=\"8\"/><path class=\"ia-tick\" d=\"M12 9v4\"/><path d=\"M9 2h6\"/>", 'tick'],
   araA: ["<g class=\"ia-scan\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></g>", 'scan'],
+  kilitA: ['<rect x="5" y="11" width="14" height="9" rx="2"/><path class="ia-bob" d="M8 11V8a4 4 0 0 1 8 0v3"/>', 'bob'],
   liste: ["<path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2\"/>", ''],
 };

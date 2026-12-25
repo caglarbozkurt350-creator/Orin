@@ -27,13 +27,13 @@ const Alan = ({ et, v, d, ph, k }: { et: string; v: string; d: (x: string) => vo
 function Secici<T extends string>({ l, v, d }: { l: [T, string][]; v: T; d: (x: T) => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
-      {l.map(([k, y]) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ flex: 1, minHeight: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : rk('rgba(255,255,255,0.05)'), borderWidth: v === k ? 2 : 1, borderColor: v === k ? R.ana : rk('rgba(255,255,255,0.12)') }}><Text style={{ color: v === k ? '#fff' : rk('#c9c9cf'), fontSize: 13, fontWeight: '600' }}>{y}</Text></Pressable>)}
+      {l.map(([k, y]) => <Pressable key={k} onPress={() => d(k)} accessibilityRole="radio" accessibilityState={{ selected: v === k }} style={{ flex: 1, minHeight: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: v === k ? saydam(R.ana, 0.2) : R.ic, borderWidth: v === k ? 2 : 1, borderColor: v === k ? R.ana : R.cizgi }}><Text style={{ color: v === k ? '#fff' : rk('#c9c9cf'), fontSize: 13, fontWeight: '600' }}>{y}</Text></Pressable>)}
     </View>
   );
 }
 const Baslik = ({ y }: { y: string }) => <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{y}</Text>;
-const Not = ({ y }: { y: string }) => <Text style={[s.sub, { fontSize: 11.5, lineHeight: 16 }]}>{y}</Text>;
-const Hata = ({ y }: { y: string }) => (y ? <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{y}</Text> : null);
+const Not = ({ y }: { y: string }) => <Text style={[s.sub, { fontSize: 12, lineHeight: 16 }]}>{y}</Text>;
+const Hata = ({ y }: { y: string }) => (y ? <Text style={{ color: R.kotu, fontSize: 13 }}>{y}</Text> : null);
 
 type Sayfa = { t: 'ana' } | { t: 'tutar' } | { t: 'aktar' } | { t: 'bakiye' } | { t: 'duzelt'; h: CepKisi['h'][number]; sil?: boolean } | { t: 'silinen' };
 
@@ -42,7 +42,7 @@ export function CepPaneli({ O, rol, kapat }: { O: Ortak; rol: Rol; kapat: () => 
   const [p, setP] = useState<Sayfa>({ t: 'ana' }), [tutar, setTutar] = useState(''), [tarih, setTarih] = useState(''), [not, setNot] = useState('');
   const [ay, setAy] = useState<'bu' | 'sonra'>('bu'), [yon, setYon] = useState<'cep' | 'aile'>('cep'), [hata, setHata] = useState('');
   const git = (x: Sayfa) => { setHata(''); setTutar(''); setNot(''); setTarih(''); setAy('bu'); setYon('cep'); setP(x); };
-  const gonder = (tur: string, veri: any) => { olayEkle(on + tur, veri); esitleSonra(); git({ t: 'ana' }); };
+  const gonder = (tur: string, veri: any) => { if (!olayEkle(on + tur, veri)) return; esitleSonra(); git({ t: 'ana' }); };
   if (!X || !K) return (
     <View style={{ gap: 12 }}><Baslik y="Cep harçlığım" /><Not y="Masaüstü Orvane 0.9.29’a güncellenip eşitlenince cep harçlığı buradan düzenlenir." /><Dugme yazi="Kapat" tur="ikinci" onPress={kapat} /></View>
   );
@@ -120,9 +120,9 @@ export function CepPaneli({ O, rol, kapat }: { O: Ortak; rol: Rol; kapat: () => 
       <Baslik y="Silinenler" />
       <Not y="Geri alınca kayıt ve bakiye eski haline döner. Silinenler kalıcı silinmez." />
       {K.sil.length ? K.sil.map((x) => { const bekl = x[0].startsWith('bekliyor-'); return (
-        <View key={x[0]} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 12, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.04)') }}>
-          <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{x[2]}</Text><Text style={[s.sub, { fontSize: 11 }]}>{kisaTarih(x[1])} · {tl2(x[3])}</Text></View>
-          {bekl ? <Text style={[s.sub, { fontSize: 11 }]}>eşitleniyor</Text> : <Pressable onPress={() => gonder('cep_geri', { id: x[0] })} accessibilityRole="button" accessibilityLabel={'Geri al: ' + x[2]} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: saydam(R.ana, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '700' }}>Geri al</Text></Pressable>}
+        <View key={x[0]} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 12, borderRadius: 14, backgroundColor: R.ic }}>
+          <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{x[2]}</Text><Text style={[s.sub, { fontSize: 12 }]}>{kisaTarih(x[1])} · {tl2(x[3])}</Text></View>
+          {bekl ? <Text style={[s.sub, { fontSize: 12 }]}>eşitleniyor</Text> : <Pressable onPress={() => gonder('cep_geri', { id: x[0] })} accessibilityRole="button" accessibilityLabel={'Geri al: ' + x[2]} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', backgroundColor: saydam(R.ana, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '700' }}>Geri al</Text></Pressable>}
         </View>); }) : <Text style={s.soluk}>Silinen kayıt yok.</Text>}
       <Dugme yazi="Geri" tur="ikinci" onPress={() => git({ t: 'ana' })} />
     </View>
@@ -130,32 +130,32 @@ export function CepPaneli({ O, rol, kapat }: { O: Ortak; rol: Rol; kapat: () => 
 
   // Ana görünüm
   const btn = (y: string, f: () => void, ana?: boolean) => (
-    <Pressable onPress={f} accessibilityRole="button" style={{ flex: 1, minHeight: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: ana ? R.ana : rk('rgba(255,255,255,0.07)') }}><Text style={{ color: ana ? '#fff' : R.yazi, fontSize: 12.5, fontWeight: '700', textAlign: 'center' }}>{y}</Text></Pressable>
+    <Pressable onPress={f} accessibilityRole="button" style={{ flex: 1, minHeight: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: ana ? R.ana : R.ic }}><Text style={{ color: ana ? '#fff' : R.yazi, fontSize: 12.5, fontWeight: '700', textAlign: 'center' }}>{y}</Text></Pressable>
   );
   return (
     <View style={{ gap: 12 }}>
       <Baslik y="Cep harçlığım" />
-      <View style={{ gap: 4, padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
+      <View style={{ gap: 4, padding: 14, borderRadius: 18, backgroundColor: R.ic }}>
         <Text style={[s.sub, { fontSize: 12 }]}>Cep bakiyesi</Text>
         <Text style={{ color: R.yazi, fontSize: 28, fontWeight: '800' }}>{K.bak == null ? '—' : tl2(K.bak)}</Text>
-        <Text style={[s.sub, { fontSize: 11.5 }]}>{c ? 'Bu ay harcanan ' + tl2(c.harcanan) + (c.gunluk != null ? ' · günlük ' + tl2(c.gunluk) : '') : ''}</Text>
+        <Text style={[s.sub, { fontSize: 12 }]}>{c ? 'Bu ay harcanan ' + tl2(c.harcanan) + (c.gunluk != null ? ' · günlük ' + tl2(c.gunluk) : '') : ''}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>{btn('Aktar', () => git({ t: 'aktar' }))}{btn('Bakiye düzelt', () => git({ t: 'bakiye' }))}{btn('Aylık tutar', () => git({ t: 'tutar' }), true)}</View>
       </View>
-      <View style={{ gap: 6, padding: 14, borderRadius: 18, backgroundColor: rk('rgba(255,255,255,0.05)') }}>
+      <View style={{ gap: 6, padding: 14, borderRadius: 18, backgroundColor: R.ic }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={s.sub}>Aylık harçlık · bu ay</Text><Text style={{ color: R.yazi, fontWeight: '700' }}>{K.aylik == null ? '—' : tl2(K.aylik)}</Text></View>
         {K.plan.map(([a, t]) => <View key={a} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={s.sub}>{ayAd(a)}’dan itibaren</Text><Text style={{ color: R.yazi, fontWeight: '700' }}>{tl2(t)}</Text></View>)}
         {kapali && <Not y="Cep harçlığın kapalı (%0): harcamaların Aile Bütçesinden düşer." />}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: R.yazi, fontSize: 15, fontWeight: '700' }}>Hareketler</Text>
-        <Pressable onPress={() => git({ t: 'silinen' })} accessibilityRole="button" style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.07)') }}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Silinenler{K.sil.length ? ' (' + K.sil.length + ')' : ''}</Text></Pressable>
+        <Pressable onPress={() => git({ t: 'silinen' })} accessibilityRole="button" style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center', backgroundColor: R.ic }}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Silinenler{K.sil.length ? ' (' + K.sil.length + ')' : ''}</Text></Pressable>
       </View>
-      <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: rk('rgba(255,255,255,0.04)') }}>
+      <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: R.ic }}>
         {K.h.length ? K.h.map((h, i) => { const hp = HAP[h[2]] || HAP.harcama, art = h[2] === 'gelir' || ((h[2] === 'aktarim' || h[2] === 'aylik') && !/→ Aile/.test(h[3])); return (
           <Pressable key={h[0] + i} disabled={!h[5]} onPress={() => git({ t: 'duzelt', h })} accessibilityRole={h[5] ? 'button' : undefined} accessibilityLabel={h[3] + ', ' + tl2(h[4]) + (h[5] ? ', düzelt ya da sil' : '')}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14, borderBottomWidth: i < K.h.length - 1 ? 1 : 0, borderBottomColor: rk('rgba(255,255,255,0.06)') }}>
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14, borderBottomWidth: i < K.h.length - 1 ? 1 : 0, borderBottomColor: R.ic }}>
             <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: rk(hp[1]) }}><Text style={{ color: rk(hp[2]), fontSize: 12, fontWeight: '800' }}>{hp[0]}</Text></View>
-            <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{h[3]}</Text><Text style={[s.sub, { fontSize: 11.5 }]}>{kisaTarih(h[1])} · {TUR_AD[h[2]] || h[2]}{h[5] ? ' · dokun: düzelt / sil' : ''}</Text></View>
+            <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{h[3]}</Text><Text style={[s.sub, { fontSize: 12 }]}>{kisaTarih(h[1])} · {TUR_AD[h[2]] || h[2]}{h[5] ? ' · dokun: düzelt / sil' : ''}</Text></View>
             <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>{art ? '+' : '−'}{tl2(h[4])}</Text>
           </Pressable>); }) : <Text style={[s.soluk, { padding: 14 }]}>Son 45 günde cep hareketi yok.</Text>}
       </View>

@@ -79,6 +79,9 @@ contextBridge.exposeInMainWorld('api', {
   bulut: {
     status: () => ipcRenderer.invoke('bulut:status'),
     tamDurum: () => ipcRenderer.invoke('bulut:tamDurum'),
+    tamOlay: () => ipcRenderer.invoke('bulut:tamOlay'),
+    tamOlayBitti: o => ipcRenderer.invoke('bulut:tamOlayBitti', o),
+    telYedek: () => ipcRenderer.invoke('bulut:telYedek'),
     config: c => ipcRenderer.invoke('bulut:config', c),
     login: o => ipcRenderer.invoke('bulut:login', o),
     signup: o => ipcRenderer.invoke('bulut:signup', o),

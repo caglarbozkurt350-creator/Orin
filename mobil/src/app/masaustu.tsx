@@ -1,4 +1,4 @@
-// 0.9.127 · Tam masaüstü: masaüstünün kendi arayüzü (renderer/) telefonda, WebView içinde. Aşama 1: salt okunur.
+// 0.9.127 · Tam masaüstü: masaüstünün kendi arayüzü (renderer/) telefonda, WebView içinde. 0.9.135: sayfadaki ekleme/düzeltme/silme kuyruğa yazılır (lib/tam.ts), bilgisayar işler.
 // Arayüz ve veri telefondaki dosyadan açılır; sayfanın ağ erişimi yoktur (CSP) ve dışarı gezinemez.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import { Ikon } from '@/bilesen/ortak';
 import { useDurum } from '@/lib/depo';
 import { useRol } from '@/lib/rol';
 import { istemci, onde } from '@/lib/senk';
-import { tamAc, tamDinle, tamEsitle, tamHata } from '@/lib/tam';
+import { kuyrukUyari, tamAc, tamDinle, tamEsitle, tamGonder, tamHata, tamOlayEkle } from '@/lib/tam';
 import { R } from '@/lib/tema';
 
 export default function Masaustu() {
@@ -21,7 +21,7 @@ export default function Masaustu() {
   useEffect(() => {
     if (es) { cik(); return; } // eşin telefonunda bu ekran yok
     let canli = true;
-    const cek = async () => { const c = istemci(); if (c && hesap && onde()) { await tamEsitle(c, hesap); if (canli) setNot(tamHata); } };
+    const cek = async () => { const c = istemci(); if (c && hesap && onde()) { await tamEsitle(c, hesap); if (canli) setNot(kuyrukUyari || tamHata); } };
     tamAc().then((u) => { if (canli) setUri(u); }, (e) => { if (canli) setHata(String(e?.message || e)); }).then(cek);
     const birak = tamDinle(() => { if (hazir.current) de('ORV_TEL.yeni()'); }), t = setInterval(cek, 30000);
     return () => { canli = false; birak(); clearInterval(t); };
@@ -33,7 +33,11 @@ export default function Masaustu() {
 
   const mesaj = (e: WebViewMessageEvent) => {
     let m: any; try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
-    if (m.t === 'hazir') { hazir.current = true; de('ORV_TEL.yeni()'); }
+    if (m.t === 'olay') {
+      const id = JSON.stringify(String(m.o?.id || ''));
+      tamOlayEkle(m.o).then(() => { const c = istemci(); if (c && hesap) tamGonder(c, hesap).catch(() => {}); }, // çevrimdışı: 30 sn'lik tur yeniden dener
+        (err) => de('ORV_TEL.yazilamadi(' + id + ',' + JSON.stringify(String(err?.message || err)) + ')'));
+    } else if (m.t === 'hazir') { hazir.current = true; de('ORV_TEL.yeni()'); }
     else if (m.t === 'kasa') router.push('/kasa');
     else if (m.t === 'cik') cik();
     else if (m.t === 'ac' && /^https?:\/\//.test(String(m.url))) Linking.openURL(m.url).catch(() => {});

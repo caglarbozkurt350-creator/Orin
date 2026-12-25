@@ -53,7 +53,10 @@ var _oaiOz=bulutOzet;bulutOzet=function(){var oz=_oaiOz();try{oz.aile=oz.aile||O
 OAI.esOzet=function(){var al=OT9.aile(),a0=OA.st(),sin=OT9.pad(new Date(Date.now()-62*864e5)),sk={},ss={},sp={};
  Object.keys(a0.sekerK||{}).forEach(function(k){if(k>=sin){sk[k]=a0.sekerK[k];if(a0.sekerSaatK&&a0.sekerSaatK[k])ss[k]=a0.sekerSaatK[k]}});al.seker=sk;al.sekerSaat=ss;
  var sin7=OT9.pad(new Date(Date.now()-7*864e5));Object.keys(al.spor||{}).forEach(function(k){var x=al.spor[k];if(/\|kubra$/.test(k))sp[k]=x;else if(/\|cagla$/.test(k)&&k.slice(0,10)>=sin7&&x&&+x.adim>0)sp[k]={adim:+x.adim,dk:0,tur:'',tdk:0}});al.spor=sp;
- al.ortak=OAI.ortak();al.ilac=(al.ilac||[]).filter(function(i){return i.kim==OAI.ES});var idler={};al.ilac.forEach(function(i){idler[i.id]=1});var al2={};Object.keys(al.al||{}).forEach(function(k){if(idler[k.slice(11)])al2[k]=1});al.al=al2;return{v:1,rol:'es',olaySira:OAI.ayar().sira||0,bugun:TODAY,aile:al}};
+ al.ortak=OAI.ortak();al.ilac=(al.ilac||[]).filter(function(i){return i.kim==OAI.ES});var idler={};al.ilac.forEach(function(i){idler[i.id]=1});var al2={};Object.keys(al.al||{}).forEach(function(k){if(idler[k.slice(11)])al2[k]=1});al.al=al2;
+ // 0.9.148 (kural 10): eşe sağlık randevusu (takvimde tür 'randevu' = "Hastane randevusu") ve beslenme/şeker notu gitmez; eşin kendi randevusu (ekleyen ya da kişi eş) ve diğer etkinlikler kalır. Kayıtlar değişmez.
+ delete al.beslenme;al.ortak.takvim=al.ortak.takvim.filter(function(t){return t.tur!='randevu'||t.kim==OAI.ES||t.kisi==OAI.ES});
+ return{v:1,rol:'es',olaySira:OAI.ayar().sira||0,bugun:TODAY,aile:al}};
 
 // ---------- Olaylar ----------
 // kaynak 'es': eşin telefonu (yalnız ES_TUR; kayıtlar 'kubra'); kaynak 'ben': Çağlar'ın telefonu

@@ -25,7 +25,7 @@ window.__dockTest=function(){var R=[],t=function(n,c,m){try{var ok=typeof c=='fu
   ORV.git0('anasayfa');if(!(act&&hp&&ad&&oy))throw new Error(!!act+' '+!!hp+' '+ad+' '+oy);return true},'');
  t('Üst bölge (0.9.41): dock açılır/kapanır; Ctrl K ve klavye odağı açar; çizgiye tıklamak açar; her zaman göster kalıcı ve varsayılan kapalı',function(){var H=document.documentElement,ac=function(){return H.classList.contains('orv-ust-acik')},kap=function(){H.classList.remove('orv-ust-acik');document.getElementById('mb').classList.remove('hap-acik')},sb0=S.orvMenuSabit,r=[];
   try{delete S.orvMenuSabit;ORV.mod('dock');ORV.ustSabitTog(false);delete S.orvMenuSabit;r.push(ORV.ayarAl('orvMenuSabit',false)===false&&!H.classList.contains('orv-ust-sabit'));
-   ORV.git0('aylikbutce');kap();var ic=document.getElementById('orvUstIc');r.push(ic.contains(nv)&&getComputedStyle(ic).opacity=='0');
+   ORV.git0('aylikbutce');kap();var ic=document.getElementById('orvUstIc');var icte=innerWidth>=1160;r.push(ic.contains(nv)&&getComputedStyle(ic).opacity==(icte?'1':'0'));
    openPal();r.push(ac());cfNo();kap();
    document.getElementById('orvHapCizgi').click();r.push(ac());kap();
    var b=nv.querySelector('.orv-it[data-k]');b.focus();b.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));r.push(ac());b.blur();kap();

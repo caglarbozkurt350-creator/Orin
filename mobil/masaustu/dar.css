@@ -55,4 +55,3 @@ html.orv-tel #orvNav{background-color:var(--tel-dock,#17181c)!important}
 html.orv-tel #ct .oa-mgrid{grid-template-columns:52px repeat(7,minmax(84px,1fr))}
 html.orv-tel #ct .oa-mgrid>*{min-width:0}
 html.orv-tel #ct :has(>.oa-mgrid){overflow-x:auto}
-html.orv-tel #ct .ts-kart{max-width:100%}

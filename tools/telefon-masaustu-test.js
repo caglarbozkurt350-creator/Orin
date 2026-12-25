@@ -72,7 +72,7 @@ async function calistir(st, dizin, cikti) {
     t('kasa web sayfasında açılmaz (telefonun kendi kasası)', kasa && kasa.ak !== 'kasa', kasa);
     t('gezinmek veriyi değiştirmez', temel === await js('JSON.stringify([E,D,OT,S.bordro,S.sigortalar,S.emeklilik])'));
     // ---- 0.9.135 yazma: masaüstünün kendi formları telefonda; olaylar sonra "bilgisayar" rolündeki aynı veride işlenir
-    const s = await js(`(async function(){ORV_TEL.deneme=1;window.__m=[];window.ReactNativeWebView={postMessage:function(x){__m.push(JSON.parse(x))}};
+    const s = await js(`(async function(){ORV_TEL.deneme=1;window.__m=[];window.ReactNativeWebView={postMessage:function(x){var m=JSON.parse(x);__m.push(m);if(m.t=='olay'&&!window.__onaysiz)setTimeout(function(){ORV_TEL.yazildi(m.o.id)},0)}};
       var b=function(ms){return new Promise(function(r){setTimeout(r,ms||40)})},R=[],bu=OA.bugunKey(),dok=function(){document.body.click()},G=function(i,v){var e=document.getElementById(i);if(!e)throw new Error('alan yok: '+i);e.value=v},
        olay=function(){return __m.filter(function(x){return x.t=='olay'}).map(function(x){return x.o})},serit=function(){return document.getElementById('telSerit').textContent};
       async function yap(ad,f){var n=olay().length;dok();var x=await f();await b();R.push([ad,olay().length-n,x===undefined?true:x])}
@@ -112,8 +112,9 @@ async function calistir(st, dizin, cikti) {
       var f=TEL.fark(a,b);return {ck:S.tel.cakisma,f:f.p.slice(0,3),bak:TEL.esit(a.S.orvA.bak,b.S.orvA.bak),n:Object.keys(S.tel.islendi).length}})()`);
     t('yazma: bilgisayarda işlenince telefondakiyle aynı sonuç (bakiye dahil), çakışma yok', !pc.ck.length && !pc.f.length && pc.bak && pc.n === s.olay.length, pc);
     // telefonun diskine yazılamazsa
-    const yz = await js(`(async function(){var b=function(ms){return new Promise(function(r){setTimeout(r,ms)})};ORV_TEL.yeni(true);await b(400);__m.length=0;document.body.click();D['2031-2-2']='yillik';save();await b(40);var o=__m.filter(function(x){return x.t=='olay'})[0].o,v=D['2031-2-2'];ORV_TEL.yazilamadi(o.id,'disk dolu');await b(400);return [v,D['2031-2-2']===undefined,document.getElementById('ts').textContent]})()`);
+    const yz = await js(`(async function(){var b=function(ms){return new Promise(function(r){setTimeout(r,ms)})};ORV_TEL.yeni(true);await b(400);__m.length=0;window.__onaysiz=1;document.body.click();D['2031-2-2']='yillik';save();await b(40);var sr=document.getElementById('telSerit').textContent;var o=__m.filter(function(x){return x.t=='olay'})[0].o,v=D['2031-2-2'];ORV_TEL.yazilamadi(o.id,'disk dolu');await b(400);window.__onaysiz=0;return [v,D['2031-2-2']===undefined,document.getElementById('ts').textContent,sr,document.getElementById('telSerit').textContent]})()`);
     t('yazma: diske yazılamayan değişiklik geri alınır ve söylenir', yz[0] === 'yillik' && yz[1] && /disk dolu/.test(yz[2]), yz);
+    t('yazma: uygulama onaylayana kadar şeritte "Kaydediliyor" durur', /^Kaydediliyor/.test(yz[3]) && !/Kaydediliyor/.test(yz[4]) && !/Kaydediliyor/.test(s.srt), [yz[3], yz[4], s.srt]);
     const y = await js(`(async function(){var r=await API.data.backup(),q=await API.yeniKanal,p=await API.piyasa.altin();return [r.ok,q===undefined,p.ok]})()`); t('köprü: yazan ve bilinmeyen çağrı kırmaz', y[0] === false && y[1] && y[2] === false, y);
     // yeni veri gelince sayfa korunur
     const g2 = JSON.parse(JSON.stringify(geri)); g2.S.w1 = 411; durum(g2); const yy = await js(`(async function(){ORV_TEL.git('izinler');ORV_TEL.yeni();await new Promise(function(r){setTimeout(r,400)});return [S.w1,ORV.aktif(),document.getElementById('ov').style.display,document.getElementById('ov').textContent.slice(0,80),TEL.bekleyen().map(function(o){return o.p})]})()`);

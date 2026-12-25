@@ -23,7 +23,7 @@ const kuyruk = kuyrukKur({
   oku: async () => { const f = dosya('kuyruk.json'); if (f.exists) return f.text(); const y = dosya('kuyruk.yeni'); return y.exists ? y.text() : null; },
   // Önce yeni dosya, sonra üstüne taşı: yazarken kapanırsa eski kuyruk durur
   yaz: async (m) => { hazirla(); const y = dosya('kuyruk.yeni'); await y.write(m); await y.move(dosya('kuyruk.json'), { overwrite: true }); },
-  ayir: async () => { kuyrukUyari = 'Bekleyen değişiklik dosyası okunamadı; telefonda kenara ayrıldı, bilgisayara gitmedi'; for (const ad of ['kuyruk.json', 'kuyruk.yeni']) { const f = dosya(ad); if (f.exists) await f.move(dosya('kuyruk-okunamadi-' + Date.now() + '.json'), { overwrite: true }); } },
+  ayir: async () => { kuyrukUyari = 'Bekleyen değişiklik dosyası okunamadı; telefonda kenara ayrıldı, bilgisayara gitmedi'; for (const ad of ['kuyruk.json', 'kuyruk.yeni']) { const f = dosya(ad); if (f.exists) await f.move(dosya('kuyruk-okunamadi-' + Date.now() + '-' + ad), { overwrite: true }); } },
 }, async (uid, o) => {
   if (!_c) throw new Error('Bağlantı yok');
   const { error } = await _c.from('orvane_tam_olay').upsert({ user_id: uid, id: o.id, veri: JSON.stringify(o) }, { onConflict: 'user_id,id', ignoreDuplicates: true }); // ikinci teslim yok sayılır
@@ -38,6 +38,8 @@ export async function tamOlayEkle(o: TelOlay) {
   await kuyruk.ekle(uid, o);
   await kuyrukYaz(uid).catch((e) => console.warn('[tam] kuyruk.js yazılamadı', e)); // asıl kopya kuyruk.json'da; sonraki açılışta yeniden üretilir
 }
+/** Kuyruğa alınmış değişikliklerin diske yazılmasını bekler */
+export const tamYazmaBitsin = () => kuyruk.bitir();
 /** Bekleyen değişiklikleri gönderir (çevrimdışıysa sessizce kalır) */
 export async function tamGonder(c: SupabaseClient, uid: string) { _c = c; await kuyruk.bosalt(uid); }
 /** Çıkıştan önce: gönderilebilenler gider; gönderilemeyen sayısı döner (telefonda, hesabına bağlı kalır) */

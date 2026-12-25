@@ -2,7 +2,7 @@
 // Arayüz ve veri telefondaki dosyadan açılır; sayfanın ağ erişimi yoktur (CSP) ve dışarı gezinemez.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Linking, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Ikon } from '@/bilesen/ortak';
@@ -35,8 +35,12 @@ export default function Masaustu() {
     let m: any; try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.t === 'olay') {
       const id = JSON.stringify(String(m.o?.id || ''));
-      tamOlayEkle(m.o).then(() => { const c = istemci(); if (c && hesap) tamGonder(c, hesap).catch(() => {}); }, // çevrimdışı: 30 sn'lik tur yeniden dener
-        (err) => de('ORV_TEL.yazilamadi(' + id + ',' + JSON.stringify(String(err?.message || err)) + ')'));
+      tamOlayEkle(m.o).then(() => { de('ORV_TEL.yazildi(' + id + ')'); const c = istemci(); if (c && hesap) tamGonder(c, hesap).catch(() => {}); }, // çevrimdışı: 30 sn'lik tur yeniden dener
+        (err) => {
+          const neden = String(err?.message || err);
+          Alert.alert('Kaydedilemedi', 'Değişiklik telefona yazılamadı: ' + neden); // ekrandan çıkılmış olsa da görünür
+          de('ORV_TEL.yazilamadi(' + id + ',' + JSON.stringify(neden) + ')');
+        });
     } else if (m.t === 'hazir') { hazir.current = true; de('ORV_TEL.yeni()'); }
     else if (m.t === 'kasa') router.push('/kasa');
     else if (m.t === 'cik') cik();

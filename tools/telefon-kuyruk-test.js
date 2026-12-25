@@ -26,5 +26,18 @@ const path = require('path'), { pathToFileURL } = require('url');
   S.acik = true; await q.ekle('B', olay('b1')); await q.bosalt('B'); t('başka hesap öncekinin değişikliğini görmez ve göndermez', await idler(q, 'B') === 'b1' && !S.satir.some(x => x.id === 'a5'));
   await q.bosalt('A'); t('aynı hesap geri gelince kalan gider', S.satir.some(x => x.u === 'A' && x.id === 'a5'));
   D.m = '{yarım'; q = kur(); t('okunamayan dosya silinmez, kenara ayrılır', await idler(q, 'A') === '' && D.ayrilan === '{yarım');
+  // 0.9.145: yeniden başlatmadan önce beklenen yazma ve yerel durumun güvenli okunması (mobil/src/lib/sakla.ts)
+  D.m = null; q = kur(); const yazma = q.ekle('A', olay('r1')); await q.bitir(); t('yeniden başlatmadan önce sıradaki yazma diske iner', /"r1"/.test(D.m || ''), D.m); await yazma;
+  const Sk = await import(pathToFileURL(path.join(__dirname, '..', 'mobil', 'src', 'lib', 'sakla.ts')).href);
+  const K2 = { m: null, ayrilan: [], okuHata: false, yazHata: false };
+  const sd = { oku: () => { if (K2.okuHata) throw new Error('database is locked'); return K2.m; }, yaz: m => { if (K2.yazHata) throw new Error('disk dolu'); K2.m = m; }, ayir: m => { if (K2.yazHata) throw new Error('disk dolu'); K2.ayrilan.push(m); } };
+  const bicim = d => ({ ozet: d.ozet ?? null, olaylar: d.olaylar ?? [], ayar: d.ayar ?? {} }), yeni = () => Sk.saklaKur(sd, bicim), kimlik = d => d.olaylar.map(o => o.id).join();
+  const firlatir = f => { try { f(); return false; } catch (e) { return true; } };
+  let s = yeni(), d = s.oku(); d = s.yaz({ ...d, olaylar: [{ id: 'i1' }] }); t('gönderilmemiş işaret uygulama yeniden açılınca (güncelleme sonrası) durur', kimlik(yeni().oku()) === 'i1', K2.m);
+  const saglam = K2.m; K2.yazHata = true; t('yazılamazsa hata döner, diskteki eski kayıt durur', firlatir(() => s.yaz({ ...d, olaylar: [...d.olaylar, { id: 'i2' }] })) && K2.m === saglam, K2.m); K2.yazHata = false;
+  K2.okuHata = true; s = yeni(); d = s.oku(); t('okuma hata verirse kayıt boş durumla ezilmez ve söylenir', firlatir(() => s.yaz(d)) && K2.m === saglam && !!s.uyari(), [K2.m, s.uyari()]);
+  K2.okuHata = false; d = s.yaz({ ...d, olaylar: [{ id: 'i3' }] }); t('okuma düzelince eski olaylar yeni olayla birleşir', kimlik(d) === 'i1,i3' && kimlik(yeni().oku()) === 'i1,i3', K2.m);
+  for (const bozuk of ['{yarım', 'null', '{"olaylar":{}}']) { K2.m = bozuk; K2.ayrilan = []; s = yeni(); d = s.oku(); s.yaz(d); t('bozuk kayıt (' + bozuk + ') sessizce silinmez: kopyası ayrılır ve söylenir', K2.ayrilan[0] === bozuk && !!s.uyari(), [K2.ayrilan, s.uyari()]); }
+  K2.m = '{yarım'; K2.yazHata = true; s = yeni(); d = s.oku(); t('bozuk kaydın kopyası alınamıyorsa üstüne yazılmaz', firlatir(() => s.yaz(d)) && K2.m === '{yarım', K2.m); K2.yazHata = false;
   console.log(hata ? 'KUYRUK HATA: ' + hata : 'KUYRUK TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

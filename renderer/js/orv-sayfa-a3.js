@@ -2,12 +2,10 @@
 // 0.9.23: ekip kaldırıldı; sayfalar çalışansız, kayıtlar elle girilir. Program tanı koymaz, doz önermez; satın alma kararını Çağlar verir.
 (function(){
 var AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],GUN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
-var TABS=[['butce','Bütçe'],['saglik','Sağlık'],['market','Menü & Market'],['satinalma','Satın Alma'],['evisleri','Ev İşleri']];OA.AILE_TABS=TABS;
-OA.aiGit=function(k){ORV.git(k)};
 OA.AILE_ALT={butce:'Gelir, gider ve bakiyeler · elle girilen kayıtlar',saglik:'İlaç planı, kilo ve bant, ölçümler · elle girilen kayıtlar',market:'Haftalık menü ve market listesi',satinalma:'Satın alma önerileri ve kararlar',evisleri:'Ev işleri ve aile takvimi'};
 OA.aiBas=function(id,dolu){
  return OA.baslik('Ailem',esc(OA.AILE_ALT[id]||'Aile kayıtları')+' · Kübra da kullanır <span class="oa-pill '+(dolu?'g':'o')+'"><span class="oa-sw" style="background:'+(dolu?'#3ecf5a':'#f5a524')+'"></span>'+(dolu?'Gerçek veri':'Veri bekleniyor')+'</span>',
-  '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">'+OA.sekmeler(TABS,id,'OA.aiGit')+'</div>',ORV.ikon('kalp',{renk:['#ff9ad4','#e14fa0'],sinif:'ic-aile'}))};
+  '',ORV.ikon('kalp',{renk:['#ff9ad4','#e14fa0'],sinif:'ic-aile'}))};
 function sar(id,dolu,ic){return '<div class="oa-pg" id="oaAi_'+id+'">'+OA.aiBas(id,dolu)+ic+'</div>'}
 function bugun(){return OA.bugunKey()}
 
@@ -106,9 +104,8 @@ ORV.sayfa('butce',{ciz:OA.butce,baslik:'Ailem › Bütçe'});
 // Eski adresler (ilac, kilo) bu sayfada ilgili bölümü açar (orvane08-kabuk.js). Veri ve hesap aynı; hiçbir kayıt taşınmaz.
 OA.SAGLIK_BOLUM=[['ilac','İlaç'],['kilo','Kilo ve Bant'],['olcum','Ölçümler']];
 OA.saglik=function(){var a=OA.st(),dolu=a.ilac.length>0||Object.keys(a.kilo||{}).length>0;
- var git='<nav class="orv-seg" aria-label="Sağlık bölümleri">'+OA.SAGLIK_BOLUM.map(function(b){return '<button type="button" class="orv-sgb" data-bolum="'+b[0]+'" onclick="OA.bolumGit(\''+b[0]+'\')">'+b[1]+'</button>'}).join('')+'</nav>';
  var bol=function(id,ic){return '<section class="oa-bolum" id="sg-'+id+'" style="display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px">'+ic+'</section>'};
- return sar('saglik',dolu,git+bol('ilac',IP.bolum())+bol('kilo',KB.bolum())+
+ return sar('saglik',dolu,bol('ilac',IP.bolum())+bol('kilo',KB.bolum())+
   bol('olcum',OA.kart(OA.hd('','Ölçüm takibi','<span class="oa-sub">Çağlar ve Kübra ortak</span>'),OA.bos('nabiz','Veri bekleniyor','Ölçümler girildikçe grafik burada oluşur.',120),.08)))};
 // TEK KORUMA NOKTASI: Sağlık sayfası açıkken aynı sayfa yeniden çizilirse (telefon, eş, cep, zamanlayıcı, widget… hangi yoldan olursa olsun)
 // yazılmakta olan alanlar, odak ve açık ayrıntılar korunur. Kullanıcının kaydettiği form OA.temiz(alanlar) ile bildirilir; yalnız onlar boşalır.
@@ -125,7 +122,7 @@ var _render=render;render=function(){var at=OA._temiz||[];OA._temiz=null;
  yazilan.forEach(function(x){var e=document.getElementById(x[0]);if(e){e.value=x[1];e.checked=x[2]}});
  var o=odak&&document.getElementById(odak);if(o){o.focus({preventScroll:true});if(bas!=null)try{o.setSelectionRange(bas,son)}catch(e){}}
  return r};
-OA.bolumGit=function(id){var e=document.getElementById('sg-'+id);if(e)e.scrollIntoView({block:'start'})};
+OA.bolumGit=function(id){var e=document.getElementById('sg-'+id),c=document.getElementById('ct');if(e&&c)c.scrollTop+=e.getBoundingClientRect().top-c.getBoundingClientRect().top}; // yalnız içerik kayar; sol liste yerinde kalır
 OA.ilacTik=function(id){IP.isaretle(bugun()+'|'+id,Date.now(),'bugun')};
 // 0.9.3: ilaç işareti telefona (ve eşin telefonuna) hemen yayınlanır
 OA.telefonaGonder=function(){clearTimeout(OA._tg);OA._tg=setTimeout(function(){try{if(typeof bulutTick=='function')bulutTick()}catch(e){}try{if(typeof OAI!='undefined'&&OAI.tick)OAI.tick()}catch(e){}},400)};

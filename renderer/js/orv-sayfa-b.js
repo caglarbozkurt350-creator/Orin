@@ -25,7 +25,6 @@ function toastKisa(m){if(typeof toast=='function')toast(m)}
 // ========================================================================
 // GÖRSELLER
 // ========================================================================
-var ISEK=[['gunluk','Günlük'],['ozet','Özet'],['projeler','Projeler'],['gorseller','Görseller'],['izinler','İzinler'],['emeklilik','Emeklilik']];
 // ---- Görseller: yerel klasör (Ayarlar), proje koduna göre eşleme, kodla arama ----
 OB.gq='';
 // 0.9.3: klasör ayarlanmadıysa varsayılan Belgeler\Orin\Görseller\Biten Projeler
@@ -39,7 +38,7 @@ OB.gTumKart=function(q){var es={};allP().forEach(function(p){imgsFor(p[0]).forEa
 OB.gAra=function(v){OB.gq=String(v||'');yenile();setTimeout(function(){var e=document.getElementById('obGq');if(e){e.focus();try{e.setSelectionRange(OB.gq.length,OB.gq.length)}catch(x){}}},0)};
 OB.gKlasor=function(){if(API&&API.pickFolder)API.pickFolder(S.path).then(function(p){if(p){sx('path',p);OB.gYukle(true)}});else toastKisa('Klasör seçimi yalnız masaüstü uygulamasında')};
 OB.gYukle=function(zorla){if(!API||!API.images||!S.path)return;if(OB._gy&&!zorla)return;OB._gy=true;API.images(S.path).then(function(r){OB._gy=false;var ch=JSON.stringify(r.items)!=JSON.stringify(IM);IM=r.items;if(ch&&area=='orv'&&(pg=='gorseller'))yenile()},function(){OB._gy=false})};
-OB.gorseller=function(){var sag='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+sekmeIc(ISEK,'gorseller','OB.isGit')+'</div>',h='<div class="ob-pg">';
+OB.gorseller=function(){var sag='',h='<div class="ob-pg">';
  if(arg){var c=arg,im=imgsFor(c);h+=ustAlt(esc(c),esc(pname(c))||'Proje görselleri',sag)+OA.kart('','<div class="ob-satir"><button type="button" class="oa-btn ghost sm" onclick="ORV.git0(\'gorseller\',\'\')">‹ Tüm projeler</button><span class="oa-sub">Klasör: '+esc(S.path||'—')+' · '+im.length+' görsel</span></div>'+(im.length?'<div class="ob-gor">'+im.map(function(x){return '<button type="button" class="ob-gt" title="'+esc(x.name)+'" onclick="API&&API.openPath(decodeURI(\''+jq(x.url)+'\').replace(\'file:///\',\'\'))"><span class="ob-gi"><img src="'+esc(x.url)+'" loading="lazy" alt=""></span><span class="oa-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name)+'</span></button>'}).join('')+'</div>':OA.bos('resim','Bu proje için görsel bulunamadı','Dosya adını proje koduyla başlat (ör. '+c+' montaj 1.jpg)',140)),0)+'</div>';return h};
  h+=ustAlt('Görseller','Tamamlanan işlerin görselleri proje koduyla eşlenir',sag);
  if(!S.path)return h+OA.kart('',OA.bos('resim','Görsel klasörü ayarlanmadı','Klasör yalnız bu bilgisayarda geçerlidir; dosya adı proje koduyla başlamalıdır.',160)+'<div style="display:flex;justify-content:center;gap:10px"><button type="button" class="oa-btn" onclick="OB.gKlasor()">Klasör seç</button><button type="button" class="oa-btn ghost" onclick="ORV.git(\'ayarlar\',\'kural\')">Ayarlar</button></div>',0)+'</div>';
@@ -102,8 +101,7 @@ OB.ozet=function(){var V=OB.ozetVeri(OB.hf),kf=OB.kf,tk=kf.t||OB.ymd(TODAY),son=
  var ayAd=AY[pk(V.g[3]).getMonth()];
  var stats='<div class="oa-grid2" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+stat(ayAd+' toplam',OA.sayi(V.ayT)+' <span class="oa-sub" style="font-weight:500">dk</span>','',.12)+stat('Kayıtlı gün',V.ayK+' <span class="oa-sub" style="font-weight:500">/ '+V.ayI+'</span>','',.16)+stat('Eksik gün',String(V.ayE),V.ayE?'#fca5a5':'',.2)+stat('Fazla mesai','Askıda','#f7bd55',.24,'10 Kas’tan beri')+'</div>';
  return '<div class="ob-pg" id="obOzet">'+ISsekme('ozet')+OB.takvimKart()+stats+'<div class="oa-grid21">'+OA.kart('',form,.08)+OA.kart('',OB.kuralKart(),.18)+'</div></div>'};
-function ISsekme(a){return ustAlt('İş Günleri','Kaynak: İş Günü Raporu · Pzt–Cum 18:20’de kontrol edilir',sekmeIc(ISEK,a,'OB.isGit'))}
-OB.isGit=function(id){ORV.git(id)};
+function ISsekme(a){return ustAlt('İş Günleri','Kaynak: İş Günü Raporu · Pzt–Cum 18:20’de kontrol edilir','')}
 OB.gunAc=function(k){sel=k;ORV.git('gunluk',k)};
 OB.takvimKart=function(){var m=pk(OB.haftaGunler(OB.hf)[3]),y=m.getFullYear(),ay=m.getMonth(),dim=new Date(y,ay+1,0).getDate(),off=(new Date(y,ay,1).getDay()+6)%7,h='<div class="oa-hd">'+OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','takvim')+'<span class="oa-tl">'+AY[ay]+' '+y+'</span><button type="button" class="oa-btn ghost sm" onclick="nav(\'cal\',\'takvim\',\'\')">Ay / hafta takvimi · ay sonu özeti ›</button></div><div class="ob-takv">';
  ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(function(x){h+='<span class="ob-tk th">'+x+'</span>'});for(var i=0;i<off;i++)h+='<span class="ob-tk bos"></span>';
@@ -155,7 +153,7 @@ OB.izYedek=function(n){res=n;if(PA=='B')applyPlan('B');else{yenile();save()}};
 var PSAD=['Taslak','Onay bekliyor','Onaylandı'];
 OB.izSayilar=function(){var y=pk(TODAY).getFullYear(),h={};['mazeret','ucretsiz','refakat','rapor13','rapor4','yillik'].forEach(function(t){h[t]=daysOf(t)});return{y:y,h:h,refK:refUsed(y)}};
 OB.izinler=function(){var t=OB.iz.tab,tab=sekmeIc([['yillik','Yıllık'],['mazeret','Mazeret']],t,'OB.izTab');
- var top=ustAlt('İzinler','Hak ediş tarihi '+anniv()+' · kullanılmayan yıllık izin devreder','<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">'+sekmeIc(ISEK,'izinler','OB.isGit')+tab+'</div>'),h='<div class="ob-pg" id="obIzin">'+top;
+ var top=ustAlt('İzinler','Hak ediş tarihi '+anniv()+' · kullanılmayan yıllık izin devreder',tab),h='<div class="ob-pg" id="obIzin">'+top;
  if(t=='yillik'){var k=kal(),tt=S.hak+S.dev,kul=tt-k,pcs=kul>0?Math.min(100,kul/tt*100):0,mA=best(k),mB=best(Math.max(0,k-res)),sp=selP,m=sp=='A'?mA:mB,x=ptot(m),ap=PA==sp,boxes='';
   for(var i=0;i<tt;i++)boxes+='<span class="ob-izg '+(i<kul?'k':'b')+'" style="animation-delay:'+(.3+i*.04)+'s"></span>';
   var sol='<div class="oa-hd">'+OA.ico('linear-gradient(160deg,#7cf096,#16a34a)','gunes')+'<span class="oa-tl">Yıllık İzin</span>'+OA.kp(f(k)+' kalan / '+tt+' toplam','g')+'</div><div class="ob-ibar"><span class="ob-ibu" style="width:'+(tt?kul/tt*100:0)+'%"></span><span class="ob-ibk" style="width:'+(tt?k/tt*100:0)+'%"></span></div><div class="ob-satir" style="justify-content:space-between"><span class="oa-sub"><span class="ob-sw" style="background:var(--acc)"></span> '+f(kul)+' gün kullanıldı</span><span class="oa-sub"><span class="ob-sw" style="background:#3ecf5a"></span> '+f(k)+' gün kalan</span></div><div class="ob-izs" style="grid-template-columns:repeat('+Math.min(14,Math.max(1,tt))+',minmax(0,1fr))">'+boxes+'</div>'+

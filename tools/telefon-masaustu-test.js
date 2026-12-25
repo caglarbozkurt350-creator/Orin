@@ -56,7 +56,8 @@ async function calistir(st, dizin, cikti) {
       const r = await js(`(async function(){ORV_TEL.hata.length=0;ORV_TEL.git(${JSON.stringify(id)});await new Promise(function(r){setTimeout(r,120)});
         var c=document.getElementById('ct'),W=innerWidth,tas=[];
         [].forEach.call(c.querySelectorAll('*'),function(e){var b=e.getBoundingClientRect();if(b.width<2||b.right<=W+2)return;for(var p=e.parentElement;p&&p!=c;p=p.parentElement){var s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowX))return}tas.push(e.tagName+'.'+String(e.className&&e.className.baseVal===undefined?e.className:'').split(' ').slice(0,2).join('.')+':'+Math.round(b.right))});
-        return {id:${JSON.stringify(id)},dil:${JSON.stringify(dil)},ak:ORV.aktif(),n:c.textContent.trim().length,h:ORV_TEL.hata.slice(),tas:tas.length,ilk:tas.slice(0,3),gen:document.documentElement.scrollWidth-W}})()`);
+        var mk=document.getElementById('mkYan'),on=mk&&!mk.hidden&&mk.querySelector('.mk-b.on'),ob=on&&on.getBoundingClientRect();
+        return {liste:mk&&!mk.hidden?[mk.offsetHeight,!on||(ob.left>=0&&ob.right<=W&&ob.height>=40)]:null,id:${JSON.stringify(id)},dil:${JSON.stringify(dil)},ak:ORV.aktif(),n:c.textContent.trim().length,h:ORV_TEL.hata.slice(),tas:tas.length,ilk:tas.slice(0,3),gen:document.documentElement.scrollWidth-W}})()`);
       rapor.push(r);
       if (cikti) { await bekle(60); await w.webContents.capturePage(); fs.writeFileSync(path.join(cikti, id + dil + '.png'), (await w.webContents.capturePage()).toPNG()); }
     } }
@@ -67,6 +68,7 @@ async function calistir(st, dizin, cikti) {
     t('her sekme açılır ve dolu', sayfa.every(r => r.ak === hedef(r.id) && r.n > 15), sayfa.filter(r => r.ak !== hedef(r.id) || r.n <= 15));
     t('hiçbir sekmede betik hatası yok', sayfa.every(r => !r.h.length), sayfa.filter(r => r.h.length).map(r => [r.id, r.h]));
     t('hiçbir sekme ekrandan yana taşmaz', sayfa.every(r => r.tas === 0 && r.gen <= 0), sayfa.filter(r => r.tas || r.gen > 0).map(r => [r.id + r.dil, r.tas, r.gen, r.ilk]));
+    t('sol bölüm listesi tek satır, seçili bölüm görünür ve dokunulur', sayfa.some(r => r.liste) && sayfa.every(r => !r.liste || (r.liste[0] <= 60 && r.liste[1])), sayfa.filter(r => r.liste && (r.liste[0] > 60 || !r.liste[1])).map(r => [r.id + r.dil, r.liste]));
     t('kasa web sayfasında açılmaz (telefonun kendi kasası)', kasa && kasa.ak !== 'kasa', kasa);
     t('gezinmek veriyi değiştirmez', temel === await js('JSON.stringify([E,D,OT,S.bordro,S.sigortalar,S.emeklilik])'));
     // ---- 0.9.135 yazma: masaüstünün kendi formları telefonda; olaylar sonra "bilgisayar" rolündeki aynı veride işlenir

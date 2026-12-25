@@ -24,16 +24,17 @@ html.orv-tel #ct :where(button,select){flex-shrink:0}
 html.orv-tel #ct input:not([type=checkbox]):not([type=radio]):not([type=range]){min-width:72px}
 html.orv-tel #ct [style*="display:flex"]{flex-wrap:wrap}
 html.orv-tel ::-webkit-scrollbar{width:0;height:0}
-/* menü: altta dock, üstünde alt sekmeler (parmakla kayar) */
+/* menü: altta dock */
 html.orv-tel #orvUstK{top:auto!important;bottom:0!important;padding:0 6px 10px!important;overflow:visible!important}
 html.orv-tel #orvUstIc{flex-direction:column-reverse!important;padding-top:0!important;gap:6px!important;transform:none!important;opacity:1!important}
 html.orv-tel #orvUstIc>*{pointer-events:auto!important;max-width:100%!important;box-sizing:border-box}
 html.orv-tel #orvNav{width:100%!important;justify-content:space-around;padding:4px 4px 6px!important;gap:0!important}
 html.orv-tel #orvNav .orv-dyan,html.orv-tel #orvNav .orv-dsep{display:none!important}
 html.orv-tel #orvNav .orv-ig,html.orv-tel #orvNav .orv-it{flex:1 1 0;min-width:0!important}
-html.orv-tel #orvHap{overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;justify-content:flex-start!important;max-height:none!important;height:auto!important;min-height:44px;scrollbar-width:none}
-html.orv-tel #orvHap.bos{display:none!important}
-html.orv-tel #orvHap .orv-hb{flex:0 0 auto;min-height:38px}
+/* sekmenin bölüm listesi (0.9.142): telefonda üstte tek satır, parmakla yana kayar */
+html.orv-tel .pn.mk-var>.mk-yan{flex-wrap:nowrap;min-width:0;overflow-x:auto;overflow-y:hidden;padding:6px 8px;scrollbar-width:none}
+html.orv-tel .mk-yan[hidden]{display:none!important}
+html.orv-tel .mk-yan .mk-b{min-height:40px}
 /* pencereler ve listeler */
 html.orv-tel .ov>*{max-width:calc(100vw - 20px)!important;max-height:calc(100vh - 60px)!important;overflow:auto!important;box-sizing:border-box}
 html.orv-tel .ov{z-index:70!important}
@@ -49,7 +50,7 @@ html.orv-tel #ct .gg-sek{flex-wrap:nowrap!important;max-width:100%}
 html.orv-tel #ct .tel-kay{overflow-x:auto!important;max-width:100%;scrollbar-width:none} /* son.js: ekrana sığmayan her kutu kendi içinde yana kayar (yeni sekmeler dahil) */
 html.orv-tel #ct .bl-bas,html.orv-tel #ct .bl-ar,html.orv-tel #ct .bl-sb{flex-wrap:wrap}
 html.orv-tel.orv-acik{--tel-dock:#f4f5f7}
-html.orv-tel #orvNav,html.orv-tel #orvHap{background-color:var(--tel-dock,#17181c)!important}
+html.orv-tel #orvNav{background-color:var(--tel-dock,#17181c)!important}
 /* haftalık menü: gün hücreleri okunur genişlikte kalır, tablo yana kayar */
 html.orv-tel #ct .oa-mgrid{grid-template-columns:52px repeat(7,minmax(84px,1fr))}
 html.orv-tel #ct .oa-mgrid>*{min-width:0}

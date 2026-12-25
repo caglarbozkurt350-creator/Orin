@@ -36,7 +36,7 @@ var _git=ORV.git;ORV.git=function(id){if(id=='kasa'){T.rn({t:'kasa'});return}ret
 // ---- Dokunmatik menü: üzerine gelme olmadığından dock hep açık (dar.css altta gösterir)
 var _aa=ORV.ayarAl;ORV.ayarAl=function(k,v){return k=='orvMenuSabit'?true:k=='orvAcilis'||k=='orvGizli'?false:_aa.apply(this,arguments)};
 ORV.hapKapat=function(){};
-var _ng=ORV.navGuncelle;ORV.navGuncelle=function(){_ng.apply(this,arguments);var h=document.getElementById('orvHap'),b=h&&h.querySelector('.orv-hb.on');if(b)h.scrollLeft=b.offsetLeft-(h.clientWidth-b.offsetWidth)/2};
+var _mk=ORV.mkCiz;ORV.mkCiz=function(){_mk.apply(this,arguments);var n=document.getElementById('mkYan'),b=n&&n.querySelector('.mk-b.on');if(b)n.scrollLeft+=b.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-b.offsetWidth)/2};
 var sp=document.getElementById('orvSpl');if(sp)sp.remove();
 // ---- Sığdırma: ekranın sağından taşan her öğenin, kendisi ekrana sığan en yakın kutusu yana kaydırılabilir olur
 T.sigdir=function(){var c=document.getElementById('ct'),W=innerWidth;if(!c)return;for(var tur=0;tur<4;tur++){var n=0;[].forEach.call(c.querySelectorAll('*'),function(e){var b=e.getBoundingClientRect();if(b.width<2||b.right<=W+1)return;

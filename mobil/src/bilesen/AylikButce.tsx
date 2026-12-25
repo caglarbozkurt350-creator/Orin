@@ -16,12 +16,7 @@ import { AY, ayAnahtari, tamAnahtar } from '@/lib/zaman';
 
 const tl2 = (n: number) => (Math.round((n || 0) * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
 const ayAd = (a: string) => (/^\d{4}-\d{2}$/.test(a) ? AY[+a.slice(5, 7) - 1] + ' ' + a.slice(0, 4) : '—');
-<<<<<<< HEAD
 const KALEMLER = ['Market', 'Fatura', 'Ulaşım', 'Sağlık', 'Dışarıda yemek', 'Ev', 'Çocuk', 'Diğer'];
-const TURUNCU = rk('#ffb35b'), UYARI = rk('#f7bd55');
-=======
-const KALEMLER = ['Market', 'Kira', 'Fatura', 'Ulaşım', 'Sağlık', 'Dışarıda yemek', 'Ev', 'Çocuk', 'Diğer'];
->>>>>>> origin/main
 
 function Kutu({ et, deger, alt, renk }: { et: string; deger: string; alt?: string; renk?: string }) {
   return (

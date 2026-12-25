@@ -74,6 +74,10 @@ window.__butce0911Test=function(){var R=[];
   t('Yerinde düzenleme: Kaydet tutarı ve bakiyeyi günceller',kayit(yk.id).tutar==70&&bak('aile')==a0-70);
   GG.duzenle(yk.id);t('Yerinde düzenleme: Kaydet / Vazgeç / Sil düğmeleri',/Vazgeç/.test(document.querySelector('.gg-ed2').innerHTML)&&/>Sil</.test(document.querySelector('.gg-ed2').innerHTML));GG.vazgec();
   t('Vazgeç: satır kapanır, değişiklik yok',!document.getElementById('ggEd')&&kayit(yk.id).tutar==70);
+  // 0.9.146: "Kira" gider seçeneği değil; gelirde ve eski kayıtta durur
+  var kr=fnKaydet({tur:'gider',kim:'cagla',tutar:'11',kalem:'Kira',tarih:bugun,not:'Eski kalem örneği'});
+  t('Kira: yeni giderde seçenek yok, gelirde var, eski kayıtta korunur',GG.kalemler('Market','gider').indexOf('Kira')<0&&GG.kalemler('Ek gelir','gelir').indexOf('Kira')>=0&&(GG.duzenle(kr.id),document.getElementById('ggEKa').value=='Kira'));
+  document.getElementById('ggETt').value='12';GG.kaydet();t('Kira: eski kayıt düzenlenince kalemi değişmez',kayit(kr.id).kalem=='Kira'&&kayit(kr.id).tutar==12);GG.silKayit(kr.id);
   // Sıralama ve süzgeç
   GG.sirala('tutar');var ilk=document.querySelector('#ggTablo tbody tr.gg-tr .gg-tt');
   t('Başlığa tıklayınca sıralanır (tutar, büyükten küçüğe: en büyük gelir üstte)',GG.ui.sk=='tutar'&&ilk&&/^\+9\.999/.test(ilk.textContent));

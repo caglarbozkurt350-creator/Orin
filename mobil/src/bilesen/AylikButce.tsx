@@ -16,7 +16,7 @@ import { AY, ayAnahtari, tamAnahtar } from '@/lib/zaman';
 
 const tl2 = (n: number) => (Math.round((n || 0) * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
 const ayAd = (a: string) => (/^\d{4}-\d{2}$/.test(a) ? AY[+a.slice(5, 7) - 1] + ' ' + a.slice(0, 4) : '—');
-const KALEMLER = ['Market', 'Kira', 'Fatura', 'Ulaşım', 'Sağlık', 'Dışarıda yemek', 'Ev', 'Çocuk', 'Diğer'];
+const KALEMLER = ['Market', 'Fatura', 'Ulaşım', 'Sağlık', 'Dışarıda yemek', 'Ev', 'Çocuk', 'Diğer'];
 const TURUNCU = rk('#ffb35b'), UYARI = rk('#f7bd55');
 
 function Kutu({ et, deger, alt, renk }: { et: string; deger: string; alt?: string; renk?: string }) {
@@ -81,7 +81,7 @@ export function AylikButceSayfa() {
   const kategoriler = Object.keys(B.kat).sort((a, b) => B.kat[b] - B.kat[a]);
   const ayAdi = ayAd(B.ay || (geri ? '' : bugunAy));
   const islem = (kat && F ? F.islem.filter((x) => x[1] === kat && x[0].slice(0, 7) === B.ay) : []);
-  const kalemler = Array.from(new Set([...kategoriler, ...KALEMLER])).slice(0, 14);
+  const kalemler = Array.from(new Set([...kategoriler, ...KALEMLER])).filter((k) => k !== 'Kira').slice(0, 14);
   return (
     <Ekran geri baslik={baslik}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 36 }}>

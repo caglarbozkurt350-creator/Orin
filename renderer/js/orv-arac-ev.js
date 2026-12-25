@@ -1,5 +1,5 @@
 // Orvane 0.9.121 · Finans › Araçlarım ve Evim. Yeni ikinci gider sistemi YOK: giderler mevcut "Beklenen Gider" kaydına (S.orvA.odeme) eklenen alanlarla tutulur.
-// Veri (yalnız bu bilgisayar, durum.json; buluta/eşin özetine gitmez — orv-aile.js özeti grup'lu kayıtları dışlar):
+// Veri (asıl kayıt durum.json; kullanıcının kendi telefonuna orvane_tam ile gider, eşin özetine gitmez — orv-aile.js özeti grup'lu kayıtları dışlar):
 //  S.orvA.varlik = { arac:[{id,ad,ayrinti}], ev:[{id,ad,ayrinti}], pol:{ <sigorta id>:{g:'arac'|'ev', id:<varlık id>} } }
 //  Beklenen gider kaydı + (yalnız yeni kayıtlarda, hepsi isteğe bağlı): grup:'arac'|'ev', varlikId, tur, tekrar:''|'aylik'|'3ay'|'6ay'|'yillik', tekrarId, odenTarih
 //  Ödendi → mevcut OA.odendi (gideri Bütçe'ye yazar); tekrarlıysa sonraki vade program tarafından yeni beklenen gider olarak açılır. Cep harçlığındaki "beklenen" toplamına (OA.odemeler) kendiliğinden girer.

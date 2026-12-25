@@ -92,9 +92,11 @@ OA.kubraHarca=function(){OA.dlg('<h3>Kübra harcaması</h3><label class="oa-zl">
 OA.kubraKaydet=function(){var t=Math.round((+String(document.getElementById('oaKt').value).replace(',','.')||0)*100)/100,n=document.getElementById('oaKa').value.trim()||'Harcama';if(!(t>0)){toast('Tutarı yaz');return}var a=OA.st();OA.bakIsle('kubra',-t);
  a.hareket.push({id:uid(),tur:'gider',ad:'Kübra · '+n.slice(0,40),alt:'bugün · Kübra’nın bakiyesinden'+(a.bak.kubra?'':' (bakiye bildirilmedi)'),tutar:t,ts:Date.now()});OA.kaydet();OA.dlgKapat();toast('Kübra harcaması kaydedildi');ORV.yenile()};
 OA.transferDlg=function(){OA.dlg('<h3>Transfer</h3><label class="oa-zl">Kimden<select class="oa-in" id="oaTk"><option value="cagla">Çağlar → Kübra</option><option value="kubra">Kübra → Çağlar</option></select></label><label class="oa-zl">Tutar (₺)<input class="oa-in" id="oaTt" type="number" min="0" step="0.01"></label><span class="oa-sub">Transfer gelir/gider değildir; yalnızca iki bakiye arasında yer değiştirir.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="OA.transferKaydet()">Kaydet</button></div>')};
-OA.transferKaydet=function(){var kim=document.getElementById('oaTk').value,t=Math.round((+String(document.getElementById('oaTt').value).replace(',','.')||0)*100)/100;if(!(t>0)){toast('Tutarı yaz');return}var a=OA.st(),g=kim,al=kim=='cagla'?'kubra':'cagla';
+OA.transferKaydet=function(){var kim=document.getElementById('oaTk').value,t=Math.round((+String(document.getElementById('oaTt').value).replace(',','.')||0)*100)/100;if(!(t>0)){toast('Tutarı yaz');return}OA.transfer(kim,t);OA.dlgKapat();toast('Transfer kaydedildi');ORV.yenile()};
+// 0.9.135: pencereden ayrıldı (telefondan gelen transfer aynı işlevi kullanır)
+OA.transfer=function(kim,t){var a=OA.st(),g=kim,al=kim=='cagla'?'kubra':'cagla';
  if(a.bak[g])a.bak[g].t=Math.round((a.bak[g].t-t)*100)/100;if(a.bak[al])a.bak[al].t=Math.round((a.bak[al].t+t)*100)/100;
- a.hareket.push({id:uid(),tur:'transfer',ad:(kim=='cagla'?'Çağlar → Kübra':'Kübra → Çağlar'),alt:'bugün · gelir/gider değil',tutar:t,ts:Date.now()});OA.kaydet();OA.dlgKapat();toast('Transfer kaydedildi');ORV.yenile()};
+ a.hareket.push({id:uid(),tur:'transfer',ad:(kim=='cagla'?'Çağlar → Kübra':'Kübra → Çağlar'),alt:'bugün · gelir/gider değil',tutar:t,ts:Date.now()});OA.kaydet()};
 ORV.sayfa('butce',{ciz:OA.butce,baslik:'Ailem › Bütçe'});
 
 // ---------------- SAĞLIK ----------------
@@ -121,7 +123,7 @@ var _render=render;render=function(){var at=OA._temiz||[];OA._temiz=null;
  var o=odak&&document.getElementById(odak);if(o){o.focus({preventScroll:true});if(bas!=null)try{o.setSelectionRange(bas,son)}catch(e){}}
  return r};
 OA.bolumGit=function(id){var e=document.getElementById('sg-'+id),c=document.getElementById('ct');if(e&&c)c.scrollTop+=e.getBoundingClientRect().top-c.getBoundingClientRect().top}; // yalnız içerik kayar; sol liste yerinde kalır
-OA.ilacTik=function(id){var a=OA.st(),k=bugun()+'|'+id;if(a.ilacAl[k])delete a.ilacAl[k];else a.ilacAl[k]=Date.now();OA.kaydet();ORV.yenile();OA.telefonaGonder()};
+OA.ilacTik=function(id){IP.isaretle(bugun()+'|'+id,Date.now(),'bugun')};
 // 0.9.3: ilaç işareti telefona (ve eşin telefonuna) hemen yayınlanır
 OA.telefonaGonder=function(){clearTimeout(OA._tg);OA._tg=setTimeout(function(){try{if(typeof bulutTick=='function')bulutTick()}catch(e){}try{if(typeof OAI!='undefined'&&OAI.tick)OAI.tick()}catch(e){}},400)};
 OA.ilacSil=function(id){var i=OA.st().ilac.filter(function(x){return x.id==id})[0];if(!i)return;confirmBox(esc(i.ad)+' ilaç planından kaldırılsın mı?',function(){var a=OA.st();a.ilac=a.ilac.filter(function(x){return x.id!=id});OA.kaydet();if(IP.ui.duz==id){IP.ui.duz='';IP.ui.er='';OA.temiz(IP.ALAN)}ORV.yenile()},'Kaldır')};

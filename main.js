@@ -496,11 +496,19 @@ async function mainTests() {
     t('Kasa: güncelleme yedeğinde kasa.orvk aynen (şifreli) kopyalanır', yk.ok && kd.length === 1 && fs.readFileSync(path.join(cus, 'Yedekler', kd[0]), 'utf8') === fs.readFileSync(path.join(cus, 'kasa.orvk'), 'utf8'), kd.join(','));
     const kb = ipcHandlers['data:backup'](), kg = fs.readdirSync(path.join(cus, 'Yedekler')).filter(f => /^kasa-\d{4}-\d{2}-\d{2}\.orvk$/.test(f));
     t('Kasa: haftalık yedekte kasa-YYYY-AA-GG.orvk alınır', kb.ok && kg.length === 1, kg.join(','));
+    const tt = ipcHandlers['bulut:telYedek'](), ktl = fs.readdirSync(path.join(cus, 'Yedekler')).filter(f => /^kasa-telefon-/.test(f));
+    t('Telefon turu yedeği kasayı kopyalamaz', tt.ok && !ktl.length, ktl.join(','));
+    if (tt.ok) fs.unlinkSync(tt.file);
     fs.unlinkSync(path.join(cus, 'kasa.orvk'));
     for (let i = 0; i < 12; i++) { const f = path.join(cus, 'Yedekler', 'durum-guncelleme-oncesi-eski-' + i + '.json'); fs.writeFileSync(f, '{}'); fs.utimesSync(f, new Date(2020, 0, 1 + i), new Date(2020, 0, 1 + i)); }
     yedekAl('guncelleme-oncesi-9.9.10');
     const kalan = fs.readdirSync(path.join(cus, 'Yedekler')).filter(f => /^durum-guncelleme-oncesi-/.test(f));
     t('Güncelleme yedekleri en fazla 10', kalan.length === 10 && kalan.some(f => /9\.9\.10/.test(f)), kalan.length);
+    const td = path.join(cus, 'Yedekler'), tad = (g, i) => 'durum-telefon-oncesi-2020-01-' + String(g).padStart(2, '0') + '-10-00-' + String(i).padStart(2, '0') + '.json';
+    for (let i = 0; i < 3; i++) fs.writeFileSync(path.join(td, tad(1, i)), '{}'); for (let i = 0; i < 60; i++) fs.writeFileSync(path.join(td, tad(2, i)), '{}');
+    telYedekBuda(td); const tk = fs.readdirSync(td).filter(f => /^durum-telefon-oncesi-2020-/.test(f));
+    t('Telefon yedekleri: son 50 ve her günün ilki kalır', tk.length === 52 && tk.includes(tad(1, 0)) && tk.includes(tad(2, 0)) && tk.includes(tad(2, 59)) && !tk.includes(tad(2, 9)), tk.length);
+    tk.forEach(f => fs.unlinkSync(path.join(td, f)));
     writeJSON(PIN(), { v: app.getVersion(), from: '9.9.9' });
     t('Duraklatma kaydı bu sürümde geçerli', pinOku() && pinOku().v === app.getVersion());
     writeJSON(PIN(), { v: '0.0.1' });
@@ -951,14 +959,14 @@ async function pdfKlasor(kok, files) {
 }
 ipcMain.handle('exp:pdfKlasor', async (e, o) => { try { return await pdfKlasor(PDF_KOK(), o && o.files); } catch (er) { return { ok: false, err: er.message }; } });
 // 0.7.1: güncelleme kurulmadan önce otomatik veri yedeği (Yedekler/durum-guncelleme-oncesi-X-zaman.json, son 10 tutulur)
-function yedekAl(etiket) {
+function yedekAl(etiket, kasasiz) {
   try {
     const src = STATE_FILE(); if (!src) return { ok: false, err: BLOCK_MSG() }; if (!fs.existsSync(src)) return { ok: false, err: 'Veri dosyası yok' };
     const dir = path.join(path.dirname(src), 'Yedekler'); fs.mkdirSync(dir, { recursive: true });
     const d = new Date(), p2 = n => String(n).padStart(2, '0'), ts = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + '-' + p2(d.getMinutes()) + '-' + p2(d.getSeconds());
     const file = path.join(dir, 'durum-' + String(etiket).replace(/[^\w.-]/g, '-') + '-' + ts + '.json');
     fs.copyFileSync(src, file);
-    kasaYedekAl(etiket, ts); // 0.9.54: şifre kasası da (şifreli hâliyle) aynı anda yedeklenir
+    if (!kasasiz) kasaYedekAl(etiket, ts); // 0.9.54: şifre kasası da (şifreli hâliyle) aynı anda yedeklenir
     fs.readdirSync(dir).filter(f => /^durum-(guncelleme-oncesi|geri-donus-oncesi)-.*\.json$/.test(f)).map(f => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.t - a.t).slice(10).forEach(x => fs.unlinkSync(path.join(dir, x.f)));
     return { ok: true, file };
   } catch (e) { return { ok: false, err: e.message }; }
@@ -1007,6 +1015,16 @@ const bulut = require('./bulut');
 TAM = tamYayin.kur({ bulut, handlers: ipcHandlers, surum: app.getVersion(), kapali: SMOKE || SEED, oku: () => { if (STATE_KILIT) return null; const f = STATE_FILE(); return f ? readJSON(f, null) : null; } });
 TAM.degisti(); // açılışta: kapalıyken yarım kalan yayın tamamlanır
 ipcMain.handle('bulut:tamDurum', wrap(() => TAM.durum()));
+ipcMain.handle('bulut:tamOlay', wrap(() => bulut.tamOlay()));
+ipcMain.handle('bulut:tamOlayBitti', wrap(o => bulut.tamOlayBitti(o)));
+// Telefondan gelenler her turda yedeklenir: son 50 yedek + son 30 günün her gününün ilk yedeği kalır (sık yazma eski günleri itmesin)
+function telYedekBuda(d) {
+  const L = fs.readdirSync(d).filter(f => /^durum-telefon-oncesi-.*\.json$/.test(f)).sort(), gun = new Map(); // ad zaman damgalı: ada göre sıra = zaman sırası
+  L.forEach(f => { const g = f.slice(21, 31); if (!gun.has(g)) gun.set(g, f); });
+  const kal = new Set(L.slice(-50).concat([...gun.values()].slice(-30)));
+  L.filter(f => !kal.has(f)).forEach(f => fs.unlinkSync(path.join(d, f)));
+}
+ipcMain.handle('bulut:telYedek', () => { const y = yedekAl('telefon-oncesi', true); /* telefon olayları kasaya dokunmaz */ if (y.ok) { try { telYedekBuda(path.dirname(y.file)); } catch (e) { console.warn('[tel] eski yedek silinemedi', e.message); } } return y; });
 ipcMain.handle('bulut:status', wrap(() => bulut.status()));
 ipcMain.handle('bulut:config', wrap(c => bulut.setCfg(c)));
 ipcMain.handle('bulut:login', wrap(o => bulut.login(o)));

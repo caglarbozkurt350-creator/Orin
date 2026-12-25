@@ -1,10 +1,10 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.142",
-  "description": "Orvane Â· iÅŸ gÃ¼nleri, aile bÃ¼tÃ§esi ve belgeler iÃ§in masaÃ¼stÃ¼ uygulamasÄ±",
+  "version": "0.9.143",
+  "description": "Orvane · iş günleri, aile bütçesi ve belgeler için masaüstü uygulaması",
   "main": "main.js",
-  "author": "Ã‡aÄŸlar",
+  "author": "Çağlar",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -15,7 +15,8 @@
     "dist": "electron-builder --win nsis && node tools/arsivle.js",
     "seed": "electron . --seed",
     "arsivle": "node tools/arsivle.js",
-    "test:telefon-kasa": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-kasa-test.js"
+    "test:telefon-kasa": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-kasa-test.js",
+    "test:telefon-kuyruk": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-kuyruk-test.js"
   },
   "dependencies": {
     "@tesseract.js-data/tur": "^1.0.0",

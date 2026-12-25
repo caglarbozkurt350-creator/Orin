@@ -96,5 +96,7 @@ const path = require('path'), { pathToFileURL } = require('url');
     t('Dış adres: https alan adı', A.disAlanAdi('https://Ornek.com.tr/yol?a=1') === 'ornek.com.tr');
     t('Dış adres: diğerleri ret', ['http://a.com', 'file:///a', 'intent://a', 'javascript:1', 'market://a', 'https://a.com@b.com/', 'https://a.com\\@b.com', 'https://', null].every(u => A.disAlanAdi(u) === null));
   }
+  // 0.9.147 güvenlik iyileştirmesi ve dış kaynak yenileme (sahte depo/sunucu, bellekte)
+  await require('./telefon-147-test')(t, path.join(kok));
   console.log(hata ? 'KUYRUK HATA: ' + hata : 'KUYRUK TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -7,3 +7,5 @@ export function disAlanAdi(u: unknown): string | null {
   const m = /^https:\/\/([A-Za-z0-9.-]+)(:\d{1,5})?([/?#]|$)/.exec(u);
   return m ? m[1].toLowerCase() : null;
 }
+/** http adresi açılmaz; https karşılığı denenir (alan adı yine onaya sunulur). Diğerleri olduğu gibi kalır. */
+export const httpsYap = (u: unknown): unknown => (typeof u === 'string' ? u.replace(/^http:\/\//i, 'https://') : u);

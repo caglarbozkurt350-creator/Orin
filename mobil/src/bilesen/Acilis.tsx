@@ -38,7 +38,7 @@ export function Acilis({ bitti }: { bitti: () => void }) {
         <WebView<object> ref={w} source={{ html }} originWhitelist={['*']} javaScriptEnabled mediaPlaybackRequiresUserAction={false} allowsInlineMediaPlayback
           scrollEnabled={false} bounces={false} overScrollMode="never" setSupportMultipleWindows={false}
           style={{ flex: 1, backgroundColor: zemin, opacity: hazir ? 1 : 0 }}
-          onMessage={(e) => { const m = e.nativeEvent.data; if (m === 'hazir') { basladi.current = true; setHazir(true); } else bt.current(); }}
+          onMessage={(e) => { const m = e.nativeEvent.data; if (m === 'hazir') { basladi.current = true; setHazir(true); w.current?.injectJavaScript(gorunum().acilisSesi ? 'window.sesAc&&sesAc();true;' : 'window.sus&&sus();true;'); } else bt.current(); /* sayfa yüklenmeden basılan ses düğmesi de geçerli olsun */ }}
           onShouldStartLoadWithRequest={(r) => r.url === 'about:blank'}
           onError={() => bt.current()} onRenderProcessGone={() => bt.current()} onContentProcessDidTerminate={() => bt.current()} />
       )}

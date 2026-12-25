@@ -2,10 +2,12 @@
 // Telefon olaylarını orvane_olay'a yazar; masaüstünün yayınladığı özeti orvane_durum'dan okur.
 // Adres ve "publishable" anahtar herkese açık olacak şekilde tasarlanmıştır; güvenlik RLS kurallarıyla sağlanır.
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import * as SecureStore from 'expo-secure-store';
 import Storage from 'expo-sqlite/kv-store';
 import { AppState, Platform } from 'react-native';
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
 import { durum, guncelle, Olay, Ozet } from '@/lib/depo';
+import { guvenliDepo } from '@/lib/guvenliDepo';
 import { fotoOzettenAl } from '@/lib/foto';
 import { tamCikis, tamEsitle, tamSil } from '@/lib/tam';
 import { temaOzettenAl } from '@/lib/tema';
@@ -13,13 +15,16 @@ import { temaOzettenAl } from '@/lib/tema';
 // Masaüstüyle aynı Supabase projesi. Ayarlar ekranından değiştirilebilir.
 export const VARSAYILAN = { url: 'https://fhoakoxqvhmqvvovsbfo.supabase.co', anahtar: 'sb_publishable_MlUnQDC2yHt2xMVITQyDFA_f0J1MLj0' };
 
+// 0.9.147: oturum şifreli saklanır (anahtar güvenli depoda); tarayıcıda güvenli depo yoktur
+const ANAHTAR_ADI = 'orvane-oturum-anahtari';
+const oturumDeposu = Platform.OS === 'web' ? Storage : guvenliDepo(Storage, { oku: () => SecureStore.getItemAsync(ANAHTAR_ADI), yaz: (v) => SecureStore.setItemAsync(ANAHTAR_ADI, v) });
 let _c: SupabaseClient | null = null, _ck = '';
 export function istemci(): SupabaseClient | null {
   const a = durum().ayar, url = a.url || VARSAYILAN.url, key = a.anahtar || VARSAYILAN.anahtar;
   if (!url || !key) return null;
   if (_c && _ck === url + key) return _c;
   _ck = url + key;
-  _c = createClient(url, key, { auth: { storage: Storage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } });
+  _c = createClient(url, key, { auth: { storage: oturumDeposu, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false } });
   return _c;
 }
 /** Uygulama önde değilse eşitleme yapılmaz (arka planda mobil veri harcamaz) */

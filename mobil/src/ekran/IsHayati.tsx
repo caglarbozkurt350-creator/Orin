@@ -303,7 +303,7 @@ function IsHayatiBen() {
         {duz && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, backgroundColor: saydam(R.ana, 0.12) }}><Ikon ad="kalem" boy={16} renk={R.ana2} kalin={2.1} /><Text style={{ flex: 1, color: R.ana2, fontSize: 13 }}>Kaydı düzeltiyorsun: {duz.eski[0]} · {duz.eski[2]} dk</Text></View>}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={[s.giris, { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-            <View style={{ flex: 1 }}><Text style={s.girisEt}>Proje kodu</Text><TextInput value={kod} onChangeText={setKod} placeholder="78.26.03.19" placeholderTextColor={R.solukk} style={s.girisY} autoCapitalize="none" /></View>
+            <View style={{ flex: 1 }}><Text style={s.girisEt}>Proje kodu</Text><TextInput value={kod} onChangeText={setKod} placeholder="00.00.00.00" placeholderTextColor={R.solukk} style={s.girisY} autoCapitalize="none" /></View>
             <Pressable onPress={etiket} disabled={okuyor} accessibilityRole="button" accessibilityLabel="Etiketi fotoğrafla oku" hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: okuyor ? saydam(R.ana, 0.25) : rk('#2e2e33') }}>
               {okuyor ? <ActivityIndicator color="#fff" /> : <Ikon ad="kamera" boy={20} renk="#e4e4e8" />}
             </Pressable>

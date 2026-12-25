@@ -45,7 +45,8 @@ html.orv[data-gorunum] .orv-dock8 .orv-sq.ic-date>span{color:#fff!important}
  html.orv[data-gorunum] .mn>.top{display:none}
  html.orv[data-gorunum] .mb .g-durum{display:flex;flex-direction:column;align-items:flex-end;font-size:var(--y-xs);line-height:16px;color:var(--g-yazi2);white-space:nowrap}
  html.orv[data-gorunum] .mb .g-durum *{color:var(--g-yazi2)!important;font-size:var(--y-xs);margin:0;padding:0}}
-@media (min-width:1160px) and (max-width:1420px){html.orv[data-gorunum] .mb .g-durum{display:none}html.orv[data-gorunum] .mb .orv-yol{min-width:0;max-width:calc((100vw - var(--pb-dugme))/2 - 390px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.orv[data-gorunum] .orv-prof .orv-pn{display:none}html.orv[data-gorunum] #orvNav.orv-dock8 .orv-it:not(.orv-dyan){width:72px}}
+@media (min-width:1160px) and (max-width:1420px){html.orv[data-gorunum] .mb .g-durum{display:none}html.orv[data-gorunum] .orv-prof .orv-pn{display:none}html.orv[data-gorunum] #orvNav.orv-dock8 .orv-it:not(.orv-dyan){width:72px}}
+@media (min-width:1160px) and (max-width:1300px){html.orv[data-gorunum] .mb .ttl{display:none}}
 /* ================= 3. ORTAK ÖĞELER ================= */
 html.orv[data-gorunum] #ct{color:var(--g-yazi);font-size:var(--y-m)}
 html.orv[data-gorunum] #ct.orvc{padding:20px 24px 28px}

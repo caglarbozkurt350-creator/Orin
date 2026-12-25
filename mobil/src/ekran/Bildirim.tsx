@@ -8,7 +8,7 @@ import { Bolumler, Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { okunduYap, useBildirimler } from '@/lib/bildirim';
 import { disAlanAdi } from '@/lib/adres';
 import { Alarm, alarmKur, haberOku, haberYenile, kalanGun, kelimeEkle, kelimeSil, piyasaYenile, sessizDegis, sessizMi, tetiklenen, useDis, useDisYenile } from '@/lib/dis';
-import { sekmeGit } from '@/lib/gezinti';
+import { sekmeGit, saglikaGit } from '@/lib/gezinti';
 import { R, saydam, rk } from '@/lib/tema';
 import { sayi } from '@/lib/zaman';
 
@@ -118,7 +118,7 @@ export function BildirimSekmesi() {
       {/* Gözden kaçanlar en altta, varsayılan daraltılmış (başlığa dokununca açılır) */}
       <KartK ad="kacan" kapali baslik="Gözden kaçanlar" ozet={okunmamis ? okunmamis + ' okunmamış' : 'hepsi okundu'} sag={okunmamis ? <Pressable onPress={() => okunduYap(liste.map((b) => b.id))} accessibilityRole="button" hitSlop={4} style={{ height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Okundu</Text></Pressable> : undefined}>
         {gorunen.length ? gorunen.map((b) => { const yeni = !okundu[b.id]; return (
-          <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Sağlık') sekmeGit(3); }}
+          <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Sağlık') saglikaGit(); }}
             accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: yeni ? R.ic : 'transparent' }}>
             <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: R.ic }}><Ikon ad={KANAL_IKON[b.kanal] || 'bilgi'} boy={17} renk={yeni ? R.ana2 : R.yazi2} kalin={2} /></View>
             <View style={{ flex: 1, gap: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: yeni ? '700' : '500' }}>{b.baslik}</Text><Text numberOfLines={1} style={s.sub}>{b.alt}</Text></View>

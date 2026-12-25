@@ -63,20 +63,23 @@ const path = require('path'), { pathToFileURL } = require('url');
   t('olayEkle sonucu her yerde denetlenir (yazılamazsa form kapanmaz)', !bakmayan.length, bakmayan);
   // 0.9.146 sekme ayrımı: Ailem sayfalarında para yok, finans kartı Ailem'e geri dönemez.
   // Tablo (sekme → sayfa → veri): Ailem → saglik (ilaç, kilo, ölçüm) · market (menü, liste) · satinalma · evisleri · takvim (etkinlik, randevu, izin) · ozelgun · banaozel
-  //                              Finans → butce (ortak bütçe, cep, kasa, ödemeler, grafik) · aylikbutce · birikim · altin · fuzulev · yatirim · sigortalar · bordro
+  //                              Finans → butce (ortak bütçe, cep, kasa, ödemeler, grafik) · birikim · altin · fuzulev · yatirim · sigortalar · bordro
   {
     const oku = f => fs.readFileSync(path.join(kok, f), 'utf8');
     const menu = oku('lib/menu.ts'), grup = (id, son) => [...menu.slice(menu.indexOf("{ id: '" + id + "', ad:"), menu.indexOf("{ id: '" + son + "', ad:")).matchAll(/\{ id: '(\w+)', ad: [^\n]*hedef:/g)].map(m => m[1]).filter(x => x !== id);
     const aile = grup('aile', 'finans'), finans = grup('finans', 'isgunu');
     t('Ailem menüsü: yalnız aile sayfaları', aile.join() === 'saglik,market,satinalma,evisleri,takvim,ozelgun,banaozel', aile);
-    t('Finans menüsü: ilaç, menü, takvim yok', finans.join() === 'butce,aylikbutce,bordro,birikim,yatirim,altin,fuzulev,sigortalar,arac,ev,tasarruf', finans);
+    t('Finans menüsü: ilaç, menü, takvim yok', finans.join() === 'butce,bordro,birikim,yatirim,altin,fuzulev,sigortalar,arac,ev,tasarruf', finans);
     const para = /OrtakButce|CepDuzen|lib\/harcama|FinansFormu|finans_kayit|es_harcama|es_gelir|cep_iste|\.fin\b|\.(kasa|hareket|odeme|trend|cepX)\b|\bO\.(cep|kat)\b/;
     const kirli = ['bilesen/AileOrtak.tsx', 'bilesen/AileKat.tsx'].filter(f => para.test(oku(f)));
     t('Ailem bileşenlerinde bütçe/harcama verisi ve kaydı yok', !kirli.length, kirli);
     const ekran = oku('ekran/Ailem.tsx');
     t('OrtakButce yalnız Finans dalında', ekran.includes('{finans ? <OrtakButce /> :') && ekran.split('<OrtakButce').length === 2);
     const but = oku('bilesen/OrtakButce.tsx');
-    t('Finans Bütçe: harcama, gelir, cep ve ödemeler yerinde', ['harcamaOlayi', 'cep_iste', 'CepPaneli', 'O.odeme', 'O.hareket', 'TrendGrafik'].every(x => but.includes(x)));
+    t('Finans Bütçe: harcama, gelir, cep ve ödemeler yerinde', ['harcamaOlayi', 'cep_iste', 'CepPaneli', 'O.odeme', 'O.hareket', 'ParaFormu'].every(x => but.includes(x)));
+    // 0.9.150: tek Bütçe, tek Sağlık; 6 aylık grafik Anasayfa'da, sağlık Bana Özel'de yinelenmez
+    t('6 aylık gelir-gider grafiği yalnız Anasayfa’da', oku('ekran/Anasayfa.tsx').includes('<TrendGrafik') && !but.includes('TrendGrafik'));
+    t('Sağlık tek sayfada: Bana Özel’de ilaç, şeker, spor yok', ekran.includes('<SaglikSayfa />') && !/IlacSatiri|SekerGrafik|SporKarti|KiloBant/.test(oku('ekran/BanaOzel.tsx') + oku('bilesen/AileKat.tsx')));
     t('İlaç, menü, takvim Finans Bütçe içinde yok', !/\.(ilac|menu|takvim|ozel)\b/.test(but));
   }
   // 0.9.146 açılış: telefondaki sahne masaüstü kaynağından üretilir (kopya değil), ses içinde, dış kaynak yok

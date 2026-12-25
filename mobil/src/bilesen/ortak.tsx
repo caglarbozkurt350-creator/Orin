@@ -111,15 +111,18 @@ export function Logo({ boy = 32 }: { boy?: number }) {
 // ---------- Açılır-kapanır kart (başlığa dokununca küçülür; kapalıyken başlıkta kısa özet) ----------
 const KAPALI: Record<string, boolean> = {}; // tema değişince ekran yeniden kurulsa da açık/kapalı durumu korunur
 /** kapali: ilk açılışta daraltılmış başlar (kullanıcı açarsa uygulama açık kaldıkça öyle kalır) */
-export function KartK({ ad, baslik, ozet, acikOzet, children, sag, duz, kapali }: { ad: string; baslik: string; ozet?: string; acikOzet?: string; children: ReactNode; sag?: ReactNode; duz?: boolean; kapali?: boolean }) {
+export function KartK({ ad, baslik, ozet, acikOzet, children, sag, duz, kapali, simge, alt }: { simge?: ReactNode; alt?: string; ad: string; baslik: string; ozet?: string; acikOzet?: string; children: ReactNode; sag?: ReactNode; duz?: boolean; kapali?: boolean }) {
   const [kap, setKap] = useState(KAPALI[ad] ?? !!kapali);
   const degis = () => { LayoutAnimation.configureNext(LayoutAnimation.create(260, 'easeInEaseOut', 'opacity')); KAPALI[ad] = !kap; setKap(!kap); };
   return (
     <View style={duz ? undefined : s.cam}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable onPress={degis} accessibilityRole="button" accessibilityState={{ expanded: !kap }} accessibilityLabel={baslik + (kap && ozet ? ', ' + ozet : '')} style={({ pressed }) => [s.kartBas, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
-          <Text style={s.ct}>{baslik}</Text>
-          {(kap ? ozet : acikOzet) ? <Text numberOfLines={1} style={s.cmeta}>{kap ? ozet : acikOzet}</Text> : null}
+          {simge}
+          {alt ? <View style={{ flex: 1, minWidth: 0 }}><Text style={s.ct}>{baslik}</Text><Text numberOfLines={2} style={[s.sub, { fontSize: 12 }]}>{kap && ozet ? ozet : alt}</Text></View> : <>
+            <Text style={[s.ct, !!simge && { flex: 1 }]}>{baslik}</Text>
+            {(kap ? ozet : acikOzet) ? <Text numberOfLines={1} style={s.cmeta}>{kap ? ozet : acikOzet}</Text> : null}
+          </>}
         </Pressable>
         {sag}
       </View>

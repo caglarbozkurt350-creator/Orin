@@ -29,7 +29,6 @@ export function SekerGrafik({ o }: { o: Ozet }) {
   const px = (i: number) => SOL + (i * (W - SOL - SAG)) / Math.max(1, n - 1), py = (x: number) => UST + ((ust - x) / (ust - alt)) * (H - UST - ALT);
   // Ardışık olmayan ölçümler de çizgiyle bağlanır (boş gün çizgiyi kesmez); tek ölçümde yalnız nokta
   const yol = seri.map((x, i) => (x.v == null ? '' : `${px(i).toFixed(1)} ${py(x.v).toFixed(1)}`)).filter(Boolean).map((p, i) => (i ? 'L' : 'M') + p).join(' ');
-  const yedi = sekerSerisi(o.aile?.seker, 7).map((x) => x.v).filter((x): x is number => x != null);
   const izgara = [alt, HEDEF_ALT, HEDEF_UST, ust].filter((x, i, a) => a.indexOf(x) === i);
   const etiketAdim = n <= 14 ? 2 : n <= 30 ? 7 : 14;
   const secili = sec != null ? seri[sec] : null;
@@ -38,7 +37,6 @@ export function SekerGrafik({ o }: { o: Ozet }) {
   return (
     <View style={{ gap: 10 }}>
       <Bolumler secenek={SURE} deger={String(n) as '14' | '30' | '60'} sec={(g) => { setN(Number(g)); setSec(null); }} />
-      <Text style={{ color: R.yazi, fontSize: 13, fontWeight: '600' }}>7 günlük ortalama: {yedi.length ? Math.round(yedi.reduce((a, b) => a + b, 0) / yedi.length) + ' mg/dL · ' + yedi.length + ' ölçüm' : 'ölçüm yok'}</Text>
       {/* Dokunma: Pressable (kaydırmayı engellemez); en yakın ölçümlü günün değeri alttaki satırda yazar */}
       <Pressable onLayout={(e) => setW(e.nativeEvent.layout.width)} onPress={(e) => dokun(e.nativeEvent.locationX)}
         accessible accessibilityLabel={'Açlık şekeri, son ' + n + ' gün: ' + (v.length ? v.length + ' ölçüm, ortalama ' + ort + ', en düşük ' + Math.min(...v) + ', en yüksek ' + Math.max(...v) : 'ölçüm yok')} style={{ height: H }}>

@@ -1,5 +1,5 @@
 // Ailem ve Finans sayfaları (0.9.4): menüde seçilen sayfanın içeriği; telefondan değiştirilebilir.
-// • Sağlık: bugünkü ilaçlar (ilac_al), sabah açlık şekeri (seker), spor (spor: adım, yürüyüş dk, başka aktivite)
+// • Sağlık ayrı sayfada: bilesen/SaglikSayfa.tsx
 // • Menü & Market: haftalık menü (menu_yaz {k, v}) · market listesi (market_ekle / market_tik / market_temizle)
 //   0.9.50 Hafta / Ay / Market: aylık menü (menu_yaz k "YYYY-AA-GG-ogle|aksam"), günlük market (market_ekle + gun, kat, mk), beslenme notları (salt okunur)
 // • Satın Alma: öneriler ve karar (oneri_ekle / oneri_karar)
@@ -9,13 +9,9 @@ import { ReactElement, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Bolumler, Dugme, Hap, Ikon, s } from '@/bilesen/ortak';
-import { bugunIlac, IlacSatiri, SekerSatiri, SporKarti } from '@/bilesen/Saglik';
-import { KiloBant } from '@/bilesen/Kilo';
-import { useBugun } from '@/lib/bugun';
 import type { MarketKat, MarketMadde, Oneri, Ozet } from '@/lib/depo';
 import { olayEkle, uid } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
-import { sekmeGit } from '@/lib/gezinti';
 import { useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam, rk } from '@/lib/tema';
@@ -55,26 +51,6 @@ function Secim<T extends string>({ l, v, d }: { l: T[]; v: T; d: (x: T) => void 
 const Alan = ({ et, v, d, ph }: { et: string; v: string; d: (x: string) => void; ph?: string }) => (
   <View style={s.giris}><Text style={s.girisEt}>{et}</Text><TextInput value={v} onChangeText={d} placeholder={ph} placeholderTextColor={R.solukk} style={s.girisY} accessibilityLabel={et} maxLength={200} /></View>
 );
-
-// ---------- Sağlık ----------
-function Saglik({ o }: { o: Ozet }) {
-  const es = useRol() === 'es', L = bugunIlac(o, useBugun(), es ? 'kubra' : 'cagla'), [bol, setBol] = useState<'ilac' | 'kilo' | 'olcum'>('ilac');
-  return (
-    <>
-      <Bolumler secenek={[['ilac', 'İlaç'], ['kilo', 'Kilo ve Bant'], ['olcum', 'Ölçümler']]} deger={bol} sec={setBol} />
-      {bol === 'ilac' && <>
-        <Text style={s.sub}>Bugünkü ilaçlar · içtiğinde düğmeyi aç</Text>
-        {L.length ? L.map((i, n) => <IlacSatiri key={i.id} o={o} i={i} no={n + 1} />) : <Bos yazi={(o.aile?.ilac || []).length ? 'Bugün için ilaç yok.' : 'İlaç planı boş. Bana Özel’den ilaç ekleyebilirsin.'} ikon="ilac" />}
-        <Dugme yazi="İlaç planını düzenle" ikon="ilac" tur="ikinci" onPress={() => sekmeGit(3)} />
-      </>}
-      {bol === 'kilo' && <KiloBant o={o} />}
-      {bol === 'olcum' && <>
-        <SekerSatiri o={o} />
-        <SporKarti key={'sp' + o.ts} o={o} />
-      </>}
-    </>
-  );
-}
 
 // ---------- Menü & Market ----------
 function MenuHafta({ o }: { o: Ozet }) {
@@ -288,7 +264,7 @@ function EvIsleri({ o }: { o: Ozet }) {
   );
 }
 
-const PANEL: Record<string, (p: { o: Ozet }) => ReactElement> = { saglik: Saglik, market: Menu, satinalma: SatinAlma, evisleri: EvIsleri };
+const PANEL: Record<string, (p: { o: Ozet }) => ReactElement> = { market: Menu, satinalma: SatinAlma, evisleri: EvIsleri };
 /** Seçili sayfanın içerik kartı (başlık sayfanın başlığında) */
 export function KatPanel({ id }: { id: string }) {
   const o = useGorunum(), Govde = PANEL[id];

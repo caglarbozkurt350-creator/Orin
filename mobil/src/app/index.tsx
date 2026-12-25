@@ -21,6 +21,7 @@ import { useAzalt } from '@/lib/hareket';
 import { useRol } from '@/lib/rol';
 import { Avatar } from '@/bilesen/Gosterge';
 import { R, rk, siviRenkler, useGorunumAyari } from '@/lib/tema';
+import { kaydirma } from '@/lib/kaydirma';
 import { useKlavyeKaydir } from '@/lib/klavye';
 
 /** Alt menüde olmayan sayfa (Ayarlar): üstte geri bağlantısı */
@@ -55,7 +56,9 @@ function Ust({ cevrim }: { cevrim: boolean }) {
 export default function Kabuk() {
   const sekme = useGezinti((d) => d.sekme), yon = useGezinti((d) => d.yon), onizle = useGezinti((d) => d.onizle);
   const grup = useGezinti((d) => sekme === 1 ? aktifOge(d).kat + (d.aile.kat || '') : sekme === 2 ? d.kayitBolum : sekme === 5 ? d.ayarBolum : ''), az = useAzalt(); // 0.9.85: Ailem ↔ Finans aynı sekme; grup değişince de geçiş + en üstten başla
+  useEffect(() => { kaydirma.koy(0); }, [sekme, grup]); // yeni sayfa en üstten başlar
   const g = useGorunumAyari(), { cevrim } = useVeri(), { okunmamis } = useBildirimler(), ins = useSafeAreaInsets(), kb = useKlavyeKaydir();
+  kaydirma.sc = kb.sc;
   const [splash, setSplash] = useState(() => g.acilis && !ACILDI);
   const giris = useRef(new Animated.Value(1)).current;
 
@@ -89,7 +92,7 @@ export default function Kabuk() {
           <View pointerEvents="none" style={{ position: 'absolute', right: -160, bottom: -140, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(70,90,115,0.14)' }} />
         </>}
         <Animated.View style={[{ flex: 1 }, stil]}>
-          <ScrollView key={sekme + grup} ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : MASAUSTU_MENU_H + 30 + ins.bottom }}>
+          <ScrollView key={sekme + grup} ref={kb.sc} onScroll={(e) => { kb.kaydir(e); kaydirma.koy(e.nativeEvent.contentOffset.y); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : MASAUSTU_MENU_H + 30 + ins.bottom }}>
             {SEKMELER[sekme]}
           </ScrollView>
         </Animated.View>

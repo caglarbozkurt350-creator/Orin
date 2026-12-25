@@ -6,7 +6,7 @@ import { Dugme, Ikon, s } from '@/bilesen/ortak';
 import { yenidenBaslat } from '@/lib/guncelle';
 import { efektSec, EFEKTLER, EfektAd, esitleSec, favoriDegistir, KATALOG, onizleme, oncekineDon, R, rastgeleDene, rk, saydam, temaAciklamasi, temaAdSec, useGorunumAyari } from '@/lib/tema';
 
-function Onizleme({ id, genis }: { id: string; genis: number }) {
+function Onizleme({ id, genis }: { id: string; genis: number | `${number}%` }) {
   const o = onizleme(id), g = useGorunumAyari(), acc = R.ana, acc2 = R.ana2;
   return (
     <View style={{ width: genis, height: 78, borderRadius: 14, backgroundColor: o.zemin, padding: 9, overflow: 'hidden', borderWidth: 1, borderColor: o.kenar }}>
@@ -17,12 +17,12 @@ function Onizleme({ id, genis }: { id: string; genis: number }) {
         <View style={{ height: 4, width: '78%', borderRadius: 2, backgroundColor: o.soluk }} />
         <View style={{ marginTop: 'auto', height: 10, width: '40%', borderRadius: 999, backgroundColor: acc, borderRightWidth: 14, borderRightColor: acc2 }} />
       </View>
-      {g.ad === id && <View style={{ position: 'absolute', top: 6, right: 6, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.6)' }}><Text style={{ color: '#fff', fontSize: 9.5, fontWeight: '700' }}>Kullanımda</Text></View>}
+      {g.ad === id && <View style={{ position: 'absolute', top: 6, right: 6, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.6)' }}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Kullanımda</Text></View>}
     </View>
   );
 }
 
-/** Seçim sonrası: Mac Açık açık-cam altyapısını kullanır, uygulama yeniden başlar (Açık sıvı cam anahtarı gibi) */
+/** Seçim sonrası: açık ↔ koyu geçişte uygulama yeniden başlar */
 const sec = (ad: string) => { if (temaAdSec(ad)) setTimeout(yenidenBaslat, 300); };
 
 export function TemaSecici() {
@@ -35,11 +35,11 @@ export function TemaSecici() {
       <View key={t.id} style={{ width: '48.5%' }}>
         <Pressable onPress={() => sec(t.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={t.ad + ' teması'}
           style={({ pressed }) => ({ borderRadius: 18, padding: 3, borderWidth: 2, borderColor: on ? R.ana : 'transparent', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-          <Onizleme id={t.id} genis={9999} />
+          <Onizleme id={t.id} genis="100%" />
         </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 5, paddingTop: 3 }}>
-          <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 13, fontWeight: '700' }}>{t.ad}</Text><Text style={[s.sub, { fontSize: 11 }]}>{temaAciklamasi(t.id)}</Text></View>
-          <Pressable onPress={() => favoriDegistir(t.id)} hitSlop={10} accessibilityRole="button" accessibilityState={{ selected: fv }} accessibilityLabel={t.ad + (fv ? ' favoriden çıkar' : ' favoriye ekle')} style={{ padding: 4 }}>
+          <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 13, fontWeight: '700' }}>{t.ad}</Text><Text style={[s.sub, { fontSize: 12 }]}>{temaAciklamasi(t.id)}</Text></View>
+          <Pressable onPress={() => favoriDegistir(t.id)} hitSlop={10} accessibilityRole="button" accessibilityState={{ selected: fv }} accessibilityLabel={t.ad + (fv ? ' favoriden çıkar' : ' favoriye ekle')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
             <Ikon ad="yildiz" boy={18} renk={fv ? R.ana : R.soluk} kalin={fv ? 2.6 : 1.8} />
           </Pressable>
         </View>
@@ -48,7 +48,7 @@ export function TemaSecici() {
   };
   return (
     <View style={{ gap: 12 }}>
-      <Text style={s.sub}>Bir karta dokun, anında geçer. Mac Açık uygulamayı yeniden başlatır.</Text>
+      <Text style={s.sub}>Bir karta dokun, anında geçer. Açık ↔ koyu geçişte uygulama yeniden başlar.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{liste.map(kart)}</View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Dugme yazi="Rastgele dene" tur="ikinci" ikon="yenile" onPress={rastgeleDene} stil={{ flex: 1 }} />
@@ -60,19 +60,19 @@ export function TemaSecici() {
           const on = g.efekt === k;
           return (
             <Pressable key={k} onPress={() => efektSec(k)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={EFEKTLER[k][0] + ' efekti, ' + EFEKTLER[k][1]}
-              style={{ width: '23%', minHeight: 92, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 14, alignItems: 'center', gap: 6, borderWidth: 1.5, borderColor: on ? R.ana : rk('rgba(255,255,255,0.1)'), backgroundColor: on ? saydam(R.ana, 0.12) : rk('rgba(255,255,255,0.04)') }}>
+              style={{ width: '23%', minHeight: 92, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 14, alignItems: 'center', gap: 6, borderWidth: 1.5, borderColor: on ? R.ana : R.cizgi, backgroundColor: on ? saydam(R.ana, 0.12) : R.ic }}>
               <EfektHalka boy={36} kalin={3} efekt={k} />
-              <Text style={{ color: R.yazi, fontSize: 11.5, fontWeight: '600', textAlign: 'center' }}>{EFEKTLER[k][0]}</Text>
+              <Text style={{ color: R.yazi, fontSize: 12, fontWeight: '600', textAlign: 'center' }}>{EFEKTLER[k][0]}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={[s.sub, { fontSize: 11.5 }]}>Efekt vurgu rengini izler; tema değişse de seçimin kalır. Hareketi azalt açıkken halkalar durur.</Text>
+      <Text style={[s.sub, { fontSize: 12 }]}>Efekt vurgu rengini izler; tema değişse de seçimin kalır. Hareketi azalt açıkken halkalar durur.</Text>
       {fav.length > 0 && (
         <View style={{ gap: 6 }}>
           <Text style={{ color: R.yazi2, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>FAVORİLER</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {fav.map((t) => <Pressable key={t.id} onPress={() => sec(t.id)} accessibilityRole="button" accessibilityLabel={t.ad + ' favori temasına geç'} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: g.ad === t.id ? R.ana : rk('rgba(255,255,255,0.12)') }}><Ikon ad="yildiz" boy={14} renk={R.ana} kalin={2.4} /><Text style={{ color: R.yazi, fontSize: 13 }}>{t.ad}</Text></Pressable>)}
+            {fav.map((t) => <Pressable key={t.id} onPress={() => sec(t.id)} accessibilityRole="button" accessibilityLabel={t.ad + ' favori temasına geç'} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: g.ad === t.id ? R.ana : R.cizgi }}><Ikon ad="yildiz" boy={14} renk={R.ana} kalin={2.4} /><Text style={{ color: R.yazi, fontSize: 13 }}>{t.ad}</Text></Pressable>)}
           </View>
         </View>
       )}
@@ -81,9 +81,9 @@ export function TemaSecici() {
           <Text style={{ color: R.yazi, fontSize: 14.5, fontWeight: '700' }}>Masaüstüyle eşitle</Text>
           <Text style={s.sub}>Açıkken tema adı, vurgu, efekt ve favoriler iki yönlü eşitlenir; kişisel veri gitmez. Kapalıyken telefon kendi temasını tutar.</Text>
         </View>
-        <Switch value={g.esitle} onValueChange={esitleSec} trackColor={{ false: rk('#4a4a50'), true: saydam(R.ana, 0.6) }} thumbColor={g.esitle ? R.ana : rk('#c9c9cf')} accessibilityLabel="Masaüstüyle tema eşitle" />
+        <Switch value={g.esitle} onValueChange={esitleSec} trackColor={{ false: R.cizgi2, true: saydam(R.ana, 0.6) }} thumbColor={g.esitle ? R.ana : rk('#c9c9cf')} accessibilityLabel="Masaüstüyle tema eşitle" />
       </View>
-      <View style={{ padding: 12, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), borderWidth: 1, borderColor: rk('rgba(255,255,255,0.10)') }}>
+      <View style={{ padding: 12, borderRadius: 14, backgroundColor: R.ic, borderWidth: 1, borderColor: R.cizgi }}>
         <Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '700' }}>Arşiv</Text>
         <Text style={[s.sub, { fontSize: 12 }]}>Eski temalar silinmez; yenisi gelince buraya taşınır. Şimdi: {arsiv.length} tema.</Text>
         {arsiv.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>{arsiv.map(kart)}</View>}

@@ -1,11 +1,11 @@
 // Orvane Mobil · ortak bileşenler: simge, durum noktası, açılır kart, başlık, düğme
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { ReactNode, useState } from 'react';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { acikMi, lekeOpak, R, renkDegisince, saydam, rk, siviRenkler } from '@/lib/tema';
+import { acikMi, lekeOpak, R, renkDegisince, saydam, rk, siviRenkler, Y, YZ } from '@/lib/tema';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
@@ -65,6 +65,8 @@ export const P: Record<string, string> = {
   altin: 'M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 5v5c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 10v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5M4 15v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4',
   goz: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   adim: 'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0zM20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0zM16 17h4M4 13h4',
+  sesAcik: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
+  sesKapali: 'M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
 };
 export function Ikon({ ad, boy = 22, renk = R.yazi2, kalin = 1.8 }: { ad: string; boy?: number; renk?: string; kalin?: number }) {
   return (
@@ -75,22 +77,9 @@ export function Ikon({ ad, boy = 22, renk = R.yazi2, kalin = 1.8 }: { ad: string
 }
 
 export const NOKTA = { ok: R.yesil, bz: R.turuncu, id: R.bosta } as const;
-/** Durum noktası. Hazır (yeşil) ve meşgul (turuncu) olanın etrafında halka şeklinde atım var. */
-export function Nokta({ d, boy = 8, atim = true, kenar }: { d: 'ok' | 'bz' | 'id'; boy?: number; atim?: boolean; kenar?: string }) {
-  const a = useRef(new Animated.Value(0)).current, canli = atim && d !== 'id';
-  useEffect(() => {
-    if (!canli) return;
-    const l = Animated.loop(Animated.timing(a, { toValue: 1, duration: d === 'bz' ? 1100 : 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }));
-    l.start();
-    return () => l.stop();
-  }, [canli, d, a]);
-  const renk = NOKTA[d];
-  return (
-    <View style={{ width: boy, height: boy }}>
-      <View style={{ width: boy, height: boy, borderRadius: boy / 2, backgroundColor: renk, borderWidth: kenar ? 2.5 : 0, borderColor: kenar }} />
-      {canli && <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -2, top: -2, right: -2, bottom: -2, borderRadius: boy, borderWidth: 2, borderColor: renk, opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0.95, 0] }), transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.7, 2.1] }) }] }} />}
-    </View>
-  );
+/** Durum noktası (sürekli animasyon yok: masaüstü 0.9.144 ile aynı) */
+export function Nokta({ d, boy = 8, kenar }: { d: 'ok' | 'bz' | 'id'; boy?: number; kenar?: string }) {
+  return <View style={{ width: boy, height: boy, borderRadius: boy / 2, backgroundColor: NOKTA[d], borderWidth: kenar ? 2.5 : 0, borderColor: kenar }} />;
 }
 
 /** Degradeli halka (react-native-svg) */
@@ -103,14 +92,8 @@ export function DegHalka({ boy, renkler, kalin = 3 }: { boy: number; renkler: [s
     </Svg>
   );
 }
-/** ORVANE simgesi: tema rengi degradeli kutucuk + beyaz "O" halkası + halkanın çevresinde dönen küçük nokta */
+/** ORVANE simgesi: tema rengi degradeli kutucuk + beyaz "O" halkası + halkanın üstünde küçük nokta */
 export function Logo({ boy = 32 }: { boy?: number }) {
-  const d = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const l = Animated.loop(Animated.timing(d, { toValue: 1, duration: 6000, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }));
-    l.start();
-    return () => l.stop();
-  }, [d]);
   const k = boy / 100;
   return (
     <View style={{ width: boy, height: boy }}>
@@ -120,9 +103,7 @@ export function Logo({ boy = 32 }: { boy?: number }) {
         <Path d="M 14 40 Q 14 14 40 14 H 60 Q 86 14 86 40 V 44 Q 50 34 14 50 Z" fill="#fff" opacity={0.18} />
         <Circle cx="50" cy="52" r="21" fill="none" stroke="#fff" strokeWidth="9" />
       </Svg>
-      <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 52 * k - boy / 2, width: boy, height: boy, transform: [{ rotate: d.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
-        <View style={{ position: 'absolute', left: boy / 2 + 32 * k - 5.5 * k, top: boy / 2 - 5.5 * k, width: 11 * k, height: 11 * k, borderRadius: 6 * k, backgroundColor: '#fff' }} />
-      </Animated.View>
+      <View pointerEvents="none" style={{ position: 'absolute', left: boy / 2 + 32 * k - 5.5 * k, top: 52 * k - 5.5 * k, width: 11 * k, height: 11 * k, borderRadius: 6 * k, backgroundColor: '#fff' }} />
     </View>
   );
 }
@@ -165,9 +146,9 @@ export function Ekran({ children, baslik, sag, geri }: { children: ReactNode; ba
 }
 
 export function Dugme({ yazi, onPress, tur = 'ana', stil, ikon, kapali }: { yazi: string; onPress: () => void; tur?: 'ana' | 'ikinci' | 'tehlike'; stil?: ViewStyle; ikon?: string; kapali?: boolean }) {
-  const bg = tur === 'ana' ? R.ana : tur === 'tehlike' ? rk('#4a1f1f') : 'transparent', yr = tur === 'ana' ? '#fff' : tur === 'tehlike' ? rk('#f4a3a3') : acikMi() ? R.yazi : '#fff';
+  const bg = tur === 'ana' ? R.dugme : tur === 'tehlike' ? R.kotuZ : 'transparent', yr = tur === 'ana' ? '#fff' : tur === 'tehlike' ? R.kotu : R.yazi;
   return (
-    <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" style={({ pressed }) => [s.dug, { backgroundColor: bg, opacity: kapali ? 0.5 : 1, transform: [{ scale: pressed ? 0.95 : 1 }], borderWidth: tur === 'ana' ? 0 : 1, borderColor: tur === 'tehlike' ? 'rgba(244,163,163,0.3)' : rk('rgba(255,255,255,0.22)') }, stil]}>
+    <Pressable onPress={onPress} disabled={kapali} accessibilityRole="button" style={({ pressed }) => [s.dug, { backgroundColor: bg, opacity: kapali ? 0.5 : 1, transform: [{ scale: pressed ? 0.95 : 1 }], borderWidth: tur === 'ana' ? 0 : 1, borderColor: tur === 'tehlike' ? R.kotuK : R.cizgi2 }, stil]}>
       {ikon && <Ikon ad={ikon} boy={18} renk={yr} />}
       <Text style={[s.dugY, { color: yr }]}>{yazi}</Text>
     </Pressable>
@@ -175,29 +156,33 @@ export function Dugme({ yazi, onPress, tur = 'ana', stil, ikon, kapali }: { yazi
 }
 
 export function Rozet({ yazi, renk = R.soluk }: { yazi: string; renk?: string }) {
-  return <View style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: saydam(renk, 0.45), borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ color: renk, fontSize: 11.5 }}>{yazi}</Text></View>;
+  return <View style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: saydam(renk, 0.45), borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ color: renk, fontSize: 12 }}>{yazi}</Text></View>;
 }
 /** Dolgulu hap (tasarım .pill): g yeşil, o turuncu, n nötr, r tema rengi */
 export function Hap({ yazi, t = 'n' }: { yazi: string; t?: 'g' | 'o' | 'n' | 'r' }) {
-  const m = { g: ['rgba(62,207,90,0.16)', rk('#6be585')], o: ['rgba(245,165,36,0.16)', rk('#f7bd55')], n: [rk('rgba(255,255,255,0.08)'), rk('#c4c4c9')], r: [saydam(R.ana, 0.16), R.ana2] }[t];
-  return <View style={{ height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: m[0], alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Text style={{ color: m[1], fontSize: 11.5, fontWeight: '600' }}>{yazi}</Text></View>;
+  const m = { g: [R.iyiZ, R.iyi], o: [R.uyariZ, R.uyari], n: [R.ic, R.yazi2], r: [saydam(R.ana, 0.16), R.vurgu] }[t];
+  return <View style={{ height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: m[0], alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Text style={{ color: m[1], fontSize: 12, fontWeight: '600' }}>{yazi}</Text></View>;
 }
 /** Sayfa başlığı: üstte küçük altyazı, altında büyük başlık */
 export function SayfaBasligi({ ust, baslik, sag }: { ust: string; baslik: string; sag?: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 4, paddingTop: 4 }}>
-      <View style={{ gap: 4, flex: 1 }}><Text style={s.sub}>{ust}</Text><Text style={{ color: R.yazi, fontSize: 26, lineHeight: 32, fontWeight: '600' }}>{baslik}</Text></View>
+      <View style={{ gap: 4, flex: 1 }}><Text style={s.sub}>{ust}</Text><Text style={{ color: R.yazi, fontSize: YZ['2xl'], lineHeight: 34, fontWeight: '700' }}>{baslik}</Text></View>
       {sag}
     </View>
   );
 }
-/** Parçalı seçici (hap grubu) */
+/** Sayfa yolu: "Finans › Birikim" (tam sayfaların üstü, masaüstüyle aynı adlar) */
+export function SayfaYolu({ grup, ad }: { grup: string; ad: string }) {
+  return <Text numberOfLines={1} style={{ color: R.yazi, fontSize: YZ.l, fontWeight: '700' }}><Text style={{ color: R.yazi2, fontWeight: '500' }}>{grup} › </Text>{ad}</Text>;
+}
+/** Parçalı seçici (sekme içi bölümler) */
 export function Bolumler<T extends string>({ secenek, deger, sec }: { secenek: [T, string][]; deger: T; sec: (v: T) => void }) {
   return (
     <View style={s.seg} accessibilityRole="tablist">
       {secenek.map(([v, y]) => (
-        <Pressable key={v} onPress={() => sec(v)} accessibilityRole="tab" accessibilityState={{ selected: v === deger }} style={[s.segb, v === deger && { backgroundColor: R.ana }]}>
-          <Text style={{ color: v === deger ? '#fff' : rk('#cfcfd4'), fontSize: 14, fontWeight: '600' }}>{y}</Text>
+        <Pressable key={v} onPress={() => sec(v)} accessibilityRole="tab" accessibilityState={{ selected: v === deger }} style={[s.segb, v === deger && { backgroundColor: R.secim }]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={{ color: v === deger ? R.yazi : R.yazi2, fontSize: 13, fontWeight: v === deger ? '700' : '500' }}>{y}</Text>
         </Pressable>
       ))}
     </View>
@@ -232,23 +217,24 @@ const stiller = () => StyleSheet.create({
   ust: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 8 },
   marka: { color: R.yazi, fontSize: 17, fontWeight: '700', letterSpacing: 17 * 0.32, paddingLeft: 17 * 0.32 },
   ikDug: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  dug: { minHeight: 44, borderRadius: 22, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  dug: { minHeight: 44, borderRadius: Y.dugme, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   dugY: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  cam: { backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar, borderRadius: 22, padding: 16 },
-  kart: { backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar, borderRadius: 18, padding: 14 },
-  satir: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: rk('rgba(255,255,255,0.05)') },
+  cam: { backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar, borderRadius: Y.kart, padding: 16 },
+  kart: { backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar, borderRadius: Y.kart, padding: 16 },
+  // liste satırı: yalnız üst çizgi, 54 px, zemin yok
+  satir: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingVertical: 6, borderTopWidth: 1, borderTopColor: R.cizgi },
   kartBas: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 },
-  ct: { color: rk('#8e8e95'), fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 1.8 },
+  ct: { color: R.yazi, fontSize: 15, lineHeight: 20, fontWeight: '600', flexShrink: 0 },
   cmeta: { color: R.yazi2, fontSize: 12, lineHeight: 16, flexShrink: 1 },
   sub: { color: R.yazi2, fontSize: 12, lineHeight: 16 },
-  bolum: { color: rk('#8e8e95'), fontSize: 11, fontWeight: '700', letterSpacing: 1.6, paddingHorizontal: 8, paddingTop: 14, paddingBottom: 6 },
+  bolum: { color: R.yazi2, fontSize: 13, fontWeight: '600', paddingHorizontal: 8, paddingTop: 14, paddingBottom: 6 },
   baslik: { color: R.yazi, fontSize: 24, fontWeight: '700' },
   soluk: { color: R.soluk, fontSize: 13, lineHeight: 19 },
-  giris: { backgroundColor: R.kart2, borderWidth: 1, borderColor: R.cizgi, borderRadius: 16, paddingHorizontal: 13, paddingVertical: 9 },
-  girisEt: { color: R.soluk, fontSize: 11.5 },
+  giris: { backgroundColor: R.ic, borderWidth: 1, borderColor: R.cizgi2, borderRadius: Y.giris, minHeight: 44, justifyContent: 'center', paddingHorizontal: 13, paddingVertical: 7 },
+  girisEt: { color: R.soluk, fontSize: 12 },
   girisY: { color: R.yazi, fontSize: 15, paddingVertical: 2 },
-  seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, backgroundColor: R.cam, borderWidth: 1, borderColor: R.camKenar },
-  segb: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', gap: 3, padding: 3, borderRadius: 12, backgroundColor: R.ic },
+  segb: { flex: 1, minHeight: 44, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 });
 /** Sabit stiller; tema değişince (sıvı ↔ klasik palet) yeni renklerle yeniden kurulur */
 export const s = stiller();

@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
-import { Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
+import { Bolumler, Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { okunduYap, useBildirimler } from '@/lib/bildirim';
 import { Alarm, alarmKur, haberOku, haberYenile, kalanGun, kelimeEkle, kelimeSil, piyasaYenile, sessizDegis, sessizMi, tetiklenen, useDis, useDisYenile } from '@/lib/dis';
 import { sekmeGit } from '@/lib/gezinti';
@@ -12,7 +12,7 @@ import { R, saydam, rk } from '@/lib/tema';
 import { sayi } from '@/lib/zaman';
 
 type Kod = 'GRA' | 'USD' | 'EUR';
-const YESIL = rk('#6be585'), KIRMIZI = rk('#f47a7a');
+const YESIL = R.iyi, KIRMIZI = R.kotu;
 const once = (ts: number) => { const d = Math.round((Date.now() - ts) / 60000); return d < 1 ? 'şimdi' : d < 60 ? d + ' dk önce' : d < 1440 ? Math.round(d / 60) + ' sa önce' : Math.round(d / 1440) + ' gün önce'; };
 const KANAL_IKON: Record<string, string> = { Sağlık: 'kalp', Sistem: 'wifi' };
 
@@ -24,11 +24,7 @@ function AlarmFormu({ kod, ad, fiyat, kapat }: { kod: Kod; ad: string; fiyat: nu
     <View style={{ gap: 12 }}>
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{ad} · fiyat alarmı</Text>
       <Text style={s.sub}>Şu an {sayi(fiyat, 2)} ₺. Sınır geçilince Bildirim sekmesinin üstünde uyarı çıkar (sessiz saatte gösterilmez).</Text>
-      <View style={s.seg}>
-        {([['ust', 'Üstüne çıkınca'], ['alt', 'Altına inince']] as const).map(([k, y]) => (
-          <Pressable key={k} onPress={() => setYon(k)} accessibilityRole="tab" accessibilityState={{ selected: yon === k }} style={[s.segb, { height: 32 }, yon === k && { backgroundColor: R.ana }]}><Text style={{ color: yon === k ? '#fff' : rk('#cfcfd4'), fontSize: 13, fontWeight: '600' }}>{y}</Text></Pressable>
-        ))}
-      </View>
+      <Bolumler secenek={[['ust', 'Üstüne çıkınca'], ['alt', 'Altına inince']]} deger={yon} sec={setYon} />
       <View style={s.giris}><Text style={s.girisEt}>Sınır (₺)</Text><TextInput value={sinir} onChangeText={setSinir} keyboardType="decimal-pad" style={s.girisY} accessibilityLabel="Alarm sınırı" /></View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {mevcut && <Dugme yazi="Kaldır" tur="tehlike" onPress={() => { alarmKur(kod, null); kapat(); }} />}
@@ -51,42 +47,42 @@ export function BildirimSekmesi() {
   const gorunen = tum ? liste : liste.slice(0, 5);
   return (
     <View style={{ gap: 14 }}>
-      <SayfaBasligi ust={okunmamis + yeniHaber ? okunmamis + ' bildirim · ' + yeniHaber + ' yeni haber' : 'Hepsi okundu'} baslik="Bildirim" />
+      <SayfaBasligi ust={okunmamis + yeniHaber ? okunmamis + ' bildirim · ' + yeniHaber + ' yeni haber' : 'Hepsi okundu'} baslik="Bildirimler" />
 
       {uyar.map((p) => { const a = tercih.alarm[p.kod]!; return (
         <View key={'al' + p.kod} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: saydam(R.ana, 0.16), borderWidth: 1, borderColor: saydam(R.ana, 0.4) }}>
           <Ikon ad="alarm" boy={20} renk={R.ana2} kalin={2.1} />
           <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{p.ad} {a.yon === 'ust' ? 'üstüne çıktı' : 'altına indi'}: {sayi(p.fiyat, 2)} ₺ (sınır {sayi(a.sinir, 2)})</Text>
-          <Pressable onPress={() => alarmKur(p.kod, null)} accessibilityRole="button" hitSlop={6}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '700' }}>Tamam</Text></Pressable>
+          <Pressable onPress={() => alarmKur(p.kod, null)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '700' }}>Tamam</Text></Pressable>
         </View>); })}
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {piyasa.liste.length ? piyasa.liste.map((p) => { const up = p.degisim >= 0, a = tercih.alarm[p.kod]; return (
           <Pressable key={p.kod} onPress={() => setAlarm({ kod: p.kod, ad: p.ad, fiyat: p.fiyat })} accessibilityRole="button" accessibilityLabel={p.ad + ' ' + sayi(p.fiyat, 2) + ' lira, ' + (up ? 'artış' : 'düşüş') + ' yüzde ' + sayi(Math.abs(p.degisim), 2) + '. Alarm kur'}
             style={({ pressed }) => [s.cam, { flex: 1, padding: 12, gap: 4, borderRadius: 18, transform: [{ scale: pressed ? 0.95 : 1 }] }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={[s.sub, { fontSize: 11.5 }]}>{p.ad}</Text>{a && <Ikon ad="alarm" boy={13} renk={R.ana2} kalin={2.2} />}</View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={[s.sub, { fontSize: 12 }]}>{p.ad}</Text>{a && <Ikon ad="alarm" boy={13} renk={R.ana2} kalin={2.2} />}</View>
             <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{sayi(p.fiyat, p.kod === 'GRA' ? 0 : 2)}</Text>
             <Text style={{ color: up ? YESIL : KIRMIZI, fontSize: 12, fontWeight: '700' }}>{up ? '▲' : '▼'} %{sayi(Math.abs(p.degisim), 2)}</Text>
           </Pressable>); })
-          : <View style={[s.cam, { flex: 1, alignItems: 'center', padding: 16 }]}>{piyasa.hata ? <Text style={{ color: rk('#f4a3a3'), fontSize: 12.5, textAlign: 'center' }}>{piyasa.hata}</Text> : <ActivityIndicator color={R.ana2} />}</View>}
+          : <View style={[s.cam, { flex: 1, alignItems: 'center', padding: 16 }]}>{piyasa.hata ? <Text style={{ color: R.kotu, fontSize: 12.5, textAlign: 'center' }}>{piyasa.hata}</Text> : <ActivityIndicator color={R.ana2} />}</View>}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
-        <Text style={[s.sub, { flex: 1, fontSize: 11.5 }]}>{piyasa.ts ? 'Truncgil · ' + once(piyasa.ts) + ' · dokun: alarm kur' : 'Fiyatlar yükleniyor'}</Text>
-        <Pressable onPress={() => piyasaYenile(true)} accessibilityRole="button" accessibilityLabel="Fiyatları yenile" hitSlop={8}><Ikon ad="yenile" boy={16} renk={R.yazi2} kalin={2.1} /></Pressable>
+        <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>{piyasa.ts ? 'Truncgil · ' + once(piyasa.ts) + ' · dokun: alarm kur' : 'Fiyatlar yükleniyor'}</Text>
+        <Pressable onPress={() => piyasaYenile(true)} accessibilityRole="button" accessibilityLabel="Fiyatları yenile" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ikon ad="yenile" boy={16} renk={R.yazi2} kalin={2.1} /></Pressable>
       </View>
 
       <View style={[s.cam, { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }]}>
         <Ikon ad={tercih.sessiz ? 'sessiz' : 'zil'} boy={20} renk={tercih.sessiz ? R.ana2 : R.yazi2} kalin={2} />
         <View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Sessiz saat</Text><Text style={s.sub}>22:00–08:00 arası alarm ve uyarı şeridi gösterilmez{sessiz ? ' · şu an sessiz' : ''}</Text></View>
-        <Switch value={tercih.sessiz} onValueChange={sessizDegis} trackColor={{ true: R.ana, false: rk('#3a3a40') }} thumbColor="#fff" accessibilityLabel="Sessiz saat" />
+        <Switch value={tercih.sessiz} onValueChange={sessizDegis} trackColor={{ true: R.ana, false: R.cizgi2 }} thumbColor="#fff" accessibilityLabel="Sessiz saat" />
       </View>
 
-      <KartK ad="haber" baslik="TAKİP EDİLEN HABERLER" ozet={yeniHaber + ' yeni · ' + tercih.kelime.length + ' kelime'}>
+      <KartK ad="haber" baslik="Takip edilen haberler" ozet={yeniHaber + ' yeni · ' + tercih.kelime.length + ' kelime'}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {tercih.kelime.map((k) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingLeft: 12, paddingRight: 6, borderRadius: 16, backgroundColor: saydam(R.ana, 0.16) }}>
               <Text style={{ color: R.ana2, fontSize: 12.5, fontWeight: '600' }}>{k}</Text>
-              <Pressable onPress={() => kelimeSil(k)} accessibilityRole="button" accessibilityLabel={k + ' kelimesini kaldır'} hitSlop={8} style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}><Ikon ad="kapat" boy={12} renk={R.ana2} kalin={2.4} /></Pressable>
+              <Pressable onPress={() => kelimeSil(k)} accessibilityRole="button" accessibilityLabel={k + ' kelimesini kaldır'} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ikon ad="kapat" boy={12} renk={R.ana2} kalin={2.4} /></Pressable>
             </View>
           ))}
         </View>
@@ -95,21 +91,21 @@ export function BildirimSekmesi() {
           <Dugme yazi="Ekle" onPress={() => { kelimeEkle(kel); setKel(''); }} kapali={!kel.trim()} />
         </View>}
         {haber.liste.slice(0, 8).map((h) => { const yeni = !tercih.okunan[h.id]; return (
-          <Pressable key={h.id} onPress={() => ac(h)} accessibilityRole="link" style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: rk('rgba(255,255,255,0.06)') }}>
+          <Pressable key={h.id} onPress={() => ac(h)} accessibilityRole="link" style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: R.ic }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, marginTop: 6, backgroundColor: yeni ? R.ana : 'transparent' }} />
-            <View style={{ flex: 1, gap: 2 }}><Text numberOfLines={3} style={{ color: yeni ? R.yazi : R.yazi2, fontSize: 13.5, fontWeight: yeni ? '600' : '400' }}>{h.baslik}</Text><Text style={[s.sub, { fontSize: 11 }]}>{h.kaynak || 'Haber'} · {once(h.ts)} · {h.kelime}</Text></View>
+            <View style={{ flex: 1, gap: 2 }}><Text numberOfLines={3} style={{ color: yeni ? R.yazi : R.yazi2, fontSize: 13.5, fontWeight: yeni ? '600' : '400' }}>{h.baslik}</Text><Text style={[s.sub, { fontSize: 12 }]}>{h.kaynak || 'Haber'} · {once(h.ts)} · {h.kelime}</Text></View>
             <Ikon ad="link" boy={14} renk={R.yazi2} kalin={2} />
           </Pressable>); })}
-        {!haber.liste.length && (haber.hata ? <Text style={{ color: rk('#f4a3a3'), fontSize: 13 }}>{haber.hata}</Text> : tercih.kelime.length ? <ActivityIndicator color={R.ana2} /> : <Text style={s.soluk}>Takip etmek istediğin konuyu kelime olarak ekle.</Text>)}
+        {!haber.liste.length && (haber.hata ? <Text style={{ color: R.kotu, fontSize: 13 }}>{haber.hata}</Text> : tercih.kelime.length ? <ActivityIndicator color={R.ana2} /> : <Text style={s.soluk}>Takip etmek istediğin konuyu kelime olarak ekle.</Text>)}
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[s.sub, { flex: 1, fontSize: 11 }]}>Google Haberler{haber.ts ? ' · ' + once(haber.ts) : ''}</Text>
-          <Pressable onPress={() => haberYenile(true)} accessibilityRole="button" accessibilityLabel="Haberleri yenile" hitSlop={8}><Ikon ad="yenile" boy={16} renk={R.yazi2} kalin={2.1} /></Pressable>
+          <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>Google Haberler{haber.ts ? ' · ' + once(haber.ts) : ''}</Text>
+          <Pressable onPress={() => haberYenile(true)} accessibilityRole="button" accessibilityLabel="Haberleri yenile" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ikon ad="yenile" boy={16} renk={R.yazi2} kalin={2.1} /></Pressable>
         </View>
       </KartK>
 
-      <KartK ad="oyunhaber" baslik="OYUN" ozet={yaklasan.length ? yaklasan.length + ' oyun yaklaşıyor' : 'yaklaşan yok'} sag={<Pressable onPress={() => sekmeGit(3)} accessibilityRole="button" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Oyunlar</Text></Pressable>}>
+      <KartK ad="oyunhaber" baslik="Oyun" ozet={yaklasan.length ? yaklasan.length + ' oyun yaklaşıyor' : 'yaklaşan yok'} sag={<Pressable onPress={() => sekmeGit(3)} accessibilityRole="button" hitSlop={4} style={{ height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Oyunlar</Text></Pressable>}>
         {yaklasan.length ? yaklasan.map((t) => (
-          <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: t.kg === 0 ? saydam(R.ana, 0.14) : rk('rgba(255,255,255,0.05)') }}>
+          <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: t.kg === 0 ? saydam(R.ana, 0.14) : R.ic }}>
             <Ikon ad={t.zil ? 'zil' : 'oyun'} boy={17} renk={R.ana2} kalin={2} />
             <Text numberOfLines={1} style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{t.ad}</Text>
             <Text style={{ color: R.ana2, fontSize: 12.5, fontWeight: '700' }}>{t.kg === 0 ? 'bugün çıkıyor' : t.kg + ' gün kaldı'}</Text>
@@ -118,13 +114,13 @@ export function BildirimSekmesi() {
       </KartK>
 
       {/* Gözden kaçanlar en altta, varsayılan daraltılmış (başlığa dokununca açılır) */}
-      <KartK ad="kacan" kapali baslik="GÖZDEN KAÇANLAR" ozet={okunmamis ? okunmamis + ' okunmamış' : 'hepsi okundu'} sag={okunmamis ? <Pressable onPress={() => okunduYap(liste.map((b) => b.id))} accessibilityRole="button" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Okundu</Text></Pressable> : undefined}>
+      <KartK ad="kacan" kapali baslik="Gözden kaçanlar" ozet={okunmamis ? okunmamis + ' okunmamış' : 'hepsi okundu'} sag={okunmamis ? <Pressable onPress={() => okunduYap(liste.map((b) => b.id))} accessibilityRole="button" hitSlop={4} style={{ height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Okundu</Text></Pressable> : undefined}>
         {gorunen.length ? gorunen.map((b) => { const yeni = !okundu[b.id]; return (
           <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Sağlık') sekmeGit(3); }}
-            accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: yeni ? rk('rgba(255,255,255,0.06)') : 'transparent' }}>
-            <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: rk('rgba(255,255,255,0.07)') }}><Ikon ad={KANAL_IKON[b.kanal] || 'bilgi'} boy={17} renk={yeni ? R.ana2 : R.yazi2} kalin={2} /></View>
+            accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: yeni ? R.ic : 'transparent' }}>
+            <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: R.ic }}><Ikon ad={KANAL_IKON[b.kanal] || 'bilgi'} boy={17} renk={yeni ? R.ana2 : R.yazi2} kalin={2} /></View>
             <View style={{ flex: 1, gap: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: yeni ? '700' : '500' }}>{b.baslik}</Text><Text numberOfLines={1} style={s.sub}>{b.alt}</Text></View>
-            <Text style={[s.sub, { fontSize: 11 }]}>{once(b.ts)}</Text>
+            <Text style={[s.sub, { fontSize: 12 }]}>{once(b.ts)}</Text>
           </Pressable>); }) : <Bos yazi="Kaçırdığın bir şey yok." ikon="tik" />}
         {liste.length > 5 && <Pressable onPress={() => setTum(!tum)} accessibilityRole="button"><Text style={{ color: R.ana2, fontSize: 13, fontWeight: '600', textAlign: 'center' }}>{tum ? 'Daha az' : 'Tümünü göster (' + liste.length + ')'}</Text></Pressable>}
       </KartK>

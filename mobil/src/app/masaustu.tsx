@@ -6,11 +6,19 @@ import { ActivityIndicator, Alert, BackHandler, Linking, Pressable, Text, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Ikon } from '@/bilesen/ortak';
+import { disAlanAdi } from '@/lib/adres';
 import { useDurum } from '@/lib/depo';
 import { useRol } from '@/lib/rol';
 import { istemci, onde } from '@/lib/senk';
 import { kuyrukUyari, tamAc, tamDinle, tamEsitle, tamGonder, tamHata, tamOlayEkle } from '@/lib/tam';
 import { R } from '@/lib/tema';
+
+/** Dış adres: yalnız https, alan adı gösterilip onaylanınca telefonun tarayıcısında açılır; diğerleri açılmaz. */
+function disAc(url: unknown) {
+  const alan = disAlanAdi(url);
+  if (!alan) return;
+  Alert.alert('Dış bağlantı açılsın mı?', alan, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Aç', onPress: () => { Linking.openURL(url as string).catch(() => {}); } }]);
+}
 
 export default function Masaustu() {
   const ins = useSafeAreaInsets(), es = useRol() === 'es', hesap = useDurum((d) => d.ayar.hesap), { sayfa } = useLocalSearchParams<{ sayfa?: string }>();
@@ -44,7 +52,7 @@ export default function Masaustu() {
     } else if (m.t === 'hazir') { hazir.current = true; de('ORV_TEL.yeni()'); }
     else if (m.t === 'kasa') router.push('/kasa');
     else if (m.t === 'cik') cik();
-    else if (m.t === 'ac' && /^https?:\/\//.test(String(m.url))) Linking.openURL(m.url).catch(() => {});
+    else if (m.t === 'ac') disAc(m.url);
     else if (m.t === 'hata') console.warn('[masaustu] ' + m.m);
   };
   return (
@@ -53,12 +61,12 @@ export default function Masaustu() {
         <Pressable onPress={cik} accessibilityRole="button" accessibilityLabel="Telefon görünümüne dön" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingRight: 12 }}>
           <Ikon ad="sol" boy={20} renk={R.yazi} kalin={2.2} /><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Telefon görünümü</Text>
         </Pressable>
-        <Text numberOfLines={1} style={{ flex: 1, textAlign: 'right', color: R.soluk, fontSize: 11.5 }}>{not}</Text>
+        <Text numberOfLines={1} style={{ flex: 1, textAlign: 'right', color: R.soluk, fontSize: 12 }}>{not}</Text>
       </View>
       {uri && !es ? (
         <WebView<object> ref={w} source={{ uri: uri + (sayfa && /^[a-z]+$/.test(sayfa) ? '#' + sayfa : '') }} onMessage={mesaj} style={{ flex: 1, backgroundColor: R.zemin }}
-          originWhitelist={['file://*']} allowFileAccess allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false} mixedContentMode="never" allowingReadAccessToURL={uri.replace(/[^/]+$/, '')}
-          onShouldStartLoadWithRequest={(r) => r.url.split('#')[0] === uri} setSupportMultipleWindows={false} javaScriptEnabled domStorageEnabled geolocationEnabled={false} textZoom={100} overScrollMode="never"
+          originWhitelist={['*']} allowFileAccess allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false} mixedContentMode="never" allowingReadAccessToURL={uri.replace(/[^/]+$/, '')}
+          onShouldStartLoadWithRequest={(r) => { if (r.url.split('#')[0] === uri) return true; disAc(r.url); return false; }} setSupportMultipleWindows={false} javaScriptEnabled domStorageEnabled geolocationEnabled={false} textZoom={100} overScrollMode="never"
           onRenderProcessGone={() => { hazir.current = false; w.current?.reload(); }} onError={(e) => setHata(e.nativeEvent.description)} />
       ) : (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>{hata ? <Text style={{ color: R.yazi, textAlign: 'center' }}>Masaüstü görünümü açılamadı: {hata}</Text> : <ActivityIndicator color={R.ana} />}</View>

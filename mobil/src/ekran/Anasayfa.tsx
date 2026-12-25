@@ -7,25 +7,27 @@ import { EsitleHalka } from '@/bilesen/Efekt';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Polyline } from 'react-native-svg';
 import { Bos } from '@/bilesen/formlar';
-import { Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
+import { Bolumler, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { bugunIlac, alindiMi, IlacSatiri, SekerSatiri } from '@/bilesen/Saglik';
 import { useBugun } from '@/lib/bugun';
 import { useDurum } from '@/lib/depo';
 import type { ButceAy, Ozet } from '@/lib/depo';
-import { sekmeGit } from '@/lib/gezinti';
-import { bugunYazi, useVeri } from '@/lib/kullan';
+import { aileSec, ogeSec, sekmeGit } from '@/lib/gezinti';
+import { useVeri } from '@/lib/kullan';
 import { IZIN_AD } from '@/ekran/IzinGirisi';
 import { GelistirmeTablosu } from '@/ekran/GelistirmeTablosu';
 import { AD, useRol } from '@/lib/rol';
-import { R, saydam, rk } from '@/lib/tema';
+import { R, saydam } from '@/lib/tema';
 import { AY, ayaGore, ayin, ayinHaftalari, GK, gunAnahtari, gunEkle, haftaBasi, kisaTarih, tarihOf, tl } from '@/lib/zaman';
 
+/** Ailem sekmesinde Finans › Bütçe'yi açar (hangi bölüm kaldıysa o değil) */
+const butceyeGit = () => { aileSec('butce'); ogeSec('butce'); sekmeGit(1); };
 const Tumu = ({ git, yazi = 'Tümü' }: { git: () => void; yazi?: string }) => (
-  <Pressable onPress={git} accessibilityRole="button" hitSlop={4} style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>{yazi}</Text></Pressable>
+  <Pressable onPress={git} accessibilityRole="button" style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>{yazi}</Text></Pressable>
 );
 
 type AyDilim = { oran: number; gecti: boolean; bugun: boolean };
-const EKSIK = rk('#f59e0b');
+const eksikRenk = () => R.uyari; // tema değişince güncel renk
 /** Ayın iş günlerine bölünmüş halka: her dilim bir iş günü. Girilen kısım dolu renkte; geçmiş günlerde eksik kalan kısım turuncu;
  *  bugün ve ileri günlerin kalanı soluk. Saat 12'den başlar, saat yönünde gider. */
 function DilimHalka({ dilim, renk, boy = 58 }: { dilim: AyDilim[]; renk: string; boy?: number }) {
@@ -34,12 +36,12 @@ function DilimHalka({ dilim, renk, boy = 58 }: { dilim: AyDilim[]; renk: string;
   const yay = (a0: number, a1: number) => { const [x0, y0] = nokta(a0), [x1, y1] = nokta(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
   return (
     <Svg width={boy} height={boy}>
-      {!dilim.length && <Circle cx={c} cy={c} r={r} stroke={rk('rgba(255,255,255,0.10)')} strokeWidth={6} fill="none" />}
+      {!dilim.length && <Circle cx={c} cy={c} r={r} stroke={R.cizgi} strokeWidth={6} fill="none" />}
       {dilim.map((x, i) => {
         const a0 = i * pay + bosluk / 2, a1 = (i + 1) * pay - bosluk / 2, am = a0 + (a1 - a0) * x.oran;
         return (
           <G key={i}>
-            <Path d={yay(a0, a1)} stroke={x.gecti && x.oran < 1 ? EKSIK : rk('rgba(255,255,255,0.10)')} strokeWidth={6} fill="none" />
+            <Path d={yay(a0, a1)} stroke={x.gecti && x.oran < 1 ? eksikRenk() : R.cizgi} strokeWidth={6} fill="none" />
             {x.oran > 0.01 && <Path d={yay(a0, am)} stroke={renk} strokeWidth={6} fill="none" />}
             {x.bugun && <Path d={yay(a0, a1)} stroke="#fff" strokeOpacity={0.35} strokeWidth={1.2} fill="none" transform={`translate(${c} ${c}) scale(1.17) translate(${-c} ${-c})`} />}
           </G>
@@ -54,13 +56,13 @@ function DilimOlcu({ ust, deger, alt, dilim, etiket, eksikDk = 0, bos = false }:
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={etiket + (bos ? ', kayıt yok' : '')}>
       <View style={{ width: 58, height: 58 }}>
-        <DilimHalka dilim={dilim} renk={R.yesil} />
+        <DilimHalka dilim={dilim} renk={R.iyi} />
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>{deger}</Text></View>
       </View>
       <Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600', textAlign: 'center' }}>{ust}</Text>
-      <Text style={[s.sub, { fontSize: 11, textAlign: 'center' }]}>{alt}</Text>
-      {bos && <Text style={[s.sub, { fontSize: 11, textAlign: 'center', marginTop: -4 }]}>kayıt yok</Text>}
-      {eksikDk > 0 && <Text style={{ color: EKSIK, fontSize: 11, fontWeight: '600', textAlign: 'center', marginTop: -4 }}>{bin(eksikDk)} dk eksik</Text>}
+      <Text style={[s.sub, { fontSize: 12, textAlign: 'center' }]}>{alt}</Text>
+      {bos && <Text style={[s.sub, { fontSize: 12, textAlign: 'center', marginTop: -4 }]}>kayıt yok</Text>}
+      {eksikDk > 0 && <Text style={{ color: eksikRenk(), fontSize: 12, fontWeight: '600', textAlign: 'center', marginTop: -4 }}>{bin(eksikDk)} dk eksik</Text>}
     </View>
   );
 }
@@ -138,14 +140,14 @@ function BakiyeCizgi({ bu, once }: { bu: ButceAy; once?: ButceAy }) {
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height: H + 18 }}>
       {W > 0 && <>
         <Svg width={W} height={H}>
-          <Line x1={0} x2={W} y1={py(0)} y2={py(0)} stroke={rk('rgba(255,255,255,0.12)')} strokeDasharray="3 4" />
+          <Line x1={0} x2={W} y1={py(0)} y2={py(0)} stroke={R.cizgi} strokeDasharray="3 4" />
           <Path d={`M${px(0)} ${taban} ${KB.map((v, i) => `L${px(i)} ${py(v)}`).join(' ')} L${px(KB.length - 1)} ${taban} Z`} fill={saydam(R.ana, 0.14)} />
-          {KO && <Polyline points={nk(KO)} fill="none" stroke={rk('rgba(255,255,255,0.35)')} strokeWidth={1.5} strokeDasharray="5 4" />}
+          {KO && <Polyline points={nk(KO)} fill="none" stroke={R.yazi2} strokeWidth={1.5} strokeDasharray="5 4" />}
           <Polyline points={nk(KB)} fill="none" stroke={R.ana} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-          {KB.map((v, i) => <Circle key={i} cx={px(i)} cy={py(v)} r={i === KB.length - 1 ? 4.5 : 3} fill={v < 0 ? rk('#f4a3a3') : i === KB.length - 1 ? R.ana2 : R.ana} stroke={rk('#1c1c1f')} strokeWidth={1.5} />)}
+          {KB.map((v, i) => <Circle key={i} cx={px(i)} cy={py(v)} r={i === KB.length - 1 ? 4.5 : 3} fill={v < 0 ? R.kotu : i === KB.length - 1 ? R.ana2 : R.ana} stroke={R.panel} strokeWidth={1.5} />)}
         </Svg>
         {/* Etiketler noktaların tam altında (space-between ile noktalardan kayıyordu) */}
-        {ETIKET.map((x, i) => <Text key={x} numberOfLines={1} style={[s.sub, { position: 'absolute', top: H + 2, left: px(i) - 20, width: 40, textAlign: 'center', fontSize: 10.5, color: i === hafta ? R.ana2 : R.yazi2 }]}>{x}</Text>)}
+        {ETIKET.map((x, i) => <Text key={x} numberOfLines={1} style={[s.sub, { position: 'absolute', top: H + 2, left: px(i) - 20, width: 40, textAlign: 'center', fontSize: 12, color: i === hafta ? R.ana2 : R.yazi2 }]}>{x}</Text>)}
       </>}
     </View>
   );
@@ -155,7 +157,7 @@ function ButceKart({ o }: { o: Ozet }) {
   const [gor, setGor] = useState<'hafta' | 'kat'>('hafta');
   const f = o.aile?.fin, bu = f?.bu, once = f?.once;
   if (!bu || (!bu.gelir && !bu.gider && !once?.gider)) return (
-    <KartK ad="butce" baslik="BU AY GELİR · GİDER" ozet="kayıt yok" sag={<Tumu git={() => sekmeGit(1)} yazi="Ailem" />}>
+    <KartK ad="butce" baslik="Aylık Gelir · Gider" ozet="kayıt yok" sag={<Tumu git={butceyeGit} yazi="Bütçe" />}>
       <Bos yazi={o.ts ? 'Bu ay gelir ya da gider kaydı yok. Masaüstünde Ailem › Finans’a girilen kayıtlar burada görünür.' : 'Masaüstü Orvane ile eşitlenince bütçe burada görünür.'} ikon="grafik" />
     </KartK>
   );
@@ -166,28 +168,21 @@ function ButceKart({ o }: { o: Ozet }) {
   const artis = kat.map(([k, v]) => [k, v, once?.kat[k] || 0] as [string, number, number]).filter((x) => x[2] > 0 && x[1] > x[2] * 1.1).sort((a, b) => b[1] - b[2] - (a[1] - a[2]))[0];
   const gun = new Date().getDate(), onceAyniGun = once ? once.hc.slice(0, Math.ceil(gun / 7)).reduce((a, b) => a + b, 0) : 0;
   return (
-    <KartK ad="butce" baslik="BU AY GELİR · GİDER" ozet={'Kalan ' + para(kalan)} sag={<Tumu git={() => sekmeGit(1)} yazi="Ailem" />}>
+    <KartK ad="butce" baslik="Aylık Gelir · Gider" ozet={'Kalan ' + para(kalan)} sag={<Tumu git={butceyeGit} yazi="Bütçe" />}>
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        {[['Gelir', bu.gelir, R.yesil], ['Gider', bu.gider, rk('#f4a3a3')], ['Kalan', kalan, kalan >= 0 ? R.yazi : rk('#f4a3a3')]].map(([y, v, r]) => (
-          <View key={y as string} style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 14, backgroundColor: rk('rgba(255,255,255,0.05)'), gap: 2 }} accessible accessibilityLabel={y + ' ' + para(v as number)}>
-            <Text style={[s.sub, { fontSize: 11.5 }]}>{y as string}</Text>
+        {[['Gelir', bu.gelir, R.iyi], ['Gider', bu.gider, R.kotu], ['Kalan', kalan, kalan >= 0 ? R.yazi : R.kotu]].map(([y, v, r]) => (
+          <View key={y as string} style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 14, backgroundColor: R.ic, gap: 2 }} accessible accessibilityLabel={y + ' ' + para(v as number)}>
+            <Text style={[s.sub, { fontSize: 12 }]}>{y as string}</Text>
             <Text adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={1} style={{ color: r as string, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{para(v as number)}</Text>
           </View>
         ))}
       </View>
-      {/* s.seg düğmeleri 40 px; kutuya 36 px yükseklik verilince düğmeler taşıp grafiğin üstüne biniyordu */}
-      <View style={s.seg} accessibilityRole="tablist">
-        {([['hafta', 'Kalan bakiye'], ['kat', 'Kategori']] as const).map(([k, y]) => (
-          <Pressable key={k} onPress={() => setGor(k)} accessibilityRole="tab" accessibilityState={{ selected: gor === k }} style={[s.segb, { height: 32 }, gor === k && { backgroundColor: R.ana }]}>
-            <Text numberOfLines={1} style={{ color: gor === k ? '#fff' : rk('#cfcfd4'), fontSize: 13, fontWeight: '600' }}>{y}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Bolumler secenek={[['hafta', 'Kalan bakiye'], ['kat', 'Kategori']]} deger={gor} sec={setGor} />
       {gor === 'hafta' ? <>
         <BakiyeCizgi bu={bu} once={once} />
         <View style={{ flexDirection: 'row', columnGap: 14, rowGap: 4, flexWrap: 'wrap' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: R.ana }} /><Text style={s.sub}>{ay}: gelir − haftalık gider</Text></View>
-          {!!(once?.gelir || once?.gider) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 14, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: rk('rgba(255,255,255,0.45)') }} /><Text style={s.sub}>{onAd}</Text></View>}
+          {!!(once?.gelir || once?.gider) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 14, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: R.yazi2 }} /><Text style={s.sub}>{onAd}</Text></View>}
         </View>
       </> : (
         <View style={{ gap: 8 }}>
@@ -195,21 +190,21 @@ function ButceKart({ o }: { o: Ozet }) {
             <View key={k} style={{ gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: R.yazi, fontSize: 13 }}>{k}</Text>
-                {p > 0 && v !== p && <Text style={{ color: up ? rk('#f4a3a3') : rk('#6be585'), fontSize: 11.5, fontWeight: '700' }}>{up ? '▲' : '▼'} %{yuzde(v, p)}</Text>}
+                {p > 0 && v !== p && <Text style={{ color: up ? R.kotu : R.iyi, fontSize: 12, fontWeight: '700' }}>{up ? '▲' : '▼'} %{yuzde(v, p)}</Text>}
                 <Text style={{ color: R.yazi, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{para(v)}</Text>
               </View>
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: rk('rgba(255,255,255,0.07)'), overflow: 'hidden' }}><View style={{ width: `${Math.max(2, Math.min(100, (v / (kmax || 1)) * 100))}%`, height: '100%', borderRadius: 3, backgroundColor: up ? R.ana : saydam(R.ana2, 0.7) }} /></View>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: R.ic, overflow: 'hidden' }}><View style={{ width: `${Math.max(2, Math.min(100, (v / (kmax || 1)) * 100))}%`, height: '100%', borderRadius: 3, backgroundColor: up ? R.ana : saydam(R.ana2, 0.7) }} /></View>
             </View>); })}
-          {kat.length > 6 && <Text style={s.sub}>+{kat.length - 6} kategori daha · Ailem’de</Text>}
+          {kat.length > 6 && <Text style={s.sub}>+{kat.length - 6} kategori daha</Text>}
           {!kat.length && <Text style={s.soluk}>Bu ay gider yok.</Text>}
         </View>
       )}
       {artis ? (
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: 'rgba(245,165,36,0.12)' }}>
-          <Ikon ad="bilgi" boy={16} renk={rk('#f7bd55')} kalin={2.1} />
-          <Text style={{ flex: 1, color: rk('#f7bd55'), fontSize: 12.5 }}>{artis[0]} {ayaGore(onAd)} göre ▲ %{yuzde(artis[1], artis[2])} ({para(artis[1] - artis[2])} fazla)</Text>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: 12, backgroundColor: R.uyariZ }}>
+          <Ikon ad="bilgi" boy={16} renk={R.uyari} kalin={2.1} />
+          <Text style={{ flex: 1, color: R.uyari, fontSize: 12.5 }}>{artis[0]} {ayaGore(onAd)} göre ▲ %{yuzde(artis[1], artis[2])} ({para(artis[1] - artis[2])} fazla)</Text>
         </View>
-      ) : !!onceAyniGun && bu.gider < onceAyniGun ? <Text style={{ color: rk('#9fd8b8'), fontSize: 12.5 }}>Harcama {ayin(onAd)} aynı dönemine göre daha düşük.</Text> : null}
+      ) : !!onceAyniGun && bu.gider < onceAyniGun ? <Text style={{ color: R.iyi, fontSize: 12.5 }}>Harcama {ayin(onAd)} aynı dönemine göre daha düşük.</Text> : null}
     </KartK>
   );
 }
@@ -223,9 +218,9 @@ export function Anasayfa() {
   const bugunYazisi = !o.ts ? 'Masaüstü Orvane ile eşitlenince iş günü kayıtların burada görünür.' : g.bg?.D ? 'Bugün izin günü, tam gün sayılır.' : bH ? 'Bugün ' + (g.bg?.T || 0) + ' / ' + bH + ' dk girildi' + (g.eksik ? ' · bu ay ' + g.eksik + ' eksik gün' : '') : 'Bugün için iş süresi yok.';
   return (
     <View style={{ gap: 14 }}>
-      <SayfaBasligi ust={bugunYazi()} baslik={'Merhaba ' + (es ? AD.kubra : AD.cagla)} sag={<View style={{ marginBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 6 }}>{senk.calisiyor && <EsitleHalka boy={16} calisiyor />}<Hap yazi={senk.calisiyor ? 'Eşitleniyor' : cevrim ? 'Çevrimiçi' : 'Çevrimdışı'} t={cevrim ? 'g' : 'o'} /></View>} />
+      <SayfaBasligi ust={AY[new Date().getMonth()] + ' ' + new Date().getFullYear() + ' · aylık özet'} baslik="Anasayfa" sag={<View style={{ marginBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 6 }}>{senk.calisiyor && <EsitleHalka boy={16} calisiyor />}<Hap yazi={senk.calisiyor ? 'Eşitleniyor' : cevrim ? 'Çevrimiçi' : 'Çevrimdışı'} t={cevrim ? 'g' : 'o'} /></View>} />
 
-      {!es && <KartK ad="isgunu" baslik="İŞ GÜNÜ" ozet={g.dolu + '/' + g.isg + ' gün · ' + g.hi + '/' + g.hn + '. hafta'} sag={<Tumu git={() => sekmeGit(2)} yazi="Kayıt gir" />}>
+      {!es && <KartK ad="isgunu" baslik="İş Günü" ozet={g.dolu + '/' + g.isg + ' gün · ' + g.hi + '/' + g.hn + '. hafta'} sag={<Tumu git={() => sekmeGit(2)} yazi="Kayıt gir" />}>
         <View style={{ flexDirection: 'row', gap: 4 }}>
           <DilimOlcu ust="Bu hafta" deger={g.dolu + '/' + g.isg} alt="dolu iş günü" dilim={g.hafta}
             etiket={'Bu hafta ' + g.dolu + ' / ' + g.isg + ' dolu iş günü, ' + dkYazi(g.hGir, g.hTop, g.hEksikDk)} bos={!g.hGir} />
@@ -235,17 +230,17 @@ export function Anasayfa() {
             etiket={'Bu ay yüzde ' + (g.toplam ? Math.round((g.girilen / g.toplam) * 100) : 0) + ', ' + dkYazi(g.girilen, g.toplam, g.eksikDk) + (g.izin ? ', ' + g.izin + ' izin günü düşüldü' : '')} bos={!g.girilen} />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-          {[[R.yesil, 'Girilen'], [EKSIK, 'Eksik (geçen günler)'], [rk('rgba(255,255,255,0.18)'), 'Kalan']].map(([c, y]) => (
-            <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: c }} /><Text style={[s.sub, { fontSize: 11 }]}>{y}</Text></View>
+          {[[R.iyi, 'Girilen'], [eksikRenk(), 'Eksik (geçen günler)'], [R.cizgi2, 'Kalan']].map(([c, y]) => (
+            <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: c }} /><Text style={[s.sub, { fontSize: 12 }]}>{y}</Text></View>
           ))}
-          <Text style={[s.sub, { fontSize: 11 }]}>{g.dilim.length} iş günü{g.izin ? ' · ' + g.izin + ' izin düşüldü' : ''}</Text>
+          <Text style={[s.sub, { fontSize: 12 }]}>{g.dilim.length} iş günü{g.izin ? ' · ' + g.izin + ' izin düşüldü' : ''}</Text>
         </View>
         <Text style={s.sub}>{bugunYazisi}</Text>
       </KartK>}
 
       <ButceKart o={o} />
 
-      <KartK ad="ilac" baslik="GÜNLÜK İLAÇ TAKİBİ" ozet={ilac.length ? alinan + '/' + ilac.length + ' alındı' : 'ilaç yok'} sag={<Tumu git={() => sekmeGit(3)} yazi={es ? 'Sağlık' : 'İlaçlarım'} />}>
+      <KartK ad="ilac" baslik="Günlük ilaç takibi" ozet={ilac.length ? alinan + '/' + ilac.length + ' alındı' : 'ilaç yok'} sag={<Tumu git={() => sekmeGit(3)} yazi={es ? 'Sağlık' : 'İlaçlarım'} />}>
         {ilac.length ? ilac.map((i, n) => <IlacSatiri key={i.id} o={o} i={i} no={n + 1} />) : <Text style={s.soluk}>Bugün alınacak ilaç yok. Bana Özel › İlaçlar’dan eklenir.</Text>}
         <SekerSatiri key={o.ts + '|' + (o.aile?.seker[Object.keys(o.aile?.seker || {}).sort().pop() || ''] ?? '')} o={o} />
       </KartK>

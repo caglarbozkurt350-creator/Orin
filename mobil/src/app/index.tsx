@@ -1,11 +1,10 @@
-// Orvane Mobil · ana kabuk: üst çubuk, 5 sekmeli çentikli alt menü, açılış ekranı.
+// Orvane Mobil · ana kabuk: üst çubuk, masaüstü menüsü (dock + bölüm listesi), açılış ekranı.
 // Sekmeler (0.9.0): Anasayfa · Ailem · İş Hayatı (+) · Bana Özel · Bildirim. Alt menü dışında: Ayarlar (profil düğmesi). 0.9.24: ekip kaldırıldı.
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { Animated, BackHandler, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Acilis } from '@/bilesen/Acilis';
-import { AltMenu } from '@/bilesen/AltMenu';
 import { MASAUSTU_MENU_H, MasaustuMenu } from '@/bilesen/MasaustuMenu';
 import { Ikon, Logo, SiviZemin } from '@/bilesen/ortak';
 import { Ailem } from '@/ekran/Ailem';
@@ -20,6 +19,7 @@ import { useVeri } from '@/lib/kullan';
 import { aktifOge } from '@/lib/menu';
 import { useAzalt } from '@/lib/hareket';
 import { useRol } from '@/lib/rol';
+import { Avatar } from '@/bilesen/Gosterge';
 import { R, rk, siviRenkler, useGorunumAyari } from '@/lib/tema';
 import { useKlavyeKaydir } from '@/lib/klavye';
 
@@ -42,11 +42,11 @@ function Ust({ cevrim }: { cevrim: boolean }) {
   return (
     <View style={{ position: 'absolute', left: 12, right: 12, top: ust + 8, height: 60, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 8, backgroundColor: rk('rgba(40,40,44,0.94)'), borderWidth: 1, borderColor: R.camKenar, zIndex: 3 }}>
       <Logo boy={32} />
-      <Text style={{ flex: 1, color: R.yazi, fontSize: 16, fontWeight: '700', letterSpacing: 5 }}>ORVANE</Text>
-      {!es && <Pressable onPress={() => router.push('/masaustu')} accessibilityRole="button" accessibilityLabel="Masaüstünün tamamı" style={({ pressed }) => ({ height: 36, paddingHorizontal: 12, borderRadius: 18, justifyContent: 'center', borderWidth: 1, borderColor: R.camKenar, transform: [{ scale: pressed ? 0.95 : 1 }] })}><Text style={{ color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>Masaüstü</Text></Pressable>}
+      <Text style={{ flex: 1, color: R.yazi, fontSize: 16, fontWeight: '700', letterSpacing: 3 }} numberOfLines={1}>ORVANE</Text>
+      {!es && <Pressable onPress={() => router.push('/masaustu')} accessibilityRole="button" accessibilityLabel="Masaüstünün tamamı" style={({ pressed }) => ({ height: 44, paddingHorizontal: 12, borderRadius: 11, justifyContent: 'center', borderWidth: 1, borderColor: R.cizgi2, transform: [{ scale: pressed ? 0.95 : 1 }] })}><Text style={{ color: R.yazi, fontSize: 13, fontWeight: '600' }}>Masaüstü</Text></Pressable>}
       <Pressable onPress={() => sekmeGit(SEKME_AYAR, { ayar: 'ayar' })} accessibilityRole="button" accessibilityLabel="Profil ve ayarlar" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, padding: 2, backgroundColor: R.ana, transform: [{ scale: pressed ? 0.93 : 1 }] })}>
-        <View style={{ flex: 1, borderRadius: 22, backgroundColor: rk('#26262a'), alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 17, fontWeight: '800' }}>{es ? 'K' : 'Ç'}</Text></View>
-        <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: cevrim ? R.yesil : R.bosta, borderWidth: 2, borderColor: rk('#28282c') }} />
+        <View style={{ flex: 1, borderRadius: 22, backgroundColor: R.ic, alignItems: 'center', justifyContent: 'center' }}><Avatar kim={es ? 'kubra' : 'cagla'} boy={40} /></View>
+        <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: cevrim ? R.yesil : R.bosta, borderWidth: 2, borderColor: R.ic }} />
       </Pressable>
     </View>
   );
@@ -54,7 +54,7 @@ function Ust({ cevrim }: { cevrim: boolean }) {
 
 export default function Kabuk() {
   const sekme = useGezinti((d) => d.sekme), yon = useGezinti((d) => d.yon), onizle = useGezinti((d) => d.onizle);
-  const grup = useGezinti((d) => sekme === 1 ? aktifOge(d).kat : sekme === 2 ? d.kayitBolum : sekme === 5 ? d.ayarBolum : ''), az = useAzalt(); // 0.9.85: Ailem ↔ Finans aynı sekme; grup değişince de geçiş + en üstten başla
+  const grup = useGezinti((d) => sekme === 1 ? aktifOge(d).kat + (d.aile.kat || '') : sekme === 2 ? d.kayitBolum : sekme === 5 ? d.ayarBolum : ''), az = useAzalt(); // 0.9.85: Ailem ↔ Finans aynı sekme; grup değişince de geçiş + en üstten başla
   const g = useGorunumAyari(), { cevrim } = useVeri(), { okunmamis } = useBildirimler(), ins = useSafeAreaInsets(), kb = useKlavyeKaydir();
   const [splash, setSplash] = useState(() => g.acilis && !ACILDI);
   const giris = useRef(new Animated.Value(1)).current;
@@ -89,12 +89,12 @@ export default function Kabuk() {
           <View pointerEvents="none" style={{ position: 'absolute', right: -160, bottom: -140, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(70,90,115,0.14)' }} />
         </>}
         <Animated.View style={[{ flex: 1 }, stil]}>
-          <ScrollView key={sekme + grup} ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : (g.cubuk === 'masaustu' ? MASAUSTU_MENU_H + 30 : 130) + ins.bottom }}>
+          <ScrollView key={sekme + grup} ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : MASAUSTU_MENU_H + 30 + ins.bottom }}>
             {SEKMELER[sekme]}
           </ScrollView>
         </Animated.View>
         <Ust cevrim={cevrim} />
-        {g.cubuk === 'masaustu' ? <MasaustuMenu bildirim={okunmamis} /> : <AltMenu sekme={sekme} git={(i) => sekmeGit(i)} bildirim={okunmamis > 0} stil={g.cubuk} />}
+        <MasaustuMenu bildirim={okunmamis} />
       </View>
       {splash && <Acilis bitti={() => { ACILDI = true; setSplash(false); }} />}
     </View>

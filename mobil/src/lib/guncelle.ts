@@ -4,6 +4,7 @@
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Linking } from 'react-native';
+import { apkAdresiUygun } from '@/lib/adres';
 import { kaydetHemen } from '@/lib/depo';
 import { tamYazmaBitsin } from '@/lib/tam';
 import { zFetch } from '@/lib/zfetch';
@@ -29,7 +30,7 @@ export async function apkDenetle(): Promise<ApkBilgi | null> {
     if (!r.ok) return null;
     const j = (await r.json()) as ApkBilgi;
     const calisan = Updates.runtimeVersion || '1';
-    return j && j.runtime && j.url && j.runtime !== calisan && Number(j.runtime) > Number(calisan) ? j : null;
+    return j && j.runtime && apkAdresiUygun(j.url) && j.runtime !== calisan && Number(j.runtime) > Number(calisan) ? j : null;
   } catch { return null; }
 }
 /** Yeniden başlatma yarım yazma bırakmaz: önce yerel durum ve masaüstü kuyruğu diske iner. Yazılamazsa başlatılmaz. */
@@ -38,7 +39,7 @@ export async function yenidenBaslat() {
   await tamYazmaBitsin();
   await Updates.reloadAsync().catch(() => {});
 }
-export const apkIndir = (b: ApkBilgi) => Linking.openURL(b.url).catch(() => {});
+export const apkIndir = (b: ApkBilgi) => (apkAdresiUygun(b.url) ? Linking.openURL(b.url).catch(() => {}) : Promise.resolve());
 
 /** Açılışta ve öne gelince denetler; bekleyen güncelleme ve yeni APK bilgisini döner */
 export function useGuncelleme() {

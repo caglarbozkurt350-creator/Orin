@@ -62,7 +62,7 @@ export function FinansFormu({ kapat }: { kapat: () => void }) {
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '600' }}>Gelir / gider ekle</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>{sec('gelir', tur, 'Gelir', setTur)}{sec('gider', tur, 'Gider', setTur)}</View>
       <TextInput value={tutar} onChangeText={setTutar} keyboardType="decimal-pad" placeholder="Tutar (₺)" placeholderTextColor={R.soluk} accessibilityLabel="Tutar" style={{ color: R.yazi, fontSize: 16, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }} />
-      <TextInput value={kalem} onChangeText={setKalem} placeholder="Kalem (ör. Market, Kira, Maaş)" placeholderTextColor={R.soluk} accessibilityLabel="Kalem" style={{ color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }} />
+      <TextInput value={kalem} onChangeText={setKalem} placeholder="Kalem (ör. Market, Fatura, Maaş)" placeholderTextColor={R.soluk} accessibilityLabel="Kalem" style={{ color: R.yazi, fontSize: 15, backgroundColor: rk('#252528'), borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }} />
       <Text style={{ color: R.soluk, fontSize: 12.5 }}>Bilgisayardaki Orvane’de Ailem › Bütçe’ye eklenir.</Text>
       <Dugme yazi="Kaydet" ikon="kaydet" onPress={kaydet} />
     </View>

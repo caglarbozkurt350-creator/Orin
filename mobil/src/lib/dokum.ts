@@ -78,15 +78,14 @@ export function eslesir(desen: string, metin: string) {
   return false;
 }
 export const VARSAYILAN_IC = ['QR*para yatır', 'Hesaplarım arası'];
-export const KALEM = ['Banka ücreti', 'Havale', 'Nakit çekim', 'Fatura', 'Market', 'Kira', 'Ev', 'Çocuk', 'Sağlık', 'Ulaşım', 'Dışarıda yemek', 'Diğer'];
+export const KALEM = ['Banka ücreti', 'Havale', 'Nakit çekim', 'Fatura', 'Market', 'Ev', 'Çocuk', 'Sağlık', 'Ulaşım', 'Dışarıda yemek', 'Diğer'];
 const KAT: [string, RegExp][] = [
   ['Market', /migros|\ba ?101\b|\bbim\b|\bsok (market|mag)|carrefour|file market|macro ?center|hakmar|\bmetro\b|market|bakkal|kasap|manav|firin/],
   ['Dışarıda yemek', /yemeksepeti|getir ?yemek|trendyol ?yemek|restoran|restaurant|\bcafe\b|kafe|burger|pizza|kebap|doner|starbucks|simit|lokanta/],
   ['Ulaşım', /opet|shell|petrol ofisi|\bpo\b|\bbp\b|total ?energies|akaryakit|istanbulkart|otopark|\bhgs\b|\bogs\b|taksi|\buber\b|\bmarti\b|pegasus|turk hava/],
   ['Sağlık', /eczane|hastane|klinik|medikal|\bdis\b|poliklinik|saglik/],
   ['Çocuk', /oyuncak|toyzz|bebek|\bokul\b|kirtasiye/],
-  ['Ev', /ikea|koctas|bauhaus|tekzen|mobilya|english home|madame coco|karaca|\bevidea\b/],
-  ['Kira', /\bkira\b/]];
+  ['Ev', /ikea|koctas|bauhaus|tekzen|mobilya|english home|madame coco|karaca|\bevidea\b|\bkira\b/]];
 const FATURA: [string, RegExp][] = [['Turkcell', /turkcell/], ['Vodafone', /vodafone/], ['Türk Telekom', /turk ?telekom|ttnet/], ['Türknet', /turknet/], ['Superonline', /superonline/],
   ['Enerjisa', /enerjisa/], ['CK Enerji', /ck (enerji|bogazici)/], ['İGDAŞ', /igdas/], ['Başkentgaz', /baskent ?gaz/], ['İSKİ', /\biski\b/], ['ASKİ', /\baski\b/], ['İZSU', /\bizsu\b/], ['Aksa', /aksa (dogalgaz|gaz)/],
   ['Elektrik', /elektrik/], ['Doğalgaz', /dogal ?gaz/], ['Su', /\bsu (idaresi|faturasi)/]];
@@ -108,7 +107,8 @@ export function sinifla(h: Pick<Hareket, 'aciklama' | 'yon'>, liste: string[], h
   const ic = (liste || []).filter((d) => String(d || '').trim() && eslesir(d, h.aciklama))[0];
   if (ic) return R('ic', '', '', 'İç transfer listesi: ' + ic);
   if (h.yon == 'giris') return R('gelir', '', '', 'Gelen para · gelir bordrodan gelir, eklenmez');
-  const hk = hafiza && hafiza[anahtar(h.aciklama)];
+  let hk = hafiza && hafiza[anahtar(h.aciklama)];
+  if (hk === 'Kira') hk = 'Ev'; // 0.9.146: eski seçim hafızası yeni satırı "Kira" yapmaz
   if (hk) { const fh = hk == 'Fatura' && fatura(h.aciklama); return R('gider', hk, fh ? fh.not : kisa(h.aciklama), 'Önceki seçimin'); }
   if (/ucret|masraf|bsmv|komisyon|\bkom\b/.test(n)) return R('gider', 'Banka ücreti', kisa(h.aciklama), 'Banka ücreti / BSMV');
   if (/\batm\b|nakit cek|para cek/.test(n)) return R('gider', 'Nakit çekim', kisa(h.aciklama), 'ATM çekim');

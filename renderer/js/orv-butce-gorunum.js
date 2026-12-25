@@ -64,7 +64,7 @@ GG.sdTablo=function(v,anim,S){var s=GG.sd,u=GG.ui;S=S||GG.sdSatirlar(v);
 // Yerinde düzenleme (Sade sütun sırası). Alan kimlikleri Detaylar ile aynı: GG.kaydet / GG.sil / GG.vazgec ortak.
 GG.sdDuzen=function(r){var yeni=!r,kil=r&&GG.kilit(r),o=GG.edTaslak(r,GG.ui.yeniTur),tarih=r?r.tarih:GG.yeniTarih(),dis=kil?' disabled':'';
  var sel=function(id,lbl,L,deg,d){return '<select id="'+id+'" aria-label="'+lbl+'"'+(d?dis:'')+'>'+L.map(function(x){return '<option value="'+E(x[0])+'"'+(x[0]==deg?' selected':'')+'>'+E(x[1])+'</option>'}).join('')+'</select>'};
- return '<tr class="gs-ed" id="ggEd" data-id="'+E(r?r.id:'')+'"><td><input type="date" id="ggETa" aria-label="Tarih" value="'+E(tarih)+'"'+dis+'></td><td>'+sel('ggETu','Tür',[['gider','Gider'],['gelir','Gelir']],o.tur,1)+'</td><td>'+sel('ggEKa','Kalem',GG.kalemler(o.kalem).map(function(x){return[x,x]}),o.kalem,1)+'</td>'+
+ return '<tr class="gs-ed" id="ggEd" data-id="'+E(r?r.id:'')+'"><td><input type="date" id="ggETa" aria-label="Tarih" value="'+E(tarih)+'"'+dis+'></td><td>'+sel('ggETu','Tür',[['gider','Gider'],['gelir','Gelir']],o.tur,1).replace('<select ','<select onchange="GG.kalemTazele()" ')+'</td><td>'+sel('ggEKa','Kalem',GG.kalemler(o.kalem,o.tur).map(function(x){return[x,x]}),o.kalem,1)+'</td>'+
   '<td><input type="text" id="ggENo" aria-label="Açıklama" value="'+E(o.not)+'" maxlength="200" placeholder="Açıklama"></td><td>'+sel('ggEKi','Kişi',Object.keys(GG.KISI).map(function(x){return[x,GG.KISI[x][0]]}),o.kisi,0)+'</td><td>'+sel('ggEKs','Kasa',Object.keys(GG.KASA).map(function(x){return[x,GG.KASA[x]]}),o.kasa,1)+'</td>'+
   '<td class="soluk">'+(r?GG.KAYNAK[GG.kaynak(r)][0]:'Masaüstü')+'</td><td><input type="text" id="ggETt" class="gs-tin" inputmode="decimal" aria-label="Tutar" value="'+E(o.tutar)+'" placeholder="0"'+dis+'></td><td></td></tr>'+
   '<tr class="gs-ed2"><td colspan="9"><div class="gs-edd"><span class="gs-edn">'+E(GG.edNot(r))+'</span>'+(yeni||kil?'':'<button type="button" class="gsd-b sil" onclick="GG.sil()">Sil</button>')+'<button type="button" class="gsd-b" onclick="GG.vazgec()">Vazgeç</button><button type="button" class="gs-btn" onclick="GG.kaydet()">Kaydet</button></div></td></tr>'};
@@ -98,7 +98,7 @@ GG.gnListe=function(v,S,anim){var s=GG.gn;S=S||GG.gnSatirlar(v);if(!S.f.length)r
 GG.GN_KALEM=['Maaş','Ek gelir','Kira','Market','Fatura','Ev','Çocuk','Sağlık','Ulaşım','Dışarıda yemek','Kayıt dışı harcama','Diğer'];
 GG.gnPanel=function(){var s=GG.gn,t=s.t;
  if(!t)return '<div class="gn-pb"><h2>Düzenle</h2><p>Soldan bir kayıt seç; tutarı, kalemi, kişiyi ve kasayı burada değiştir. Kaydedince Aile Bütçesi bakiyesi ve telefon da güncellenir.</p></div>';
- var r=s.sec&&s.sec!='yeni'?GG.bul(s.sec):null,kil=r&&GG.kilit(r),dis=kil?' disabled':'',kalemL=GG.GN_KALEM.slice();if(kalemL.indexOf(t.kalem)<0)kalemL.unshift(t.kalem);
+ var r=s.sec&&s.sec!='yeni'?GG.bul(s.sec):null,kil=r&&GG.kilit(r),dis=kil?' disabled':'',kalemL=GG.GN_KALEM.filter(function(k){return k!='Kira'||t.tur=='gelir'||!!GG.kiraEk(r)});if(kalemL.indexOf(t.kalem)<0)kalemL.unshift(t.kalem);
  var seg=function(ad,deger,on,ek){return '<button type="button" class="'+(on?'on':'')+(ek||'')+'" aria-pressed="'+on+'"'+dis+' onclick="'+deger+'">'+ad+'</button>'};
  return '<div class="gn-pf"><div class="gg-r"><h2>'+(r?'Kaydı düzenle':'Yeni kayıt')+'</h2><span class="gn-ky">'+(r?GG.KAYNAK[GG.kaynak(r)][0]:'Masaüstü')+'</span></div>'+
   '<div class="gn-seg iki" role="group" aria-label="Tür">'+seg('Gider',"GG.gnT('tur','gider',1)",t.tur=='gider')+seg('Gelir',"GG.gnT('tur','gelir',1)",t.tur=='gelir',' gelir')+'</div>'+
@@ -114,7 +114,7 @@ GG.gnPanelYenile=function(){var P=document.getElementById('gnPanel');if(P)P.inne
 GG.gnSec=function(id){var r=GG.bul(id);if(!r)return;var o=GG.edTaslak(r);o.tarih=r.tarih;GG.gn.sec=r.id;GG.gn.t=o;GG.gnYenile();var e=document.getElementById('gnTutar');if(e&&!e.disabled)e.focus()};
 GG.gnYeni=function(){var s=GG.gn;s.sec='yeni';s.t=GG.edTaslak(null,'gider');s.t.tarih=GG.yeniTarih();s.kalem='';s.tur='Tümü';s.q='';s.sira='tarih';GG.govdeYenile(false);var e=document.getElementById('gnTutar');if(e)e.focus()};
 // Taslak alanı değişir; çip/segment seçiminde (ciz) yalnız panel yeniden çizilir
-GG.gnT=function(k,x,ciz){if(!GG.gn.t)return;GG.gn.t[k]=x;if(ciz)GG.gnPanelYenile()};
+GG.gnT=function(k,x,ciz){if(!GG.gn.t)return;GG.gn.t[k]=x;if(k=='tur'&&x=='gider'&&GG.gn.t.kalem=='Kira'&&!GG.kiraEk(GG.bul(GG.gn.sec)))GG.gn.t.kalem='Diğer';if(ciz)GG.gnPanelYenile()};
 GG.gnKalem=function(k){var s=GG.gn;s.kalem=s.kalem==k?'':k;GG.govdeYenile(false)};
 GG.gnSuz=function(k,x){GG.gn[k]=x;GG.govdeYenile(false)};
 GG.gnAra=function(q){GG.gn.q=q;var L=document.getElementById('gnListe');if(L)L.innerHTML=GG.gnListe(GG.veri(GG.ay()),null,false)};

@@ -37,7 +37,8 @@ const atar = async (f, ad) => { let h = null; try { await f(); } catch (e) { h =
     imzaKaydi = imza.imzala('2.0.0', sha, baska); await atar(() => surum.indir('2.0.0', d, null, test), 'yanlış imza');
     imzaKaydi = imza.imzala('1.9.0', sha, ozel); await atar(() => surum.indir('2.0.0', d, null, test), 'eski sürümün imzası');
     assert.strictEqual(indirilen, 0, 'imza doğrulanmadan indirildi');
-    imzaKaydi = iyi; assert.ok(fs.existsSync(await surum.indir('2.0.0', d, null, test)));
+    imzaKaydi = iyi; const exe = await surum.indir('2.0.0', d, null, test); await surum.yenidenDenetle(exe);
+    fs.writeFileSync(exe, 'degistirildi'); await atar(() => surum.yenidenDenetle(exe), 'onaydan sonra değişen dosya');
     imzaKaydi = null; assert.ok(await surum.indir('2.0.0', d, null, { anahtar: '' }), 'anahtar yokken eski davranış');
   } finally { global.fetch = asilFetch; }
 
@@ -60,7 +61,8 @@ const atar = async (f, ad) => { let h = null; try { await f(); } catch (e) { h =
   }
   x = kur('1.0.0', iyi); await x.L['update-available'](Object.assign(bilgi('2.0.0'), { files: [{ sha512: sha }, { sha512: 'baska' }] })); assert.strictEqual(x.u.indirme, 0);
   const main = oku('main.js');
-  assert.ok(/update:install[^\n]*kurOnayi\(await IMZALI\.hazirDogrula\(\)\)/.test(main) && /await kurOnayi\(v\)/.test(main), 'kurmadan önce onay bağlı değil');
+  assert.ok(/update:install[^\n]*kurOnayi\(v\)[^\n]*IMZALI\.hazirDogrula\(\)[^\n]*quitAndInstall/.test(main), 'onaydan sonra yeniden denetim yok');
+  assert.ok(/await kurOnayi\(v\)[^\n]*surum\.yenidenDenetle\(exe\)/.test(main), 'geri dönüşte onaydan sonra denetim yok');
 
   // ---- Adresler tek kaynaktan ----
   const pj = JSON.parse(oku('package.json')); assert.deepStrictEqual([pj.build.publish.owner, pj.build.publish.repo], [ADRES.SAHIP, ADRES.DEPO]);

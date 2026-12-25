@@ -33,6 +33,10 @@ async function liste(cur, yerel, cevrimdisi) {
   if (!l || !Array.isArray(l.surumler)) { l = yerel; kaynak = 'yerel'; }
   return { kaynak, surumler: oncekiler(l, cur) };
 }
+const OZET = new Map(); // indirilen dosya -> doğrulanan sha512
+async function yenidenDenetle(f) {
+  if (!OZET.has(f) || await imza.dosyaSha(f) !== OZET.get(f)) throw new Error('Kurulum dosyası indirildikten sonra değişmiş, kurulmadı');
+}
 // Açık anahtar varken imzasız / yanlış imzalı sürüm indirilmez. test: { anahtar }
 async function indir(v, dir, ilerle, test) {
   if (!SURUM_RE.test(v)) throw new Error('Geçersiz sürüm');
@@ -53,8 +57,9 @@ async function indir(v, dir, ilerle, test) {
   if (h.digest('base64') !== y.sha512) { try { fs.unlinkSync(part); } catch (e) {} throw new Error('Kurulum dosyası doğrulanamadı (sha512 uyuşmadı)'); }
   try { fs.unlinkSync(f); } catch (e) {}
   fs.renameSync(part, f);
+  OZET.set(f, y.sha512);
   if (ilerle) ilerle(n, top || n);
   return f;
 }
 
-module.exports = { karsilastir, oncekiler, ymlOku, liste, indir, REPO };
+module.exports = { karsilastir, oncekiler, ymlOku, liste, indir, yenidenDenetle, REPO };

@@ -1056,7 +1056,7 @@ if (updater && imza.ACIK_ANAHTAR) {
 }
 app.on('before-quit', () => { if (UPD_HAZIR && updater && updater.autoInstallOnAppQuit) yedekAl('guncelleme-oncesi-' + UPD_HAZIR); });
 ipcMain.handle('update:check', async () => { if (!app.isPackaged || !updater) return { s: 'gelistirme' }; try { await updater.checkForUpdates(); return { s: 'denetleniyor' }; } catch (er) { return { s: 'hata', m: er.message }; } });
-ipcMain.handle('update:install', async () => { if (!updater) return; if (IMZALI) { try { if (!await kurOnayi(await IMZALI.hazirDogrula())) return; } catch (er) { updSend({ s: 'hata', m: er.message }); return; } } yedekAl('guncelleme-oncesi-' + (UPD_HAZIR || 'yeni')); UPD_HAZIR = null; updater.quitAndInstall(); });
+ipcMain.handle('update:install', async () => { if (!updater) return; if (IMZALI) { try { const v = await IMZALI.hazirDogrula(); if (!await kurOnayi(v)) return; if (await IMZALI.hazirDogrula() !== v) throw new Error('Güncelleme onay sırasında değişti, kurulmadı'); } catch (er) { updSend({ s: 'hata', m: er.message }); return; } } yedekAl('guncelleme-oncesi-' + (UPD_HAZIR || 'yeni')); UPD_HAZIR = null; updater.quitAndInstall(); });
 ipcMain.handle('update:resume', async () => { try { fs.unlinkSync(PIN()); } catch (e) {} DURDU = false; if (updater) { if (!IMZALI) { updater.autoDownload = true; updater.autoInstallOnAppQuit = true; } if (app.isPackaged) updater.checkForUpdates().catch(() => {}); } return { ok: true }; });
 // Önceki onaylı sürüme dönüş
 const surum = require('./surum');
@@ -1072,7 +1072,7 @@ ipcMain.handle('surum:don', wrap(async (v, e) => {
   try {
     const y = yedekAl('geri-donus-oncesi-' + app.getVersion());
     const exe = await surum.indir(v, path.join(app.getPath('temp'), 'orvane-geri-donus'), (n, top) => { try { e.sender.send('surum:ilerle', { v, n, top }); } catch (er) {} });
-    if (imza.ACIK_ANAHTAR && !await kurOnayi(v)) throw new Error('Kurulum iptal edildi');
+    if (imza.ACIK_ANAHTAR) { if (!await kurOnayi(v)) throw new Error('Kurulum iptal edildi'); await surum.yenidenDenetle(exe); } // onay beklerken dosya değişmiş olabilir
     if (surum.karsilastir(v, '0.7.1') >= 0) writeJSON(PIN(), { v, t: new Date().toISOString(), from: app.getVersion() });
     DURDU = true; if (updater) { updater.autoDownload = false; updater.autoInstallOnAppQuit = false; } // inen yeni sürüm kapanışta kurulmasın
     require('child_process').spawn(exe, [], { detached: true, stdio: 'ignore' }).unref();

@@ -27,7 +27,7 @@ function kur(ctx) {
     const w = new ctx.BrowserWindow({
       width: W, height: H, show: false, frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
       skipTaskbar: true, alwaysOnTop: true, hasShadow: false, focusable: true, backgroundColor: '#00000000',
-      webPreferences: { preload: path.join(ctx.dir, 'yazili-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false, backgroundThrottling: false }
+      webPreferences: { preload: path.join(ctx.dir, 'yazili-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false }
     });
     st.win = w;
     try { w.setAlwaysOnTop(true, 'screen-saver'); } catch (e) { /* eski sürüm */ }

@@ -19,7 +19,7 @@ var r2=function(n){return Math.round((+n||0)*100)/100},ayK=function(t){return St
  buAy=function(){return typeof GG!='undefined'&&GG.buAy?GG.buAy():OA.bugunKey().slice(0,7)},
  devir=function(){return typeof BKD!='undefined'&&BKD.DEVIR?BKD.DEVIR:'0000-00'};
 BD.ui=BD.ui||{on:null,er:'',ok:'',okunuyor:false,kuyruk:[]};
-BD.KALEM=['Banka ücreti','Havale','Nakit çekim','Fatura','Market','Kira','Ev','Çocuk','Sağlık','Ulaşım','Dışarıda yemek','Diğer'];
+BD.KALEM=['Banka ücreti','Havale','Nakit çekim','Fatura','Market','Ev','Çocuk','Sağlık','Ulaşım','Dışarıda yemek','Diğer'];
 BD.ayar=function(){return fnS().ayar};
 // İç transfer listesi: hiç kaydedilmemişse kişisel olmayan varsayılanlar
 BD.liste=function(){var a=BD.ayar();return Array.isArray(a.icTransfer)?a.icTransfer.slice():BDO.VARSAYILAN.slice()};

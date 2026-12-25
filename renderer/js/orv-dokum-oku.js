@@ -84,8 +84,7 @@ BDO.KAT = [
   ['Ulaşım', /opet|shell|petrol ofisi|\bpo\b|\bbp\b|total ?energies|akaryakit|istanbulkart|otopark|\bhgs\b|\bogs\b|taksi|\buber\b|\bmarti\b|pegasus|turk hava/],
   ['Sağlık', /eczane|hastane|klinik|medikal|\bdis\b|poliklinik|saglik/],
   ['Çocuk', /oyuncak|toyzz|bebek|\bokul\b|kirtasiye/],
-  ['Ev', /ikea|koctas|bauhaus|tekzen|mobilya|english home|madame coco|karaca|\bevidea\b/],
-  ['Kira', /\bkira\b/]
+  ['Ev', /ikea|koctas|bauhaus|tekzen|mobilya|english home|madame coco|karaca|\bevidea\b|\bkira\b/]
 ];
 var FATURA = [['Turkcell', /turkcell/], ['Vodafone', /vodafone/], ['Türk Telekom', /turk ?telekom|ttnet/], ['Türknet', /turknet/], ['Superonline', /superonline/],
   ['Enerjisa', /enerjisa/], ['CK Enerji', /ck (enerji|bogazici)/], ['İGDAŞ', /igdas/], ['Başkentgaz', /baskent ?gaz/], ['İSKİ', /\biski\b/], ['ASKİ', /\baski\b/], ['İZSU', /\bizsu\b/], ['Aksa', /aksa (dogalgaz|gaz)/],
@@ -112,6 +111,7 @@ BDO.sinifla = function (h, liste, hafiza) {
   if (ic) return R('ic', '', '', 'İç transfer listesi: ' + ic);
   if (h.yon == 'giris') return R('gelir', '', '', 'Gelen para · gelir bordrodan gelir, eklenmez');
   var hk = hafiza && hafiza[BDO.anahtar(h.aciklama)];
+  if (hk == 'Kira') hk = 'Ev'; // 0.9.146: eski seçim hafızası yeni satırı "Kira" yapmaz
   if (hk) { var fh = hk == 'Fatura' && BDO.fatura(h.aciklama); return R('gider', hk, fh ? fh.not : kisa(h.aciklama), 'Önceki seçimin'); }
   if (/ucret|masraf|bsmv|komisyon|\bkom\b/.test(n)) return R('gider', 'Banka ücreti', kisa(h.aciklama), 'Banka ücreti / BSMV');
   if (/\batm\b|nakit cek|para cek/.test(n)) return R('gider', 'Nakit çekim', kisa(h.aciklama), 'ATM çekim');

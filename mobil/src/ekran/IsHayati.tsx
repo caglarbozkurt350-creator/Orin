@@ -293,7 +293,7 @@ function IsHayatiBen() {
       {!g?.D && <View style={[s.cam, { gap: 10 }]}>
         {duz && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 12, backgroundColor: saydam(R.ana, 0.12) }}><Ikon ad="kalem" boy={16} renk={R.ana2} kalin={2.1} /><Text style={{ flex: 1, color: R.ana2, fontSize: 13 }}>Kaydı düzeltiyorsun: {duz.eski[0]} · {duz.eski[2]} dk</Text></View>}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={[s.giris, { flex: 1 }]}><Text style={s.girisEt}>Proje kodu</Text><TextInput value={kod} onChangeText={setKod} placeholder="78.26.03.19" placeholderTextColor={R.solukk} style={s.girisY} autoCapitalize="none" /></View>
+          <View style={[s.giris, { flex: 1 }]}><Text style={s.girisEt}>Proje kodu</Text><TextInput value={kod} onChangeText={setKod} placeholder="00.00.00.00" placeholderTextColor={R.solukk} style={s.girisY} autoCapitalize="none" /></View>
           <View style={[s.giris, { width: 96 }]}><Text style={s.girisEt}>Dakika</Text><TextInput value={dk} onChangeText={setDk} keyboardType="number-pad" placeholder="120" placeholderTextColor={R.solukk} style={s.girisY} /></View>
         </View>
         <View style={s.giris}><Text style={s.girisEt}>Yapılan iş</Text><TextInput value={is} onChangeText={setIs} placeholder="Montaj" placeholderTextColor={R.solukk} style={s.girisY} /></View>

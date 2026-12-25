@@ -53,7 +53,7 @@ setInterval(weeklyTick,60000);setTimeout(weeklyTick,6000);
 
 // ---------- Gelişim önerileri: bu sürümde yapılanlar ve yeni fikirler ----------
 (function(){S.sg=S.sg||{};if(!S.sg5){['aysonu','projegrafik','tahmin','sablon','haftaozet','izinhatir'].forEach(function(id){S.sg[id]='yapildi'});S.sg5=1}
-SUG.push({id:'ses',t:'Sesli kayıt: “78.26.13.51 duvar paneli 300 dakika” deyince form dolsun',k:'Yapısal',v:'0.4.0'},
+SUG.push({id:'ses',t:'Sesli kayıt: “00.00.00.00 panel 300 dakika” deyince form dolsun',k:'Yapısal',v:'0.4.0'},
 {id:'notproje',t:'Proje sayfasına yalnız sende kalan hata ve iyileştirme notları',k:'Yapısal',v:'0.4.0'},
 {id:'dilekce',t:'Yıllık izin dilekçesi için hazır PDF şablonu (izin planından doldurulur)',k:'Kullanım',v:'0.4.0'},
 {id:'temaoto',t:'Tema saatle otomatik değişsin (gündüz açık, akşam koyu)',k:'Görsel',v:'0.4.0'},

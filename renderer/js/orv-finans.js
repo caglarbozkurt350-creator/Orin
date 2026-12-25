@@ -17,12 +17,15 @@ function fnAylar(){var d=new Date(),n=FN.aralik=='yil'?d.getMonth()+1:+FN.aralik
 function fnAyAd(ay,uzun){var p=ay.split('-');return (uzun?AYU:AYK)[+p[1]-1]+(uzun?' '+p[0]:'')}
 // Kayıt formu
 var FN_KALEM=['Maaş','Ek gelir','Kira','Market','Fatura','Ulaşım','Sağlık','Eğitim','Giyim','Abonelik','Bakım','Diğer'];
+// "Kira" yalnız gelirde önerilir (0.9.146)
+function fnListe(tur){return FN_KALEM.filter(function(k){return tur=='gelir'||k!='Kira'}).map(function(k){return '<option value="'+k+'">'}).join('')}
+function fnListeTazele(tur){var l=document.getElementById('fnll');if(l)l.innerHTML=fnListe(tur)}
 function fnDlg(tur){var o=document.getElementById('ov');tur=tur||'gider';
 o.innerHTML='<div class="dl" style="max-width:440px;width:440px"><div style="color:#fff;font-size:16px;font-weight:600;margin-bottom:8px">Gelir / gider ekle</div><div class="pf" style="display:block;margin:0">'+
-'<label>Tür</label><div style="display:flex;gap:14px;margin-bottom:6px"><label class="tpc" style="width:auto"><input type="radio" name="fnt" value="gelir"'+(tur=='gelir'?' checked':'')+'> Gelir</label><label class="tpc" style="width:auto"><input type="radio" name="fnt" value="gider"'+(tur=='gider'?' checked':'')+'> Gider</label></div>'+
+'<label>Tür</label><div style="display:flex;gap:14px;margin-bottom:6px"><label class="tpc" style="width:auto"><input type="radio" name="fnt" value="gelir" onchange="fnListeTazele(this.value)"'+(tur=='gelir'?' checked':'')+'> Gelir</label><label class="tpc" style="width:auto"><input type="radio" name="fnt" value="gider" onchange="fnListeTazele(this.value)"'+(tur=='gider'?' checked':'')+'> Gider</label></div>'+
 '<input type="hidden" id="fnk" value="cagla">'+
 '<label>Tutar (₺)</label><input type="number" id="fnu" min="0" step="0.01" placeholder="ör. 1250">'+
-'<label>Kalem</label><input type="text" id="fnl" list="fnll" placeholder="ör. Market"><datalist id="fnll">'+FN_KALEM.map(function(k){return '<option value="'+k+'">'}).join('')+'</datalist>'+
+'<label>Kalem</label><input type="text" id="fnl" list="fnll" placeholder="ör. Market"><datalist id="fnll">'+fnListe(tur)+'</datalist>'+
 '<label>Tarih</label><input type="date" id="fnd" value="'+fnBugun()+'"><label>Not</label><input type="text" id="fnn" placeholder="isteğe bağlı"></div>'+
 '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt p" onclick="fnKaydetDlg()">Kaydet</button></div></div>';o.style.display='flex';setTimeout(function(){var e=document.getElementById('fnu');if(e)e.focus()},30)}
 function fnKaydetDlg(){var t=document.querySelector('input[name=fnt]:checked').value,k=fnKaydet({tur:t,kim:document.getElementById('fnk').value,tutar:document.getElementById('fnu').value,kalem:document.getElementById('fnl').value,tarih:document.getElementById('fnd').value,not:document.getElementById('fnn').value});if(!k)return;cfNo();toast((t=='gelir'?'Gelir':'Gider')+' kaydedildi: '+fnTL(k.tutar));render()}

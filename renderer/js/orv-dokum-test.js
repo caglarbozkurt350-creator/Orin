@@ -34,7 +34,8 @@ window.__dokumTest=function(){var R=[];
   t('Fatura → Fatura, notta hat no',s(6)=='gider/Fatura'&&/hat 05321112233/.test(P[6].not),function(){return s(6)+' '+P[6].not});
   t('Başka kişiye FAST → Havale',BDO.sinifla({aciklama:'FAST GİDEN ALICI',yon:'cikis'},LISTE).kalem=='Havale');
   t('Market sözcüğü → Market; bilinmeyen → Diğer',s(0)=='gider/Market'&&BDO.sinifla({aciklama:'XYZ',yon:'cikis'},LISTE).kalem=='Diğer');
-  t('Önceki seçim hatırlanır (hafıza)',BDO.sinifla({aciklama:'FAST GİDEN ALICI 99',yon:'cikis'},LISTE,{'fast giden alici':'Kira'}).kalem=='Kira');
+  t('Önceki seçim hatırlanır (hafıza)',BDO.sinifla({aciklama:'FAST GİDEN ALICI 99',yon:'cikis'},LISTE,{'fast giden alici':'Ev'}).kalem=='Ev');
+  t('Eski "Kira" hafızası ve kira sözcüğü yeni satırı "Kira" yapmaz',BDO.sinifla({aciklama:'FAST GİDEN ALICI 99',yon:'cikis'},LISTE,{'fast giden alici':'Kira'}).kalem=='Ev'&&BDO.sinifla({aciklama:'KIRA ODEMESI',yon:'cikis'},LISTE,{}).kalem=='Ev'&&BD.KALEM.indexOf('Kira')<0);
   t('Desen Türkçe harf ve büyük/küçük harf duyarsız',BDO.eslesir('ÖRNEK ŞUBE','ornek sube havalesi')&&!BDO.eslesir('örnek','başka'));
   // ---- Plan: tekrar ve bu ay ----
   var B=BDO.plan([{tarih:iso(bu,'01'),aciklama:'MARKET',tutar:5,yon:'cikis'},{tarih:iso(a1,'01'),aciklama:'MARKET',tutar:5,yon:'cikis'},{tarih:iso(a1,'01'),aciklama:'MARKET',tutar:5,yon:'cikis'}],{bugunAy:bu,liste:LISTE,kayitlar:[]});

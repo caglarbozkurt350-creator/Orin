@@ -79,7 +79,7 @@ function ParaFormu({ rol, kapat, sik, diger }: { rol: Rol; kapat: () => void; si
             {diger.map((k) => sec(k))}
             {!es && <Pressable onPress={() => setOzel(ozel == null ? '' : null)} accessibilityRole="button" accessibilityState={{ selected: ozel != null }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: ozel != null ? R.ana : R.cizgi2 }}><Text style={{ color: R.yazi, fontSize: 13 }}>Başka kalem…</Text></Pressable>}
           </View>
-          {ozel != null && <View style={{ flexDirection: 'row' }}><Alan et="Kalem adı" v={ozel} d={setOzel} ph="ör. Kira" /></View>}
+          {ozel != null && <View style={{ flexDirection: 'row' }}><Alan et="Kalem adı" v={ozel} d={setOzel} ph="ör. Hediye" /></View>}
         </>}
       </>}
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Tutar (₺)" v={tutar} d={setTutar} ph="0" k="decimal-pad" /><Alan et="Tarih" v={tarih} d={setTarih} ph="YYYY-AA-GG" /></View>
@@ -111,8 +111,8 @@ function CepSatir({ ad, c, renk, ben, bakiye, iste, duzen }: { ad: string; c?: O
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk }} />
         <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{ad} · cep harçlığı{bakiye ? '' : ' %' + c.oran}{ben ? ' (sen)' : ''}</Text>
-        {ben && duzen && <Pressable onPress={duzen} accessibilityRole="button" accessibilityLabel="Cep harçlığımı düzenle" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Düzenle</Text></Pressable>}
-        {ben && iste && <Pressable onPress={iste} accessibilityRole="button" accessibilityLabel="Cep harçlığı iste" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>İste</Text></Pressable>}
+        {ben && duzen && <Pressable onPress={duzen} accessibilityRole="button" accessibilityLabel="Cep harçlığımı düzenle" hitSlop={12} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Düzenle</Text></Pressable>}
+        {ben && iste && <Pressable onPress={iste} accessibilityRole="button" accessibilityLabel="Cep harçlığı iste" hitSlop={12} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>İste</Text></Pressable>}
         <Text style={{ color: asti ? R.kotu : R.yazi, fontSize: 13, fontWeight: '700' }}>{c.kal == null ? '—' : tl(c.kal)}</Text>
       </View>
       <View style={{ height: 7, borderRadius: 4, backgroundColor: R.ic, overflow: 'hidden' }}><View style={{ width: p + '%', height: '100%', backgroundColor: asti ? R.kotu : renk, borderRadius: 4 }} /></View>

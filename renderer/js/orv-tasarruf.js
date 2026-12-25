@@ -147,9 +147,9 @@ var bolum=function(id,baslik,sag,ic,sinif){return '<section class="tsr-c'+(sinif
 var DURUM=[['yeni','Yeni'],['denendi','Denendi'],['ise','İşe yaradı'],['yoksay','Yoksay']];
 var kartH=function(c,st){var m=TSR.isaret(c.id),d=m.d||'yeni';
  return '<article class="tsr-oneri d-'+d+'"><div class="tsr-ob"><span class="tsr-et">'+e_(TSR.KURAL[c.kural]||'Öneri')+'</span><h3>'+e_(c.baslik)+'</h3>'+(c.metin?'<p>'+e_(c.metin)+'</p>':'')+'</div>'+
- '<div class="tsr-seg" role="group" aria-label="Öneri durumu">'+DURUM.slice(1).map(function(x){return '<button type="button" aria-pressed="'+(m.d==x[0])+'" onclick="TSR.isaretle(\''+c.id+'\',\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'+
- '<input type="text" class="tsr-in" maxlength="300" placeholder="not ekle" aria-label="Öneri notu" value="'+e_(m.not)+'" onchange="TSR.notYaz(\''+c.id+'\',this.value)">'+
- (c.hesap?'<details class="tsr-nas"><summary>Nasıl hesaplandı?</summary><p>'+e_(c.hesap)+'</p></details>':'')+(c.kendi?'<button type="button" class="tsr-b2 sm tsr-sil" onclick="TSR.oneriSil(\''+c.kendi+'\')">Önerimi sil</button>':'')+'</article>'};
+ '<div class="tsr-seg" role="group" aria-label="Öneri durumu">'+DURUM.slice(1).map(function(x){return '<button type="button" aria-pressed="'+(m.d==x[0])+'" onclick="TSR.isaretle(\''+jq(c.id)+'\',\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'+
+ '<input type="text" class="tsr-in" maxlength="300" placeholder="not ekle" aria-label="Öneri notu" value="'+e_(m.not)+'" onchange="TSR.notYaz(\''+jq(c.id)+'\',this.value)">'+
+ (c.hesap?'<details class="tsr-nas"><summary>Nasıl hesaplandı?</summary><p>'+e_(c.hesap)+'</p></details>':'')+(c.kendi?'<button type="button" class="tsr-b2 sm tsr-sil" onclick="TSR.oneriSil(\''+jq(c.kendi)+'\')">Önerimi sil</button>':'')+'</article>'};
 var halka=function(oran){var R=52,C=2*Math.PI*R,o=Math.max(0,Math.min(1,oran||0));return '<svg class="tsr-halka" viewBox="0 0 120 120" role="img" aria-label="Hedefe ulaşma oranı %'+r0(o*100)+'"><circle cx="60" cy="60" r="'+R+'" class="iz"/><circle cx="60" cy="60" r="'+R+'" class="dol" stroke-dasharray="'+(C*o).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/></svg>'};
 
 TSR.sayfa=function(){var st=TSR.st(),ay=fnBuAy(),K=TSR.gider(),es=st.esik,h='';
@@ -167,7 +167,7 @@ TSR.sayfa=function(){var st=TSR.st(),ay=fnBuAy(),K=TSR.gider(),es=st.esik,h='';
  var T=TSR.tekrar(K,ay);
  h+=bolum('abon','Fatura ve abonelikler','<span class="oa-sub">otomatik bulunan tekrarlayan ödemeler</span>',T.length?'<ul class="tsr-liste">'+T.map(function(t){var on=st.kullan[t.id]===true;
   return '<li><div class="tsr-ls"><b>'+e_(t.ad)+'</b><span class="oa-sub">'+e_(t.kalem)+' · '+t.aylar+' ay'+(t.gun?' · ayın ~'+r0(t.gun)+'. günü':'')+'</span></div><span class="tsr-tu">'+tl(t.ort)+'</span>'+
-  '<label class="tsr-sw"><input type="checkbox"'+(on?' checked':'')+' onchange="TSR.kullan(\''+t.id+'\',this.checked)"><span>Hâlâ kullanıyorum</span></label></li>'}).join('')+'</ul>':bos('Tekrarlayan ödeme bulunamadı. Aynı kalem ve notla, son 12 ayda en az 3 ay, aylık ve benzer tutarlı kayıt gerekir.'));
+  '<label class="tsr-sw"><input type="checkbox"'+(on?' checked':'')+' onchange="TSR.kullan(\''+jq(t.id)+'\',this.checked)"><span>Hâlâ kullanıyorum</span></label></li>'}).join('')+'</ul>':bos('Tekrarlayan ödeme bulunamadı. Aynı kalem ve notla, son 12 ayda en az 3 ay, aylık ve benzer tutarlı kayıt gerekir.'));
  // Öneriler
  var Z=TSR.oneriler(K,ay,st),kart=Z.kartlar,ks=[],gizli=0;
  kart.forEach(function(c){if(TSR.isaret(c.id).d=='yoksay')gizli++;else ks.push(c)});
@@ -197,7 +197,7 @@ TSR.sayfa=function(){var st=TSR.st(),ay=fnBuAy(),K=TSR.gider(),es=st.esik,h='';
   (bil.n?'<p class="oa-sub">Türü anlaşılamayan “Fatura” kaydı: '+bil.n+' · toplam '+tl(bil.t)+' (karşılaştırmaya girmedi).</p>':'')+
   '<details class="tsr-nas"><summary>Kaynaklar ve varsayımlar</summary><ul class="tsr-kn">'+kaynakL+'</ul><p class="oa-sub">Tür ayrımı kalem ve not içindeki anahtar kelimeyle yapılır; Aile Bütçesi’nde elektrik/su/doğalgaz ayrı kalem değildir. Ortalama, kayıt bulunan ayların aylık toplamının ortalamasıdır; kayıtsız aylar sayılmaz. Doğalgaz mevsimli olduğu için, Ulaşım kapsam farkı yüzünden karşılaştırılmaz.</p></details>');
  // Notlarım
- h+=bolum('notlar','Notlarım','',(st.not.length?'<ul class="tsr-liste">'+st.not.map(function(x){return '<li><div class="tsr-ls"><span>'+e_(x.m)+'</span><span class="oa-sub">'+new Date(x.ts).toLocaleDateString('tr-TR')+'</span></div><button type="button" class="tsr-b2 sm" aria-label="Notu sil" onclick="TSR.notSil(\''+x.id+'\')">Sil</button></li>'}).join('')+'</ul>':bos('Henüz not yok.'))+
+ h+=bolum('notlar','Notlarım','',(st.not.length?'<ul class="tsr-liste">'+st.not.map(function(x){return '<li><div class="tsr-ls"><span>'+e_(x.m)+'</span><span class="oa-sub">'+new Date(x.ts).toLocaleDateString('tr-TR')+'</span></div><button type="button" class="tsr-b2 sm" aria-label="Notu sil" onclick="TSR.notSil(\''+jq(x.id)+'\')">Sil</button></li>'}).join('')+'</ul>':bos('Henüz not yok.'))+
   '<div class="tsr-hf"><input type="text" id="tsrNot" class="tsr-in" maxlength="500" placeholder="tasarrufla ilgili not" aria-label="Yeni not" onkeydown="if(event.key===\'Enter\')TSR.notEkle()"><button type="button" class="tsr-b2" onclick="TSR.notEkle()">Ekle</button></div>');
  return '<div class="oa-pg tsr-pg" id="tsrKok">'+h+'</div>'};
 

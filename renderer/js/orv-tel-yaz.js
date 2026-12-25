@@ -180,8 +180,14 @@ TEL.geriKoyUi=function(id){if(TEL.silGeri(id))toast('Silinen kayıt geri kondu')
 function sessiz(f){var t=window.toast,s=window.save;window.toast=function(){};window.save=function(){};TEL.isliyor=(TEL.isliyor||0)+1;try{return f()}finally{TEL.isliyor--;window.toast=t;window.save=s}}
 function beklet(o,p,neden,tur){TEL.st().cakisma.push({id:o.id+'-'+TEL.st().cakisma.length,ts:o.ts,p:p,neden:neden||'',tur:tur})}
 var NEDEN='Aynı bilgi bilgisayarda da değişmiş';
+// Telefondan gelen kayıt kimlikleri ekranda düğme koduna girer: tırnak, ters bölü, açılı ayraç ve denetim karakteri kabul edilmez
+var KIMLIK=/^[^'"\\<>`&\u0000-\u001f]{0,160}$/;
+TEL.kimlikTemiz=function t(v,ad){if(typeof v=='string'||typeof v=='number')return!/^(id|kendi|kod|bid|hid|kid)$/.test(ad||'')||KIMLIK.test(String(v));
+ if(!v||typeof v!='object')return true;if(ad=='y')return v.every(function(x){return KIMLIK.test(String(x))});
+ return Object.keys(v).every(function(k){return(Array.isArray(v)||k.indexOf('<')<0)&&t(v[k],Array.isArray(v)?ad:k)})};
 // Bütçeye dokunan olay bölünmez: bir parçası uymuyorsa hepsi bekler (ör. iki yerde "ödendi" → iki gider olmasın).
 TEL.uygula=function(o){
+ if(!TEL.kimlikTemiz(o.p)||!TEL.kimlikTemiz(o.id,'id')){beklet({id:'gecersiz-'+Date.now(),ts:o.ts},[],'Kayıt kimliği geçersiz: uygulanmadı','red');return'red'}
  if(TEL.gizli(o.p)){beklet(o,[],GIZLI_NEDEN+': uygulanmadı. Bilgisayarda elle yaz','red');return'red'}
  var once=TEL.anlik(),sil=[];return sessiz(function(){try{
   var fin=o.p.some(finansMi),d=[],cak=[];for(var i=0;i<o.p.length;i++){var x=calis(o.p[i],o.ts,false,sil);d.push(x);if(x=='cakisma'||x=='yok')cak.push(o.p[i])}

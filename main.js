@@ -16,6 +16,8 @@ app.on('web-contents-created', (ev, wc) => {
 
 const SMOKE = process.argv.includes('--smoke');
 const SEED = process.argv.includes('--seed'); // gizli açılış: kişisel geçmişi yerel veriye yazar ve kapanır
+// Deneme modu (--smoke / --seed): paketli olsa da dış etki yok (indirme, süreç başlatma, kurulum, dışarı açma).
+const DENEME = SMOKE || SEED, DENEME_RET = 'Deneme modunda kapalı';
 if (SMOKE) { // testler gerçek veriye dokunmaz
   // 0.9.106: Windows süreç numaralarını yeniden kullanır ve çıkışta klasör kilitli kalıp silinemiyordu; eski 'orin-smoke-<pid>' içindeki Yedekler yeni koşuya karışıp Kasa yedek testlerini ara sıra düşürüyordu. Artık her koşu zaman damgalı, kendi boş klasörünü kullanır; bir saatten eski artıklar silinir (yalnız bu önek).
   const tmp = app.getPath('temp');
@@ -68,7 +70,7 @@ app.setAppUserModelId('com.caglar.orin'); // Windows bildirimleri için
 const exp = require('./export');
 const ARKA_BASLA = process.argv.includes('--arka-plan'); // 0.9.97: Windows ile başlatma → pencere açılmadan tepside
 let ANA = null, ARKA = null, SES = null, YAZ = null; // YAZ: yazılı giriş çubuğu (yazili-giris.js, 0.9.115); // ana pencere, arka plan/widget modülü (arka-plan.js), sesli komut motoru (ses-motor.js)
-let updater = null; try { updater = require('electron-updater').autoUpdater; } catch (e) {}
+let updater = null; if (!DENEME) try { updater = require('electron-updater').autoUpdater; } catch (e) {}
 
 function readJSON(f, def) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; } }
 function writeJSON(f, v) {
@@ -104,8 +106,8 @@ function createWindow() {
   });
   klasorler().liste(); // ayarlı klasörler ekran açılmadan kaydedilir
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => gezinme(e, url, win.webContents.getURL(), u => shell.openExternal(u)));
+  win.webContents.setWindowOpenHandler(({ url }) => { if (!DENEME && /^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => gezinme(e, url, win.webContents.getURL(), u => { if (!DENEME) shell.openExternal(u); }));
   ANA = win; win.on('closed', () => { if (ANA === win) ANA = null; });
   if (ARKA) ARKA.pencereBagla(win); // 0.9.97: kapatınca tepside kal (ayar açıksa)
   if (KASA) KASA.pencereBagla(win); // 0.9.54: pencere küçülünce şifre kasası kilitlenir (ayar açıksa)
@@ -608,7 +610,7 @@ function kasaTasi(eskiDir, yeniDir) {
   } catch (e) {}
 }
 let KASA = null;
-try { KASA = require('./kasa').ipcBagla({ ipcMain, BrowserWindow, dialog, clipboard, powerMonitor, safeStorage: require('electron').safeStorage, dosya: KASA_DOSYA, yedekDizin: () => path.join(dataDir() || DATA(), 'Yedekler'), yedekAl: et => kasaYedekAl(et), shell: require('electron').shell, esBagla: (K, h) => require('./kasa-lan').bagla(K, h) }); } catch (e) { KASA = null; }
+try { KASA = require('./kasa').ipcBagla({ ipcMain, BrowserWindow, dialog, clipboard, powerMonitor, safeStorage: require('electron').safeStorage, dosya: KASA_DOSYA, yedekDizin: () => path.join(dataDir() || DATA(), 'Yedekler'), yedekAl: et => kasaYedekAl(et), shell: DENEME ? null : require('electron').shell, esBagla: (K, h) => require('./kasa-lan').bagla(K, h) }); } catch (e) { KASA = null; }
 app.on('before-quit', () => { try { if (KASA) KASA.kilitle(); } catch (e) {} });
 // Yalnız smoke: kasa testleri geçici klasörde (os.tmpdir) çalışır; sonunda klasör silinir. Paketli kurulumda test dosyası yoktur.
 async function kasaTests() {
@@ -835,8 +837,8 @@ ipcMain.handle('belge:adDegis', belSar(o => belAdDegis(o)));
 ipcMain.handle('belge:notEkle', belSar(o => belNotEkle(o)));
 ipcMain.handle('belge:geriYukle', belSar(o => belGeriYukle(o)));
 ipcMain.handle('belge:icerik', belSar(o => belIcerik(o)));
-ipcMain.handle('belge:goster', belSar(o => { const k = belKok(), h = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad); if (!ad || !fs.existsSync(path.join(h.yol, ad))) return { ok: false, err: 'Dosya bulunamadı' }; if (!SMOKE) shell.showItemInFolder(path.join(h.yol, ad)); return { ok: true }; }));
-ipcMain.handle('belge:ac', belSar(o => { const k = belKok(), h = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad); if (!ad || !fs.existsSync(path.join(h.yol, ad))) return { ok: false, err: 'Dosya bulunamadı' }; if (/\.(exe|bat|cmd|com|scr|msi|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|lnk|pif|reg|hta|jar|dll|cpl|url|msc|appref-ms)[. ]*$/i.test(ad)) return { ok: false, err: 'Bu dosya türü Orvane’den açılmaz' }; if (!SMOKE) shell.openPath(path.join(h.yol, ad)); return { ok: true }; }));
+ipcMain.handle('belge:goster', belSar(o => { const k = belKok(), h = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad); if (!ad || !fs.existsSync(path.join(h.yol, ad))) return { ok: false, err: 'Dosya bulunamadı' }; if (!DENEME) shell.showItemInFolder(path.join(h.yol, ad)); return { ok: true }; }));
+ipcMain.handle('belge:ac', belSar(o => { const k = belKok(), h = belKlasor(k, o.klasor), ad = belDosyaAd(o.ad); if (!ad || !fs.existsSync(path.join(h.yol, ad))) return { ok: false, err: 'Dosya bulunamadı' }; if (/\.(exe|bat|cmd|com|scr|msi|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|lnk|pif|reg|hta|jar|dll|cpl|url|msc|appref-ms)[. ]*$/i.test(ad)) return { ok: false, err: 'Bu dosya türü Orvane’den açılmaz' }; if (!DENEME) shell.openPath(path.join(h.yol, ad)); return { ok: true }; }));
 // Kayıtlar yazılmadan önce Veriler\Yedekler'e yedek (durum-dokum-oncesi-<zaman>.json; silinmez)
 ipcMain.handle('dokum:yedek', () => yedekAl('dokum-oncesi'));
 ipcMain.handle('bordro:oku', () => { if (SMOKE) return null; try { const p = path.join(app.getPath('documents'), 'Orin', 'Bordro-gecici', 'bordro.json'); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; } catch (e) { return null; } });
@@ -934,7 +936,7 @@ ipcMain.handle('notes:save', async (e, { dir, oldFile, title, body }) => {
   if (oldFile && oldFile !== file && fs.existsSync(path.join(dir, oldFile))) fs.unlinkSync(path.join(dir, oldFile));
   return file;
 });
-ipcMain.handle('notes:delete', async (e, { dir, file }) => { if (!G.notAdi(file) || !await klasorOnayi(e, dir, 'Not')) return false; const p = path.join(dir, file); if (fs.existsSync(p)) shell.trashItem(p); return true; });
+ipcMain.handle('notes:delete', async (e, { dir, file }) => { if (!G.notAdi(file) || !await klasorOnayi(e, dir, 'Not')) return false; const p = path.join(dir, file); if (!DENEME && fs.existsSync(p)) shell.trashItem(p); return true; });
 
 ipcMain.handle('images:list', async (e, dir) => {
   if (!dir || !fs.existsSync(dir) || !await klasorOnayi(e, dir, 'Görsel')) return { ok: false, items: [] };
@@ -952,11 +954,12 @@ ipcMain.handle('fs:pickFolder', async (e, cur) => {
   return r.filePaths[0];
 });
 ipcMain.handle('fs:open', (e, p) => {
+  if (DENEME) return DENEME_RET;
   if (typeof p !== 'string' || !fs.existsSync(p)) return 'Klasör bulunamadı';
   const kokler = klasorler().liste().concat(dataDir(), path.join(app.getPath('documents'), 'Orin'), PDF_KOK());
   return G.acilabilir(p, kokler) ? shell.openPath(path.resolve(p)) : 'Bu konum Orvane’den açılamaz';
 });
-ipcMain.handle('shell:external', (e, url) => /^https?:/.test(url) && shell.openExternal(url));
+ipcMain.handle('shell:external', (e, url) => !DENEME && /^https?:/.test(url) && shell.openExternal(url));
 
 ipcMain.on('win:cmd', (e, cmd, arg) => {
   const w = BrowserWindow.fromWebContents(e.sender); if (!w) return;
@@ -1055,15 +1058,16 @@ if (updater && imza.ACIK_ANAHTAR) {
   updater.on('error', er => updSend({ s: 'hata', m: String(er && er.message || er).slice(0, 200) }));
 }
 app.on('before-quit', () => { if (UPD_HAZIR && updater && updater.autoInstallOnAppQuit) yedekAl('guncelleme-oncesi-' + UPD_HAZIR); });
-ipcMain.handle('update:check', async () => { if (!app.isPackaged || !updater) return { s: 'gelistirme' }; try { await updater.checkForUpdates(); return { s: 'denetleniyor' }; } catch (er) { return { s: 'hata', m: er.message }; } });
-ipcMain.handle('update:install', async () => { if (!updater) return; if (IMZALI) { try { const v = await IMZALI.hazirDogrula(); if (!await kurOnayi(v)) return; if (await IMZALI.hazirDogrula() !== v) throw new Error('Güncelleme onay sırasında değişti, kurulmadı'); } catch (er) { updSend({ s: 'hata', m: er.message }); return; } } yedekAl('guncelleme-oncesi-' + (UPD_HAZIR || 'yeni')); UPD_HAZIR = null; updater.quitAndInstall(); });
-ipcMain.handle('update:resume', async () => { try { fs.unlinkSync(PIN()); } catch (e) {} DURDU = false; if (updater) { if (!IMZALI) { updater.autoDownload = true; updater.autoInstallOnAppQuit = true; } if (app.isPackaged) updater.checkForUpdates().catch(() => {}); } return { ok: true }; });
+ipcMain.handle('update:check', async () => { if (DENEME) return { s: 'gelistirme' }; if (!app.isPackaged || !updater) return { s: 'gelistirme' }; try { await updater.checkForUpdates(); return { s: 'denetleniyor' }; } catch (er) { return { s: 'hata', m: er.message }; } });
+ipcMain.handle('update:install', async () => { if (DENEME) return { ok: false, err: DENEME_RET }; if (!updater) return; if (IMZALI) { try { const v = await IMZALI.hazirDogrula(); if (!await kurOnayi(v)) return; if (await IMZALI.hazirDogrula() !== v) throw new Error('Güncelleme onay sırasında değişti, kurulmadı'); } catch (er) { updSend({ s: 'hata', m: er.message }); return; } } yedekAl('guncelleme-oncesi-' + (UPD_HAZIR || 'yeni')); UPD_HAZIR = null; updater.quitAndInstall(); });
+ipcMain.handle('update:resume', async () => { if (DENEME) return { ok: false, err: DENEME_RET }; try { fs.unlinkSync(PIN()); } catch (e) {} DURDU = false; if (updater) { if (!IMZALI) { updater.autoDownload = true; updater.autoInstallOnAppQuit = true; } if (app.isPackaged) updater.checkForUpdates().catch(() => {}); } return { ok: true }; });
 // Önceki onaylı sürüme dönüş
 const surum = require('./surum');
 const YEREL_LISTE = () => readJSON(path.join(__dirname, 'onayli-surumler.json'), { surumler: [] });
 ipcMain.handle('surum:liste', wrap(async () => Object.assign(await surum.liste(app.getVersion(), YEREL_LISTE(), SMOKE), { cur: app.getVersion(), pin: pinOku(), paketli: app.isPackaged })));
 let DONUS = false;
 ipcMain.handle('surum:don', wrap(async (v, e) => {
+  if (DENEME) throw new Error(DENEME_RET);
   if (DONUS) throw new Error('Geri dönüş zaten sürüyor');
   const l = await surum.liste(app.getVersion(), YEREL_LISTE(), SMOKE);
   if (!l.surumler.some(s => s.v === v)) throw new Error(v + ' onaylı önceki sürümler listesinde yok');
@@ -1276,6 +1280,6 @@ app.whenReady().then(() => { Menu.setApplicationMenu(null); bootLog();
   try { if (SES) { YAZ = require('./yazili-giris').kur({ BrowserWindow, globalShortcut, screen, ipcMain, ana: () => ANA, ses: SES, dir: __dirname, smoke: SMOKE || SEED }); YAZ.ipcBagla(); } } catch (e) { YAZ = null; }
   createWindow(); ARKA.basla(); if (SES) SES.basla(); if (YAZ) YAZ.basla();
   if (ARKA_BASLA && !ARKA.tepsideKal() && ANA) ANA.show(); // tepsi kurulamadıysa pencere görünmez kalmasın
-  if (app.isPackaged && updater && !SMOKE) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
+  if (app.isPackaged && updater && !DENEME) { setTimeout(() => updater.checkForUpdates().catch(() => {}), 15000); setInterval(() => updater.checkForUpdates().catch(() => {}), 6 * 3600e3); } });
 app.on('will-quit', () => { if (SES) SES.kapat(); });
 app.on('window-all-closed', () => { if (ARKA && ARKA.tepsideKal()) return; app.quit(); });

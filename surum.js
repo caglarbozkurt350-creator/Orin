@@ -38,7 +38,9 @@ async function yenidenDenetle(f) {
   if (!OZET.has(f) || await imza.dosyaSha(f) !== OZET.get(f)) throw new Error('Kurulum dosyası indirildikten sonra değişmiş, kurulmadı');
 }
 // Açık anahtar varken imzasız / yanlış imzalı sürüm indirilmez. test: { anahtar }
+const DENEME = process.argv.includes('--smoke') || process.argv.includes('--seed');
 async function indir(v, dir, ilerle, test) {
+  if (DENEME) throw new Error('Deneme modunda kapalı'); // paketli olsa da indirme yok
   if (!SURUM_RE.test(v)) throw new Error('Geçersiz sürüm');
   const base = ADRES.SURUM_TABANI(v), anahtar = test ? test.anahtar : imza.ACIK_ANAHTAR;
   const yr = await fetch(base + 'latest.yml');

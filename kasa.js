@@ -18,7 +18,7 @@ let argon2id = null; try { argon2id = require('hash-wasm').argon2id; } catch (e)
 
 const KDF_VARSAYILAN = { ad: 'argon2id', m: 65536, t: 3, p: 1 };
 const PBKDF2_TUR = 600000;
-const AYAR_VARSAYILAN = { kilitDk: 5, kucukKilit: true, panoSn: 30, gosterSn: 15, ekranKoru: true };
+const AYAR_VARSAYILAN = { kilitDk: 5, kucukKilit: true, panoSn: 30, gosterSn: 15, ekranKoru: true, esSor: true };
 const AYAR_SECENEK = { kilitDk: [1, 5, 15, 30], panoSn: [15, 30, 60], gosterSn: [10, 15, 30] };
 const KATEGORI = ['Banka', 'E-posta', 'Alışveriş', 'Sosyal', 'İş / e-Devlet', 'Diğer'];
 const SILINEN_GUN = 30, GECMIS_EN = 5, EN_AZ_PAROLA = 12, CSV_EN_BUYUK = 10 * 1024 * 1024;
@@ -182,6 +182,10 @@ function olustur(secenek) {
   const ayar = () => Object.assign({}, AYAR_VARSAYILAN, D && D.ayar || {});
   const bekleSn = d => { const n = d && d.hata && d.hata.n || 0; if (n < 5) return 0; const sure = Math.min(3600, 30 * Math.pow(2, n - 5)) * 1000, kalan = d.hata.son + sure - sec.simdi(); return kalan > 0 ? Math.ceil(kalan / 1000) : 0; };
   const kaydet = () => dosyaYaz(yol(), D);
+  // 0.9.149 · Telefona geçmemiş yerel değişiklikler: yalnız kayıt kimlikleri (kasa dosyasında). Eşitlemeyle GELEN kayıt eklenmez.
+  const esD = () => D.es || (D.es = { son: '', bek: [] });
+  const degisti = id => { const e = esD(); if (e.bek.indexOf(id) < 0) e.bek.push(id); };
+  const gunAdi = () => { const t = new Date(sec.simdi()); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
   const phHesap = p => crypto.createHmac('sha256', PH).update(String(p), 'utf8').digest('hex');
 
   function metaYaz(id, m) { D.kayitlar[id] = Object.assign({}, D.kayitlar[id], { m: sifrele(A, aadM(id), m) }); META.set(id, m); }
@@ -238,7 +242,8 @@ function olustur(secenek) {
       let f; try { f = sec.dosya(); } catch (e) { f = null; }
       if (!f) return { kurulu: false, engel: true, acik: false };
       if (!A) { try { D = dosyaOku(f); } catch (e) { return { kurulu: true, bozuk: true, hata: e instanceof KasaHata ? e.message : 'Kasa dosyası okunamadı', acik: false }; } }
-      return { kurulu: !!D, acik: acikMi(), ayar: ayar(), bekleSn: bekleSn(D), kdf: D ? D.kdf.ad : null, argon: !!argon2id, cihaz: !!(D && D.cihaz && D.cihaz.acik), cihazVar: cihazVar(), ipucu: (D && D.ipucu) || '' };
+      return { kurulu: !!D, acik: acikMi(), ayar: ayar(), bekleSn: bekleSn(D), kdf: D ? D.kdf.ad : null, argon: !!argon2id, cihaz: !!(D && D.cihaz && D.cihaz.acik), cihazVar: cihazVar(), ipucu: (D && D.ipucu) || '',
+        esBekle: acikMi() && D.es ? D.es.bek.length : 0, esSon: (D && D.es && D.es.son) || '', esErtelendi: !!(D && D.es && D.es.ertele === gunAdi()) };
     },
     async kur(parola, ozelKdf) {
       const f = yol(); if (fs.existsSync(f)) throw H('Bu bilgisayarda zaten bir kasa var');
@@ -324,17 +329,17 @@ function olustur(secenek) {
       if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = ORTAM.indexOf(o.ortam) >= 0 ? o.ortam : (eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
       gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) });
-      metaYaz(id, m); kaydet();
+      metaYaz(id, m); degisti(id); kaydet();
       return { ok: true, id };
     },
     // 0.9.61 · "✓ Çalışıyor / Güncel": doğrulama tarihi şifreli kayıt meta verisinde; açık=false işareti kaldırır. degisim ilerler ki eşitlemede kazansın.
     dogrula(id, acik) {
       ister(); kimlikDenetle(id); const m = META.get(id); if (!m || m.silindi) throw H('Kayıt bulunamadı');
       const t = new Date(sec.simdi()).toISOString(), y = Object.assign({}, m, { degisim: t }); if (acik === false) delete y.dogrulandi; else y.dogrulandi = t;
-      metaYaz(id, y); kaydet(); return { ok: true, dogrulandi: y.dogrulandi || '' };
+      metaYaz(id, y); degisti(id); kaydet(); return { ok: true, dogrulandi: y.dogrulandi || '' };
     },
-    sil(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); metaYaz(id, Object.assign({}, m, { silindi: new Date(sec.simdi()).toISOString(), degisim: new Date(sec.simdi()).toISOString() })); kaydet(); return { ok: true }; },
-    geriAl(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const y = Object.assign({}, m, { degisim: new Date(sec.simdi()).toISOString() }); delete y.silindi; metaYaz(id, y); kaydet(); return { ok: true }; },
+    sil(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); metaYaz(id, Object.assign({}, m, { silindi: new Date(sec.simdi()).toISOString(), degisim: new Date(sec.simdi()).toISOString() })); degisti(id); kaydet(); return { ok: true }; },
+    geriAl(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const y = Object.assign({}, m, { degisim: new Date(sec.simdi()).toISOString() }); delete y.silindi; metaYaz(id, y); degisti(id); kaydet(); return { ok: true }; },
     // 0.9.59 · Ana parola ipucu: kilit açılmadan okunabilmesi için ŞİFRESİZ saklanır (dosya başlığında). Parolayı ya da bir parçasını içeremez.
     // Yazmak/silmek için kasa açık olmalı; yazarken ana parola yeniden sorulur ve ipucuyla karşılaştırılır (parola loga/hataya yazılmaz).
     async ipucuYaz(metinGirdi, parola) {
@@ -345,6 +350,10 @@ function olustur(secenek) {
       D.ipucu = t; kaydet(); return { ok: true, ipucu: t };
     },
     // 0.9.59 · Telefonla eşitleme (kasa-lan.js): kayıtlar yalnız açık kasadan, ana süreçte, uçtan uca şifreli kanala verilir. Parola dışında log yok.
+    esBekleyen() { return acikMi() && D.es ? D.es.bek.slice() : []; },
+    // Başarılı eşitleme: başlarken bekleyen kimlikler düşer
+    esTamam(idler) { if (!D) return; const e = esD(), s = new Set(idler || []); e.bek = e.bek.filter(x => !s.has(x)); e.son = new Date(sec.simdi()).toISOString(); delete e.ertele; kaydet(); },
+    esErtele() { ister(); esD().ertele = gunAdi(); kaydet(); return { ok: true }; },
     esDisa() {
       ister(); return [...META.entries()].map(([id, m]) => ({ id, m: Object.assign({}, m, { ph: undefined }), s: gizliOku(id) }));
     },
@@ -414,7 +423,7 @@ function olustur(secenek) {
     ayarYaz(a) {
       ister(); a = a || {}; const y = ayar();
       for (const k of Object.keys(AYAR_SECENEK)) if (a[k] != null && AYAR_SECENEK[k].indexOf(+a[k]) >= 0) y[k] = +a[k];
-      for (const k of ['kucukKilit', 'ekranKoru']) if (typeof a[k] === 'boolean') y[k] = a[k];
+      for (const k of ['kucukKilit', 'ekranKoru', 'esSor']) if (typeof a[k] === 'boolean') y[k] = a[k];
       D.ayar = y; kaydet(); return { ok: true, ayar: y };
     },
     async parolaDegistir(eski, yeni) {
@@ -477,12 +486,13 @@ function olustur(secenek) {
           if (s.parola && s.parola !== r.parola) gecmis.unshift({ parola: s.parola, not: s.not || '', tarih: m.parolaDegisim || m.olusturma || tarih });
           gizliYaz(mevcut, { parola: r.parola, not: r.not || s.not || '', gecmis: gecmis.slice(0, GECMIS_EN) });
           metaYaz(mevcut, Object.assign({}, m, { url: r.url || m.url, degisim: tarih, parolaDegisim: s.parola !== r.parola ? tarih : m.parolaDegisim, guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola) }));
-          sonuc.guncellenen++; return;
+          sonuc.guncellenen++; degisti(mevcut); return;
         }
         const id = crypto.randomUUID(), tarih = new Date(sec.simdi()).toISOString();
         gizliYaz(id, { parola: r.parola, not: r.not || '', gecmis: [] });
         metaYaz(id, { site: karar === 'ikisi' && mv.ayni ? site + ' (içe aktarılan)' : site, url: r.url, kullanici: r.kullanici, kategori: 'Diğer', etiketler: [], olusturma: tarih, degisim: tarih, parolaDegisim: tarih,
           guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola), kaynak, tur: 'web', platform: KST.platTahmin(r.url, 'web') });
+        degisti(id);
         if (karar === 'ikisi') sonuc.ayri++; else { sonuc.eklenen++; mevcutBul = csvMevcut(kaynak); }
       });
       kaydet(); CSV.satirlar = null; CSV.uygulandi = true;

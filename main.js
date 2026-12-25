@@ -432,7 +432,7 @@ async function yaziliTests() {
     t('yazılı giriş: yanlış/eksik yazılan komut "Şunu mu demek istedin?" önerir, onaysız açmaz', await kosul(async () => /Şunu mu demek istedin/.test(await panelMetni()) && /Bordro/.test(await panelMetni())) && YAZ.acikMi());
     // 7) Esc / dışa tık / odak kaybı kapatır
     await tus('Escape'); t('yazılı giriş: Esc çubuğu kapatır', await kosul(async () => !YAZ.acikMi()));
-    await YAZ.ac(); await js("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
+    await YAZ.ac(); await kosul(async () => (await durum()).acik); await js("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
     t('yazılı giriş: saydam alana (dışa) tıklayınca kapanır', await kosul(async () => !YAZ.acikMi()));
     await YAZ.ac(); await uyku(450); YAZ.pencere().emit('blur');
     t('yazılı giriş: odak kaybı kapatır', await kosul(async () => !YAZ.acikMi()));

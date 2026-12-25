@@ -65,8 +65,9 @@
     hazir();
   }
   // Pencere: tema + hap ölçüsü uygulandıktan sonra bir kare bekleyip ana sürece 'hazır' der; pencere o zaman gösterilir
-  function hazir() { if (S.hazir) return; S.hazir = true; requestAnimationFrame(function () { requestAnimationFrame(function () { document.body.classList.remove('bekle'); window.wapi.hazir(); }); }); }
-  setTimeout(function () { if (!S.hazir) { S.hazir = true; document.body.classList.remove('bekle'); window.wapi.hazir(); } }, 4000); // veri gelmezse de pencere açılır
+  function hazir() { if (S.hazir) return; S.hazir = true; requestAnimationFrame(function () { requestAnimationFrame(bildir); }); }
+  function bildir() { if (S.bildirildi) return; S.bildirildi = true; document.body.classList.remove('bekle'); window.wapi.hazir(); } // tek kez
+  setTimeout(function () { S.hazir = true; bildir(); }, 4000); // veri ya da kare (rAF: tam ekran oyun) gelmezse de pencere açılır
   // Seçili Mac teması + vurgu rengi (0.9.114: tema değişince ana süreç 'widget:tema' yollar; widget anında değişir)
   function tema(v) { window.OrvMacTema.uygula(v, document.body); }
   function ayar(a) {

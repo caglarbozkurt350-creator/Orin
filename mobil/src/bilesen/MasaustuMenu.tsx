@@ -11,7 +11,7 @@ import { Ikon } from '@/bilesen/ortak';
 import { Hareket, MENU_IKON } from '@/bilesen/menuIkon';
 import { useGezinti } from '@/lib/gezinti';
 import { aktifOge, altGor, katBul, katGit, MENU, MenuKat, MenuOge, ogeGit } from '@/lib/menu';
-import { OnayarId, oynat, simgeHareketi, tekDonusum, useAzalt, useHareketAyari } from '@/lib/hareket';
+import { OnayarId, oynat, simgeHareketi, tekDonusum, useAzalt, useHareketAyari, EGRI, sure, YERLI } from '@/lib/hareket';
 import { useRol } from '@/lib/rol';
 import { acikMi, R, saydam, rk, YZ } from '@/lib/tema';
 
@@ -52,6 +52,16 @@ function Kutu({ k, on, tetik, boy = 36 }: { k: MenuKat; on: boolean; tetik: numb
       </> : <MenuIkon ad={k.ikon || 'liste'} boy={20} oyna={on} tetik={tetik} />}
     </View>
   );
+}
+
+/** A9: seçilen ana sekme kutucuğu yayla yükselir */
+function Secili({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const az = useAzalt(), v = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => {
+    if (az) { v.setValue(on ? 1 : 0); return; }
+    Animated.timing(v, { toValue: on ? 1 : 0, duration: sure('orta'), easing: EGRI.yay, useNativeDriver: YERLI }).start();
+  }, [on, az, v]);
+  return <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>{children}</Animated.View>;
 }
 
 function masaustundeNot(a: MenuOge) { Alert.alert(a.ad, 'Bu sayfa şimdilik yalnız masaüstünde. Telefonda karşılığı eklenince menüden açılır.'); }
@@ -98,7 +108,7 @@ export function MasaustuMenu({ bildirim }: { bildirim: number }) {
             <Pressable key={m.id} onPress={() => { setTetik((t) => ({ ...t, [m.id]: (t[m.id] || 0) + 1 })); katGit(m); }}
               accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={m.ad + (n ? ', ' + n + ' okunmamış bildirim' : '')}
               style={({ pressed }) => ({ flex: 1, height: 64, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 4, gap: 3, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
-              <View style={{ transform: [{ translateY: on ? -3 : 0 }, { scale: on ? 1.06 : 1 }] }}><Kutu k={m} on={on} tetik={tetik[m.id] || 0} /></View>
+              <Secili on={on}><Kutu k={m} on={on} tetik={tetik[m.id] || 0} /></Secili>
               <Text numberOfLines={1} style={{ color: on ? (acikMi() ? R.yazi : '#fff') : rk('#c9c9cf'), fontSize: YZ.xs, fontWeight: '500' }} adjustsFontSizeToFit minimumFontScale={0.9} maxFontSizeMultiplier={1.15}>{m.ad}</Text>
               {on && <View pointerEvents="none" style={{ position: 'absolute', bottom: 1, width: 5, height: 5, borderRadius: 2.5, backgroundColor: acikMi() ? R.yazi : '#fff', shadowColor: '#fff', shadowOpacity: 0.9, shadowRadius: 4, elevation: 2 }} />}
               {n > 0 && <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: '18%', minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: R.ana, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: rk('#2c2c30') }}><Text style={{ color: '#fff', fontSize: YZ.xs, lineHeight: 14, fontWeight: '700' }}>{n > 9 ? '9+' : n}</Text></View>}

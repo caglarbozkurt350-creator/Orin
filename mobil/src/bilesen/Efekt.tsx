@@ -1,5 +1,5 @@
 // Orvane Mobil 0.9.86 · Tema efektleri (Claude Design panosu 31 "Efektler"). Halkalar react-native-svg + RN Animated (yerli sürücü): yeni yerel modül yok, OTA ile gider.
-// Renkler hep vurgudan: e1 = vurgu, e2 = vurgu 2, e3 = açık ton. Hareketi azalt açıkken ve uygulama arka plandayken döngü kurulmaz, halka statik kalır.
+// Renkler hep vurgudan: e1 = vurgu, e2 = vurgu 2, e3 = açık ton. Tema süsleri tek sefer oynar (0.9.150); hareketi azalt açıkken ve uygulama arka plandayken halka statik kalır.
 // Pil tasarrufu: expo-battery yerel modül ister (runtime 4'te yok); bu yüzden yalnız "hareketi azalt" izlenir (Android pil tasarrufu bunu çoğunlukla açar).
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, AppState, Easing, View } from 'react-native';
@@ -23,13 +23,15 @@ export function useEfektCalis() {
   useEffect(() => { const a = AppState.addEventListener('change', (d) => setOn(d === 'active')); return () => a.remove(); }, []);
   return !azalt && on;
 }
-function useDonus(ms: number, calis: boolean) {
+/** surekli: yalnız eşitleme göstergesi (iş bitince durur); tema süsleri tek sefer döner */
+function useDonus(ms: number, calis: boolean, surekli = false) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!calis) { v.setValue(0); return; }
-    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }));
+    v.setValue(0);
+    const tur = Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true }), a = surekli ? Animated.loop(tur) : tur;
     a.start(); return () => a.stop();
-  }, [calis, ms, v]);
+  }, [calis, ms, v, surekli]);
   return v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 }
 /** a ↔ b gidip gelen 0..1 değer */
@@ -37,10 +39,10 @@ function useGelGit(ms: number, calis: boolean, bas = 0) {
   const v = useRef(new Animated.Value(bas)).current;
   useEffect(() => {
     if (!calis) { v.setValue(bas); return; }
-    const a = Animated.loop(Animated.sequence([
+    const a = Animated.sequence([
       Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       Animated.timing(v, { toValue: 0, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-    ]));
+    ]);
     a.start(); return () => a.stop();
   }, [calis, ms, v, bas]);
   return v;
@@ -74,10 +76,10 @@ function Isima({ boy, kalin, renk, v, min = 0.25, max = 0.75, sabit }: { boy: nu
 }
 
 /** Efekt halkası: boy × boy, içine çocuk (avatar vb.) konur. efekt verilmezse tema ayarındaki efekt kullanılır. */
-export function EfektHalka({ boy, kalin = 3, efekt, children, calis: zorla }: { boy: number; kalin?: number; efekt?: EfektAd; children?: ReactNode; calis?: boolean }) {
+export function EfektHalka({ boy, kalin = 3, efekt, children, calis: zorla, surekli }: { boy: number; kalin?: number; efekt?: EfektAd; children?: ReactNode; calis?: boolean; surekli?: boolean }) {
   const g = useGorunumAyari(), { e1, e2, e3 } = useEfektRenk(), izin = useEfektCalis(), calis = zorla ?? izin;
   const e = efekt ?? g.efekt;
-  const don4 = useDonus(4000, calis && e === 'canli'), don3 = useDonus(3000, calis && e === 'cokrenkli'), don2 = useDonus(2000, calis && e === 'kesikli');
+  const don4 = useDonus(4000, calis && e === 'canli'), don3 = useDonus(3000, calis && e === 'cokrenkli'), don2 = useDonus(2000, calis && e === 'kesikli', surekli);
   const nabiz = useGelGit(e === 'nabiz' ? 750 : e === 'cift' ? 1000 : e === 'sade' ? 1500 : 1000, calis && e !== 'canli' && e !== 'kesikli' && e !== 'kapali');
   const ic = boy - kalin * 2 - 2;
   let halka: ReactNode = null;
@@ -119,5 +121,5 @@ export function IlerlemeHalka({ boy, kalin = 6, oran, children }: { boy: number;
 /** Eşitleniyor göstergesi: Kesikli halka döner, iş bitince durur. Efekt Kapalı ise yalnız statik halka. */
 export function EsitleHalka({ boy = 18, calisiyor }: { boy?: number; calisiyor: boolean }) {
   const g = useGorunumAyari(), izin = useEfektCalis();
-  return <EfektHalka boy={boy} kalin={Math.max(2, boy / 9)} efekt={g.efekt === 'kapali' ? 'kapali' : 'kesikli'} calis={izin && calisiyor} />;
+  return <EfektHalka boy={boy} kalin={Math.max(2, boy / 9)} efekt={g.efekt === 'kapali' ? 'kapali' : 'kesikli'} calis={izin && calisiyor} surekli />;
 }

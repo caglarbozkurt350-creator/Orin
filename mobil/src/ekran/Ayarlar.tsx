@@ -6,7 +6,7 @@ import { Alert, Animated, Pressable, Switch, Text, TextInput, View } from 'react
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { HareketAyar } from '@/bilesen/HareketAyar';
 import { Dugme, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
-import { useHareketAyari } from '@/lib/hareket';
+import { useAzalt, useHareketAyari } from '@/lib/hareket';
 import { guncelle, useDurum } from '@/lib/depo';
 import { gecisOnizle, useGezinti } from '@/lib/gezinti';
 import { guncellemeDenetle, yenidenBaslat } from '@/lib/guncelle';
@@ -138,11 +138,13 @@ export function AyarlarSayfasi() {
 /** Geçiş seçeneğinin küçük önizlemesi: üç çubuk, seçeneğe göre farklı giriş */
 function MiniGecis({ k }: { k: keyof typeof GECISLER }) {
   const a = useState(() => new Animated.Value(0))[0];
+  const azalt = useAzalt();
   useEffect(() => {
-    const l = Animated.loop(Animated.sequence([Animated.timing(a, { toValue: 1, duration: 700, useNativeDriver: true }), Animated.delay(900), Animated.timing(a, { toValue: 0, duration: 400, useNativeDriver: true }), Animated.delay(300)]));
+    if (azalt) { a.setValue(1); return; }
+    const l = Animated.timing(a, { toValue: 1, duration: 700, useNativeDriver: true }); // tek sefer
     l.start();
     return () => l.stop();
-  }, [a]);
+  }, [a, azalt]);
   const st = k === 'yok' ? {} : { opacity: a, transform: k === 'kaydir' ? [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] : k === 'yakinlas' ? [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] : k === 'akiskan' ? [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] : [] };
   return (
     <Animated.View style={[{ flexDirection: 'row', alignItems: 'flex-end', height: 24, gap: 3 }, st]}>

@@ -37,8 +37,8 @@ window.__yemek0950Test=function(){var R=[];
   MM.duzelt('e2');document.getElementById('mmDa').value='Laktozsuz süt';document.getElementById('mmDm').value='1 lt';document.getElementById('mmDg').value='';MM.duzeltKaydet('e2');
   t('Tek madde düzenle',bul('e2').ad=='Laktozsuz süt'&&bul('e2').mk=='1 lt'&&!bul('e2').gun);
   // toplu ekle
-  var R=MM.marketOku('- Domates 1 kg, 1,5 lt süt\n2. Ekmek\nsüt\n12\nPeçete');
-  t('Toplu ekle: virgül/satır böler, sayı içi virgül bölmez, madde imi atılır, zaten var ve anlaşılmadı ayrılır',R.length==6&&R[0].ad=='Domates'&&R[1].mk=='1,5 lt'&&R[2].tur=='yeni'&&R[3].tur=='var'&&R[4].tur=='anlasilmadi'&&R[5].ad=='Peçete',JSON.stringify(R.map(function(x){return[x.ad,x.tur]})));
+  var RR=MM.marketOku('- Domates 1 kg, 1,5 lt süt\n2. Ekmek\nsüt\n12\nPeçete');
+  t('Toplu ekle: virgül/satır böler, sayı içi virgül bölmez, madde imi atılır, zaten var ve anlaşılmadı ayrılır',RR.length==6&&RR[0].ad=='Domates'&&RR[1].mk=='1,5 lt'&&RR[2].tur=='yeni'&&RR[3].tur=='var'&&RR[4].tur=='anlasilmadi'&&RR[5].ad=='Peçete',JSON.stringify(RR.map(function(x){return[x.ad,x.tur]})));
   MM.topluAc('market');MM.topluOku('Kahve\nÇay');n0=a.market.length;MM.topluEkle();t('Toplu ekle yazar; Geri al geri alır',a.market.length==n0+2&&(MM.geriYap(),a.market.length==n0));
   a.menu={};a.menu[bg+'-ogle']='Dolu';var M=MM.menuOku('bugünkü yemek\nPazartesi öğle: A\n25.12 akşam: B\nSalı: C\nöğle: D');
   t('Toplu menü: öneksiz satır sıradaki boş öğüne, gün+öğün tarihli, yalnız biri anlaşılmadı',M[0].k==bg+'-aksam'&&M[1].k&&/-ogle$/.test(M[1].k)&&YM.gi(YM.tarih(M[1].k.slice(0,10)))==0&&/-12-25-aksam$/.test(M[2].k)&&M[3].tur=='anlasilmadi'&&M[4].tur=='anlasilmadi');

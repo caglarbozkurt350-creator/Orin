@@ -305,8 +305,8 @@ KS.ipucuKaydet=function(sil){var t=sil?'':deger('ksIp'),p=deger('ksDp');cagir('i
 // 0.9.149 · Telefonla eşitleme: elle ya da değişiklikten sonra kendiliğinden sorar. Buluta yalnız "bekleyen var" (evet/hayır) işareti gider.
 var esZ=null,esT=null;
 function esDurumAl(){var a=API();return a&&a.durum?Promise.resolve(a.durum()):Promise.resolve(null)} // cagir değil: zamanlayıcı otomatik kilidi ertelemesin
-function esIsaret(d){if(typeof OA=='undefined'||!d||!d.acik)return;var a=OA.st(),v=(d.ayar||{}).esSor!==false&&d.esBekle>0;if(!!a.kasaPcBekliyor===v)return;if(v)a.kasaPcBekliyor=1;else delete a.kasaPcBekliyor;OA.kaydet();OA.telefonaGonder()}
-function esTelBekliyor(d){var t=typeof OA!='undefined'&&OA.st().kasaTelBekliyor;if(!t)return false;if(d&&d.esSon&&Date.parse(d.esSon)>=t){delete OA.st().kasaTelBekliyor;OA.kaydet();return false}return true}
+function esIsaret(d){if(typeof KI!='undefined'&&d&&d.acik)KI.pc((d.ayar||{}).esSor!==false&&d.esBekle>0)}
+function esTelBekliyor(d){return typeof KI!='undefined'&&KI.tel(d&&d.esSon)}
 function ovAcik(){var o=el('ov');return !!(o&&o.style.display=='flex')}
 KS.esPlanla=function(ms){clearTimeout(esT);esDurumAl().then(esIsaret);esT=setTimeout(KS.esSor,ms==null?20000:ms)};
 KS.esSor=function(){return esDurumAl().then(function(d){if(!d)return false;esIsaret(d);var tel=esTelBekliyor(d),n=d.esBekle||0;
@@ -320,11 +320,10 @@ KS.esAc=function(o){o=o||{};var a=API();if(!a||!a.esBaslat){tst('Kasa bu ortamda
   (o.sor?'<button type="button" class="oa-btn ghost" onclick="KS.esKapat()">Sonra</button><button type="button" class="oa-btn ghost" onclick="KS.esErtele()">Bugün sorma</button>':'<button type="button" class="oa-btn ghost" onclick="KS.esKapat()">Kapat</button>')+'<button type="button" class="oa-btn" id="ksEsYeni" style="display:none">Yeni QR</button></div>');
  var y=el('ksEsYeni');if(y)y.onclick=function(){clearInterval(esZ);KS.esAc(o)};
  clearInterval(esZ);esZ=setInterval(function(){Promise.resolve(a.esDurum()).then(function(d){var x=el('ksEsDurum');if(!x){clearInterval(esZ);return}if(d&&!d.calisiyor){clearInterval(esZ);var s=d.sonuc||{};x.textContent=s.ok?'Eşitlendi: '+s.yeni+' yeni, '+s.guncel+' güncellendi (telefondan '+s.gelen+' kayıt).':(s.hata||'Kapandı.');
-   if(s.ok){if(typeof OA!='undefined'){delete OA.st().kasaTelBekliyor;OA.kaydet()}esDurumAl().then(esIsaret);var q=el('ksEsQr');if(q)q.style.display='none'}else{var yb=el('ksEsYeni');if(yb)yb.style.display=''}
+   if(s.ok){if(typeof KI!='undefined')KI.telSil();esDurumAl().then(esIsaret);var q=el('ksEsQr');if(q)q.style.display='none'}else{var yb=el('ksEsYeni');if(yb)yb.style.display=''}
    if(s.ok)cagir('liste').then(function(l){if(Array.isArray(l))st.liste=l})}})},1000)})};
 KS.esKapat=function(){clearInterval(esZ);cagir('esDur');OA.dlgKapat()};
 KS.esErtele=function(){cagir('esErtele').then(function(r){if(r.hata)tst(r.hata)});KS.esKapat()};
-if(typeof bulutOzet=='function'){var _ksOz=bulutOzet;bulutOzet=function(){var oz=_ksOz.apply(this,arguments);if(typeof OA!='undefined'&&OA.st().kasaPcBekliyor)oz.kasaBekliyor=1;return oz}}
 var SSD_NOT='SSD ve flash bellekte üzerine yazma tam garanti vermez (disk eski blokları başka yerde tutabilir). İndirilenler klasörünü ve Geri Dönüşüm Kutusu’nu da kontrol et.';
 KS.disaSilSor=function(){var d=st.disaDurum;if(!d)return;if(!d.var){cagir('disaSil').then(function(){st.disaDurum=null;ciz()});return}
  OA.dlg('<h3>Dışa aktarılan dosya güvenli silinsin mi?</h3><span>'+e_(d.ad)+'</span><span class="oa-sub">İçeriği aynı boyda rastgele baytla üzerine yazılır, sonra kalıcı silinir (çöp kutusuna gitmez, geri alınamaz). '+SSD_NOT+'</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" style="background:#ff3b30;color:#fff" onclick="KS.disaSil()">Güvenli sil</button></div>')};

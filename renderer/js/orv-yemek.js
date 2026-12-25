@@ -17,7 +17,7 @@ YM.gi=function(d){return (d.getDay()+6)%7}; // 0 = Pazartesi (haftalık şablonl
 YM.tarih=function(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 YM.st=function(){var a=OA.st();a.menuOneri=a.menuOneri||{};if(!a.beslenme)a.beslenme={not:'',dikkat:[],por:{},su:0};var b=a.beslenme;b.dikkat=b.dikkat||[];b.por=b.por||{};return a};
 /** Madde adından kategori ön seçimi (Menü Planlayıcı MP.GRUP eşlemesi + temel ürünler) */
-YM.tahmin=function(ad){ad=String(ad||'').toLocaleLowerCase('tr');var K=['et','sut','sebze','temel'],G=(typeof MP!='undefined'&&MP.GRUP)||[],re=function(k){return new RegExp(k.toLocaleLowerCase('tr').replace('|un\\b','|(^|[^a-zçğıöşü])un($|[^a-zçğıöşü])'))};
+YM.tahmin=function(ad){ad=String(ad||'').toLocaleLowerCase('tr');var K=['et','sut','sebze','temel'],G=(typeof MP!='undefined'&&MP.GRUP)||[],re=function(k){return new RegExp(k.toLocaleLowerCase('tr').replace(/\|un(\\b)?(?=\||$)/,'|(^|[^a-zçğıöşü])un($|[^a-zçğıöşü])'))};
  for(var i=0;i<G.length&&i<4;i++)if(re(G[i][1].source).test(ad))return K[i];
  return re('ekmek|yağ|tuz|şeker|salça|sirke|baharat|çay|kahve|pirinç|bulgur|makarna|un\\b').test(ad)?'temel':'diger'};
 YM.katAd=function(k){var x=YM.KAT.filter(function(z){return z[0]==k})[0];return x?x[1]:'Diğer'};

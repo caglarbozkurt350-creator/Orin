@@ -94,3 +94,6 @@ window.__yemek0950Test=function(){var R=[];
   MP.ui.tab=tab;YM.ui=JSON.parse(ui);try{OA.dlgKapat()}catch(e){}if(akt)try{ORV.git(akt)}catch(e){}}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__yemek0950Test()}catch(e){y=[{n:'Yemek 0.9.50: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})();
+// Ekran görüntüsü (yalnız smoke): orvmm_* — boş veriyle Menü ve Market, Tariflerim, Toplu ekle
+(function(){var sr=window.__smokeRoutes,sg=window.__smokeGo;window.__smokeRoutes=function(){var L=sr(),i=L.findIndex(function(r){return r[0]=='orvpas'}),ek=[['orvmm','mm',''],['orvmm','tarif',''],['orvmm','toplu','']];return i<0?L.concat(ek):L.slice(0,i).concat(ek,L.slice(i))};
+ window.__smokeGo=function(r){if(r[0]!='orvmm')return sg(r);try{try{ORV.zpTog(false)}catch(e){}var a=OA.st();a.menu={};a.market=[];delete a.tarifler;delete a.beslenme;MM.ui.gor='';MM.ui.sec=null;MM.ui.geri=null;MM.ui.toplu=r[1]=='toplu'?{tur:'market',metin:'',sat:[]}:null;TR.ui={id:'',ara:'',kisi:0,sec:null,aktar:null};MP.ui.tab=r[1]=='tarif'?'tarif':'mm';ORV.git0('market')}catch(e){return Promise.reject(e)}return new Promise(function(res){setTimeout(res,600)})}})();

@@ -43,7 +43,7 @@
 :where(html.orv.orv-acik) .ym-t tr.bugun .ym-g b{color:#c8401f}
 /* 0.9.149 Menü ve Market + Tariflerim (orv-mm.js, orv-tarif.js). Renkler tema değişkenlerinden: açık ve koyu aynı kural. */
 .mm-yan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
-.mm-yan.tr{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+.mm-yan.mm-tarifler{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
 .mm-sut{display:flex;flex-direction:column;gap:12px;min-width:0}
 .mm-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .mm-ust{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -81,4 +81,4 @@
 .mm-geri{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:flex;gap:14px;align-items:center;padding:10px 16px;border-radius:14px;background:#22242c;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:13px}
 .tr-b{font-size:18px}.tr-ml{margin:0;padding-left:18px;font-size:13px;line-height:1.6;max-height:220px;overflow:auto}
 .tr-mz{display:flex;justify-content:space-between;gap:10px;min-height:32px;align-items:center;border-bottom:1px solid rgba(127,127,127,.18)}
-@media(max-width:1100px){.mm-yan,.mm-yan.tr{grid-template-columns:1fr}}
+@media(max-width:1100px){.mm-yan,.mm-yan.mm-tarifler{grid-template-columns:1fr}}

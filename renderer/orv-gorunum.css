@@ -155,6 +155,7 @@ html.orv[data-gorunum] .g-gec{background:var(--g-kotu-z);border:1px solid var(--
 html.orv[data-gorunum] #ct .g-gec .oa-row{border-color:var(--g-kotu-k)!important;padding:8px 14px!important;min-height:50px}
 html.orv[data-gorunum] .vr-liste .oa-row>span:first-child{min-width:104px!important}
 html.orv[data-gorunum] .vr-liste .oa-row .oa-ib{width:34px!important;height:34px!important}
+@media (max-width:560px){html.orv[data-gorunum] .vr-liste .oa-row{flex-wrap:wrap}html.orv[data-gorunum] .vr-liste .oa-row>span:first-child{flex:0 0 100%;min-width:0!important}}
 html.orv[data-gorunum] .g-gec .oa-row .oa-sub{color:var(--g-yazi2)}
 /* ================= 6. ANASAYFA ================= */
 @media (min-width:1080px){

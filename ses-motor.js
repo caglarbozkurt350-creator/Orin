@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
+const { izinVer } = require('./guvenlik');
 
 // Sabitlenmiş kaynaklar (resmî whisper.cpp Windows sürümü + ggml modelleri). Boyut/SHA256 indirmede doğrulanır.
 const MOTOR = {
@@ -17,6 +18,33 @@ const MODELLER = {
   base: { ad: 'Hafif (base)', dosya: 'ggml-base.bin', boyut: 147951465, sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin', not: 'Hızlı, Türkçede daha çok hata yapar' },
   small: { ad: 'Önerilen (small)', dosya: 'ggml-small.bin', boyut: 487601967, sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin', not: 'Türkçe için önerilen; birkaç sn sürer' }
 };
+// Motorun çalışan dosyaları (MOTOR zip'inden açılanların SHA256'sı). Çalıştırmadan önce denetlenir: exe + klasördeki her dll.
+const MOTOR_DOSYALARI = {
+  'ggml-base.dll': '8d39c07aa87336605b9f635a620dca54717a05ee469a0a8360a98548c13f79f0',
+  'ggml-cpu-alderlake.dll': 'ad8f82b0844638d32ae3430164253c2959c6ced3df91dfe537bf4a4659a78192',
+  'ggml-cpu-cannonlake.dll': 'ee77279108cabd969f343d59e1b276cd4865e253fd9a95ff2964a3ffc8deb1e1',
+  'ggml-cpu-cascadelake.dll': '5fc36128c3fd4bdd9695a15a6fb107f0ddae8dfdfff5ebeb2c164cb86fab6c44',
+  'ggml-cpu-haswell.dll': '4f73242546d21ac9d969d7f0b65b59425b6735f200a282217e4bcdb1241b7412',
+  'ggml-cpu-icelake.dll': '0c81fb0c1eb667d16704db6769746452204765948e0acccf5a4ac0c24d48de87',
+  'ggml-cpu-sandybridge.dll': '7359322839c10611644a5f4905ae2bf94727f0d75199f7952c0156bbc07428a4',
+  'ggml-cpu-skylakex.dll': '1677c24c9dfc47e78af1a23151c39d7275198bc6195c6d3c6b303ab845527d48',
+  'ggml-cpu-sse42.dll': '12750ca1f363f89aac65897eec07e263f529fd4935d0ee12922663c7904b95e2',
+  'ggml-cpu-x64.dll': 'c693e520294a5c4c664676d32a5adbd4dd4afc737abd7f722299833d46807ad1',
+  'ggml.dll': '854b3c776bf7b5dfe12dc64206a81fece241582d49adff87346b934e1f006361',
+  'llama.dll': '17b4ba358feaf56560c89842ad8466af79bd34101e2e5e66d0dac069f4b648c2',
+  'parakeet.dll': 'b6eee996231ea539416e252b84504930231d3dcf7a86df5d89e1ed25b3fd4dfa',
+  'sdl2.dll': 'de23db1694a3c7a4a735e7ecd3d214b2023cc2267922c6c35d30c7fc7370d677',
+  'whisper-cli.exe': '5d6dfed3346283b7deda6059540903c9fcffb438bdb9691dbbef8703215e74ab',
+  'whisper.dll': '9b97c86cc0980bf630c673916b2ab7a3f8f591bc8ed59361210d21d111b61e79'
+};
+async function motorDogrula(exe, liste) {
+  const L = liste || MOTOR_DOSYALARI, dir = path.dirname(exe);
+  const adlar = [path.basename(exe)].concat(fs.readdirSync(dir).filter(f => /\.dll$/i.test(f)));
+  for (const f of adlar) {
+    const beklenen = L[f.toLowerCase()];
+    if (!beklenen || await shaDosya(path.join(dir, f)) !== beklenen) throw new Error('Ses motoru dosyası doğrulanamadı (' + f + '). Motor klasörünü silip modeli yeniden indir.');
+  }
+}
 const UYARI_MODEL_YOK = 'Önce ses modelini indir (Ayarlar › Görünüm › Sesli komut).';
 const MAX_KAYIT_MS = 20000, MIN_KAYIT_MS = 400;
 
@@ -99,7 +127,7 @@ function kur(ctx) {
     st.recHazir = new Promise((ok, hata) => {
       const w = new ctx.BrowserWindow({
         show: false, width: 320, height: 200, skipTaskbar: true, focusable: false,
-        webPreferences: { preload: path.join(ctx.dir, 'ses-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' }
+        webPreferences: { preload: path.join(ctx.dir, 'ses-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' }
       });
       st.rec = w;
       w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -166,11 +194,11 @@ function kur(ctx) {
       try { fs.writeFileSync(wav, wavYap(pcm16, 16000)); } catch (e) { return hata(e); }
       const sil = () => { try { fs.unlinkSync(wav); } catch (e) { /* yok */ } };
       const th = Math.max(2, Math.min(8, os.cpus().length - 1));
-      execFile(exe, ['-m', model, '-f', wav, '-l', 'tr', '-nt', '-np', '-t', String(th), '-bs', '1', '-bo', '1', '--prompt', IPUCU], { windowsHide: true, timeout: 120000, maxBuffer: 4 << 20, cwd: path.dirname(exe) }, (err, out) => {
+      motorDogrula(exe).then(() => execFile(exe, ['-m', model, '-f', wav, '-l', 'tr', '-nt', '-np', '-t', String(th), '-bs', '1', '-bo', '1', '--prompt', IPUCU], { windowsHide: true, timeout: 120000, maxBuffer: 4 << 20, cwd: path.dirname(exe) }, (err, out) => {
         sil();
         if (err) return hata(new Error(hataMetni(err)));
         const c = ciktiTemizle(out); ok(ipucuYankisi(c) ? '' : c);
-      });
+      }), e => { sil(); hata(e); });
     });
   }
   async function wavGeldi(buf) {
@@ -283,15 +311,15 @@ function kur(ctx) {
     if (st.tutma) st.tutmaTimer = setTimeout(() => { if (st.durum === 'dinliyor') bitir(); }, 220);
   }
   function izinKur() {
-    // Mikrofon izni yalnız kendi kayıt sayfamıza; diğer izinler eskisi gibi (varsayılan) kalır.
+    // Mikrofon yalnız kendi kayıt sayfamıza; diğer izinlerde varsayılan RET (guvenlik.js izin listesi).
     const kendi = (wc, url) => { const w = recWc(); return !!w && wc === w && String(url || '').startsWith('file://') && /\/renderer\/ses\.html$/i.test(decodeURI(String(url).split('?')[0]).replace(/\\/g, '/')); };
     ctx.session.defaultSession.setPermissionRequestHandler((wc, izin, cb, d) => {
       if (izin === 'media') return cb(kendi(wc, d && d.requestingUrl) && (!d.mediaTypes || d.mediaTypes.every(x => x === 'audio')));
-      cb(true);
+      cb(izinVer(izin, (wc && wc.getURL()) || (d && d.requestingUrl), ctx.dir));
     });
     ctx.session.defaultSession.setPermissionCheckHandler((wc, izin, origin, d) => {
       if (izin === 'media') return kendi(wc, (d && d.requestingUrl) || origin);
-      return true;
+      return izinVer(izin, (wc && wc.getURL()) || (d && d.requestingUrl) || origin, ctx.dir);
     });
   }
   const mikDurum = () => { try { return require('electron').systemPreferences.getMediaAccessStatus('microphone'); } catch (e) { return 'bilinmiyor'; } }; // Windows: granted | denied | not-determined…
@@ -321,4 +349,4 @@ function kur(ctx) {
   return { metinCoz, kartEylem, basla, kapat, ipcBagla, baslat, bitir, degistir, baslatKontrol, tani, durum: () => durum(ud()), indir, sil };
 }
 
-module.exports = { kur, durum, wavYap, ciktiTemizle, ipucuYankisi, sesTepe, hataMetni, IPUCU, shaDosya, bulExe, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };
+module.exports = { kur, durum, wavYap, ciktiTemizle, ipucuYankisi, sesTepe, hataMetni, IPUCU, shaDosya, bulExe, motorDogrula, MOTOR_DOSYALARI, MODELLER, MOTOR, UYARI_MODEL_YOK, sesDizin, motorDizin, modelYol };

@@ -126,7 +126,7 @@ function kur(ctx) {
       width: o.w, height: o.h, x: p.x, y: p.y, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
       resizable: false, maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, focusable: false, show: false,
       alwaysOnTop: !!st.ayar.ustte, title: 'Orvane widget', // ustte kapalıyken masaüstü katmanı (katmanUygula)
-      webPreferences: { preload: ctx.preload, contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: false, backgroundThrottling: false }
+      webPreferences: { preload: ctx.preload, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false }
     });
     st.wg.setMenuBarVisibility(false);
     wgSeviye();

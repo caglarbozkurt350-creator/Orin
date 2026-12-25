@@ -68,6 +68,7 @@
       "surum.js",
       "adresler.js",
       "imza.js",
+      "guvenlik.js",
       "kasa.js",
       "kasa-lan.js",
       "onayli-surumler.json",

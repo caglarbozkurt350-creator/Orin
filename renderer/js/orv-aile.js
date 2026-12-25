@@ -107,11 +107,12 @@ var _oaiBu=bulutUygula;bulutUygula=function(e){
 // imleçten çekip aynı olayı iki kez uygulayabilirdi). Çalışırken gelen istek düşmez, tur bitince bir kez daha çekilir.
 // 500'lük sayfa dolu geldiyse kalan olaylar 10 sn beklemeden hemen çekilir. Uygulanamayan olay sessiz kalmaz: Ayarlar › Telefon'da görünür.
 OAI._mesgul=0;OAI._tekrar=0;
-OAI.tick=function(){var A=OAI.ayar();if(!A.eposta||!API||!API.bulut||!API.bulut.aileYayin||(INFO&&INFO.smoke))return Promise.resolve();
+OAI.tick=function(){var A=OAI.ayar();if((!A.eposta&&!A.kapat)||!API||!API.bulut||!API.bulut.aileYayin||(INFO&&INFO.smoke))return Promise.resolve();
  if(OAI._mesgul){OAI._tekrar=1;return OAI._mesgul}
  var p=OAI._tick1(A).then(function(dolu){OAI._mesgul=0;if(dolu||OAI._tekrar){OAI._tekrar=0;return OAI.tick()}},function(){OAI._mesgul=0});
  OAI._mesgul=p;return p};
 OAI._tick1=function(A){
+ if(!A.eposta)return OAI._kapat(A);
  var gelen=0,bozuk=[],dolu=false;
  return call(API.bulut.ailePull(A.sira||0)).then(function(rows){dolu=(rows||[]).length>=500;(rows||[]).forEach(function(r){try{if(OAI.uygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)},'es'))gelen++}catch(e){bozuk.push((r.tur||'?')+' #'+(r.sira||'?')+': '+(e&&e.message||e));if(window.console)console.warn('[aile] olay',r.tur,e)}A.sira=Math.max(A.sira||0,+r.sira||0)});
   if(bozuk.length)OAI._bozuk='Eşinin telefonundan gelen '+bozuk.length+' işlem uygulanamadı ('+bozuk.join('; ').slice(0,200)+')';
@@ -119,19 +120,22 @@ OAI._tick1=function(A){
   var oz=OAI.esOzet(),k=JSON.stringify(oz)+'|'+A.eposta;if(k==A.yayin)return;
   return call(API.bulut.aileYayin({veri:Object.assign(oz,{ts:Date.now()}),uyeler:[A.eposta]})).then(function(){A.yayin=k})})
  .then(function(){var h=OAI._bozuk||'';OAI._bozuk='';if((A.hata||'')!=h){A.hata=h;save()}else if(gelen)save();return dolu},function(e){A.hata=String(e&&e.message||e);if(/does not exist|orvane_aile/i.test(A.hata))A.hata='Supabase’de aile tabloları yok: güncel orvane.sql’i SQL Editor’da çalıştır';return false})};
+// Paylaşım kapatılınca buluta boş özet ve boş üye listesi yazılır; yazılamazsa A.kapat kalır, sonraki turda yeniden denenir.
+OAI._kapat=function(A){return call(API.bulut.aileYayin({veri:{},uyeler:[]})).then(function(){if(!A.eposta){A.kapat=0;A.hata='';save();toast('Aile paylaşımı buluttan da kapatıldı')}return false},
+ function(e){if(!A.eposta){var h='Paylaşım buluttan henüz kapatılamadı, yeniden denenecek: '+String(e&&e.message||e);if(A.hata!=h){A.hata=h;save();toast(h)}}return false})};
 var _oaiTick=bulutTick;bulutTick=function(z){var p=_oaiTick(z);return Promise.resolve(p).then(function(){if(BL.st&&BL.st.eposta&&navigator.onLine)return OAI.tick()})};
 
 // ---------- Ayarlar › Telefon: aile paylaşımı kartı ----------
 OAI.kaydetEposta=function(){var el=document.getElementById('aiE'),v=(el&&el.value||'').trim().toLowerCase(),A=OAI.ayar();
  if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('Geçerli bir e-posta yaz');return}
  if(v&&BL.st&&BL.st.eposta&&v==String(BL.st.eposta).toLowerCase()){toast('Bu senin hesabın; eşinin e-postasını yaz');return}
- A.eposta=v;A.yayin='';save();toast(v?'Aile paylaşımı açıldı':'Aile paylaşımı kapatıldı');if(v)OAI.tick().then(function(){render()});else render()};
+ A.kapat=!v&&(A.eposta||A.kapat)?1:0;A.eposta=v;A.yayin='';A.hata='';save();toast(v?'Aile paylaşımı açıldı':A.kapat?'Aile paylaşımı kapatılıyor…':'Aile paylaşımı kapalı');render();if(v||A.kapat)OAI.tick().then(function(){render()})};
 var _oaiTel=P.telefon;P.telefon=function(){var h=_oaiTel(),A=OAI.ayar();
  var kart='<div class="card"><div class="ch"><i class="ti ti-users"></i>Aile paylaşımı (eşinin telefonu)</div>'+
  '<div class="hn" style="margin-bottom:8px">Eşin Orvane Mobil’i kurup <b>kendi e-postasıyla</b> hesap açar; buraya o e-postayı yaz. Eşin ortak bütçeyi ve grafikleri, izin günlerini, aile takvimini ve özel günleri <b>görür</b>. '+
  'Kendi harcamasını (cep harçlığından ya da market/ev için ortak bütçeden), kendi ilaçlarını, hastane randevularını, takvim etkinliklerini ve özel günleri ekler. Senin ilaçlarını <b>görmez</b>; iş kayıtlarını ve izinlerini <b>değiştiremez</b>.</div>'+
  '<input id="aiE" type="email" placeholder="esinin@eposta.com" class="ti2" value="'+esc(A.eposta||'')+'" style="width:100%;box-sizing:border-box">'+
  '<div style="display:flex;gap:8px;margin-top:8px"><button class="bt p" onclick="OAI.kaydetEposta()">Kaydet</button>'+(A.eposta?'<button class="bt" onclick="document.getElementById(\'aiE\').value=\'\';OAI.kaydetEposta()">Paylaşımı kapat</button>':'')+'</div>'+
- (A.hata?'<div class="kr"><span style="color:#f1c88a">'+esc(A.hata)+'</span></div>':A.eposta?'<div class="kr"><span>Durum</span><span class="hn">'+(A.yayin?'yayında':'ilk eşitleme bekleniyor')+'</span></div>':'')+
+ (A.hata?'<div class="kr"><span style="color:#f1c88a">'+esc(A.hata)+'</span></div>':A.eposta?'<div class="kr"><span>Durum</span><span class="hn">'+(A.yayin?'yayında':'ilk eşitleme bekleniyor')+'</span></div>':A.kapat?'<div class="kr"><span>Durum</span><span class="hn">kapatılıyor, buluta yazılacak</span></div>':'')+
  '<div class="hn" style="margin-top:8px">İlk kurulumda Supabase SQL Editor’da güncel <code>supabase/orvane.sql</code> bir kez çalıştırılmalı (aile tabloları).</div></div>';
  return h.replace(/<div class="ft">/,kart+'<div class="ft">')};

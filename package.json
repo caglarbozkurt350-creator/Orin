@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.148",
+  "version": "0.9.149",
   "description": "Orvane · iş günleri, aile bütçesi ve belgeler için masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "smoke": "node tools/tema-uret.js --kontrol && node tools/paket-denetim.js && node tools/guvenlik-test.js && node tools/aile-kapat-test.js && node tools/bulut-adres-test.js && node tools/gezinme-test.js && node tools/kalem-cipi-test.js && electron . --smoke",
+    "smoke": "node tools/tema-uret.js --kontrol && node tools/paket-denetim.js && node tools/guvenlik-test.js && node tools/aile-kapat-test.js && node tools/bulut-adres-test.js && node tools/gezinme-test.js && node tools/kalem-cipi-test.js && node tools/kasa-esitleme-test.js && electron . --smoke",
     "tema": "node tools/tema-uret.js",
     "icon": "electron tools/make-icon.js",
     "dist": "electron-builder --win nsis && node tools/arsivle.js",

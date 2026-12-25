@@ -76,6 +76,7 @@ OT9.aileOlay=function(e,v,a){var t=e.tur,bul=function(L){return L.filter(functio
  if(t=='market_ekle'){var ma=String(v.ad||'').trim().slice(0,60);if(!v.id||!ma||bul(a.market))return true;var mx={id:v.id,ad:ma,al:false},mm=String(v.mk||'').trim().slice(0,20);if(/^\d{4}-\d{2}-\d{2}$/.test(v.gun||''))mx.gun=v.gun;if({et:1,sut:1,sebze:1,temel:1,diger:1}[v.kat])mx.kat=v.kat;if(mm)mx.mk=mm;a.market.push(mx);return ok()}
  if(t=='market_tik'){var m=bul(a.market);if(!m)return true;m.al=!!v.al;return ok()}
  if(t=='market_temizle'){a.market=a.market.filter(function(x){return !x.al});return ok()}
+ if(t=='kasa_bekliyor'){a.kasaTelBekliyor=e.ts||Date.now();OA.kaydet();if(typeof KS!='undefined'&&KS.telBekliyor)KS.telBekliyor();return true} // yalnız işaret: kayıt bilgisi okunmaz
  if(t=='market_sil'){if(!OT9.kimlik(v.id)||!bul(a.market))return true;a.market=a.market.filter(function(x){return x.id!=v.id});return ok()}
  if(t=='market_duzelt'){var md=OT9.kimlik(v.id)&&bul(a.market);if(!md)return true;var da=String(v.ad==null?'':v.ad).trim().slice(0,60);if(da)md.ad=da;OT9.alan(md,v);return ok()}
  if(t=='market_toplu_sil'||t=='market_toplu_ata'){var I={},L=Array.isArray(v.ids)?v.ids.slice(0,200):[];L.forEach(function(x){if(OT9.kimlik(x))I['#'+x]=1});if(t=='market_toplu_sil')a.market=a.market.filter(function(x){return !I['#'+x.id]});else a.market.forEach(function(x){if(I['#'+x.id])OT9.alan(x,{kat:v.kat,gun:v.gun})});return ok()}

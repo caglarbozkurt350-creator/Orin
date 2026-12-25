@@ -74,5 +74,5 @@ if(typeof OT9!='undefined'&&OT9.aile){(function(){var _a=OT9.aile;OT9.aile=funct
  var b=a.beslenme;if(b&&(b.not||(b.dikkat||[]).length||Object.keys(b.por||{}).length||b.su))r.beslenme={not:b.not||'',dikkat:(b.dikkat||[]).slice(0,10),por:Object.assign({},b.por||{}),su:+b.su||0};
  return r}})()}
 // 0.9.149: telefon bu masaüstünün hangi yeni olayları anladığını özetten bilir; alan yoksa göndermez (eski masaüstü tanımadığı olayı kaybeder).
-YM.YETENEK=['market_sil','market_duzelt','market_toplu_sil','market_toplu_ata','tarif_ekle','tarif_duzelt','tarif_sil'];
+YM.YETENEK=['market_sil','market_duzelt','market_toplu_sil','market_toplu_ata','tarif_ekle','tarif_duzelt','tarif_sil','kasa_bekliyor'];
 if(typeof bulutOzet=='function'){(function(){var _o=bulutOzet;bulutOzet=function(){var oz=_o.apply(this,arguments);oz.yetenek=YM.YETENEK.slice();return oz}})()}

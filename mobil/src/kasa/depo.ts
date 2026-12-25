@@ -2,13 +2,15 @@
 // Dosya buluta/Supabase'e/eşe gitmez, durum.json'a girmez, telefon yedeğine ayrıca kopyalanmaz.
 import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
-import type { Depo } from './cekirdek.ts';
+import { atomikDepo } from './yazGuvenli.ts';
 
-const dosya = () => new File(Paths.document, 'kasa.orvk');
-export const dosyaDepo: Depo = {
-  async oku() { const f = dosya(); return f.exists ? await f.text() : null; },
-  async yaz(s: string) { const f = dosya(); if (!f.exists) f.create(); f.write(s); },
-};
+const dosya = (ad: string) => new File(Paths.document, ad);
+export const dosyaDepo = atomikDepo({
+  varMi: (ad) => dosya(ad).exists,
+  oku: (ad) => dosya(ad).text(),
+  yaz: (ad, s) => { const f = dosya(ad); if (!f.exists) f.create(); f.write(s); },
+  tasi: (kaynak, hedef) => { dosya(kaynak).moveSync(dosya(hedef), { overwrite: true }); },
+}, 'kasa.orvk');
 
 const ANAHTAR = 'orvk-dek', SON = 'orvk-son-parola', BIO_ACIK = 'orvk-bio-acik', YEDI_GUN = 7 * 864e5;
 /** Cihazda parmak izi/yüz tanımlı ve güvenli depo biyometrik kapıyı destekliyor mu */

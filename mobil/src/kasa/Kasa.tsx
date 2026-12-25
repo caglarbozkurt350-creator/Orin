@@ -1,6 +1,7 @@
 // Orvane telefon şifre kasası (0.9.59) · ekranlar. Tasarım: Claude Design "Orvane telefon şifre kasası — tasarım" (ana sekme onayı 2026-12-12).
 // Kilit (parmak izi ana yol, ana parola ikincil, ipucu simgesi) · liste + filtre · ayrıntı (tek dokunuşla kopyala) · Google CSV · masaüstü eşitleme (QR, ev ağı) · ipucu/ayarlar.
-// Gerçek dışı veri yok: boş durum ve yer tutucular. Parola/CSV içeriği loga yazılmaz. Pano 30 sn sonra temizlenir; uygulama arka planda 1 dk kalınca kasa kilitlenir.
+// Gerçek dışı veri yok: boş durum ve yer tutucular. Parola/CSV içeriği loga yazılmaz. Pano 30 sn sonra temizlenir; uygulama arka plana geçince kasa hemen kilitlenir.
+// (Kopyalanan değer başka uygulamaya yapıştırılabilsin diye pano arka plana geçişte değil, süre dolunca ya da elle kilitleyince temizlenir.)
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Clipboard from 'expo-clipboard';
 import * as DocumentPicker from 'expo-document-picker';
@@ -20,6 +21,9 @@ import { rastgele } from './kripto';
 
 const KASA = kasaOlustur(dosyaDepo);
 const PANO_SN = 30, GOSTER_SN = 15, ARKA_PLAN_SN = 60;
+/** Dosya seçici / izin penceresi açıkken uygulama arka plana geçmiş sayılır; o sırada kasa kilitlenmez (1 dk kuralı geçerli kalır). */
+let sistemPenceresi = 0;
+const sistemde = async <T,>(f: () => Promise<T>): Promise<T> => { sistemPenceresi++; try { return await f(); } finally { sistemPenceresi--; } };
 type Ekr = 'yukleniyor' | 'kurulum' | 'kurtarma' | 'kilit' | 'parola' | 'unuttum' | 'liste' | 'detay' | 'duzen' | 'csv' | 'es' | 'ayar';
 const ST = { kart: { backgroundColor: R.kart, borderRadius: 20, padding: 16, gap: 8, borderWidth: 1, borderColor: R.cizgi } as const, in: { backgroundColor: R.giris, borderRadius: 14, color: R.yazi, paddingHorizontal: 14, height: 50, fontSize: 16 } as const, lbl: { color: R.yazi2, fontSize: 12, fontWeight: '600' as const, letterSpacing: 0.5, textTransform: 'uppercase' as const }, alt: { color: R.yazi2, fontSize: 12.5, lineHeight: 18 } };
 
@@ -53,7 +57,7 @@ const gTar = (t: string) => { const d = new Date(t); return isNaN(d.getTime()) ?
 type Ctx = {
   ekr: Ekr; mesaj: string; ipucu: string; ipucuAcik: boolean; bekle: number; liste: ListeSatir[]; sec: string | null; ara: string; fKaynak: string; fTur: string; fKul: string; filtreAcik: boolean; bioVar: boolean; bioAcik: boolean; kurtarma: string;
   setEkr: (e: Ekr) => void; setMesaj: (m: string) => void; setIpucu: (m: string) => void; setBekle: (n: number) => void; setSec: (m: string | null) => void; setBioAcik: (b: boolean) => void; setKurtarma: (m: string) => void; setListe: (l: ListeSatir[]) => void;
-  durumYukle: () => Promise<unknown>; listeYenile: () => void; ac: () => void; kopyala: (d: string, ad: string) => Promise<void>; kilitle: () => Promise<void>; bioDene: () => Promise<boolean>; IpucuSimge: () => React.ReactElement | null;
+  durumYukle: () => Promise<unknown>; listeYenile: () => void; ac: () => void; kopyala: (d: string, ad: string) => Promise<void>; kilitle: (panoKalsin?: boolean) => Promise<void>; bioDene: () => Promise<boolean>; IpucuSimge: () => React.ReactElement | null;
 };
 function KurulumEkran({ c }: { c: Ctx }) {
   const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
@@ -156,7 +160,7 @@ function CsvEkran({ c }: { c: Ctx }) {
   const [satir, setSatir] = useState<CsvSatir[] | null>(null), [kaynak, setKaynak] = useState(''), [onizle, setOnizle] = useState<{ yeni: number; atla: number; ikisi: number; toplam: number } | null>(null), [bitti, setBitti] = useState(''), [hata, setHata] = useState(''), [uri, setUri] = useState(''), [sil, setSil] = useState(true);
   const sec_ = async () => {
     setHata(''); setBitti('');
-    try { const r = await DocumentPicker.getDocumentAsync({ type: ['text/csv', 'text/comma-separated-values', 'application/vnd.ms-excel', 'text/plain', '*/*'], copyToCacheDirectory: true }); if (r.canceled || !r.assets[0]) return;
+    try { const r = await sistemde(() => DocumentPicker.getDocumentAsync({ type: ['text/csv', 'text/comma-separated-values', 'application/vnd.ms-excel', 'text/plain', '*/*'], copyToCacheDirectory: true })); if (r.canceled || !r.assets[0]) return;
       const f = new File(r.assets[0].uri), s = csvSatirlari(await f.text()); setUri(r.assets[0].uri); setSatir(s); setOnizle(KASA.csvOnizle(s, kaynak || 'Elle')); } catch (e) { setHata(e instanceof Error ? e.message : 'Dosya okunamadı'); }
   };
   const guvenliSil = async (u: string) => { try { const f = new File(u); const boy = f.size || 0; if (boy > 0) f.write(rastgele(Math.min(boy, 8 * 1024 * 1024))); f.delete(); return true; } catch { return false; } };
@@ -186,7 +190,7 @@ function EsEkran({ c }: { c: Ctx }) {
     <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Nasıl?</Text><Text style={ST.alt}>1 · Masaüstünde Şifre kasası › Ayarlar › Telefonla eşitle: QR görünür (2 dk geçerli).{'\n'}2 · Burada “QR’ı tara”.{'\n'}Her eşitlemede yeni QR gerekir.</Text></View>
     {tara && izin && izin.granted ? <View style={{ height: 280, borderRadius: 20, overflow: 'hidden' }}><CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={e => void oku(e.data)} /></View> : null}
     {mes ? <View style={ST.kart}><Text style={{ color: R.yazi }}>{mes}</Text></View> : null}
-    <Dug y={tara ? 'Taramayı durdur' : 'QR’ı tara'} kapali={mesgul} onPress={async () => { if (tara) { setTara(false); return; } if (!izin || !izin.granted) { const r = await izinIste(); if (!r.granted) { setMes('Kamera izni gerekli.'); return; } } setMes(''); islendi.current = false; setTara(true); }} />
+    <Dug y={tara ? 'Taramayı durdur' : 'QR’ı tara'} kapali={mesgul} onPress={async () => { if (tara) { setTara(false); return; } if (!izin || !izin.granted) { const r = await sistemde(izinIste); if (!r.granted) { setMes('Kamera izni gerekli.'); return; } } setMes(''); islendi.current = false; setTara(true); }} />
     <Text style={ST.alt}>Aynı kayıt iki yerde değişmişse son değişiklik kazanır; silinen kayıt iki tarafta da silinir (30 gün içinde geri alınabilir).</Text></ScrollView>;
 }
 
@@ -215,15 +219,18 @@ export function KasaSayfa() {
   const durumYukle = useCallback(async () => {
     try { const d = await KASA.durum(); setIpucu(d.ipucu); setBekle(d.bekleSn); setBioVar(await bioVarMi()); setBioAcik(await bioAcikMi()); return d; } catch { setMesaj('Kasa dosyası okunamadı'); return null; }
   }, []);
-  const panoTemizle = useCallback(async () => { if (panoZ.current) clearTimeout(panoZ.current); panoZ.current = null; const d = panoDeger.current; panoDeger.current = null; if (d == null) return; try { if ((await Clipboard.getStringAsync()) === d) await Clipboard.setStringAsync(''); } catch { /* pano erişimi yok */ } }, []);
-  const kilitle = useCallback(async () => { KASA.kilitle(); await panoTemizle(); setListe([]); setSec(null); setAra(''); setFKaynak(''); setFTur(''); setFKul(''); setMesaj(''); setIpucuAcik(false); const d = await durumYukle(); setEkr(d && d.kurulu ? 'kilit' : 'kurulum'); }, [durumYukle, panoTemizle]);
+  const panoTemizle = useCallback(async () => { if (panoZ.current) clearTimeout(panoZ.current); panoZ.current = null; const d = panoDeger.current; panoDeger.current = null; if (d == null) return; try { const s = await Clipboard.getStringAsync(); if (s === d || s === '') await Clipboard.setStringAsync(''); /* '' = odak yokken okunamıyor olabilir */ } catch { /* pano erişimi yok */ } }, []);
+  const kilitle = useCallback(async (panoKalsin?: boolean) => { KASA.kilitle(); if (!panoKalsin) await panoTemizle(); setListe([]); setSec(null); setAra(''); setFKaynak(''); setFTur(''); setFKul(''); setMesaj(''); setIpucuAcik(false); const d = await durumYukle(); setEkr(d && d.kurulu ? 'kilit' : 'kurulum'); }, [durumYukle, panoTemizle]);
   const listeYenile = useCallback(() => setListe(KASA.liste()), []);
   const ac = useCallback((d?: unknown) => { void d; listeYenile(); setEkr('liste'); setMesaj(''); }, [listeYenile]);
   const bioDene = useCallback(async () => { const dek = await bioOku(); if (!dek) return false; const r = await KASA.acDek(dek); if ('hata' in r) { await bioSil(); setBioAcik(false); return false; } ac(); return true; }, [ac]);
 
   useEffect(() => { void (async () => { const d = await durumYukle(); if (!d) { setEkr('kilit'); return; } if (!d.kurulu) { setEkr('kurulum'); return; } setEkr('kilit'); if (await bioAcikMi()) void bioDene(); })(); return () => { KASA.kilitle(); void panoTemizle(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const ekrRef = useRef(ekr); ekrRef.current = ekr;
   useEffect(() => {
     const a = AppState.addEventListener('change', s => {
+      // kurtarma anahtarı ekranı bir kez gösterilir; orada ve sistem penceresinde 1 dk kuralı uygulanır
+      if (s === 'background' && KASA.acikMi() && !sistemPenceresi && ekrRef.current !== 'kurtarma') { arkaPlan.current = 0; void kilitle(true); return; }
       if (s === 'background' || s === 'inactive') { if (!arkaPlan.current) arkaPlan.current = Date.now(); }
       else if (s === 'active') { const t = arkaPlan.current; arkaPlan.current = 0; if (t && KASA.acikMi() && Date.now() - t > ARKA_PLAN_SN * 1000) void kilitle(); }
     });

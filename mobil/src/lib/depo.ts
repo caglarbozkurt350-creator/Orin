@@ -129,6 +129,8 @@ export type Ortak = {
   /** 0.9.29 cep harçlığı düzenleme bloğu (eski masaüstünde yok) */
   cepX?: CepX;
 };
+export type Tahmin = { ay: string; gun: number; ayGun: number; kalanGun: number; az: boolean; neden: string; altNeden: string | null; gelir: number; gelirKay: string; gider: number; sabit: number; hiz: number | null; bilinen: number; tahmin: number | null; yeter: number | null; durum: 'bos' | 'kirmizi' | 'sari' | 'iyi' };
+export type GunGider = { ay: string; g: number[]; bir: number[] };
 export type Ozet = {
   v: 1; ts: number; olaySira: number;
   gun: Record<string, Gun>; proj: string[]; ayar: { w1: number; w2: number }; bugun?: string;
@@ -143,6 +145,12 @@ export type Ozet = {
   projAd?: Record<string, string>;
   hisse?: Hisse[]; hisseOto?: { liste: HisseOto[]; ts: number } | null;
   zp?: ZpIs[]; zpArsiv?: number;
+  /** 0.9.150 · yalnız Çağlar: ay sonu tahmini, günlük gider, gider hedefi, kur geçmişi [tarih, usd, eur, gram altın], yılbaşı getirisi, proje dakikaları. Masaüstü eskiyse yoktur → "—" */
+  tahmin?: Tahmin | null;
+  butceGun?: { bu: GunGider; gec: GunGider } | null; giderHedef?: number | null;
+  kurGec?: [string, number | null, number | null, number | null][];
+  yilbasi?: { yil: number; tutar: number; satir: { id: string; ad: string; deger: number | null; yuzde: number | null }[] } | null;
+  projGun?: Record<string, [string, number][]>;
   /** 0.9.86 (masaüstü S.tema): esitle true ise telefon uygular */
   tema?: { ad: string; vurgu: string; efekt: string; esitle: boolean; favoriler: string[]; onceki: string | null };
 };

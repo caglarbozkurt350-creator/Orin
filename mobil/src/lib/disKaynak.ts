@@ -54,6 +54,8 @@ export function yenileyiciKur<D extends KaynakDurum>(o: Ortam<D>) {
       for (const k of kelimeler) {
         try {
           const x = await (await getir('https://news.google.com/rss/search?q=' + encodeURIComponent('"' + k + '"') + '&hl=tr&gl=TR&ceid=TR:tr')).text();
+          // RSS yerine başka sayfa (engel, hata sayfası) gelirse "haber yok" sayılmaz; eskiler silinmesin
+          if (!x.includes('<rss')) throw new Error('geçersiz yanıt');
           haberSec(haberAyikla(x, k), o.simdi()).forEach((h) => { if (!gelen.some((y) => y.baslik === h.baslik)) gelen.push(h); });
         } catch (e: any) { olmayan.push(k); neden = String(e?.message || e); }
       }
@@ -89,20 +91,22 @@ export function yenileyiciKur<D extends KaynakDurum>(o: Ortam<D>) {
     return olmayan;
   }
 
-  async function listeAl(): Promise<Oyun[]> {
+  /** eksik: isteklerin çoğu düştü; gelenler eski listenin yerine geçmez */
+  async function listeAl(): Promise<{ liste: Oyun[]; eksik: boolean }> {
     const j = await (await getir('https://store.steampowered.com/search/results/?filter=popularcomingsoon&json=1&count=12&cc=tr&l=english')).json();
     const ids: string[] = (j.items || []).map((x: any) => (String(x.logo || '').match(/\/apps\/(\d+)\//) || [])[1]).filter(Boolean).slice(0, 10);
     const liste: Oyun[] = [];
+    let dusen = 0;
     for (const id of ids) {
       try {
         const d = await detay(id); if (d.release_date?.coming_soon === false) continue;
         const t = steamTarih(String(d.release_date?.date || ''));
         const pl = [d.platforms?.windows && 'PC', d.platforms?.mac && 'Mac', d.platforms?.linux && 'Linux'].filter(Boolean).join(', ');
         liste.push({ id, ad: d.name, tur: [(d.genres || []).slice(0, 2).map((g: any) => g.description).join(', '), pl].filter(Boolean).join(' · '), tarih: t.yazi, ts: t.ts, gorsel: d.header_image || '' });
-      } catch { /* tek oyun alınamazsa öteki oyunlar gelsin */ }
+      } catch { dusen++; /* tek oyun alınamazsa öteki oyunlar gelsin */ }
     }
     if (!liste.length) throw new Error('Liste boş');
-    return liste;
+    return { liste, eksik: dusen * 2 > ids.length };
   }
 
   let _o = false;
@@ -112,8 +116,12 @@ export function yenileyiciKur<D extends KaynakDurum>(o: Ortam<D>) {
       const olmayan = await takipTazele();
       const takipHata = olmayan ? olmayan + ' takip yenilenemedi' : '';
       try {
-        const liste = await listeAl();
-        o.koy((d) => ({ ...d, oyun: { ts: o.simdi(), liste, ...(takipHata ? { hata: takipHata } : null) } }));
+        const { liste, eksik } = await listeAl();
+        o.koy((d) => {
+          if (!eksik || !d.oyun.liste.length) return { ...d, oyun: { ts: o.simdi(), liste, ...(takipHata ? { hata: takipHata } : null) } };
+          const birlesik = [...liste, ...d.oyun.liste.filter((y) => !liste.some((x) => x.id === y.id))].slice(0, 10);
+          return { ...d, oyun: { ts: d.oyun.ts, liste: birlesik, hata: 'Liste yenilenemedi' } };
+        });
       } catch (e: any) { o.koy((d) => ({ ...d, oyun: { ...d.oyun, hata: 'Oyun listesi alınamadı (' + (e?.message || e) + ')' } })); }
     } finally { _o = false; }
   }

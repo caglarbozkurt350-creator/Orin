@@ -50,6 +50,9 @@ module.exports = async (t, kok) => {
   bozuk.add('%22a%22'); await Yn.haberYenile(true);
   t('haber: bir kelime hata verirse diğerleri gelir ve hata görünür', V.haber.liste.map(h => h.baslik).join() === 'hb' && /^a alınamadı/.test(V.haber.hata), V.haber);
   bozuk.clear(); await Yn.haberYenile(true); t('haber: başarıda eski hata silinir', V.haber.liste.length === 2 && !V.haber.hata, V.haber);
+  sayfa = () => cevap('<html>engel</html>'); await Yn.haberYenile(true);
+  t('haber: RSS olmayan yanıt hata sayılır, eskiler durur', V.haber.liste.length === 2 && !!V.haber.hata, V.haber);
+  sayfa = u => cevap(rss([[u.includes('%22a%22') ? 'ha' : 'hb', 1]])); await Yn.haberYenile(true);
   bozuk.add('news'); const onceTs = V.haber.ts; saat += 2 * 3600000; await Yn.haberYenile();
   t('haber: hiçbiri alınamazsa liste ve son güncelleme kalır, hata yazılır', V.haber.liste.length === 2 && V.haber.ts === onceTs && !!V.haber.hata, V.haber); bozuk.clear();
 
@@ -62,6 +65,10 @@ module.exports = async (t, kok) => {
   t('oyun: çıkan oyun "çıktı" olur', T[2].cikti === true && T[2].tarih === '1 Haziran 2000', T[2]);
   t('oyun: alınamayan takipte eski değer kalır, hata görünür, kayıt silinmez', T[3].ad === 'IZ-alinamayan' && T[3].ts === 7 && T[3].zil && Object.keys(T).length === 3 && /1 takip/.test(V.oyun.hata), [T[3], V.oyun.hata]);
   bozuk.clear(); sayfa = u => u.includes('search') ? cevap({ items: [{ logo: 'x/apps/9/y' }] }) : det(u.match(/appids=(\d+)/)[1], 'IZ', true, 'Coming soon'); await Yn.oyunYenile(true); t('oyun: başarıda eski hata silinir', !V.oyun.hata, V.oyun.hata);
+  V = { ...V, oyun: { ts: 5, liste: ['11', '12', '13'].map(id => ({ id, ad: 'IZ-eski' + id, tur: '', tarih: '', ts: null, gorsel: '' })) } };
+  sayfa = u => u.includes('search') ? cevap({ items: ['11', '22', '33'].map(id => ({ logo: 'x/apps/' + id + '/y' })) }) : det(u.match(/appids=(\d+)/)[1], 'IZ-taze', true, 'Coming soon');
+  bozuk.add('appids=22&'); bozuk.add('appids=33&'); await Yn.oyunYenile(true); bozuk.clear();
+  t('oyun: isteklerin çoğu düşerse eski liste durur, gelen birleşir, yenilenemedi yazılır', V.oyun.liste.map(x => x.id).join() === '11,12,13' && V.oyun.liste[0].ad === 'IZ-taze' && V.oyun.ts === 5 && /yenilenemedi/.test(V.oyun.hata), V.oyun);
 
   // ---- yenileme zamanı ----
   let n = 0, dinle = null; const birak = D.yenilemeKur(() => n++, { addEventListener: (o, f) => { dinle = f; return { remove: () => { dinle = null; } }; } }, 5);

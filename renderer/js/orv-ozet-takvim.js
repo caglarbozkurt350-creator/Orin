@@ -44,10 +44,23 @@ function menuAc(x,y,secenek){menuKapat();var m=document.createElement('div');m.i
  document.body.appendChild(m);var w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(4,Math.min(x,innerWidth-w-4))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-h-4))+'px';var f=m.querySelector('button');if(f)f.focus()}
 OTK.menuKapat=menuKapat;
 // ---- çizim ----
+// 0.9.137: günde yapılan işler, süre ve doluluk görünür; renk yalnız istisnada (izin, mazeret, sorun)
+var IZ={yillik:1,refakat:1,rapor4:1,plan:1},MZ={mazeret:1,sevk:1,rapor13:1},SR={hata:1,girdi:1,ucretsiz:1,bos:1},SK={hafta:1,gel:1,tatil:1,tatily:1,bugun:1};
+function gunHucre(k,d,g){var t=typ(k),L=E[k]||[],s=tot(k),c=cap(k),is=[];L.forEach(function(x){if(is.indexOf(x.i)<0)is.push(x.i)});
+ var sinif=IZ[t]?'izin':MZ[t]?'mazeret':SR[t]?'sorun':SK[t]&&!L.length?'sakin':'dolu';
+ return '<button type="button" class="ob-tk otk-gun '+sinif+(k==g?' on':'')+(k==TODAY?' bg':'')+'" data-tkg="'+k+'" title="'+esc(lab(k)+' · '+(TN[t]||'')+(is.length?' · '+is.join(', '):''))+'" onclick="OTK.sec(\''+k+'\')" aria-pressed="'+(k==g)+'"><b><span>'+d+'</span>'+(s>0?'<em>'+dk(s)+' dk</em>':'')+'</b>'+
+  (t!='tam'&&t!='hafta'&&t!='gel'&&TN[t]?'<span class="g-tur">'+esc(TN[t])+'</span>':'')+is.slice(0,is.length>2?1:2).map(function(i){return '<span class="g-is">'+esc(i)+'</span>'}).join('')+(is.length>2?'<span class="g-is ek">+'+(is.length-1)+' iş</span>':'')+
+  (s>0&&c?'<span class="g-cu" aria-hidden="true"><i style="width:'+Math.min(100,s/c*100)+'%"></i></span>':'')+'</button>'}
+// Seçili ayın süresi projelere göre (kayıtlardan; hiçbir şey yazılmaz)
+OTK.projeSure=function(y,m){var pr={},ad={},dim=new Date(y,m+1,0).getDate();allP().forEach(function(p){ad[p[0]]=p[1]});for(var d=1;d<=dim;d++)(E[mk(y,m+1,d)]||[]).forEach(function(x){pr[x.k]=(pr[x.k]||0)+x.d});
+ return Object.keys(pr).map(function(k){return{k:k,d:pr[k],ad:ad[k]&&ad[k]!=k?ad[k]:''}}).sort(function(a,b){return b.d-a.d})};
+function sureKart(y,m){var P=OTK.projeSure(y,m);if(!P.length)return '';var U=P.slice(0,5),kal=P.slice(5).reduce(function(n,x){return n+x.d},0),mx=Math.max(U[0].d,kal),top=P.reduce(function(n,x){return n+x.d},0);
+ var sat=function(ad,alt,d,ot){return '<div'+(ot?' class="ot"':'')+'><span>'+esc(ad)+(alt?' <small>'+esc(alt)+'</small>':'')+'</span><b>'+dk(d)+' dk</b><u style="width:'+Math.max(1,d/mx*100)+'%"></u></div>'};
+ return OA.kart(OA.hd('','Bu ay süre nereye gitti','<span class="oa-sub">'+dk(top)+' dk</span>'),'<div class="g-pr">'+U.map(function(x){return sat(x.k,x.ad,x.d)}).join('')+(kal?sat('Öteki '+(P.length-5)+' proje','',kal,1):'')+'</div>',.1)}
 OTK.html=function(){var a=ay0(),y=a.getFullYear(),m=a.getMonth(),dim=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,g=secili(),h='';
  var sol='<div class="oa-hd">'+OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','takvim')+'<span class="oa-tl">Aylık Takvim · '+AYU[m]+' '+y+'</span><span class="otk-nav"><button type="button" class="oa-btn ghost sm" onclick="OTK.ayGit(-1)" aria-label="Önceki ay">‹</button><button type="button" class="oa-btn ghost sm" onclick="OTK.bugun()">Bugün</button><button type="button" class="oa-btn ghost sm" onclick="OTK.ayGit(1)" aria-label="Sonraki ay">›</button></span></div><div class="ob-takv otk-takv">';
  ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(function(x){sol+='<span class="ob-tk th">'+x+'</span>'});for(var i=0;i<off;i++)sol+='<span class="ob-tk bos"></span>';
- for(var d=1;d<=dim;d++){var k=mk(y,m+1,d),t=typ(k),s=tot(k);sol+='<button type="button" class="ob-tk otk-gun'+(k==g?' on':'')+(k==TODAY?' bg':'')+'" data-tkg="'+k+'" style="'+cs(t)+'" title="'+esc(lab(k)+' · '+(TN[t]||''))+'" onclick="OTK.sec(\''+k+'\')" aria-pressed="'+(k==g)+'"><b>'+d+'</b>'+(s>0?'<small>'+dk(s)+'</small>':'')+'</button>'}
+ for(var d=1;d<=dim;d++)sol+=gunHucre(mk(y,m+1,d),d,g);
  sol+='</div><span class="oa-sub">Güne tıkla: kayıtları sağda açılır · sağ tık: Düzenle / Sil · bir kaydı başka güne sürükle: kopyalanır.</span>';
  var L=E[g]||[],T=tot(g),c=cap(g),duz=OTK.duz>=0&&L[OTK.duz]?L[OTK.duz]:null;
  var sag='<div class="oa-hd">'+OA.ico('linear-gradient(160deg,#5fe0f5,#3b82f6)','liste')+'<span class="oa-tl">'+esc(lab(g))+'</span>'+OA.kp(dk(T)+' dk'+(c?' / '+dk(c):''),c&&T>c?'r':'n')+'</div>';
@@ -58,7 +71,7 @@ OTK.html=function(){var a=ay0(),y=a.getFullYear(),m=a.getMonth(),dim=new Date(y,
   '<input id="otkIs" class="oa-in" type="text" list="otkDl" placeholder="Açıklama (yapılan iş)" value="'+esc(duz?duz.i:'')+'" aria-label="Açıklama"><datalist id="otkDl">'+DG.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>'+
   '<input id="otkDk" class="oa-in" type="number" min="0" step="any" placeholder="Dakika" value="'+(duz?esc(duz.d):'')+'" aria-label="Dakika"></div>'+
   '<div class="ob-uy" role="alert" style="display:'+(OTK.er?'block':'none')+'">'+esc(OTK.er)+'</div><div class="otk-dugme"><button type="button" class="oa-btn" onclick="OTK.kaydet()">'+(duz?'Kaydet':'Ekle')+'</button>'+(duz?'<button type="button" class="oa-btn ghost" onclick="OTK.iptal()">Vazgeç</button>':'')+'</div></div>';
- return '<div class="otk" id="otkKok">'+OA.kart('',sol,0)+OA.kart('',sag,.06)+'</div>'};
+ return '<div class="otk" id="otkKok">'+OA.kart('',sol,0,'g-ana')+'<div class="g-sag">'+OA.kart('',sag,.06,'g-ana')+sureKart(y,m)+'</div></div>'};
 OB.takvimKart=OTK.html;
 // ---- olaylar (bir kez) ----
 if(!OTK.__ok){OTK.__ok=1;

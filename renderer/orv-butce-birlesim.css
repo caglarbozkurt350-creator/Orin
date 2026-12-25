@@ -1,13 +1,11 @@
 /* Orvane 0.9.121 · Bütçe birleşik sayfa ek bölümleri */
-.gg-ek{margin:14px 0 0}.gg-ek:first-child{margin-top:0}
 .oa-kural{border:1px solid var(--cam-kenar,rgba(255,255,255,.12));border-radius:14px;padding:10px 14px;background:var(--cam,rgba(255,255,255,.05))}
 .oa-kural summary{cursor:pointer;font-weight:600;color:var(--yazi,#f2f2f3)}
 .oa-kural .oa-lis{margin:10px 0 2px}
-
 /* 0.9.125 · Bütçe tabloları sayfaya sığar (yatay kaydırma yok): sabit yerleşim, sütun payları, uzun metin "…" (tam hali title ile üstüne gelince), dar pencerede Kasa/Kaynak sütunları gizlenir. */
 .oa-kural{font-size:12px;padding:6px 12px;border-radius:10px}
 .oa-kural summary{font-size:12px;font-weight:600;color:var(--yazi2)}
-.oa-kural .oa-lis{margin:6px 0 0;font-size:12px;line-height:1.45}
+.oa-kural .oa-lis{margin:6px 0 0}
 #ggKok .gg-ts{overflow-x:hidden}
 #ggKok .gg-tab{min-width:0;width:100%;table-layout:fixed;font-size:12.5px}
 #ggKok .gg-tab td{padding:8px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -24,4 +22,4 @@
 .oa-aytab td,.oa-aytab th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 6px}
 .oa-aytab th:nth-child(1){width:24%}.oa-aytab th:nth-child(2),.oa-aytab th:nth-child(3){width:24%}.oa-aytab th:nth-child(4){width:16%}.oa-aytab th:nth-child(5){width:12%}
 .oa-aytab .oa-in{width:100%!important;min-width:0;box-sizing:border-box;padding-left:8px;padding-right:8px}
-@media (max-width:700px){.oa-aytab{font-size:11.5px}.oa-aytab .oa-btn{padding:4px 8px;font-size:11px}}
+@media (max-width:700px){.oa-aytab{font-size:11.5px}}

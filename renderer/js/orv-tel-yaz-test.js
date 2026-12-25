@@ -63,6 +63,7 @@
   koy(ol([{y:ILAC,k:'y3',ekle:{id:'y3',ad:'Deneme y3'}}]));EDIT=0;await TEL.tick(true);t('düzeltme açıkken (EDIT) telefondan gelen uygulanmaz, kartta söylenir',!sat()&&!SV[SV.length-1].islendi&&/bekliyor/.test(TEL.kart()),[sat(),TEL.ertele]);
   EDIT=null;yedekAra=function(){EDIT=0};await TEL.tick(true);t('ağ ve yedek sürerken açılan form da bekletir',!sat()&&!SV[SV.length-1].islendi,sat());
   yedekAra=null;EDIT=null;await TEL.tick(true);t('form kapanınca işlenir',sat()==1&&SV[SV.length-1].islendi==1&&!TEL.ertele,[sat(),TEL.ertele]);
+  var bos=SV.splice(0);TEL.ertele=1;await TEL.tick(true);t('sunucudan boş liste gelince bekliyor uyarısı kalkar',!TEL.ertele&&!/Telefondan gelenler bekliyor/.test(TEL.kart()),TEL.ertele);[].push.apply(SV,bos);
   SV.push({id:'dnOkunmaz',veri:'{yarım'});koy(ol([{y:ILAC,k:'i8',ekle:{id:'i8',ad:'Deneme 8'}}]));await TEL.tick(true);t('okunamayan olay arkasındakini durdurmaz, kartta görünür',A().ilac.some(function(i){return i.id=='i8'})&&cak().some(function(c){return /okunamadı/.test(c.neden)}),cak());
   // ---- silinenler geri konabilir
   var sil=function(){return TEL.silinenler()},sk=function(){return ol([{y:ILAC.concat({id:'i1'}),e:kop(A().ilac[0]),yok:1}])};

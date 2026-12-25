@@ -1,37 +1,57 @@
 /* Otomatik üretilir: npm run tema (tools/tema-uret.js). Elle değiştirme; kaynak tasarim/temalar/vurgu.json */
-:root[data-tema="turuncu"]{--acc:#ff5b37;--acc2:#ffb020}
-:root[data-tema="nane"]{--acc:#2fbf8a;--acc2:#9be7c4}
-:root[data-tema="okyanus"]{--acc:#3b82f6;--acc2:#5fe0f5}
-:root[data-tema="lavanta"]{--acc:#8b5cf6;--acc2:#c4b0ff}
-:root[data-tema="gul"]{--acc:#e1488f;--acc2:#ff9ad4}
-:root[data-tema="altin"]{--acc:#d4921c;--acc2:#fde68a}
+/* Ölçü (tasarim/temalar/olcu.json) */
+:root{--y-xs:12px;--y-s:13px;--y-m:14px;--y-l:16px;--y-xl:20px;--y-2xl:28px;--y-3xl:44px;--a1:4px;--a2:8px;--a3:12px;--a4:16px;--a5:20px;--a6:24px;--r-ic2:10px;--h-kisa:140ms;--h-orta:220ms;--h-egri:cubic-bezier(.2,.8,.2,1)}
+:root[data-tema="turuncu"]{--acc:#ff5b37;--acc2:#ffb020;--g-dugme:#c23a17;--g-vurgu:#b43412}
+:root[data-gorunum$="koyu"][data-tema="turuncu"]{--g-vurgu:#ffa68e}
+:root[data-tema="nane"]{--acc:#2fbf8a;--acc2:#9be7c4;--g-dugme:#0f7a55;--g-vurgu:#0c6b4a}
+:root[data-gorunum$="koyu"][data-tema="nane"]{--g-vurgu:#7be0b8}
+:root[data-tema="okyanus"]{--acc:#3b82f6;--acc2:#5fe0f5;--g-dugme:#2160d8;--g-vurgu:#1d58c9}
+:root[data-gorunum$="koyu"][data-tema="okyanus"]{--g-vurgu:#9cc3ff}
+:root[data-tema="lavanta"]{--acc:#8b5cf6;--acc2:#c4b0ff;--g-dugme:#6d3fdc;--g-vurgu:#6d3fdc}
+:root[data-gorunum$="koyu"][data-tema="lavanta"]{--g-vurgu:#c0acff}
+:root[data-tema="gul"]{--acc:#e1488f;--acc2:#ff9ad4;--g-dugme:#c02a70;--g-vurgu:#ad2263}
+:root[data-gorunum$="koyu"][data-tema="gul"]{--g-vurgu:#ff9fc9}
+:root[data-tema="altin"]{--acc:#d4921c;--acc2:#fde68a;--g-dugme:#8f5c08;--g-vurgu:#7d4f04}
+:root[data-gorunum$="koyu"][data-tema="altin"]{--g-vurgu:#f2c768}
 /* Mac Açık (tasarim/temalar/mac-acik.json) */
-html[data-gorunum="mac-acik"]{color-scheme:light;--zemin:#eceff5;--yazi:#1d1d1f;--yazi2:#585860;--yazi3:#55555d;
---cam:rgba(255,255,255,.66);--cam-kenar:rgba(255,255,255,.85);--cam-bulanik:24px;--mac-doygun:1.6;--cam-golge:0 24px 60px rgba(40,50,90,.22);--mac-golge-kart:0 8px 24px rgba(40,50,90,.12);
---r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%);
---t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
+html[data-gorunum="mac-acik"]{color-scheme:light;--zemin:#e9ecf3;--yazi:#17181c;--yazi2:#54575f;--yazi3:#54575f;
+--cam:#fff;--cam-kenar:rgba(23,24,28,.10);--cam-bulanik:24px;--mac-doygun:1.6;--cam-golge:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);--mac-golge-kart:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);
+--r-kart:18px;--r-panel:22px;--r-dugme:22px;--mac-dugme:var(--g-dugme);--mac-zemin-img:radial-gradient(70% 60% at 0 0,#dbe6f8,transparent 70%),radial-gradient(60% 60% at 100% 100%,#e8e2f4,transparent 70%);
+--t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1);
+--g-kart:#fff;--g-cizgi:rgba(23,24,28,.10);--g-yazi:#17181c;--g-yazi2:#54575f;--g-golge:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);--g-zemin:radial-gradient(70% 60% at 0 0,#dbe6f8,transparent 70%),radial-gradient(60% 60% at 100% 100%,#e8e2f4,transparent 70%),#e9ecf3;
+--g-cizgi2:rgba(23,24,28,.17);--g-ic:#f4f5f8;--g-ic2:#e9ebf0;--g-secili:#fff;--g-iyi:#0b6b2e;--g-iyi-z:#e4f4e8;--g-kotu:#b3211d;--g-kotu-z:#fdeceb;--g-kotu-k:#f3c3c0;--g-uyari:#7d4e00;--g-uyari-z:#fdf1d8;--k1:#257de0;--k2:#f47230;--k3:#00b894;--k4:#f2a600;--k5:#ee7fac;--k6:#008a17;--k7:#8b8f99;--g-golge2:0 2px 4px rgba(24,28,45,.06),0 16px 40px rgba(24,28,45,.12);--g-parlak:inset 0 1px 0 rgba(255,255,255,.9);--g-panel:rgba(249,250,252,.78);--g-cam:rgba(255,255,255,.74);--g-dolgu:#1d69c8}
 /* Mac Cam Açık (tasarim/temalar/mac-cam-acik.json) */
-html[data-gorunum="mac-cam-acik"]{color-scheme:light;--zemin:#eceff5;--yazi:#16181d;--yazi2:#4a5060;--yazi3:#4a5060;
---cam:rgba(255,255,255,.38);--cam-kenar:rgba(255,255,255,.8);--cam-bulanik:40px;--mac-doygun:2;--cam-golge:0 18px 50px rgba(40,50,90,.2);--mac-golge-kart:0 8px 24px rgba(40,50,90,.12);
---r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#bcd7ff 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#efc9ff 0,transparent 62%);
---t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
+html[data-gorunum="mac-cam-acik"]{color-scheme:light;--zemin:#e6eaf4;--yazi:#17181c;--yazi2:#54575f;--yazi3:#54575f;
+--cam:rgba(255,255,255,.8);--cam-kenar:rgba(23,24,28,.10);--cam-bulanik:40px;--mac-doygun:2;--cam-golge:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);--mac-golge-kart:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);
+--r-kart:18px;--r-panel:22px;--r-dugme:22px;--mac-dugme:var(--g-dugme);--mac-zemin-img:radial-gradient(70% 70% at 0 0,#b9d2fb,transparent 72%),radial-gradient(65% 70% at 100% 100%,#e3c8f6,transparent 72%),radial-gradient(50% 50% at 70% 10%,#c9ecf1,transparent 70%);
+--t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1);
+--g-kart:rgba(255,255,255,.8);--g-cizgi:rgba(23,24,28,.10);--g-yazi:#17181c;--g-yazi2:#54575f;--g-golge:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);--g-zemin:radial-gradient(70% 70% at 0 0,#b9d2fb,transparent 72%),radial-gradient(65% 70% at 100% 100%,#e3c8f6,transparent 72%),radial-gradient(50% 50% at 70% 10%,#c9ecf1,transparent 70%),#e6eaf4;
+--g-cizgi2:rgba(23,24,28,.17);--g-ic:rgba(244,246,251,.9);--g-ic2:#e9ebf0;--g-secili:#fff;--g-iyi:#0b6b2e;--g-iyi-z:#e4f4e8;--g-kotu:#b3211d;--g-kotu-z:#fdeceb;--g-kotu-k:#f3c3c0;--g-uyari:#7d4e00;--g-uyari-z:#fdf1d8;--k1:#257de0;--k2:#f47230;--k3:#00b894;--k4:#f2a600;--k5:#ee7fac;--k6:#008a17;--k7:#8b8f99;--g-golge2:0 2px 4px rgba(24,28,45,.06),0 16px 40px rgba(24,28,45,.12);--g-parlak:inset 0 1px 0 rgba(255,255,255,.9);--g-panel:rgba(255,255,255,.42);--g-cam:rgba(255,255,255,.55);--g-dolgu:#1d69c8;--g-pencere:#fdfdff}
 /* Mac Cam Koyu (tasarim/temalar/mac-cam-koyu.json) */
-html[data-gorunum="mac-cam-koyu"]{color-scheme:dark;--zemin:#14151a;--yazi:#f5f7fb;--yazi2:#bdc3d3;--yazi3:#bdc3d3;
---cam:rgba(70,82,115,.34);--cam-kenar:rgba(255,255,255,.22);--cam-bulanik:40px;--mac-doygun:2;--cam-golge:0 18px 50px rgba(0,0,0,.4);--mac-golge-kart:0 8px 24px rgba(0,0,0,.28);
---r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%);
---t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
+html[data-gorunum="mac-cam-koyu"]{color-scheme:dark;--zemin:#13151c;--yazi:#f2f3f6;--yazi2:#b3b6c1;--yazi3:#b3b6c1;
+--cam:rgba(35,40,56,.82);--cam-kenar:rgba(255,255,255,.09);--cam-bulanik:40px;--mac-doygun:2;--cam-golge:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);--mac-golge-kart:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);
+--r-kart:18px;--r-panel:22px;--r-dugme:22px;--mac-dugme:var(--g-dugme);--mac-zemin-img:radial-gradient(70% 70% at 0 0,#2f4273,transparent 72%),radial-gradient(65% 70% at 100% 100%,#4b2f63,transparent 72%);
+--t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1);
+--g-kart:rgba(35,40,56,.82);--g-cizgi:rgba(255,255,255,.09);--g-yazi:#f2f3f6;--g-yazi2:#b3b6c1;--g-golge:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);--g-zemin:radial-gradient(70% 70% at 0 0,#2f4273,transparent 72%),radial-gradient(65% 70% at 100% 100%,#4b2f63,transparent 72%),#13151c;
+--g-cizgi2:rgba(255,255,255,.17);--g-ic:rgba(58,64,84,.72);--g-ic2:rgba(78,85,108,.8);--g-secili:#474a57;--g-iyi:#6fdc8c;--g-iyi-z:rgba(63,190,100,.16);--g-kotu:#ff9d96;--g-kotu-z:rgba(255,95,85,.13);--g-kotu-k:rgba(255,95,85,.34);--g-uyari:#f7c566;--g-uyari-z:rgba(245,180,60,.14);--k1:#338ced;--k2:#e76624;--k3:#00a888;--k4:#d28e05;--k5:#e24d8b;--k6:#0aac23;--k7:#8f939e;--g-golge2:0 2px 6px rgba(0,0,0,.3),0 18px 44px rgba(0,0,0,.42);--g-parlak:inset 0 1px 0 rgba(255,255,255,.05);--g-panel:rgba(17,20,30,.5);--g-cam:rgba(40,46,64,.62);--g-dolgu:#1d69c8;--g-pencere:#262b3b}
 /* Mac Grafit Açık (tasarim/temalar/mac-grafit-acik.json) */
-html[data-gorunum="mac-grafit-acik"]{color-scheme:light;--zemin:#e4e4e8;--yazi:#1c1c1e;--yazi2:#5c5c64;--yazi3:#5c5c64;
---cam:#f7f7f9;--cam-kenar:rgba(0,0,0,.08);--cam-bulanik:0px;--mac-doygun:1;--cam-golge:0 10px 28px rgba(0,0,0,.14);--mac-golge-kart:0 10px 28px rgba(0,0,0,.14);
---r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:none;
---t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
+html[data-gorunum="mac-grafit-acik"]{color-scheme:light;--zemin:#e2e2e6;--yazi:#17181c;--yazi2:#54575f;--yazi3:#54575f;
+--cam:#fff;--cam-kenar:rgba(23,24,28,.10);--cam-bulanik:0px;--mac-doygun:1;--cam-golge:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);--mac-golge-kart:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);
+--r-kart:18px;--r-panel:22px;--r-dugme:22px;--mac-dugme:var(--g-dugme);--mac-zemin-img:none;
+--t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1);
+--g-kart:#fff;--g-cizgi:rgba(23,24,28,.10);--g-yazi:#17181c;--g-yazi2:#54575f;--g-golge:0 1px 2px rgba(24,28,45,.05),0 6px 20px rgba(24,28,45,.05);--g-zemin:#e2e2e6;
+--g-cizgi2:rgba(23,24,28,.17);--g-ic:#f2f2f5;--g-ic2:#e6e6ea;--g-secili:#fff;--g-iyi:#0b6b2e;--g-iyi-z:#e4f4e8;--g-kotu:#b3211d;--g-kotu-z:#fdeceb;--g-kotu-k:#f3c3c0;--g-uyari:#7d4e00;--g-uyari-z:#fdf1d8;--k1:#257de0;--k2:#f47230;--k3:#00b894;--k4:#f2a600;--k5:#ee7fac;--k6:#008a17;--k7:#8b8f99;--g-golge2:0 2px 4px rgba(24,28,45,.06),0 16px 40px rgba(24,28,45,.12);--g-parlak:inset 0 1px 0 rgba(255,255,255,.9);--g-panel:#f1f1f4;--g-cam:#f8f8fa;--g-dolgu:#1d69c8}
 /* Mac Grafit Koyu (tasarim/temalar/mac-grafit-koyu.json) */
-html[data-gorunum="mac-grafit-koyu"]{color-scheme:dark;--zemin:#121214;--yazi:#f2f2f4;--yazi2:#a0a1a9;--yazi3:#a0a1a9;
---cam:#232427;--cam-kenar:rgba(255,255,255,.08);--cam-bulanik:0px;--mac-doygun:1;--cam-golge:0 10px 28px rgba(0,0,0,.5);--mac-golge-kart:0 10px 28px rgba(0,0,0,.5);
---r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:none;
---t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
+html[data-gorunum="mac-grafit-koyu"]{color-scheme:dark;--zemin:#101012;--yazi:#f2f3f6;--yazi2:#b3b6c1;--yazi3:#b3b6c1;
+--cam:#212124;--cam-kenar:rgba(255,255,255,.09);--cam-bulanik:0px;--mac-doygun:1;--cam-golge:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);--mac-golge-kart:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);
+--r-kart:18px;--r-panel:22px;--r-dugme:22px;--mac-dugme:var(--g-dugme);--mac-zemin-img:none;
+--t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1);
+--g-kart:#212124;--g-cizgi:rgba(255,255,255,.09);--g-yazi:#f2f3f6;--g-yazi2:#b3b6c1;--g-golge:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);--g-zemin:#101012;
+--g-cizgi2:rgba(255,255,255,.17);--g-ic:#2b2b2f;--g-ic2:#38383d;--g-secili:#4a4a50;--g-iyi:#6fdc8c;--g-iyi-z:rgba(63,190,100,.16);--g-kotu:#ff9d96;--g-kotu-z:rgba(255,95,85,.13);--g-kotu-k:rgba(255,95,85,.34);--g-uyari:#f7c566;--g-uyari-z:rgba(245,180,60,.14);--k1:#338ced;--k2:#e76624;--k3:#00a888;--k4:#d28e05;--k5:#e24d8b;--k6:#0aac23;--k7:#8f939e;--g-golge2:0 2px 6px rgba(0,0,0,.3),0 18px 44px rgba(0,0,0,.42);--g-parlak:inset 0 1px 0 rgba(255,255,255,.05);--g-panel:#18181a;--g-cam:#222225;--g-dolgu:#1d69c8}
 /* Mac Koyu (tasarim/temalar/mac-koyu.json) */
-html[data-gorunum="mac-koyu"]{color-scheme:dark;--zemin:#14151a;--yazi:#f5f5f7;--yazi2:#c0c0c8;--yazi3:#c0c0c7;
---cam:rgba(38,40,50,.58);--cam-kenar:rgba(255,255,255,.13);--cam-bulanik:24px;--mac-doygun:1.6;--cam-golge:0 24px 60px rgba(0,0,0,.45);--mac-golge-kart:0 8px 24px rgba(0,0,0,.28);
---r-kart:22px;--r-panel:26px;--r-dugme:22px;--mac-dugme:#0b6bdc;--mac-zemin-img:radial-gradient(60% 70% at 18% 8%,#3b4c80 0,transparent 62%),radial-gradient(55% 65% at 88% 92%,#5d3d70 0,transparent 62%);
---t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1)}
+html[data-gorunum="mac-koyu"]{color-scheme:dark;--zemin:#15161b;--yazi:#f2f3f6;--yazi2:#b3b6c1;--yazi3:#b3b6c1;
+--cam:#23252d;--cam-kenar:rgba(255,255,255,.09);--cam-bulanik:24px;--mac-doygun:1.6;--cam-golge:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);--mac-golge-kart:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);
+--r-kart:18px;--r-panel:22px;--r-dugme:22px;--mac-dugme:var(--g-dugme);--mac-zemin-img:radial-gradient(70% 60% at 0 0,#262e45,transparent 70%),radial-gradient(60% 60% at 100% 100%,#2f2540,transparent 70%);
+--t-kisa:120ms;--t-orta:200ms;--t-uzun:320ms;--ease-mac:cubic-bezier(.2,.8,.2,1);
+--g-kart:#23252d;--g-cizgi:rgba(255,255,255,.09);--g-yazi:#f2f3f6;--g-yazi2:#b3b6c1;--g-golge:0 1px 2px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.16);--g-zemin:radial-gradient(70% 60% at 0 0,#262e45,transparent 70%),radial-gradient(60% 60% at 100% 100%,#2f2540,transparent 70%),#15161b;
+--g-cizgi2:rgba(255,255,255,.17);--g-ic:#2c2e37;--g-ic2:#383b46;--g-secili:#474a57;--g-iyi:#6fdc8c;--g-iyi-z:rgba(63,190,100,.16);--g-kotu:#ff9d96;--g-kotu-z:rgba(255,95,85,.13);--g-kotu-k:rgba(255,95,85,.34);--g-uyari:#f7c566;--g-uyari-z:rgba(245,180,60,.14);--k1:#338ced;--k2:#e76624;--k3:#00a888;--k4:#d28e05;--k5:#e24d8b;--k6:#0aac23;--k7:#8f939e;--g-golge2:0 2px 6px rgba(0,0,0,.3),0 18px 44px rgba(0,0,0,.42);--g-parlak:inset 0 1px 0 rgba(255,255,255,.05);--g-panel:rgba(25,26,32,.74);--g-cam:rgba(44,46,56,.72);--g-dolgu:#1d69c8}

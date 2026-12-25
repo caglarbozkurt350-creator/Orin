@@ -14,7 +14,7 @@ window.__temaTest=function(){var R=[];
   t('Grafit Koyu: efekt varsayılanı sade, 3D kapalı',h.getAttribute('data-efekt')=='sade'&&!h.classList.contains('orv-3d'));
   TS.sec('mac-koyu');
   t('Mac Koyu: data-gorunum, kayıt, önceki=Grafit Koyu',h.getAttribute('data-gorunum')=='mac-koyu'&&S.tema.ad=='mac-koyu'&&S.tema.onceki&&S.tema.onceki.ad=='mac-grafit-koyu');
-  t('Mac Koyu: üretilmiş değişkenler (--cam-bulanik 24px, --r-panel 26px)',function(){var c=getComputedStyle(h);return c.getPropertyValue('--cam-bulanik').trim()=='24px'&&c.getPropertyValue('--r-panel').trim()=='26px'},function(){return getComputedStyle(h).getPropertyValue('--cam-bulanik')});
+  t('Mac Koyu: üretilmiş değişkenler (--cam-bulanik 24px, --r-panel 22px)',function(){var c=getComputedStyle(h);return c.getPropertyValue('--cam-bulanik').trim()=='24px'&&c.getPropertyValue('--r-panel').trim()=='22px'},function(){return getComputedStyle(h).getPropertyValue('--cam-bulanik')});
   t('Mac: efekt varsayılanı Sade',h.getAttribute('data-efekt')=='sade');
   TS.sec('mac-acik');
   t('Mac Açık: açık tema sınıfı gelir',h.classList.contains('orv-acik')&&h.getAttribute('data-gorunum')=='mac-acik');

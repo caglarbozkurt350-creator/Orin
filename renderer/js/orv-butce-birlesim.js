@@ -8,8 +8,8 @@ var _g=GG.govde;
 GG.govde=function(){var h=_g.apply(this,arguments),u=GG.ui;if(u.gor!='sekmeli')return h;
  try{
   if(u.sek=='pano'){
-   var ek=(window.VR&&VR.yaklasanKart?'<div class="gg-ek">'+VR.yaklasanKart()+'</div>':'')+(window.BRK&&BRK.butceKart?'<div class="gg-ek">'+(BRK.butceKart()||'')+'</div>':'')+'<div class="gg-ek">'+OA.kurallar()+'</div>';
-   return '<div class="gg-ek" id="ggSerit">'+OA.bakSerit()+'</div>'+h+ek}
+   var ek=(window.VR&&VR.yaklasanKart?'<div class="gg-ek">'+VR.yaklasanKart()+'</div>':'')+(window.BRK&&BRK.butceKart?'<div class="gg-ek">'+(BRK.butceKart()||'')+'</div>':'')+'<div class="gg-ek g-son">'+OA.kurallar()+'</div>';
+   return '<div class="g-pano"><div class="gg-ek" id="ggSerit">'+OA.bakSerit()+'</div>'+h+ek+'</div>'}
   if(u.sek=='detay')return h+'<div class="gg-ek">'+OA.sonHareketler()+'</div>';
   if(u.sek=='analiz')return h+'<div class="gg-ek">'+OA.aylikTablo()+'</div>';
  }catch(e){if(window.console)console.warn('[bütçe birleşim]',e)}

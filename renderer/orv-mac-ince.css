@@ -1,65 +1,48 @@
 /* Orvane 0.9.89 · Mac temalarını tüm sayfalara yayan ince ayar (kilo-bant tasarım turu).
    Kapsam: yalnız html[data-gorunum^="mac"]; Gece (varsayılan) bu dosyadan etkilenmez. Değerler tema.uretilen.css token'larından gelir
    (--cam, --cam-kenar, --yazi*, --r-kart, --r-dugme, --mac-dugme). Açık Mac: html[data-gorunum$="acik"]. */
-html[data-gorunum^="mac"]{--r-girdi:calc(var(--r-dugme)*.55);--r-ic:calc(var(--r-kart)*.64);--mac-odak:color-mix(in srgb,var(--mac-dugme) 55%,transparent);--mac-ince:color-mix(in srgb,var(--yazi) 14%,transparent);--mac-izgara:color-mix(in srgb,var(--yazi) 8%,transparent)}
-
+html[data-gorunum^="mac"]{--r-girdi:calc(var(--r-dugme)*.55);--r-ic:var(--r-ic2);--mac-odak:var(--g-vurgu);--mac-ince:var(--g-cizgi2);--mac-izgara:var(--g-cizgi)}
 /* ---- Köşe yarıçapları: düğme/sekme/hap = --r-dugme (≤44 px yükseklikte hap), girdiler = --r-girdi, iç kutular = --r-ic ---- */
-html[data-gorunum^="mac"] :is(.oa-btn,.oa-tab,.oa-chip,.oa-ib,.bt,.gg-btn,.gg-ab,.kb-btn,.kb-btn2,.brk-btn,.ks-btn,.orv-sgb,.mp-tab,.sg-p,.em-ekle,.gg-sb,.gg-gb,.ob-zb){border-radius:var(--r-dugme)}
+html[data-gorunum^="mac"] :is(.oa-btn,.oa-tab,.oa-chip,.oa-ib,.bt,.gg-btn,.gg-ab,.kb-btn,.kb-btn2,.brk-btn,.ks-btn,.mp-tab,.sg-p,.em-ekle,.gg-sb,.gg-gb,.ob-zb){border-radius:var(--r-dugme)}
 html[data-gorunum^="mac"] :is(.oa-in,.in,.ks-in,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden])){border-radius:var(--r-girdi)}
 html[data-gorunum^="mac"] :is(.oa-mslot,.ob-gr.tik,.oh-kart,.oh-sat){border-radius:var(--r-ic)}
-
 /* ---- Girdiler: sınıfsız (ham) input/select/textarea Mac girdisine döner ---- */
-html[data-gorunum^="mac"] :is(input:not([class]):not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select:not([class]),textarea:not([class])){box-sizing:border-box;min-height:32px;padding:5px 10px;border:1px solid var(--mac-ince);background:color-mix(in srgb,var(--yazi) 6%,transparent);color:var(--yazi);font:inherit}
+html[data-gorunum^="mac"] :is(input:not([class]):not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select:not([class]),textarea:not([class])){box-sizing:border-box;min-height:32px;padding:5px 10px;background:color-mix(in srgb,var(--yazi) 6%,transparent);font:inherit}
 html[data-gorunum^="mac"] :is(input,select,textarea):focus-visible,html[data-gorunum^="mac"] :is(.oa-in,.in,.ks-in):focus{outline:3px solid var(--mac-odak);outline-offset:0;border-color:var(--mac-dugme)}
-html[data-gorunum^="mac"] :is(input,textarea)::placeholder{color:var(--yazi3);opacity:1}
+html[data-gorunum^="mac"] :is(input,textarea)::placeholder{opacity:1}
 html[data-gorunum^="mac"] :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--mac-dugme)}
-
 /* ---- Tablolar: ince ayraç, hafif başlık, hover ---- */
 html[data-gorunum^="mac"] table{border-collapse:collapse}
 html[data-gorunum^="mac"] :is(th,thead td){color:var(--yazi2);font-weight:600;border-bottom:1px solid var(--mac-ince)}
 html[data-gorunum^="mac"] :is(tbody tr,.kr){border-color:var(--mac-izgara)}
 html[data-gorunum^="mac"] tbody tr:hover{background:color-mix(in srgb,var(--yazi) 5%,transparent)}
-
 /* ---- Kaydırma çubukları: Mac gibi ince, yuvarlak, boşken neredeyse görünmez ---- */
 html[data-gorunum^="mac"] ::-webkit-scrollbar{width:12px;height:12px;background:transparent}
 html[data-gorunum^="mac"] ::-webkit-scrollbar-track{background:transparent}
 html[data-gorunum^="mac"] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--yazi) 28%,transparent);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
 html[data-gorunum^="mac"] ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--yazi) 46%,transparent);background-clip:padding-box;border:3px solid transparent}
 html[data-gorunum^="mac"] ::-webkit-scrollbar-corner{background:transparent}
-
 /* ---- Eski Gece kenarlık/gölgeleri: kart ve panel kenarı cam kenarına, odak halkası Mac mavisi ---- */
 html.orv[data-gorunum^="mac"] :is(.card,.kr,.top,.sb){border-color:var(--cam-kenar)}
 html.orv[data-gorunum^="mac"] .top{border-bottom-color:var(--mac-ince)!important}
 html.orv[data-gorunum^="mac"] .sb{border-right-color:var(--mac-ince)!important}
-html[data-gorunum^="mac"] :is(button,a,[tabindex]):focus-visible{outline:3px solid var(--mac-odak);outline-offset:1px}
-
 /* ---- Okunabilirlik: durum satırı, terminal ayracı ---- */
 html[data-gorunum^="mac"] :is(.sy,.si.gh){color:var(--yazi2)!important}
 html[data-gorunum^="mac"] :is(.oa-mslot,.ob-wv.muted,.orv-yol i){color:var(--yazi3)}
 html[data-gorunum^="mac"] .orv-bdg{background:#d70015;color:#fff}
 html[data-gorunum^="mac"] .yt-sa{color:var(--yt-dm,#8f8f8f)}
-
 /* ---- Mac Açık: sabit koyu kalan yerler ---- */
 html.orv[data-gorunum$="acik"] .sb{background:color-mix(in srgb,#fff 38%,transparent)!important}
 html.orv[data-gorunum$="acik"] .oh-p{color:#8a5a00}
-html[data-gorunum$="acik"] .gg-yu,html[data-gorunum$="acik"] .gg-lg{color:#fff}
 html[data-gorunum$="acik"] :is(.top,.pn,.oa-kart) :is(.g.gh,.si.gh){color:var(--yazi2)}
-
 /* ---- 0.9.91 · Mac tüm varyantlar: gradyan/aksan zeminli simge ve etiketler (koyu yazı, kontrast ≥ 4,5) ---- */
-html[data-gorunum^="mac"] :is(.gg-lg,.fe-lg,.gs-lg){background:var(--mac-dugme);color:#fff}
-html[data-gorunum^="mac"] .gg-k.net{background:linear-gradient(150deg,var(--mac-dugme),color-mix(in srgb,var(--mac-dugme) 62%,#5b2fc4));color:#fff}
-html[data-gorunum^="mac"] .gg-yu{background:#15803d!important;color:#fff}
-html[data-gorunum^="mac"] :is(.gg-i,.gg-kh:not([style*="background"])){background-color:#1d4ed8;color:#fff}
+html[data-gorunum^="mac"] :is(.gg-i,.gg-kh:not([style*="background"])){background-color:#1d4ed8}
 html[data-gorunum^="mac"] .gg-kh[style*="3b82f6"]{background:#1d4ed8!important}
 html[data-gorunum^="mac"] .gg-kh[style*="8b5cf6"]{background:#6d28d9!important}
 html[data-gorunum^="mac"] .gg-hnc .gg-dx[style*="3b82f6"]{background:#1d4ed8!important}
-html[data-gorunum^="mac"] .oa-kp.g{color:var(--yazi)}
 html[data-gorunum^="mac"] :is(.br-ib,.gg-ab){color:var(--yazi)}
-html[data-gorunum^="mac"] .oa-sub{color:var(--yazi2)}
-
 /* ---- Mac Açık (Mac / Cam / Grafit): açık zeminde açık kalan yazılar ve koyu kalan kartlar ---- */
 html[data-gorunum$="acik"] .gg-lnk{color:var(--mac-dugme)}
-html[data-gorunum$="acik"] .gg-k.ah-hero{background:linear-gradient(160deg,#fff3cf,#fffaf0);border-color:rgba(138,83,0,.22)}
 html[data-gorunum$="acik"] .ah-hero :is(.gg-et,.gg-alt,.soluk,.ah-dl,.ah-dl span){color:#5b4a12}
 html[data-gorunum$="acik"] .ah-hero :is(.gg-say,.gg-buyuk,.gg-buyuk span,.gg-pil,b,i){color:#14161c}
 html[data-gorunum$="acik"] .ah-hero :is(.ah-dg,small){color:#17663a}
@@ -74,7 +57,6 @@ html[data-gorunum$="acik"] .fe-d.ok{color:#17663a;background:rgba(23,102,58,.12)
 html[data-gorunum$="acik"] .fe-d.uy{color:#7a4a00;background:rgba(138,83,0,.12)}
 html[data-gorunum$="acik"] .fe-d.gec{color:#a8322a;background:rgba(168,50,42,.12)}
 html[data-gorunum$="acik"] .fe-d.tes{color:#7a4a00;background:rgba(138,83,0,.12)}
-html[data-gorunum^="mac"] .gg-k.net :is(.gg-pil.beyaz){background:rgba(0,0,0,.3);color:#fff}
 html[data-gorunum^="mac"] .gg-nets{opacity:1}
 html[data-gorunum$="acik"] :is(.brk-tamam,.brk-bik,.brk-tw td.e){color:#17663a}
 html[data-gorunum$="acik"] .brk-tw td.c{color:#a8322a}

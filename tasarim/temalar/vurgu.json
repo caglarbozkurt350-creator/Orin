@@ -19,32 +19,50 @@
   "turuncu": {
    "ad": "Turuncu",
    "acc": "#ff5b37",
-   "acc2": "#ffb020"
+   "acc2": "#ffb020",
+   "dugme": "#c23a17",
+   "vurguAcik": "#b43412",
+   "vurguKoyu": "#ffa68e"
   },
   "nane": {
    "ad": "Nane",
    "acc": "#2fbf8a",
-   "acc2": "#9be7c4"
+   "acc2": "#9be7c4",
+   "dugme": "#0f7a55",
+   "vurguAcik": "#0c6b4a",
+   "vurguKoyu": "#7be0b8"
   },
   "okyanus": {
    "ad": "Okyanus",
    "acc": "#3b82f6",
-   "acc2": "#5fe0f5"
+   "acc2": "#5fe0f5",
+   "dugme": "#2160d8",
+   "vurguAcik": "#1d58c9",
+   "vurguKoyu": "#9cc3ff"
   },
   "lavanta": {
    "ad": "Lavanta",
    "acc": "#8b5cf6",
-   "acc2": "#c4b0ff"
+   "acc2": "#c4b0ff",
+   "dugme": "#6d3fdc",
+   "vurguAcik": "#6d3fdc",
+   "vurguKoyu": "#c0acff"
   },
   "gul": {
    "ad": "Gül",
    "acc": "#e1488f",
-   "acc2": "#ff9ad4"
+   "acc2": "#ff9ad4",
+   "dugme": "#c02a70",
+   "vurguAcik": "#ad2263",
+   "vurguKoyu": "#ff9fc9"
   },
   "altin": {
    "ad": "Altın",
    "acc": "#d4921c",
-   "acc2": "#fde68a"
+   "acc2": "#fde68a",
+   "dugme": "#8f5c08",
+   "vurguAcik": "#7d4f04",
+   "vurguKoyu": "#f2c768"
   }
  }
 }

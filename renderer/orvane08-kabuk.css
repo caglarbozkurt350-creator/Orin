@@ -1,21 +1,17 @@
 /* Orvane 0.8.0 · Kabuk (Aşama 3): üst çubuk, sol dock/panel, sayfa geçişleri, açılış ekranı
    Kaynak: Tasarim\Main.dc.html. Eski .rail (rb düğmeleri) DOM'da kalır ama gizlidir; eski .sb (alt gezinti) eski sayfalar için görünür kalır. */
-
 /* ---------- Zemin ve ana yerleşim ---------- */
-html.orv .w{background:radial-gradient(900px 600px at 12% 8%,#3b3633 0%,rgba(59,54,51,0) 65%),radial-gradient(800px 600px at 92% 95%,#2a3038 0%,rgba(42,48,56,0) 60%),var(--zemin)!important;color:var(--yazi)}
+html.orv .w{color:var(--yazi)}
 html.orv .rail{display:none!important}
 html.orv .bd{position:relative;padding:12px 12px 12px 12px;gap:0}
-html.orv .pn{margin-left:var(--orv-ml,96px);transition:margin-left .38s var(--ease-akis),background .45s ease,backdrop-filter .45s ease,-webkit-backdrop-filter .45s ease,box-shadow .45s ease,border-color .45s ease;
-  background:var(--cam)!important;border:1px solid var(--cam-kenar)!important;border-radius:var(--r-panel)!important;backdrop-filter:blur(var(--cam-bulanik))!important;-webkit-backdrop-filter:blur(var(--cam-bulanik))!important;box-shadow:var(--cam-golge)!important}
+html.orv .pn{margin-left:var(--orv-ml,96px);transition:margin-left .38s var(--ease-akis),background .45s ease,backdrop-filter .45s ease,-webkit-backdrop-filter .45s ease,box-shadow .45s ease,border-color .45s ease;backdrop-filter:blur(var(--cam-bulanik))!important;-webkit-backdrop-filter:blur(var(--cam-bulanik))!important}
 html.orv .sb{background:rgba(255,255,255,.03)!important;border-right:1px solid rgba(255,255,255,.07)!important}
 html.orv .top{border-bottom:1px solid rgba(255,255,255,.07)!important;color:var(--yazi3)}
 html.orv .ct.orvc{padding:24px 28px}
 html.orv.orv-gizli .pn{--orv-ml:0px}
 html.orv.orv-gizli{--orv-ml:0px}
-
 /* ---------- Üst çubuk ---------- */
-html.orv .mb{position:relative;margin:8px calc(var(--pb-dugme) + 12px) 0 12px;height:56px;padding:0 10px;gap:10px;border-radius:22px;
-  background:var(--cam);border:1px solid var(--cam-kenar);backdrop-filter:blur(var(--cam-bulanik));-webkit-backdrop-filter:blur(var(--cam-bulanik));box-shadow:var(--cam-golge)}
+html.orv .mb{position:relative;margin:8px calc(var(--pb-dugme) + 12px) 0 12px;height:56px;backdrop-filter:blur(var(--cam-bulanik));-webkit-backdrop-filter:blur(var(--cam-bulanik))}
 /* Üst bar sol menü (z 30) ve sayfaların önünde: düğme ipuçları görünsün */
 html.orv .mb{position:relative;z-index:40}
 html.orv .mb .nb:hover::after{z-index:41}
@@ -25,9 +21,9 @@ html.orv .mb .nb:hover{background:rgba(255,255,255,.12)}
 html.orv .mb .nb.off:hover{background:transparent}
 html.orv .mb .orv-ib{width:40px;height:40px;border-radius:20px;flex:none}
 #orvLogo{display:block;width:30px;height:30px;flex:none;-webkit-app-region:no-drag}
-.orv-yol{font-size:14px;color:#c9c9cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.orv-yol i{font-style:normal;color:#6f6f76;margin:0 4px}
-.orv-yol b{color:#fff;font-weight:600}
+.orv-yol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.orv-yol i{font-style:normal;margin:0 4px}
+.orv-yol b{font-weight:600}
 html.orv .mb .ttl{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);flex:none;font-size:18px;font-weight:700;letter-spacing:6px;padding-left:6px;pointer-events:none;font-family:var(--font-ana)}
 .orv-bos{flex:1}
 html.orv .top{gap:14px;align-items:center}
@@ -41,7 +37,7 @@ html.orv .top #sy{margin-left:auto;font-size:12.5px;padding:3px 10px;white-space
 .orv-prof:hover{background:rgba(255,255,255,.08)}.orv-prof:active{transform:scale(.95)}
 .orv-ring{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));padding:2px;box-sizing:border-box;display:block;flex:none}
 .orv-prof .orv-pn{display:flex;flex-direction:column;line-height:16px;text-align:left}
-.orv-prof .orv-pn b{font-size:14px;font-weight:600}.orv-prof .orv-pn small{font-size:12px;color:var(--yazi2)}
+.orv-prof .orv-pn b{font-size:14px;font-weight:600}.orv-prof .orv-pn small{font-size:12px}
 /* Sahip simgesi: koyu zemin üstünde altından turuncuya degradeli büyük "Ç" */
 .orv-mono{container-type:size;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 22%,#43302a 0%,#1d1718 62%,#141012 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -6px 12px rgba(0,0,0,.45);overflow:hidden;position:relative}
 .orv-mono::after{content:'';position:absolute;left:12%;right:12%;top:6%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
@@ -62,10 +58,8 @@ html.orv .orv-pop .mi:hover,html.orv .orv-pop .mi.on{background:rgba(255,255,255
 html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid var(--cam-kenar)!important;border-radius:16px;z-index:60}
 @media (max-width:1180px){.orv-ara span,.orv-ara kbd{display:none}.orv-ara{width:40px;padding:0;justify-content:center}}
 @media (max-width:1040px){.orv-prof .orv-pn{display:none}.orv-yol{max-width:180px}}
-
 /* ---------- Sol kategori sekmesi: dock (84 px) / panel (300 px) ---------- */
-.orv-nav{position:absolute;left:12px;top:12px;bottom:12px;width:84px;z-index:30;display:flex;flex-direction:column;padding:14px 10px;box-sizing:border-box;border-radius:28px;background:var(--cam-koyu);
-  transition:width .45s var(--ease-akis),transform .4s var(--ease-akis),opacity .3s;font-family:var(--font-ana);color:var(--yazi)}
+.orv-nav{position:absolute;left:12px;top:12px;bottom:12px;width:84px;z-index:30;display:flex;flex-direction:column;padding:14px 10px;box-sizing:border-box;border-radius:28px;background:var(--cam-koyu);transition:width .45s var(--ease-akis),transform .4s var(--ease-akis),opacity .3s;font-family:var(--font-ana);color:var(--yazi)}
 .orv-nav.open{width:300px}
 .orv-nav.gizli{transform:translateX(-130px);opacity:0;pointer-events:none}
 .orv-scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:2px;margin:0 -2px;padding:0 2px}
@@ -73,7 +67,6 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
 .orv-srch{display:flex;align-items:center;gap:10px;height:44px;margin:4px 0 2px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#c9c9cf;box-sizing:border-box;transition:padding .4s,background .3s;cursor:text;flex:none}
 .orv-nav.dock .orv-srch{background:none;border-color:transparent;justify-content:center;padding:0;gap:0;cursor:pointer}
 .orv-srch input{all:unset;flex:1;min-width:0;font:400 14px var(--font-ana);color:#eee}
-.orv-srch input::placeholder{color:#9a9aa1}
 .orv-srch kbd{font:500 11px var(--font-ana);color:#8e8e95;flex:none}
 .orv-lbl{transition:opacity .28s .1s,transform .35s .05s;white-space:nowrap;overflow:hidden}
 .orv-nav.dock .orv-lbl{opacity:0;transform:translateX(-10px);width:0;flex:0 0 0!important;transition:opacity .1s,transform .15s;pointer-events:none;margin:0;padding:0}
@@ -82,8 +75,7 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
 .orv-sec{font-size:11px;line-height:14px;letter-spacing:1.6px;font-weight:700;color:var(--yazi3);padding:12px 12px 4px;white-space:nowrap;overflow:hidden;transition:opacity .25s,height .3s,padding .3s;height:14px;flex:none;box-sizing:content-box}
 .orv-nav.dock .orv-sec{opacity:0;height:2px;padding:4px 0}
 .orv-ig{position:relative;transition:margin .22s;flex:none}
-.orv-it{display:flex;align-items:center;gap:12px;height:52px;width:100%;padding:0 10px;border:0;background:none;border-radius:14px;color:#ececf0;font:500 14.5px var(--font-ana);cursor:pointer;position:relative;box-sizing:border-box;text-align:left;
-  transition:transform .32s var(--ease-yay),background .2s,padding .4s}
+.orv-it{display:flex;align-items:center;gap:12px;height:52px;width:100%;padding:0 10px;border:0;background:none;border-radius:14px;color:#ececf0;font:500 14.5px var(--font-ana);cursor:pointer;position:relative;box-sizing:border-box;text-align:left;transition:transform .32s var(--ease-yay),background .2s,padding .4s}
 .orv-it:active{transform:scale(.96)}
 .orv-nav.open .orv-it:hover{background:rgba(255,255,255,.07)}
 .orv-nav.open .orv-it.act{background:color-mix(in srgb,var(--acc) 14%,transparent)}
@@ -122,7 +114,6 @@ html.orv .dd{top:70px;background:rgba(38,38,42,.97)!important;border:1px solid v
 #orvEdge{position:absolute;left:0;top:50%;z-index:31;width:22px;height:64px;margin-top:-32px;border-radius:0 14px 14px 0;border:1px solid var(--cam-kenar);border-left:0;background:rgba(48,48,52,.92);color:#e9e9ec;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:width .25s var(--ease-yay)}
 #orvEdge:hover{width:30px}
 html.orv.orv-gizli #orvEdge{display:flex}
-
 /* simge animasyonları (Bölüm 3.2) */
 .orv-it:hover .ic-home svg,.orv-it:hover svg.ic-home{animation:orvRoof .6s var(--ease-yay2)}
 @keyframes orvRoof{0%{transform:none}35%{transform:translateY(-4px) scale(1.08)}65%{transform:translateY(1px) scale(.97)}100%{transform:none}}
@@ -137,7 +128,6 @@ html.orv.orv-gizli #orvEdge{display:flex}
 @keyframes orvFlip{0%{transform:none}50%{transform:rotateX(70deg)}100%{transform:none}}
 .orv-it:hover .ic-zp svg{animation:orvTick .8s steps(4)}
 @keyframes orvTick{0%{transform:rotate(0)}25%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-4deg)}100%{transform:none}}
-
 /* zamanlanmış işler paneli (içeriği sonraki aşamada; kabuk yer tutar) */
 #orvZp{position:absolute;bottom:100px;width:470px;max-height:calc(100% - 160px);box-sizing:border-box;border-radius:24px;padding:18px;background:rgba(38,38,42,.95);z-index:40;display:none;flex-direction:column;gap:12px;animation:orvRise .35s var(--ease-akis)}
 #orvZp.ac{display:flex}
@@ -146,9 +136,8 @@ html.orv.orv-gizli #orvEdge{display:flex}
 #orvZp .zh b{font-size:16px;font-weight:600}#orvZp .zh small{font-size:12px;color:var(--yazi2)}
 .orv-bos-kutu{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:1px dashed rgba(255,255,255,.14);color:var(--yazi3);font-size:12.5px;text-align:center;padding:16px}
 .orv-bos-kutu svg{animation:orvFloatY 3.2s ease-in-out infinite}.orv-bos-kutu b{color:#d2d2d7;font-size:14px}
-
 /* ---------- Sayfa geçişleri (Akışkan, Kaydır, Yakınlaş, Solma, Kapalı) ---------- */
-.pn.orv-out{background:rgba(255,255,255,0)!important;backdrop-filter:blur(0px)!important;-webkit-backdrop-filter:blur(0px)!important;box-shadow:none!important;border-color:transparent!important}
+.pn.orv-out{backdrop-filter:blur(0px)!important;-webkit-backdrop-filter:blur(0px)!important}
 @keyframes orvInAkis{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
 @keyframes orvOutAkis{to{opacity:0;transform:translateY(-6px) scale(.97);filter:blur(12px)}}
 @keyframes orvInKaydir{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
@@ -169,7 +158,6 @@ html.orv.orv-gizli #orvEdge{display:flex}
 .pn.orv-out.tr-yakinlas #ct>*{animation:orvOutYakin .3s var(--ease-cik) forwards}
 .pn.orv-out.tr-sol #ct>*{animation:orvOutSol .3s ease forwards}
 .pn.orv-out #ct>*:nth-child(2){animation-delay:.04s}.pn.orv-out #ct>*:nth-child(3){animation-delay:.08s}.pn.orv-out #ct>*:nth-child(n+4){animation-delay:.1s}
-
 /* ---------- Açılış ekranı (--sp = kapanış başlangıcı; ses açıkken ses süresi − 0,6 sn): amblem çizilir, "O" parlar, ORVANE yazısı belirir; sonra program açılır ---------- */
 .orv-spl{--fs:min(96px,11vw);position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;gap:calc(var(--fs) * .06);
   background:radial-gradient(60% 55% at 50% 45%,#2a2a38,#131317 70%);animation:orvSplOut .6s var(--sp,2.5s) cubic-bezier(.65,0,.35,1) forwards}

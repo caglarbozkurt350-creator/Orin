@@ -462,7 +462,7 @@
    "aile": "mac",
    "mod": "acik",
    "arsiv": false,
-   "surum": 1
+   "surum": 2
   },
   {
    "id": "mac-cam-acik",
@@ -470,7 +470,7 @@
    "aile": "mac",
    "mod": "acik",
    "arsiv": false,
-   "surum": 1
+   "surum": 2
   },
   {
    "id": "mac-cam-koyu",
@@ -478,7 +478,7 @@
    "aile": "mac",
    "mod": "koyu",
    "arsiv": false,
-   "surum": 2
+   "surum": 3
   },
   {
    "id": "mac-grafit-acik",
@@ -486,7 +486,7 @@
    "aile": "mac",
    "mod": "acik",
    "arsiv": false,
-   "surum": 1
+   "surum": 2
   },
   {
    "id": "mac-grafit-koyu",
@@ -494,7 +494,7 @@
    "aile": "mac",
    "mod": "koyu",
    "arsiv": false,
-   "surum": 1
+   "surum": 2
   },
   {
    "id": "mac-koyu",
@@ -502,7 +502,7 @@
    "aile": "mac",
    "mod": "koyu",
    "arsiv": false,
-   "surum": 2
+   "surum": 3
   }
  ]
 }

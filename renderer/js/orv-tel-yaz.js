@@ -236,7 +236,7 @@ function duzenliyor(){var o=document.getElementById('ov');return EDIT!=null||!!(
  !!(window.OTK&&OTK.duz>=0&&document.getElementById('otkIs'))||ACIK.some(function(a){var m=window[a[0]],v=m&&m.ui&&m.ui[a[1]];return !!v&&!!document.querySelector(a[2])})}
 TEL.duzenliyor=duzenliyor;
 TEL.tick=function(zorla){if(TEL.mesgul||(!zorla&&(INFO.smoke||INFO.telefon||!BL.st||!BL.st.eposta||!navigator.onLine)))return Promise.resolve();var A=TEL.api();if(!A||!A.tamOlay)return Promise.resolve();if(!zorla&&duzenliyor()){TEL.ertele=1;return Promise.resolve()}TEL.mesgul=true;var R=null;
- return call(A.tamOlay()).then(function(L){L=(L||[]).map(function(r){var o=null;try{o=JSON.parse(r.veri)}catch(e){}return o&&o.id===r.id?o:{id:r.id}});if(!L.length)return;
+ return call(A.tamOlay()).then(function(L){L=(L||[]).map(function(r){var o=null;try{o=JSON.parse(r.veri)}catch(e){}return o&&o.id===r.id?o:{id:r.id}});if(!L.length){TEL.ertele=0;return}
   var yeni=L.filter(function(o){return !var_(TEL.st().islendi,o.id)}),yd=yeni.length?A.telYedek():Promise.resolve({ok:true});
   return yd.then(function(y){if(!y||!y.ok)throw new Error('Yedek alınamadı, telefondan gelenler bekletildi'+(y&&y.err?': '+y.err:''));
    // Ağ ve yedek sürerken form açılmış olabilir: uygulamadan hemen önce yeniden bakılır

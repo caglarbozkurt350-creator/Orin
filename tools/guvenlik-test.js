@@ -64,6 +64,21 @@ const atar = async (f, ad) => { let h = null; try { await f(); } catch (e) { h =
   assert.ok(/update:install[^\n]*kurOnayi\(v\)[^\n]*IMZALI\.hazirDogrula\(\)[^\n]*quitAndInstall/.test(main), 'onaydan sonra yeniden denetim yok');
   assert.ok(/await kurOnayi\(v\)[^\n]*surum\.yenidenDenetle\(exe\)/.test(main), 'geri dönüşte onaydan sonra denetim yok');
 
+  // ---- Deneme modu (--smoke/--seed): ret paketli olup olmamaya bağlı değil ----
+  assert.ok(/const DENEME = SMOKE \|\| SEED\b/.test(main), 'deneme modu tanımı yok');
+  for (const [kanal, ret] of [['surum:don', 'throw new Error\\(DENEME_RET\\)'], ['update:check', 'return \\{'], ['update:install', 'return \\{'], ['update:resume', 'return \\{'], ['fs:open', 'return DENEME_RET']]) {
+    assert.ok(new RegExp("ipcMain\\.handle\\('" + kanal + "', (wrap\\()?(async )?\\([^)]*\\) => \\{\\s*if \\(DENEME\\) " + ret).test(main), kanal + ': ilk satırda deneme reddi yok');
+  }
+  assert.ok(main.includes('if (!DENEME) try { updater = require('), 'deneme modunda güncelleyici yükleniyor');
+  assert.ok(main.includes('shell: DENEME ? null :'), 'kasa dışarı açma deneme modunda kapalı değil');
+  for (const s of main.split('\n')) if (/shell\.(openExternal|openPath|showItemInFolder|trashItem)\(/.test(s)) assert.ok(/DENEME/.test(s) || /G\.acilabilir/.test(s), 'korumasız dış açma: ' + s.trim().slice(0, 80));
+  assert.ok(/listesinde yok[\s\S]*?surum\.indir\(/.test(main), 'geri dönüşte liste denetimi yok');
+  assert.ok(/async function indir\([^)]*\) \{\s*if \(DENEME\) throw/.test(oku('surum.js')), 'surum.indir deneme reddi yok');
+  for (const a of ['--smoke', '--seed']) {
+    const r = require('child_process').spawnSync(process.execPath, ['-e', "require(process.argv[1]).indir('2.0.0',process.argv[2]).catch(e=>process.stdout.write(e.message))", path.join(KOK, 'surum.js'), path.join(T, 'deneme'), a], { encoding: 'utf8' });
+    assert.strictEqual(r.stdout, 'Deneme modunda kapalı', a);
+  }
+
   // ---- Adresler tek kaynaktan ----
   const pj = JSON.parse(oku('package.json')); assert.deepStrictEqual([pj.build.publish.owner, pj.build.publish.repo], [ADRES.SAHIP, ADRES.DEPO]);
   assert.ok(oku('mobil/src/veri/adresler.ts').includes("'" + ADRES.APK_BILGI + "'"));

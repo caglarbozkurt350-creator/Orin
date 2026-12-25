@@ -189,6 +189,7 @@ function kur(ctx) {
   function tani(pcm16) {
     return new Promise((ok, hata) => {
       const d = durum(ud()); if (!d.hazir) return hata(new Error(UYARI_MODEL_YOK));
+      if (ctx.smoke) return hata(new Error('smoke')); // deneme modunda süreç başlatılmaz
       const exe = bulExe(motorDizin(ud())), model = modelYol(ud(), d.aktif);
       const wav = path.join(os.tmpdir(), 'orvane-ses-' + crypto.randomBytes(6).toString('hex') + '.wav');
       try { fs.writeFileSync(wav, wavYap(pcm16, 16000)); } catch (e) { return hata(e); }

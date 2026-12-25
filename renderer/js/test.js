@@ -3,7 +3,7 @@ window.__smokeRoutes=function(){return[['home','gun',TODAY],['home','gun','2026-
 window.__smokeGo=function(r){try{closeM();if(r[0]=='hafta'){S.calView='hafta';calW=r[1];nav('cal','takvim');return{}}if(S.calView=='hafta'&&r[0]=='cal'){S.calView='ay'}if(r[0]=='menu'){menu(r[1]);return{}}
 if(r[0]=='cal'&&r[2]){var a=r[2].split('-');nav('cal','takvim');calY=+a[0];calM=+a[1]-1;render();return{}}
 nav(r[0],r[1],r[2]);if(!document.getElementById('ct').innerHTML.trim())return{error:'boş sayfa'};return{}}catch(e){return{error:e.message}}};
-window.__selfTest=function(){var R=[];function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
+window.__selfTest=function(){var R=[];__sahteProje();function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:n,ok:!!ok,m:ok?'':(m||'beklenmeyen sonuç')})}catch(e){R.push({n:n,ok:false,m:e.message})}}
 t('Haziran Cuma 485',lim('2026-6-5')==485,lim('2026-6-5'));t('Temmuz Cuma 465',lim('2026-7-10')==465,lim('2026-7-10'));t('Ağustos Cuma 390',lim('2026-8-14')==390,lim('2026-8-14'));
 t('Kasım Cuma ayardan',lim('2026-11-6')==S.w2);t('Kasım Pazartesi ayardan',lim('2026-11-9')==S.w1);t('Haziran Pzt 510',lim('2026-6-1')==510);t('Arife iş süresi yok',lim('2026-5-26')===null);
 if(window.GECMIS){// kişisel rapor verisi (kisisel.js) yoksa bu kontroller atlanır
@@ -34,7 +34,9 @@ t('Tarih okuma',parseDate('09.11.2026')=='2026-11-9'&&parseDate('2026-11-10')=='
 nav('home','gun',TODAY);return R};
 
 // Veri klasörü taşıma testi (yalnız geçici test klasöründe çalışır)
-window.__asyncTest=function(){var R=[],tmp=null;if(!API||!API.data)return Promise.resolve(R);
+// Program boş proje listesiyle başlar; testler açıkça uydurma projelerle çalışır (geçici veri klasörü)
+window.__sahteProje=function(){if(!allP().length)PR.SY99=[['99.00.00.01','Deneme parça A'],['99.00.00.02','Deneme parça B']]};
+window.__asyncTest=function(){var R=[],tmp=null;__sahteProje();if(!API||!API.data)return Promise.resolve(R);
 function t(n,ok,r){R.push({n:n,ok:!!ok,m:ok?'':JSON.stringify(r)})}
 return API.data.info().then(function(i){tmp=i.def+'\\tasima-testi';saveNow();return new Promise(function(r){setTimeout(r,400)})})
 .then(function(){return API.data.move(tmp)}).then(function(r){t('Veri klasörüne taşı',r.ok&&r.info.custom&&/tasima-testi/.test(r.info.file),r);return API.data.move(tmp)})

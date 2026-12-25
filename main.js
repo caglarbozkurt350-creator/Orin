@@ -163,6 +163,12 @@ function smoke(win) {
       t.forEach(x => { if (!x.ok) errors.push('TEST ' + x.n + ': ' + x.m); });
       fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors, tests: t }, null, 1));
     } catch (e) { errors.push('smoke ' + e.message); fs.writeFileSync(path.join(out, 'rapor.json'), JSON.stringify({ errors }, null, 1)); }
+    try { // veri alma sonrası ekran location.reload() ile yenilenir: gezinme denetimi buna izin vermeli
+      win.webContents.removeAllListeners('did-finish-load');
+      const yuklendi = new Promise(s => { win.webContents.once('did-finish-load', () => s(true)); setTimeout(() => s(false), 20000).unref(); });
+      await win.webContents.executeJavaScript('window.__yuklemeOnce=1;location.reload()');
+      if (!await yuklendi || !await win.webContents.executeJavaScript('!window.__yuklemeOnce&&!!window.API&&!!document.getElementById("ct")')) errors.push('TEST Yeniden yükleme çalışmıyor');
+    } catch (e) { errors.push('TEST Yeniden yükleme: ' + e.message); }
     try { fs.rmSync(DATA(), { recursive: true, force: true }); } catch (e) {}
     console.log(errors.length ? 'SMOKE HATA (' + errors.length + ' test düştü)\n' + errors.map(x => '  ✗ ' + x).join('\n') : 'SMOKE TAMAM');
     app.exit(errors.length ? 1 : 0);

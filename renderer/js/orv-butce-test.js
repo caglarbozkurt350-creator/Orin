@@ -137,7 +137,7 @@ window.__butce0911Test=function(){var R=[];
   t('Gün gün: seçilmemişken sağ panel açıklama gösterir',/Soldan bir kayıt seç/.test(document.getElementById('gnPanel').textContent));
   var ca0=bak('cagla'),ga0=bak('aile');window.dispatchEvent(new KeyboardEvent('keydown',{key:'n',ctrlKey:true,bubbles:true,cancelable:true}));
   t('Gün gün: Ctrl N yeni kayıt panelini açar',GG.gn.sec=='yeni'&&/Yeni kayıt/.test(document.getElementById('gnPanel').textContent));
-  t('Gün gün: panelde tür, tutar, tarih, kasa, kalem çipleri, kişi ve açıklama',!!document.getElementById('gnTutar')&&!!document.getElementById('gnTarih')&&!!document.getElementById('gnKasa')&&!!document.getElementById('gnNot')&&document.querySelectorAll('#gnPanel .gn-seg.iki button').length==2&&document.querySelectorAll('#gnPanel .gn-seg.uc button').length==3&&document.querySelectorAll('#gnPanel .gn-kc .gn-cip').length>=12);
+  t('Gün gün: panelde tür, tutar, tarih, kasa, kalem çipleri, kişi ve açıklama',!!document.getElementById('gnTutar')&&!!document.getElementById('gnTarih')&&!!document.getElementById('gnKasa')&&!!document.getElementById('gnNot')&&document.querySelectorAll('#gnPanel .gn-seg.iki button').length==2&&document.querySelectorAll('#gnPanel .gn-seg.uc button').length==3&&document.querySelectorAll('#gnPanel .gn-kc .gn-cip').length>=11); // 0.9.148: giderde "Kira" çipi yok
   GG.gnT('tutar','44');GG.gnT('kalem','Sağlık',1);GG.gnT('kasa','cagla');GG.gnT('kisi','cagla',1);GG.gnT('not','Gün örnek');
   t('Gün gün: çip seçimi paneli çizer, yazılan tutar korunur',document.querySelector('#gnPanel .gn-kc .gn-cip.on').textContent=='Sağlık'&&document.getElementById('gnTutar').value=='44');
   GG.gnKaydet();var gk=fnS().kayit.filter(function(x){return x.not=='Gün örnek'})[0];

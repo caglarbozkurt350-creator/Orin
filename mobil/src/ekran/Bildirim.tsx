@@ -6,6 +6,7 @@ import { ActivityIndicator, Linking, Pressable, Switch, Text, TextInput, View } 
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Bolumler, Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { okunduYap, useBildirimler } from '@/lib/bildirim';
+import { disAlanAdi } from '@/lib/adres';
 import { Alarm, alarmKur, haberOku, haberYenile, kalanGun, kelimeEkle, kelimeSil, piyasaYenile, sessizDegis, sessizMi, tetiklenen, useDis, useDisYenile } from '@/lib/dis';
 import { sekmeGit } from '@/lib/gezinti';
 import { R, saydam, rk } from '@/lib/tema';
@@ -41,9 +42,10 @@ export function BildirimSekmesi() {
   const { liste, okundu, okunmamis } = useBildirimler();
   const [alarm, setAlarm] = useState<{ kod: Kod; ad: string; fiyat: number } | null>(null), [kel, setKel] = useState(''), [tum, setTum] = useState(false);
   const sessiz = sessizMi(), uyar = sessiz ? [] : tetiklenen(piyasa.liste, tercih.alarm);
-  const yaklasan = Object.entries(tercih.takip).map(([id, t]) => ({ id, ...t, kg: kalanGun(t.ts) })).filter((t) => t.kg != null && t.kg <= 14).sort((a, b) => (a.kg as number) - (b.kg as number));
+  const haftaOnce = Date.now() - 7 * 86400000; // yeni çıkan takip bir hafta "çıktı" olarak görünür
+  const yaklasan = Object.entries(tercih.takip).map(([id, t]) => ({ id, ...t, kg: kalanGun(t.ts) })).filter((t) => t.kg != null && t.kg <= 14 && (!t.cikti || t.ts! >= haftaOnce)).sort((a, b) => (a.kg as number) - (b.kg as number));
   const yeniHaber = haber.liste.filter((h) => !tercih.okunan[h.id]).length;
-  const ac = (h: { id: string; link: string }) => { haberOku(h.id); if (h.link) Linking.openURL(h.link).catch(() => {}); };
+  const ac = (h: { id: string; link: string }) => { haberOku(h.id); if (disAlanAdi(h.link)) Linking.openURL(h.link).catch(() => {}); };
   const gorunen = tum ? liste : liste.slice(0, 5);
   return (
     <View style={{ gap: 14 }}>
@@ -67,7 +69,7 @@ export function BildirimSekmesi() {
           : <View style={[s.cam, { flex: 1, alignItems: 'center', padding: 16 }]}>{piyasa.hata ? <Text style={{ color: R.kotu, fontSize: 12.5, textAlign: 'center' }}>{piyasa.hata}</Text> : <ActivityIndicator color={R.ana2} />}</View>}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}>
-        <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>{piyasa.ts ? 'Truncgil · ' + once(piyasa.ts) + ' · dokun: alarm kur' : 'Fiyatlar yükleniyor'}</Text>
+        <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>{piyasa.ts ? 'Truncgil · ' + once(piyasa.ts) + (piyasa.hata ? ' · yenilenemedi' : ' · dokun: alarm kur') : 'Fiyatlar yükleniyor'}</Text>
         <Pressable onPress={() => piyasaYenile(true)} accessibilityRole="button" accessibilityLabel="Fiyatları yenile" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ikon ad="yenile" boy={16} renk={R.yazi2} kalin={2.1} /></Pressable>
       </View>
 
@@ -98,7 +100,7 @@ export function BildirimSekmesi() {
           </Pressable>); })}
         {!haber.liste.length && (haber.hata ? <Text style={{ color: R.kotu, fontSize: 13 }}>{haber.hata}</Text> : tercih.kelime.length ? <ActivityIndicator color={R.ana2} /> : <Text style={s.soluk}>Takip etmek istediğin konuyu kelime olarak ekle.</Text>)}
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>Google Haberler{haber.ts ? ' · ' + once(haber.ts) : ''}</Text>
+          <Text style={[s.sub, { flex: 1, fontSize: 12 }]}>Google Haberler{haber.hata && haber.liste.length ? (haber.ts ? ' · son güncelleme ' + once(haber.ts) : '') + ' · yenilenemedi' : haber.ts ? ' · ' + once(haber.ts) : ''}</Text>
           <Pressable onPress={() => haberYenile(true)} accessibilityRole="button" accessibilityLabel="Haberleri yenile" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Ikon ad="yenile" boy={16} renk={R.yazi2} kalin={2.1} /></Pressable>
         </View>
       </KartK>
@@ -108,7 +110,7 @@ export function BildirimSekmesi() {
           <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 14, backgroundColor: t.kg === 0 ? saydam(R.ana, 0.14) : R.ic }}>
             <Ikon ad={t.zil ? 'zil' : 'oyun'} boy={17} renk={R.ana2} kalin={2} />
             <Text numberOfLines={1} style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{t.ad}</Text>
-            <Text style={{ color: R.ana2, fontSize: 12.5, fontWeight: '700' }}>{t.kg === 0 ? 'bugün çıkıyor' : t.kg + ' gün kaldı'}</Text>
+            <Text style={{ color: R.ana2, fontSize: 12.5, fontWeight: '700' }}>{t.cikti ? 'çıktı' : t.kg === 0 ? 'bugün çıkıyor' : t.kg + ' gün kaldı'}</Text>
           </View>
         )) : <Text style={s.soluk}>Takip ettiğin oyunlardan 14 gün içinde çıkan yok. Bana Özel › Yeni çıkacak oyunlar’dan takip et.</Text>}
       </KartK>

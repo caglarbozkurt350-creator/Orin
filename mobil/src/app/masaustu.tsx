@@ -6,18 +6,18 @@ import { ActivityIndicator, Alert, BackHandler, Linking, Pressable, Text, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Ikon } from '@/bilesen/ortak';
-import { disAlanAdi } from '@/lib/adres';
+import { disAlanAdi, httpsYap } from '@/lib/adres';
 import { useDurum } from '@/lib/depo';
 import { useRol } from '@/lib/rol';
 import { istemci, onde } from '@/lib/senk';
 import { kuyrukUyari, tamAc, tamDinle, tamEsitle, tamGonder, tamHata, tamOlayEkle } from '@/lib/tam';
 import { R } from '@/lib/tema';
 
-/** Dış adres: yalnız https, alan adı gösterilip onaylanınca telefonun tarayıcısında açılır; diğerleri açılmaz. */
+/** Dış adres: yalnız https, alan adı gösterilip onaylanınca telefonun tarayıcısında açılır; http istek https olarak denenir, diğerleri açılmaz. */
 function disAc(url: unknown) {
-  const alan = disAlanAdi(url);
-  if (!alan) return;
-  Alert.alert('Dış bağlantı açılsın mı?', alan, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Aç', onPress: () => { Linking.openURL(url as string).catch(() => {}); } }]);
+  const adres = httpsYap(url), alan = disAlanAdi(adres);
+  if (!alan) { Alert.alert('Bağlantı açılamadı', 'Yalnız güvenli (https) adresler açılır.'); return; }
+  Alert.alert('Dış bağlantı açılsın mı?', alan, [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Aç', onPress: () => { Linking.openURL(adres as string).catch(() => {}); } }]);
 }
 
 export default function Masaustu() {

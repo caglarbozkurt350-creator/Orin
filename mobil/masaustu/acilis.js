@@ -28,6 +28,7 @@ ${sahne}
 window.sus=function(){SES=false;if(AMS._son){try{AMS._son.pause()}catch(e){}}};
 window.sesAc=function(){SES=true;if(AMS._son){try{var p=AMS._son.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}};
 document.addEventListener('click',function(){gonder('atla')});
+var yedek=AMS.yedek;AMS.yedek=function(){return SES?yedek():0}; // susturunca yarıda kalan play() yedek sesi başlatmasın
 var e=ORV.acilis(true);gonder('hazir');
 setTimeout(function(){gonder('bitti')},Math.round((parseFloat(e.style.getPropertyValue('--sp'))+.6)*1000)+100);
 </script></body></html>`;

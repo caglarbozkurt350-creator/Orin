@@ -32,7 +32,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Proje etiketini okumak için kamera kullanılır. Fotoğraf saklanmaz.",
+          "cameraPermission": "Masaüstü şifre kasasının QR kodunu okumak için kamera gerekir.",
           "photosPermission": false,
           "microphonePermission": false
         }

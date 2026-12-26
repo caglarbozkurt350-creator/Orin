@@ -46,6 +46,7 @@ window.__butceKuralTest=function(){var R=[];
   t('Bildirimden sonra aynı hareketler ikinci kez sayılmaz',OA.bakBeklenen('aile')==9500);
   t('Yüksek bildirim: kayıt dışı gelir olmaz, bildirim reddedilir (beklenen aynı kalır)',function(){var g0=BKR.gelir(ay),s=OA.bakBildir('aile',9600,'test');return s.red&&s.fark==100&&!s.kayit&&BKR.gelir(ay)==g0&&bak('aile')==9500&&OA.bakBeklenen('aile')==9500});
   t('Kayıt dışı satırını düzenlemek ve silmek bakiyeyi değiştirmez',function(){var k=fnS().kayit.filter(function(x){return x.kalem=='Kayıt dışı harcama'})[0],b0=bak('aile');GG.guncelle(k.id,{tur:'gider',kalem:'Kayıt dışı harcama',tarih:k.tarih,not:'düzeltildi',kisi:'ortak',kasa:'aile',tutar:'50'});var a=bak('aile')==b0&&kay(k.id).tutar==50;GG.silKayit(k.id);return a&&bak('aile')==b0&&!kay(k.id)});
+  t('Elle seçilen Kayıt dışı harcama kullanıcı kaydıdır: bakiyeden düşer, silinince geri gelir',function(){var b0=bak('aile'),r=GG.ekle({tur:'gider',kalem:GG.KD,tarih:bugun,not:'elle',kisi:'ortak',kasa:'aile',tutar:'40'}),a=!!r&&!GG.kdHer(r)&&GG.kd(r)&&bak('aile')==b0-40;GG.silKayit(r.id);return a&&bak('aile')==b0});
   t('Cep bakiyesi bildirimi: fark cebe ve Aile Bütçesine birlikte yansır (Aile Bütçesi = cepler + kalan)',function(){var k0=kalan(),s=OA.bakBildir('cagla',900,'test');return s.fark==-100&&bak('cagla')==900&&kalan()==k0});
 
   // ---------- 3) Girilen her kayıt kasasına işlenir; silinince geri alınır ----------

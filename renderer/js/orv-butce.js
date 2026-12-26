@@ -40,7 +40,10 @@ GG.ayKay=function(ay,d){var x=new Date(+ay.slice(0,4),+ay.slice(5,7)-1+d,1);retu
 GG.ayAd=function(ay){return AY[+ay.slice(5,7)-1]+' '+ay.slice(0,4)};
 GG.kayitlar=function(){return (typeof fnS=='function'?fnS().kayit:[]).filter(function(k){return k&&k.kim!='sirket'})};
 GG.kd=function(k){return k.tur=='gider'&&(k.kalem==GG.KD||(!!k.kd&&k.kaynak=='bakiye'&&/^Kayıt dışı/.test(k.kalem||'')))};
-GG.kdHer=function(k){return k.kaynak=='bakiye'||!!k.kd||k.kalem==GG.KD||k.kalem==GG.KDG};
+// Program kaydı kalem adından değil işaretten tanınır: kd ya da kaynak 'bakiye'; banka dökümündeki kayıt dışı satırı da program kaydıdır (elle seçildiyse 'elle').
+// Elle / telefondan "Kayıt dışı harcama" seçilen kayıt kullanıcı kaydıdır: toplamda sayılır ama bakiyeye işlenir ve dengeleme ona dokunmaz.
+GG.prog=function(k){return !!k.kd||k.kaynak=='bakiye'||(k.kaynak=='banka'&&!k.elle&&(k.kalem==GG.KD||k.kalem==GG.KDG))};
+GG.kdHer=GG.prog;
 GG.kisi=function(k){if(GG.KISI[k.kisi])return k.kisi;if(/^es-/.test(k.kaynak||'')||k.hk=='e')return 'kubra';if(k.hk=='c'||k.tur=='gelir'||k.kaynak=='telefon')return 'cagla';return 'ortak'};
 GG.kasa=function(k){return k.hk=='c'?'cagla':k.hk=='e'?'kubra':'aile'};
 GG.kaynak=function(k){if(/^br\d{4}-\d{2}$/.test(k.id||''))return 'bordro';if(k.bakEk=='duzeltme')return 'duzeltme';return GG.KAYNAK[k.kaynak]?k.kaynak:'masaustu'};
@@ -65,11 +68,12 @@ GG.ekle=function(o){var t=GG.tutarOku(o.tutar);if(!t){toast('Tutarı yaz');retur
 GG.guncelle=function(id,o){var r=GG.bul(id);if(!r)return null;
  if(GG.kilit(r)){r.not=String(o.not||'').slice(0,200);if(GG.KISI[o.kisi])r.kisi=o.kisi;save();return r}
  var t=GG.tutarOku(o.tutar);if(!t){toast('Tutarı yaz');return null}
- var tarih=/^\d{4}-\d{2}-\d{2}$/.test(o.tarih||'')?o.tarih:r.tarih,eski=GG.islenen(r),eTur=r.tur,eT=+r.tutar||0;
+ var tarih=/^\d{4}-\d{2}-\d{2}$/.test(o.tarih||'')?o.tarih:r.tarih,eski=GG.islenen(r),eTur=r.tur,eT=+r.tutar||0,onceProg=GG.prog(r);
  r.tur=o.tur=='gelir'?'gelir':'gider';r.tutar=t;r.kalem=String(o.kalem||'Diğer').slice(0,40);r.tarih=tarih;r.not=String(o.not||'').slice(0,200);
  if(GG.KISI[o.kisi])r.kisi=o.kisi;if(o.kasa=='cagla')r.hk='c';else if(o.kasa=='kubra')r.hk='e';else delete r.hk;
  // Kayıt dışı harcama başka kaleme taşındıysa (ör. fiş bulundu → Market) artık kayıt dışı sayılmaz; bildirilen bakiyenin içinde kalır (bakEk)
  if(r.kd&&r.kalem!=GG.KD&&r.kalem!=GG.KDG)delete r.kd;
+ if(!onceProg&&r.kaynak=='banka'&&(r.kalem==GG.KD||r.kalem==GG.KDG))r.elle=1; // banka kaydında kalemi kullanıcı seçti
  if(eski){OA.bakIsle(eski.k,-GG.isaret(eTur)*eT);var k=GG.bakAnahtar(GG.kasa(r));if(OA.bakIsle(k,GG.isaret(r.tur)*t).length)r[eski.alan]=k;else delete r[eski.alan]}
  save();return r};
 GG.silKayit=function(id){var r=GG.bul(id);if(!r||GG.kilit(r))return false;var eski=GG.islenen(r);if(eski)OA.bakIsle(eski.k,-GG.isaret(r.tur)*(+r.tutar||0));

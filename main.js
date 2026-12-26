@@ -92,6 +92,8 @@ function ikonTema(win, acik) {
 }
 
 function createWindow() {
+  // Tek ana pencere: ikinci tam durum kopyası açılmaz (pencereler birbirinin kaydını eziyordu)
+  if (ANA && !ANA.isDestroyed()) { if (!DENEME) { if (ANA.isMinimized()) ANA.restore(); ANA.show(); } ANA.focus(); return ANA; }
   const IS_WIN = process.platform === 'win32';
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 900, minHeight: 560,
@@ -606,7 +608,7 @@ function kasaTasi(eskiDir, yeniDir) {
   try {
     const src = path.join(eskiDir, 'kasa.orvk'), dst = path.join(yeniDir, 'kasa.orvk'); if (!fs.existsSync(src) || path.resolve(src) === path.resolve(dst)) return;
     if (fs.existsSync(dst)) { const yd = path.join(yeniDir, 'Yedekler'); fs.mkdirSync(yd, { recursive: true }); fs.copyFileSync(dst, path.join(yd, 'kasa-tasima-oncesi-' + require('./kasa').damga() + '.orvk')); }
-    fs.copyFileSync(src, dst); fs.renameSync(src, src.replace(/\.orvk$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.orvk'));
+    fs.copyFileSync(src, dst); fs.renameSync(src, bosAd(src.replace(/\.orvk$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.orvk')));
   } catch (e) {}
 }
 let KASA = null;
@@ -870,16 +872,27 @@ function stateYukle() {
   STATE_UYARI = 'durum.json bozuk ve geçerli yedek bulunamadı. Verilerin üstüne yazılmasın diye kayıt durduruldu. Bozuk dosya yerinde duruyor' + (bozuk ? ' (kopya: ' + path.basename(bozuk) + ')' : '') + '. Programı kapatıp Veriler\\Yedekler klasörüne bakın.';
   return null;
 }
-ipcMain.on('state:load', e => { e.returnValue = stateYukle(); });
+// Pencere bazlı kayıt kilidi: bellekteki durum diskteki dosyaya ait değilse o pencere yazamaz (yenileme öncesi beforeunload kaydı dahil).
+// Kilit yalnız aynı pencere dosyayı yeniden okuyunca (state:load) kalkar; arayüzdeki bir bayrağa güvenilmez.
+const PKILIT = new Map(), DEGISTI = 'Veri klasörü değişti; sayfa yeniden yüklenene kadar kayıt kapalı';
+const wcId = e => e && e.sender ? e.sender.id : null;
+function pencereKilitle(e, neden) { const L = BrowserWindow.getAllWindows().map(w => w.webContents.id); if (wcId(e) !== null) L.push(wcId(e)); L.forEach(i => PKILIT.set(i, neden)); }
+const YOKTU = 'Veri klasörü açılışta bulunamadığı için Orvane boş açıldı; gerçek verilerin ezilmesin diye kayıt kapalı. Orvane’yi yeniden başlat.';
+// Klasör yokken boş açılan pencere, klasör sonradan bağlansa da yazamaz
+ipcMain.on('state:load', e => { const id = wcId(e), var_ = !!STATE_FILE(); if (!var_) { if (id !== null) PKILIT.set(id, YOKTU); } else { PKILIT.delete(id); if (DWARN && DWARN.kind === 'latedir') DWARN = null; } e.returnValue = var_ ? stateYukle() : null; });
 ipcMain.on('state:uyari', e => { e.returnValue = STATE_UYARI; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet
-function stateKaydet(v) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; try { writeJSON(f, v); if (TAM) TAM.degisti(); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
-ipcMain.handle('state:save', (e, v) => stateKaydet(v));
-ipcMain.on('state:saveSync', (e, v) => { e.returnValue = stateKaydet(v); }); // pencere kapanırken bekleyen kayıt kaybolmasın
+function stateKaydet(v, e) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; if (PKILIT.has(wcId(e))) { const n = PKILIT.get(wcId(e)); if (n === YOKTU) DWARN = { kind: 'latedir', dir: path.dirname(f) }; return { ok: false, err: n, warn: DWARN }; } try { writeJSON(f, v); if (TAM) TAM.degisti(); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
+ipcMain.handle('state:save', (e, v) => stateKaydet(v, e));
+ipcMain.on('state:saveSync', (e, v) => { e.returnValue = stateKaydet(v, e); }); // pencere kapanırken bekleyen kayıt kaybolmasın
 // Veri klasörü: bilgi, taşıma, varsayılana dönüş
 function dataInfo() { const d = dataDir(); if (!d) return { dir: KONUM_OK || (DWARN && DWARN.dir) || '', def: DATA(), custom: true, file: BLOCK_MSG() + ' · kayıt durduruldu', warn: DWARN, blocked: true }; return { dir: d, def: DATA(), custom: d !== DATA(), file: path.join(d, 'durum.json'), warn: DWARN }; }
+// Var olan dosyanın üstüne yazmayan ad: ad.json doluysa ad-2.json, ad-3.json…
+function bosAd(p) { const x = path.extname(p), k = p.slice(0, p.length - x.length); let y = p; for (let i = 2; fs.existsSync(y); i++) y = k + '-' + i + x; return y; }
+// Hedef durum.json ezilmeden önce Yedekler'e zaman damgalı kopya (kopya alınamazsa işlem durur). Ad 'durum' ile başlamaz: bozuk dosya kurtarması bunu seçmez.
+function ezmedenOnce(f) { if (!fs.existsSync(f)) return; const y = path.join(path.dirname(f), 'Yedekler'); fs.mkdirSync(y, { recursive: true }); fs.copyFileSync(f, bosAd(path.join(y, 'onceki-durum-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json')), fs.constants.COPYFILE_EXCL); }
 // Varsayılandaki daha yeni veriyi seçili klasöre al (seçili klasördeki yedeklenir)
-ipcMain.handle('data:adopt', () => { try { const d = dataDir(); if (!d) return { ok: false, err: BLOCK_MSG() }; const def = path.join(DATA(), 'durum.json'), cus = path.join(d, 'durum.json'), st = '.yedek-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; if (d === DATA() || !fs.existsSync(def)) return { ok: false, err: 'Taşınacak veri yok' }; if (fs.existsSync(cus)) fs.copyFileSync(cus, cus.replace(/\.json$/, st)); fs.copyFileSync(def, cus); fs.renameSync(def, def.replace(/\.json$/, st)); DWARN = null; return { ok: true }; } catch (e) { return { ok: false, err: e.message }; } });
+ipcMain.handle('data:adopt', e => { try { const d = dataDir(); if (!d) return { ok: false, err: BLOCK_MSG() }; const def = path.join(DATA(), 'durum.json'), cus = path.join(d, 'durum.json'), st = '.yedek-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; if (d === DATA() || !fs.existsSync(def)) return { ok: false, err: 'Taşınacak veri yok' }; ezmedenOnce(cus); if (fs.existsSync(cus)) fs.copyFileSync(cus, bosAd(cus.replace(/\.json$/, st))); fs.copyFileSync(def, cus); pencereKilitle(e, DEGISTI); fs.renameSync(def, bosAd(def.replace(/\.json$/, st))); DWARN = null; return { ok: true }; } catch (e) { return { ok: false, err: e.message }; } });
 ipcMain.handle('data:dismiss', () => { DWARN = null; return true; });
 ipcMain.handle('data:info', () => dataInfo());
 ipcMain.handle('data:move', (e, { dir, mode }) => {
@@ -892,12 +905,15 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
     const src = STATE_FILE(), dst = path.join(dir, 'durum.json');
     if (src && path.resolve(src) === path.resolve(dst)) return { ok: true, info: dataInfo() };
     if (fs.existsSync(dst) && !mode) return { ok: false, exists: true };
-    if (mode !== 'use' && src && fs.existsSync(src)) {
+    const kopyala = mode !== 'use' && !!src && fs.existsSync(src), hedefVeri = !kopyala && (mode === 'use' || fs.existsSync(dst)); // hedefteki dosya bellekten gelmiyor
+    if (kopyala) {
+      ezmedenOnce(dst);
       fs.copyFileSync(src, dst);
-      fs.renameSync(src, src.replace(/\.json$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.json'));
+      fs.renameSync(src, bosAd(src.replace(/\.json$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.json')));
       kasaTasi(path.dirname(src), dir); // 0.9.54: şifre kasası da taşınır; hedefte kasa varsa önce yedeklenir
     }
     if (path.resolve(dir) === path.resolve(DATA())) { try { fs.unlinkSync(LOC()); } catch (er) {} KONUM_OK = null; konumYedekYaz(null); } else { fs.writeFileSync(LOC(), JSON.stringify({ dir })); KONUM_OK = dir; }
+    if (hedefVeri) pencereKilitle(e, DEGISTI);
     DWARN = null;
     return { ok: true, info: dataInfo() };
   } catch (err) { return { ok: false, err: err.message }; }

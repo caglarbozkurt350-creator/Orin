@@ -31,7 +31,7 @@ var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','E
 var ayAd=function(a){return a&&/^\d{4}-\d{2}$/.test(a)?AY[+a.slice(5)-1]+' '+a.slice(0,4):'—'};
 // Saf hesap: tutar, yılbaşı fiyatı, bugünkü fiyat → miktar, değer, kazanç. Eksik veri → null (ekranda "—").
 YT.hesap=function(tutar,bas,bugun){if(!(tutar>0)||!(bas>0)||!(bugun>0))return null;var m=tutar/bas,d=m*bugun;return {miktar:m,deger:d,kazanc:d-tutar,yuzde:(d/tutar-1)*100}};
-YT.tutarOku=function(s){var n=parseInt(String(s==null?'':s).replace(/[^\d]/g,''),10);return isFinite(n)&&n>0?Math.min(n,1e12):0};
+YT.tutarOku=function(s){var n=tutarCoz(typeof s=='number'?s:String(s==null?'':s).replace(/[^\d.,]/g,''),true);return n>0?Math.min(n,1e12):0}; // alan yazarken gruplanır: noktalar binlik
 YT.satirlar=function(){var v=YT.veri||{},b=v.bas||{},g=v.bugun||{},t=v.tufe||null,yil=v.yil||new Date().getFullYear();
  var s=function(id,ad,alt,birim,k){var x=b[k]||{},y=g[k]||{};return {id:id,ad:ad,alt:alt,birim:birim,bas:x.v||null,basD:x.d||'',bugun:y.v||null,bugunD:y.d||'',eski:!!y.eski,kaynak:x.k||y.k||''}};
  var L=[s('altin','Gram altın','ons altın ÷ 31,1035','gr','altin'),s('gumus','Gram gümüş','ons gümüş ÷ 31,1035','gr','gumus'),s('bist','BIST 100','Endeks · hisse sepeti','birim','bist'),s('usd','Dolar','ECB referans kuru','$','usd'),s('eur','Euro','ECB referans kuru','€','eur')];

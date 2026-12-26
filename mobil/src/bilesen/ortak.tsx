@@ -2,12 +2,25 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, TextStyle, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { acikMi, lekeOpak, R, renkDegisince, saydam, rk, siviRenkler, Y, YZ } from '@/lib/tema';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
+
+/** Tutar metni: kutuya sığana kadar küçülür (en az 12), yine sığmazsa satır kırar; "…" ile kısalmaz (0.9.150) */
+export function Tutar({ v, boy, style, etiket }: { v: string; boy: number; style?: TextStyle; etiket?: string }) {
+  const [w, setW] = useState(0);
+  // kalın rakam ≈ 0.62 em, ayraç ve boşluk ≈ 0.3 em
+  const en = [...v].reduce((t, c) => t + (c === '.' || c === ',' || c === ' ' ? 0.3 : 0.62), 0);
+  const fontSize = w && en ? Math.max(12, Math.min(boy, Math.floor((w / en) * 2) / 2)) : boy;
+  return (
+    <View style={{ alignSelf: 'stretch', flexShrink: 1, minWidth: 0 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <Text accessibilityLabel={etiket} style={[style, { fontSize }]}>{v}</Text>
+    </View>
+  );
+}
 
 export const P: Record<string, string> = {
   gorev: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
@@ -111,15 +124,18 @@ export function Logo({ boy = 32 }: { boy?: number }) {
 // ---------- Açılır-kapanır kart (başlığa dokununca küçülür; kapalıyken başlıkta kısa özet) ----------
 const KAPALI: Record<string, boolean> = {}; // tema değişince ekran yeniden kurulsa da açık/kapalı durumu korunur
 /** kapali: ilk açılışta daraltılmış başlar (kullanıcı açarsa uygulama açık kaldıkça öyle kalır) */
-export function KartK({ ad, baslik, ozet, acikOzet, children, sag, duz, kapali }: { ad: string; baslik: string; ozet?: string; acikOzet?: string; children: ReactNode; sag?: ReactNode; duz?: boolean; kapali?: boolean }) {
+export function KartK({ ad, baslik, ozet, acikOzet, children, sag, duz, kapali, simge, alt }: { simge?: ReactNode; alt?: string; ad: string; baslik: string; ozet?: string; acikOzet?: string; children: ReactNode; sag?: ReactNode; duz?: boolean; kapali?: boolean }) {
   const [kap, setKap] = useState(KAPALI[ad] ?? !!kapali);
   const degis = () => { LayoutAnimation.configureNext(LayoutAnimation.create(260, 'easeInEaseOut', 'opacity')); KAPALI[ad] = !kap; setKap(!kap); };
   return (
     <View style={duz ? undefined : s.cam}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable onPress={degis} accessibilityRole="button" accessibilityState={{ expanded: !kap }} accessibilityLabel={baslik + (kap && ozet ? ', ' + ozet : '')} style={({ pressed }) => [s.kartBas, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
-          <Text style={s.ct}>{baslik}</Text>
-          {(kap ? ozet : acikOzet) ? <Text numberOfLines={1} style={s.cmeta}>{kap ? ozet : acikOzet}</Text> : null}
+          {simge}
+          {alt ? <View style={{ flex: 1, minWidth: 0 }}><Text style={s.ct}>{baslik}</Text><Text numberOfLines={2} style={[s.sub, { fontSize: 12 }]}>{kap && ozet ? ozet : alt}</Text></View> : <>
+            <Text style={[s.ct, !!simge && { flex: 1 }]}>{baslik}</Text>
+            {(kap ? ozet : acikOzet) ? <Text numberOfLines={1} style={s.cmeta}>{kap ? ozet : acikOzet}</Text> : null}
+          </>}
         </Pressable>
         {sag}
       </View>

@@ -14,7 +14,7 @@ window.__altinTest=function(){var R=[];
   var f=AH.fiyatOku(HAM);
   t('Fiyat ayrıştırma: tür başına satış/alış/günlük %, sıfır fiyat atlanır',f&&f.t.gram.satis==1010&&f.t.gram.alis==1000&&f.t.gram.deg==1.5&&f.t.ceyrek.deg==-0.5&&f.t.cumhuriyet.satis==6600&&!f.t.yarim&&f.kaynak=='Truncgil');
   t('Fiyat ayrıştırma: gram altın yoksa geçersiz',AH.fiyatOku({ham:{CEYREKALTIN:{Buying:1,Selling:2}}})===null&&AH.fiyatOku(null)===null);
-  t('Kapalıçarşı tercihi: Otto’nun bugünkü Kapalıçarşı verisi gram ve çeyrek satışını belirler',function(){fnS().piyasa.otto={gun:OA.bugunKey(),ts:Date.now(),veri:{gram_altin:1020,ceyrek_altin:1666,kaynak:'Kapalıçarşı'}};var g=AH.fiyatOku(HAM);fnS().piyasa.otto.veri.kaynak='Başka site';var h=AH.fiyatOku(HAM);delete fnS().piyasa.otto;
+  t('Kapalıçarşı tercihi: bugünkü Kapalıçarşı kaydı gram ve çeyrek satışını belirler',function(){fnS().piyasa.otto={gun:OA.bugunKey(),ts:Date.now(),veri:{gram_altin:1020,ceyrek_altin:1666,kaynak:'Kapalıçarşı'}};var g=AH.fiyatOku(HAM);fnS().piyasa.otto.veri.kaynak='Başka site';var h=AH.fiyatOku(HAM);delete fnS().piyasa.otto;
    return g.t.gram.satis==1020&&g.t.gram.kaynak=='Kapalıçarşı'&&g.t.ceyrek.satis==1666&&g.t.cumhuriyet.kaynak=='Truncgil'&&h.t.gram.satis==1010});
   AH.st().fiyat=f;
   // Ekle
@@ -119,6 +119,7 @@ window.__altinTest=function(){var R=[];
   t('Satırdaki çöp kutusu yalnız o alımı siler (onay sorulur)',function(){var sor=0,cb=window.confirmBox;window.confirmBox=function(m,fn){sor++;fn()};try{ORV.git0('altin');var n=AH.st().kalem.length,id=g3.id,btn=[].filter.call(document.querySelectorAll('#ahTablo .ah-silb'),function(b){return b.getAttribute('onclick').indexOf("'"+id+"'")>=0})[0];if(!btn||!/alımını sil/.test(btn.getAttribute('aria-label')))return false;btn.click();
    return sor==1&&AH.st().kalem.length==n-1&&!kid(id)&&!!kid(k1.id)&&!!kid(g2.id)}finally{window.confirmBox=cb}});
   t('Veri modeli değişmedi: kayıtlar S.orvA.altin.kalem’de tek tek (grup verisi yazılmaz)',function(){var a=AH.st();return Object.keys(a).every(function(k){return k=='kalem'||k=='fiyat'})&&a.kalem.every(function(k){return k.id&&k.tur&&k.miktar>0&&k.satir===undefined&&k.n===undefined})});
+  t('Miktar yazımı: gram/adette nokta ondalıktır ("1.754" = 1,754 g); alış tutarında binliktir',function(){return AH.miktarOku('1.754','gram')===1.754&&AH.miktarOku(1.754,'gram')===1.754&&AH.miktarOku('12,5','gram')===12.5&&AH.miktarOku('1.75','gram')===1.75&&AH.miktarOku('1.500,5','gram')===1500.5&&GG.tutarOku('1.754')===1754},String(AH.miktarOku('1.754','gram')));
  }catch(e){t('test çöktü',false,e.stack)}
  finally{window.toast=toast0;if(y.a)S.orvA=JSON.parse(y.a);else delete S.orvA;if(y.fn)S.finans=JSON.parse(y.fn);else delete S.finans;AH.ui=JSON.parse(y.ui);AH._ag=y.ag;try{cfNo()}catch(e){}}
  return R};

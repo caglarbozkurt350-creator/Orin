@@ -100,7 +100,7 @@ ORV.tarihKutu=function(d,boyut){d=d||new Date();var G=['PAZ','PZT','SAL','ÇAR',
 // ORVANE simgesi: tema renginde degradeli kutucuk + beyaz "O" halkası + süzülen nokta
 ORV._lg=0;
 ORV.logo=function(boyut){var id='orvlg'+(++ORV._lg);boyut=boyut||32;
- // 0.9.152: üst çubuk logosu program ikonundaki renkli halka; eski kutucuk yedek olarak durur
+ // 0.9.153: üst çubuk logosu program ikonundaki renkli halka; eski kutucuk yedek olarak durur
  var R=[[94,231,255],[122,108,255],[255,106,176],[255,184,107],[94,231,255]],yay='',i,x,j,f,nk=function(a){return (50+35*Math.sin(a)).toFixed(2)+' '+(50-35*Math.cos(a)).toFixed(2)};
  for(i=0;i<90;i++){x=i/90*4;j=Math.floor(x);f=x-j;yay+='<path d="M'+nk(i/90*2*Math.PI)+'A35 35 0 0 1 '+nk((i+1.6)/90*2*Math.PI)+'" stroke="rgb('+R[j].map(function(v,k){return Math.round(v+(R[j+1][k]-v)*f)})+')"/>'}
  if(window.AMB)return '<svg class="orv-logo-halka" width="'+boyut+'" height="'+boyut+'" viewBox="0 0 100 100" fill="none" stroke-width="24" aria-hidden="true">'+yay+'</svg>';

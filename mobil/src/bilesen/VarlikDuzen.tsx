@@ -1,11 +1,12 @@
 // 0.9.26 · Altın Hesabım ve FuzulEv ortak ve düzenlenebilir (iki eş). Telefon olay yazar; masaüstü kayıt bazında (id) işler
 // (renderer/js/orv-varlik-tel.js → OVT.altinKaydet / feTaksit / feOdendi). Yalnız formdaki alanlar gider; öteki alanlar masaüstünde korunur.
 // Silme telefondan yapılmaz. Değişiklik masaüstü işleyip özeti yayınlayınca iki telefonda da görünür.
+import { trSayi } from '@/lib/sayi';
 import { useState } from 'react';
 import { Alert, Text, TextInput, View } from 'react-native';
 import { Secim } from '@/bilesen/formlar';
 import { Dugme, s } from '@/bilesen/ortak';
-import { olayEkle, uid, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olayEkle, uid, useDurum } from '@/lib/depo';
 import type { AltinKalem } from '@/lib/depo';
 import { esitleSonra } from '@/lib/senk';
 import { R } from '@/lib/tema';
@@ -18,12 +19,7 @@ const ALTIN_TUR: [string, string, 'gr' | 'adet'][] = [['gram', 'Gram', 'gr'], ['
   ['ata', 'Ata', 'adet'], ['resat', 'Reşat', 'adet'], ['gremse', 'Gremse', 'adet'], ['ikibucuk', 'İkibuçuk', 'adet'], ['besli', 'Beşli', 'adet']];
 const FE_TUR = ['Tasarruf', 'Tahsisat', 'Finansman'];
 
-/** "9.000", "9000,50", "1,75" → sayı; boş → null; okunamazsa NaN */
-export function trSayi(x: string): number | null {
-  let t = x.replace(/\s|₺/g, ''); if (!t) return null;
-  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
-  const n = Number(t); return isFinite(n) ? n : NaN;
-}
+export { trSayi };
 /** Masaüstünün okuduğu biçim: ondalık virgül, binlik ayırıcı yok */
 const virgul = (n: number) => String(n).replace('.', ',');
 /** "5.11.2026" ya da "2026-11-05" → "2026-11-05"; boş → ''; geçersiz → null */
@@ -118,7 +114,7 @@ export function OdendiFormu({ r, kapat, kilit }: { r: TaksitS; kapat: () => void
 
 /** Gönderilmiş ama masaüstü özetine henüz girmemiş altın/FuzulEv değişikliği sayısı */
 export function BekleyenNot({ olaySira }: { olaySira: number }) {
-  const n = useDurum((d) => d.olaylar.filter((o) => VARLIK_OLAY.includes(o.tur) && !(o.sira && o.sira <= olaySira)).length);
+  const n = useDurum((d) => d.olaylar.filter((o) => VARLIK_OLAY.includes(o.tur) && hesabinOlayi(o, d.ayar.hesap) && !(o.sira && o.sira <= olaySira)).length);
   if (!n) return null;
   return <Text style={[s.sub, { fontSize: 12, color: R.uyari }]}>{n} değişiklik bilgisayarın işlemesini bekliyor.</Text>;
 }

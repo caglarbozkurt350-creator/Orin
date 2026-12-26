@@ -21,6 +21,8 @@ export type Aile = {
   ortak?: Ortak;
   /** 0.9.4 Ailem kategorileri (masaüstü S.orvA): menü "gün-ogle|aksam" (gün 0 = Pazartesi), market listesi, satın alma önerileri, ev işleri */
   menu?: Record<string, string>; market?: MarketMadde[]; oneri?: Oneri[]; ev?: EvIsi[];
+  /** 0.9.149 Tariflerim (en çok 100). Alan yoksa masaüstü eski. Eşe salt okunur; kcal ve plan gitmez. */
+  tarifler?: Tarif[];
   /** 0.9.50 menüde ayrıca "YYYY-AA-GG-ogle|aksam" (aylık menü); beslenme notları */
   beslenme?: Beslenme;
   /** 0.9.4 spor: "YYYY-MM-DD|cagla|kubra" → günlük kayıt */
@@ -102,6 +104,8 @@ export type Spor = { adim: number; dk: number; tur: string; tdk: number; s?: str
 export type MarketKat = 'et' | 'sut' | 'sebze' | 'temel' | 'diger';
 export type MarketMadde = { id: string; ad: string; al: boolean; gun?: string; kat?: MarketKat; mk?: string };
 /** 0.9.50 Beslenme notları: masaüstünde düzenlenir, telefonda yalnız görünür */
+export type TarifMalzeme = { ad: string; m?: number; b?: string };
+export type Tarif = { id: string; ad: string; mz: TarifMalzeme[]; kisi?: number; ogun?: string; kcal?: number; yap?: string; plan?: boolean };
 export type Beslenme = { not: string; dikkat: string[]; por: Record<string, string>; su: number };
 export type Oneri = { id: string; ad: string; fiyat: string; alt: string; otto: string; karar: 'bekliyor' | 'onay' | 'ertele' | 'red'; ts: number };
 export type EvIsi = { id: string; ad: string; kim: string; bitti: boolean };
@@ -129,6 +133,8 @@ export type Ortak = {
   /** 0.9.29 cep harçlığı düzenleme bloğu (eski masaüstünde yok) */
   cepX?: CepX;
 };
+export type Tahmin = { ay: string; gun: number; ayGun: number; kalanGun: number; az: boolean; neden: string; altNeden: string | null; gelir: number; gelirKay: string; gider: number; sabit: number; hiz: number | null; bilinen: number; tahmin: number | null; yeter: number | null; durum: 'bos' | 'kirmizi' | 'sari' | 'iyi' };
+export type GunGider = { ay: string; g: number[]; bir: number[] };
 export type Ozet = {
   v: 1; ts: number; olaySira: number;
   gun: Record<string, Gun>; proj: string[]; ayar: { w1: number; w2: number }; bugun?: string;
@@ -137,12 +143,22 @@ export type Ozet = {
   /** 0.9.92 · Uygulama Geliştirme tablosu: öneriler (oneriler.json + eski liste) ve gönderim geçmişi; bordro/şirket verisi yok */
   gelistirme?: { oneriler: { id: string; baslik: string; aciklama: string; etki: string; zorluk: string; kategori: string; uygulandi: string; eski: number }[]; gecmis: { dosya: string; ts: number; n: number; m: number; durum: string; surum: string; kaynak: string }[] };
   fikirTasarim?: { durum: '' | 'calisiyor' | 'hazir' | 'tasarimsiz' | 'hata' | 'istem'; ts: number; link?: string; hata?: string; kaynak?: string; fikirler?: string[] };
+  /** 0.9.149 · yalnız Çağlar: masaüstünün anladığı yeni olay türleri; alan yoksa o olay gönderilmez */
+  yetenek?: string[];
+  /** 0.9.149 · masaüstü kasasında telefona geçmemiş değişiklik var (yalnız var/yok) */
+  kasaBekliyor?: 1;
   /** 'es': eşin telefonu (masaüstünün orvane_aile özeti; iş verisi yok, Çağlar'ın verileri salt okunur) */
   rol?: 'es';
   /** 0.9.83 (masaüstü orv-telefon-yzp.js): proje adları, hisseler, otomatik liste, zamanlanmış işler */
   projAd?: Record<string, string>;
   hisse?: Hisse[]; hisseOto?: { liste: HisseOto[]; ts: number } | null;
   zp?: ZpIs[]; zpArsiv?: number;
+  /** 0.9.150 · yalnız Çağlar: ay sonu tahmini, günlük gider, gider hedefi, kur geçmişi [tarih, usd, eur, gram altın], yılbaşı getirisi, proje dakikaları. Masaüstü eskiyse yoktur → "—" */
+  tahmin?: Tahmin | null;
+  butceGun?: { bu: GunGider; gec: GunGider } | null; giderHedef?: number | null;
+  kurGec?: [string, number | null, number | null, number | null][];
+  yilbasi?: { yil: number; tutar: number; satir: { id: string; ad: string; deger: number | null; yuzde: number | null }[] } | null;
+  projGun?: Record<string, [string, number][]>;
   /** 0.9.86 (masaüstü S.tema): esitle true ise telefon uygular */
   tema?: { ad: string; vurgu: string; efekt: string; esitle: boolean; favoriler: string[]; onceki: string | null };
 };
@@ -156,7 +172,9 @@ export type Durum = {
   ozet: Ozet | null;
   olaylar: Olay[];
   /** rol: bu telefonun profili (ben = Çağlar, es = eşi; eşitlemede kendiliğinden bulunur) · sahip: eşin bağlı olduğu hesap */
-  ayar: { url: string; anahtar: string; rol?: 'ben' | 'es'; sahip?: string; hesap?: string };
+  ayar: { url: string; anahtar: string; rol?: 'ben' | 'es'; sahip?: string; hesap?: string;
+    /** kasa: bu cihazın son başarılı yerel ağ eşitlemesi ve masaüstüne "bekliyor" işaretinin verildiği an */
+    kasaSon?: number; kasaBildirildi?: number };
   senk: { son?: number; hata?: string; calisiyor?: boolean };
 };
 
@@ -209,16 +227,25 @@ export function useDurum<T>(sec: (d: Durum) => T): T {
 
 export function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-/** Yeni olay: önce telefonun diskine yazılır, sonra ekranda görünür ve eşitlemede gönderilir.
- *  Yazılamazsa eklenmez (ör. ilaç "içildi" görünmez), kullanıcıya söylenir ve null döner. */
-export function olayEkle(tur: string, veri: any): Olay | null {
-  const o: Olay = { id: uid(), tur, veri, ts: Date.now(), hesap: durum().ayar.hesap };
-  D = { ...D, olaylar: [...D.olaylar, o] };
+/** Olay açık hesabın mı (ekranda ve sayaçlarda yalnız bunlar). Başka hesabınki silinmez, telefonda saklı kalır.
+ *  Hesapsız olay: gönderilmemişse henüz giriş yapılmadan yazılmıştır; gönderilmişse yalnız bir hesap açıkken görünür. */
+export const hesabinOlayi = (o: Olay, hesap?: string) => (o.hesap ? o.hesap === hesap : !o.gitti || !!hesap);
+
+/** Birlikte geçerli olaylar (ör. izin düzeltme: eskiyi sil + yenisini yaz): hepsi tek seferde diske yazılır, yazılamazsa hiçbiri eklenmez. */
+export function olaylarEkle(liste: [string, any][]): Olay[] | null {
+  const ts = Date.now(), L: Olay[] = liste.map(([tur, veri]) => ({ id: uid(), tur, veri, ts, hesap: durum().ayar.hesap }));
+  D = { ...D, olaylar: [...D.olaylar, ...L] };
   if (!kaydetHemen()) {
-    D = { ...D, olaylar: D.olaylar.filter((x) => x.id !== o.id) };
+    const at = new Set(L.map((x) => x.id));
+    D = { ...D, olaylar: D.olaylar.filter((x) => !at.has(x.id)) };
     _sonUyari = 0; uyar('Kaydedilemedi: telefona yazılamadı. Depolama alanını kontrol edip yeniden dene.');
     return null;
   }
   bildir();
-  return o;
+  return L;
+}
+/** Yeni olay: önce telefonun diskine yazılır, sonra ekranda görünür ve eşitlemede gönderilir.
+ *  Yazılamazsa eklenmez (ör. ilaç "içildi" görünmez), kullanıcıya söylenir ve null döner. */
+export function olayEkle(tur: string, veri: any): Olay | null {
+  return olaylarEkle([[tur, veri]])?.[0] ?? null;
 }

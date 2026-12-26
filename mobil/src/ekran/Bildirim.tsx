@@ -8,9 +8,10 @@ import { Bolumler, Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { okunduYap, useBildirimler } from '@/lib/bildirim';
 import { disAlanAdi } from '@/lib/adres';
 import { Alarm, alarmKur, haberOku, haberYenile, kalanGun, kelimeEkle, kelimeSil, piyasaYenile, sessizDegis, sessizMi, tetiklenen, useDis, useDisYenile } from '@/lib/dis';
-import { sekmeGit } from '@/lib/gezinti';
+import { sekmeGit, saglikaGit } from '@/lib/gezinti';
 import { R, saydam, rk } from '@/lib/tema';
 import { sayi } from '@/lib/zaman';
+import { trSayi } from '@/lib/sayi';
 
 type Kod = 'GRA' | 'USD' | 'EUR';
 const YESIL = R.iyi, KIRMIZI = R.kotu;
@@ -20,7 +21,7 @@ const KANAL_IKON: Record<string, string> = { Sağlık: 'kalp', Sistem: 'wifi' };
 function AlarmFormu({ kod, ad, fiyat, kapat }: { kod: Kod; ad: string; fiyat: number; kapat: () => void }) {
   const mevcut = useDis((d) => d.tercih.alarm[kod]);
   const [yon, setYon] = useState<Alarm['yon']>(mevcut?.yon || 'ust'), [sinir, setSinir] = useState(String(mevcut?.sinir ?? Math.round(fiyat * (mevcut?.yon === 'alt' ? 0.98 : 1.02) * 100) / 100).replace('.', ','));
-  const n = parseFloat(sinir.replace(/\./g, '').replace(',', '.')), ok = n > 0;
+  const n = trSayi(sinir) || 0, ok = n > 0;
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{ad} · fiyat alarmı</Text>
@@ -118,7 +119,7 @@ export function BildirimSekmesi() {
       {/* Gözden kaçanlar en altta, varsayılan daraltılmış (başlığa dokununca açılır) */}
       <KartK ad="kacan" kapali baslik="Gözden kaçanlar" ozet={okunmamis ? okunmamis + ' okunmamış' : 'hepsi okundu'} sag={okunmamis ? <Pressable onPress={() => okunduYap(liste.map((b) => b.id))} accessibilityRole="button" hitSlop={4} style={{ height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: saydam(R.ana, 0.16), justifyContent: 'center' }}><Text style={{ color: R.ana2, fontSize: 12, fontWeight: '600' }}>Okundu</Text></Pressable> : undefined}>
         {gorunen.length ? gorunen.map((b) => { const yeni = !okundu[b.id]; return (
-          <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Sağlık') sekmeGit(3); }}
+          <Pressable key={b.id} onPress={() => { okunduYap([b.id]); if (b.kanal === 'Sağlık') saglikaGit(); }}
             accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 10, borderRadius: 14, backgroundColor: yeni ? R.ic : 'transparent' }}>
             <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: R.ic }}><Ikon ad={KANAL_IKON[b.kanal] || 'bilgi'} boy={17} renk={yeni ? R.ana2 : R.yazi2} kalin={2} /></View>
             <View style={{ flex: 1, gap: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13.5, fontWeight: yeni ? '700' : '500' }}>{b.baslik}</Text><Text numberOfLines={1} style={s.sub}>{b.alt}</Text></View>

@@ -50,6 +50,7 @@ window.__birikimTest=function(){var R=[];
   // Ekran
   t('Masaüstü ekranı ve pencereler açılır',function(){BRK.ui.kart=null;BRK.ui.suz='aktif';var h=BRK.sayfa(),ok=/brk-kart/.test(h)&&/Toplam biriken/.test(h);BRK.ui.kart=k1.id;var dh=BRK.sayfa();ok=ok&&/Hareket geçmişi/.test(dh)&&/Para ekleme/.test(dh);BRK.ui.kart=null;
    BRK.kartDlg();BRK.kartDlg(k1.id);BRK.aktarDlg(k1.id,'ekle');BRK.aktarDlg(k1.id,'cek');BRK.duzeltDlg(a1.h.id);BRK.silOnay(a1.h.id);BRK.arsivOnay(k1.id);var ov=document.getElementById('ov'),v=ov&&/Hareket|arşiv/i.test(ov.innerHTML);OA.dlgKapat();return ok&&v});
+  t('Telefondan tarihsiz aktarım yerel güne yazılır (gece yarısından hemen sonra)',function(){var d=new Date(),ts=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,1).getTime();BRK.olay({id:'tstgece',tur:'birikim_ekle',veri:{kart:k1.id,tutar:'1'},ts:ts},'ben');var h=BRK.st().har.filter(function(x){return x.id=='bttstgece'})[0];return h&&h.tarih===OA.bugunKey()});
  }catch(e){t('test',false,e.stack)}
  finally{window.toast=toast0;ORV.yenile=yen;BRK.ui=JSON.parse(y.ui);if(y.a)S.orvA=JSON.parse(y.a);else delete S.orvA;if(y.fn)S.finans=JSON.parse(y.fn);else delete S.finans}
  return R};

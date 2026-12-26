@@ -121,6 +121,8 @@ window.__fuzulevTest=function(){var R=[];
   t('Kural: bedel ve tarih yoksa hesaplanmaz, eksik söylenir',!K.teslim&&K.eksik.length==2&&/sözleşme bedeli ve sözleşme tarihi girilmedi/.test(FE.teslimNeden(K)[0]));
   kur(100000,{1:'2027-01-09'});
   t('Eşin özetindeki FuzulEv Çağlar’ınkiyle aynı (0.9.24)',function(){var e=OAI.esOzet().aile,b=bulutOzet().aile;return JSON.stringify(e.fuzulev)==JSON.stringify(b.fuzulev)});
+  t('Kuruş: ödeme ve sözleşme pencereleri tutarı yuvarlamaz',function(){var f=FE.st(),x={id:'ftkurus',no:90,tur:'Finansman',vade:bugun,tutar:1234.56,odendi:false,odenen:null},b0=f.soz.bedel;f.taksit.push(x);f.soz.bedel=120000.75;
+   try{FE.odeDlg('ftkurus');var a=document.getElementById('feOt').value;OA.dlgKapat();FE.sozDlg();var b=document.getElementById('feS_bedel').value;OA.dlgKapat();return FE.tutarOku(a)===1234.56&&FE.tutarOku(b)===120000.75}finally{f.taksit.splice(f.taksit.indexOf(x),1);f.soz.bedel=b0}});
  }catch(e){t('test',false,e.stack)}
  finally{try{OA.dlgKapat()}catch(e){}if(y.fn)S.finans=JSON.parse(y.fn);else delete S.finans;if(y.a)S.orvA=JSON.parse(y.a);else delete S.orvA;FE.ui=JSON.parse(y.ui)}
  return R};

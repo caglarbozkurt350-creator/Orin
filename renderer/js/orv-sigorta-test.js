@@ -17,6 +17,7 @@ window.__sigTest=function(){var R=[];
   t('Telefon özetinde aile.sig var (0.9.84), kayıtlar eksiksiz',function(){var a=(bulutOzet().aile||{}).sig;return Array.isArray(a)&&a.length==S.sigortalar.length});
   t('Boş sayfa "Poliçeni ekle" der',function(){S.sigortalar=[];SIG.ui.gor='gecerli';return /Poliçeni ekle/.test(SIG.ciz())});
   t('Menüde Finans › Sigortalar var',!!ORV.altBul('sigortalar'));
+  t('Tutar yazımı: "12.500" on iki bin beş yüzdür; "12.500,00" boş sayılmaz',function(){return SIG.sayi('12.500')===12500&&SIG.sayi('12.500,00')===12500&&SIG.sayi('250,5')===250.5&&SIG.sayi('1250.5')===1250.5&&SIG.sayi('12.500 TL')===12500&&SIG.sayi('abc')===null&&SIG.hasarOzet({hasar:[{odeme:'1.000'},{odeme:'2.500,50'}]}).toplam===3500.5},SIG.sayi('12.500')+' / '+SIG.sayi('12.500,00'));
  }catch(e){t('Test çöktü',false,e.message)}finally{window.save=sv;SIG.ui.ed=null;SIG.ui.taslak=null;if(had)S.sigortalar=s0;else delete S.sigortalar;Q.length=Q0}
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__sigTest()}catch(e){y=[{n:'Sigorta: test çöktü',ok:false,m:e.message}]}return x.concat(y)})}})()

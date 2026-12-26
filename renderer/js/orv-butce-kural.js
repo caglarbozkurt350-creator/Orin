@@ -32,7 +32,7 @@ BKR.ayNet=function(ay,haric){return r2(GG.kayitlar().filter(function(k){return a
 // Kapalı ay: içinde bulunulan aydan önce, en az bir kaydı olan ve net 0 olan ay (banka dökümüyle eşitlenmiş)
 BKR.kapali=function(ay,haric){return /^\d{4}-\d{2}$/.test(ay||'')&&ay<GG.buAy()&&ay<BKD.DEVIR&&GG.kayitlar().some(function(k){return ayK(k.tarih)==ay&&k.id!=haric})&&Math.abs(BKR.ayNet(ay,haric))<0.01};
 // dNet: ayın (gelir − gider) değişimi. Kayıt dışı harcama dNet kadar artar/azalır; karşılanamayan kısım döner (0 = net 0 korundu).
-BKR.dengele=function(ay,dNet){dNet=r2(dNet);if(!dNet)return 0;var L=GG.kayitlar().filter(function(k){return ayK(k.tarih)==ay&&GG.kd(k)}).sort(function(x,y){return (+y.tutar||0)-(+x.tutar||0)});
+BKR.dengele=function(ay,dNet){dNet=r2(dNet);if(!dNet)return 0;var L=GG.kayitlar().filter(function(k){return ayK(k.tarih)==ay&&GG.kd(k)&&GG.prog(k)}).sort(function(x,y){return (+y.tutar||0)-(+x.tutar||0)});
  // 0.9.13: program kaydı değişince eski tutar kayıtta kalır (k.eski: [{t, ts}]; kullanıcı kuralı: girilen veri kaybolmaz)
  var iz=function(k){k.eski=(Array.isArray(k.eski)?k.eski:[]).concat([{t:r2(k.tutar),ts:Date.now()}]).slice(-20)};
  if(dNet>0){if(L.length){iz(L[0]);L[0].tutar=r2((+L[0].tutar||0)+dNet);return 0}

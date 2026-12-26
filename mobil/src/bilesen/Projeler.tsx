@@ -6,9 +6,10 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { AltPencere, Bos, Secim } from '@/bilesen/formlar';
 import { Dugme, Ekran, Ikon, s, SayfaYolu } from '@/bilesen/ortak';
 import { sayiTr } from '@/bilesen/Varlik';
-import { olayEkle, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olayEkle, useDurum } from '@/lib/depo';
 import type { Ozet } from '@/lib/depo';
 import { bugunAnahtari } from '@/lib/bugun';
+import { Sutunlar } from '@/bilesen/Grafik';
 import { useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';
@@ -43,7 +44,7 @@ export function projeSatirlari(o: Ozet): Satir[] {
 }
 
 function Bekleyen({ olaySira }: { olaySira: number }) {
-  const n = useDurum((d) => d.olaylar.filter((o) => (o.tur === 'proje_ekle' || o.tur === 'proje_duzenle') && !(o.sira && o.sira <= olaySira)).length);
+  const n = useDurum((d) => d.olaylar.filter((o) => (o.tur === 'proje_ekle' || o.tur === 'proje_duzenle') && hesabinOlayi(o, d.ayar.hesap) && !(o.sira && o.sira <= olaySira)).length);
   if (!n) return null;
   return <Text style={[s.sub, { fontSize: 12, color: R.uyari }]}>{n} proje değişikliği bilgisayarın işlemesini bekliyor.</Text>;
 }
@@ -119,13 +120,20 @@ function BagaFormu({ x, o, kapat }: { x: Satir; o: Ozet; kapat: () => void }) {
   );
 }
 
-function Detay({ x, ac }: { x: Satir; ac?: { duzenle: () => void; bagla: () => void } }) {
+function Detay({ x, gunluk, ac }: { x: Satir; gunluk?: [string, number][]; ac?: { duzenle: () => void; bagla: () => void } }) {
+  const G = gunluk || [];
   return (
     <View style={{ gap: 12 }}>
       <View style={kart}>
         <Text style={[s.sub, { fontSize: 12, letterSpacing: 1.4 }]}>BU AY</Text>
         <Text style={{ color: R.yazi, fontSize: 34, fontWeight: '800' }}>{x.buAy ? sayiTr(x.buAy / 60, 1) : '0'}</Text>
         <Text style={[s.sub, { fontSize: 12 }]}>saat · {x.gun || '—'} gün</Text>
+      </View>
+      <View style={{ ...kart, gap: 6 }}>
+        <Text style={[s.sub, { fontSize: 12, letterSpacing: 1.4 }]}>GÜNLERE DAĞILIM</Text>
+        <Sutunlar key={x.kod} eksenli gruplar={(G.length ? G : [['', 0] as [string, number]]).map((g) => ({ ad: '', v: [g[1]] }))} renk={[R.k1]}
+          detay={(i) => (G[i] ? gunY(G[i][0]) + ' · ' + G[i][1] + ' dk' : '—')} erisim={G.length ? G.length + ' günün proje dakikaları, en çok ' + Math.max(...G.map((g) => g[1])) + ' dk' : 'Veri yok'} />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[s.sub, { fontSize: 12 }]}>{G.length ? gunY(G[0][0]) : '—'}</Text><Text style={[s.sub, { fontSize: 12 }]}>{G.length ? G.length + ' gün' : '—'}</Text></View>
       </View>
       <View style={{ ...kart, paddingVertical: 10 }}>
         <Text style={[s.sub, { fontSize: 12, letterSpacing: 1.4 }]}>SON KAYITLAR</Text>
@@ -156,7 +164,7 @@ export function ProjelerSayfa() {
         <Bekleyen olaySira={o.olaySira || 0} />
         {x ? <>
           {!!x.ad && <Text style={{ color: R.yazi, fontSize: 20, fontWeight: '600' }}>{x.ad}</Text>}
-          <Detay x={x} ac={ac} />
+          <Detay x={x} gunluk={o.projGun?.[x.kod]} ac={ac} />
         </> : <>
           <TextInput value={q} onChangeText={setQ} placeholder="Proje kodu ara" placeholderTextColor={R.soluk} accessibilityLabel="Proje kodu ara" autoCorrect={false} style={kutu} />
           {F.length ? (

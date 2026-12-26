@@ -243,7 +243,7 @@ FT.turDegis=function(){var t=al('ftTur'),say=FT.sayac(t);[].forEach.call(documen
 FT.kanalDegis=function(){var e=document.getElementById('ftKdW');if(e)e.hidden=al('ftKanal')!='diger'};
 FT.durDegis=function(){var e=document.getElementById('ftOdW');if(e)e.hidden=al('ftDur')!='odendi'};
 FT.giderdenDoldur=function(gid){if(!gid){return}var o=FT.giderdenAl(gid);if(!o)return;var s=function(i,v){var e=document.getElementById(i);if(e)e.value=v==null?'':v};
- s('ftTur',o.tur);FT.turDegis();s('ftDonem',o.donem);s('ftTutar',String(o.tutar).replace('.',','));s('ftDur','odendi');FT.durDegis();s('ftOdT',o.odemeTarih||'');s('ftNot',o.not);FT.d.bag=o.bag};
+ s('ftTur',o.tur);FT.turDegis();s('ftDonem',o.donem);s('ftTutar',String(o.tutar).replace('.',','));s('ftDur','odendi');FT.durDegis();s('ftOdT',o.odemeTarih||'');s('ftNot',o.not);if(FT.d)FT.d.bag=o.bag;return o};
 FT.formOku=function(){return {tur:al('ftTur'),donem:al('ftDonem'),kurum:al('ftKurum'),tutar:al('ftTutar'),ilkTarih:al('ftIlkT'),sonTarih:al('ftSonT'),ilkSayac:al('ftIlkS'),sonSayac:al('ftSonS'),sonOdeme:al('ftSonO'),kanal:al('ftKanal'),kanalDiger:al('ftKd'),onceki:al('ftOnc'),destek:al('ftDes'),durum:al('ftDur'),odemeTarih:al('ftOdT'),not:al('ftNot')}};
 FT.formKaydet=function(){var o=FT.formOku(),d=FT.d||{},r;o.dosya=d.dosya;if(d.bag!==undefined&&!d.id)o.bag=d.bag;
  r=d.id?FT.guncelle(d.id,o):FT.ekle(o);if(r.hata){var e=document.getElementById('ftEr');if(e)e.textContent=r.hata;return}

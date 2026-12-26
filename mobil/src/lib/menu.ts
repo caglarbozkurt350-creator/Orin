@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import { aileSec, gezinti, ogeSec, sekmeGit } from '@/lib/gezinti';
 
-export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/aylikbutce' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' | '/kasa' | `/masaustu?sayfa=${'bordro' | 'gorseller' | 'arac' | 'ev' | 'tasarruf'}` } | null;
+export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' | '/kasa' | `/masaustu?sayfa=${'bordro' | 'gorseller' | 'arac' | 'ev' | 'tasarruf'}` } | null;
 export type MenuOge = { id: string; ad: string; renk: string; ikon: string; hedef: Hedef; tel?: boolean };
 export type MenuKat = { id: string; ad: string; ikon?: string; renk?: [string, string]; tarih?: boolean; giris?: string; alt: MenuOge[] };
 
@@ -23,7 +23,6 @@ export const MENU: MenuKat[] = [
     { id: 'banaozel', ad: 'Bana Özel', renk: '#ffb3d9', ikon: 'kisi', hedef: { sekme: 3 }, tel: true }] },
   { id: 'finans', ad: 'Finans', ikon: 'cuzdan', renk: ['#7cf096', '#16a34a'], alt: [
     { id: 'butce', ad: 'Bütçe', renk: '#ff9ad4', ikon: 'pasta', hedef: { sekme: 1, kat: 'butce' } },
-    { id: 'aylikbutce', ad: 'Aylık Bütçe', renk: '#ffb35b', ikon: 'takvimA', hedef: { yol: '/aylikbutce' } },
     { id: 'bordro', ad: 'Bordro', renk: '#7cf096', ikon: 'bordroA', hedef: { yol: '/masaustu?sayfa=bordro' } },
     { id: 'birikim', ad: 'Birikim', renk: '#7ee2a0', ikon: 'kumbara', hedef: { yol: '/birikim' } },
     { id: 'yatirim', ad: 'Yatırım', renk: '#fde68a', ikon: 'trend', hedef: { yol: '/yatirim' } },
@@ -69,7 +68,7 @@ export function aktifOge(d: D): { kat: string; oge: string | null } {
   return ilk ? { kat: ilk[0].id, oge: ilk[1].id } : { kat: SEKME_KAT[d.sekme] || 'home', oge: null };
 }
 /** Eşin telefonunda gizli sayfalar: ya yalnız Çağlar'ındır ya da eşin eklediğini masaüstü kabul etmez */
-export const ESE_KAPALI = ['aylikbutce', 'bordro', 'yatirim', 'sigortalar', 'arac', 'ev', 'tasarruf', 'projeler', 'gorseller', 'emeklilik', 'kasa', 'belgeler', 'zamanlanmis'];
+export const ESE_KAPALI = ['bordro', 'yatirim', 'sigortalar', 'arac', 'ev', 'tasarruf', 'projeler', 'gorseller', 'emeklilik', 'kasa', 'belgeler', 'zamanlanmis'];
 /** Hapta görünen alt öğeler (masaüstü ORV.altGor ile aynı), profile göre */
 export const altGor = (k: MenuKat | undefined, es = false) => (k ? k.alt.filter((a) => !es || !ESE_KAPALI.includes(a.id)) : []);
 export const katBul = (id: string) => MENU.find((k) => k.id === id);

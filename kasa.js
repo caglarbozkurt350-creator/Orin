@@ -289,10 +289,12 @@ function olustur(secenek) {
     liste() {
       ister(); const say = {};
       const kk = {}; // aynı site + kullanıcı adı kaç farklı kaynakta
-      for (const m of META.values()) { if (m.silindi || m.tur === 'api') continue; if (m.ph) say[m.ph] = (say[m.ph] || 0) + 1; const e = eslesme(m.site, m.url, m.kullanici); (kk[e] = kk[e] || new Set()).add(m.kaynak); }
+      for (const m of META.values()) { if (m.silindi || m.tur === 'api') continue; if (m.ph) (say[m.ph] || (say[m.ph] = [])).push(m); const e = eslesme(m.site, m.url, m.kullanici); (kk[e] = kk[e] || new Set()).add(m.kaynak); }
+      // "Tekrar": aynı parola yalnız FARKLI hizmetlerde kullanılıyorsa
+      const tekrarli = new Set(Object.keys(say).filter(p => say[p].length > 1 && !KST.tekHizmet(say[p])));
       const simdi = sec.simdi(), bugun = Date.parse(new Date(simdi).toISOString().slice(0, 10));
       return [...META.entries()].map(([id, m]) => ({ id, site: m.site, url: m.url, kullanici: m.kullanici, kategori: m.kategori, etiketler: m.etiketler || [], olusturma: m.olusturma, degisim: m.degisim,
-        parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && say[m.ph] > 1,
+        parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && tekrarli.has(m.ph),
         eski: m.tur !== 'api' && Date.parse(m.parolaDegisim || m.olusturma) < simdi - 365 * 864e5,
         ikiKaynak: m.tur !== 'api' && !m.silindi && (kk[eslesme(m.site, m.url, m.kullanici)] || new Set()).size > 1,
         tur: m.tur, platform: KST.platNorm(m.platform) || KST.platTahmin(m.url, m.tur), paket: KST.androidPaket(m.url), dogrulandi: m.dogrulandi || '', ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,

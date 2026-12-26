@@ -22,7 +22,7 @@ export function useOdendi(t: Tam) {
       if ('hata' in r) Alert.alert('Ödendi işaretlenemedi', r.hata);
       else if ('soru' in r) Alert.alert('Benzer kayıt var', r.soru.slice(0, 3).map((b) => b.ad + ' · ' + tarihYaz(b.tarih) + ' · ' + para(b.tutar)).join('\n'), [
         { text: 'Vazgeç', style: 'cancel' },
-        { text: 'Tasarruf’ta bağla', onPress: () => router.push('/masaustu?sayfa=tasarruf' as any) },
+        { text: 'Tasarruf’ta bağla', onPress: () => router.push({ pathname: '/tasarruf', params: { bagla: r.fatura } } as any) },
         { text: 'Ayrı yaz', onPress: () => { yaz(id, true); } },
       ]);
       else await t.yaz(r.p);

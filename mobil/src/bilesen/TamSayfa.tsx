@@ -3,8 +3,11 @@
 import { router } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bos } from '@/bilesen/formlar';
+import { MASAUSTU_MENU_H, MasaustuMenu } from '@/bilesen/MasaustuMenu';
 import { Ekran, s, SayfaBasligi } from '@/bilesen/ortak';
+import { useBildirimler } from '@/lib/bildirim';
 import { useDurum } from '@/lib/depo';
 import { SEKME_AYAR, sekmeGit } from '@/lib/gezinti';
 import { useKlavyeKaydir } from '@/lib/klavye';
@@ -39,7 +42,7 @@ export function useTam() {
     const c = istemci(); if (c && hesap) tamGonder(c, hesap).catch(() => {}); // çevrimdışı: 30 sn'lik tur yeniden dener
     return true;
   }, [hesap, oku]);
-  return { es, st, ek: ham?.ek || {}, ts: ham?.ts || 0, hazir: !!ham, bekleyen, karar: (st?.S?.tel?.cakisma || []).length as number, uyari, yaz, yenile };
+  return { es, st, ek: ham?.ek || {}, ts: ham?.ts || 0, hazir: !!ham, bekleyen, karar: (st?.S?.tel?.cakisma || []).length as number, uyari, yaz, yenile, asil: ham?.st, sira: ham?.bekleyen || [] };
 }
 export type Tam = ReturnType<typeof useTam>;
 
@@ -58,18 +61,22 @@ function DurumSatiri({ t }: { t: Tam }) {
   );
 }
 
+const SAYFA_OGE: Record<string, string> = { Bordro: 'bordro', Araçlarım: 'arac', Evim: 'ev', Tasarruf: 'tasarruf', Görseller: 'gorseller' };
+
 export function TamSayfa({ t, grup, ad, alt, children }: { t: Tam; grup: string; ad: string; alt?: string; children: ReactNode }) {
-  const kb = useKlavyeKaydir();
+  const kb = useKlavyeKaydir(), ins = useSafeAreaInsets(), { okunmamis } = useBildirimler();
   return (
     <Ekran geri baslik="">
       {t.es ? <Bos yazi="Bu sayfa yalnız Çağlar’ın telefonunda." /> : (
         <View ref={kb.kap} style={{ flex: 1 }}>
-          <ScrollView ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: kb.ortu ? kb.ortu + 40 : 36 }}>
+          <ScrollView ref={kb.sc} onScroll={kb.kaydir} scrollEventThrottle={32} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: kb.ortu ? kb.ortu + 40 : MASAUSTU_MENU_H + 30 + ins.bottom }}>
             <SayfaBasligi ust={grup + ' ›'} baslik={ad} />
             {alt ? <Text style={[s.sub, { paddingHorizontal: 4, marginTop: -8 }]}>{alt}</Text> : null}
             <DurumSatiri t={t} />
             {t.st ? children : <Bos yazi={t.hazir ? 'Masaüstü verisi henüz gelmedi. Bilgisayardaki Orvane açılıp eşitlenince burada görünür.' : 'Yükleniyor…'} />}
           </ScrollView>
+          {/* Sayfa hapları + dock (tasarım P110–P127); klavye açıkken gizli */}
+          {!kb.ortu && <MasaustuMenu bildirim={okunmamis} secili={{ kat: grup === 'Finans' ? 'finans' : 'isgunu', oge: SAYFA_OGE[ad] }} />}
         </View>
       )}
     </Ekran>

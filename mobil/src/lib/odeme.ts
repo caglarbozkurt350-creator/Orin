@@ -19,7 +19,7 @@ const giderKaydi = (o: { tutar: number; kalem: string; tarih: string; not: strin
 
 /** Kaydın düzeltilen alanları (tam: bilgisayarda silinmişse geri konabilsin diye yeni hali).
  *  Değişmeyen alan gönderilmez: bilgisayar onu "zaten uygulanmış" sayıp bölünmez olayı çakışmaya düşürür. */
-function degis(yol: string[], eski: any, yeni: Record<string, unknown>): Parca[] {
+export function degis(yol: string[], eski: any, yeni: Record<string, unknown>): Parca[] {
   const tam = { ...eski, ...yeni };
   return Object.keys(yeni).filter((k) => JSON.stringify(eski[k]) !== JSON.stringify(yeni[k])).map((k) => ({ ...alanP([...yol, { id: String(eski.id) }, k], eski[k], yeni[k]), tam }));
 }
@@ -38,6 +38,12 @@ function kapat(S: any, o: any, tarih: string, odenYaz = false): Parca[] {
   const p = odemeDegis(o, yeni);
   if (sonraki) p.push(ekleP(['S', 'orvA', 'odeme'], sonraki, sonraki.id));
   return p;
+}
+
+/** FT.odemeKapat: gider yazmadan beklenen ödemeyi kapatır */
+export function odemeKapatParca(S: any, id: string, tarih: string): Parca[] {
+  const o = odemeler(S).find((x) => x.id == id);
+  return o && !o.odendi ? kapat(S, o, tarih, true) : [];
 }
 
 /** Beklenen ödemeyi öde: gider yazılır. Tutar yoksa masaüstü gibi yalnız işaretlenir. */
@@ -68,7 +74,7 @@ export function benzerler(S: any, f: any, odemeDe: boolean): Benzer[] {
   ];
 }
 
-export type OdeSonuc = { p: Parca[] } | { soru: Benzer[] } | { hata: string };
+export type OdeSonuc = { p: Parca[] } | { soru: Benzer[]; fatura: string } | { hata: string };
 /** Fatura "ödendi" (FT.ode): gider bir kez yazılır. Benzer kayıt varsa ve ayri değilse soru döner, hiçbir şey yazılmaz. */
 export function faturaOde(S: any, f: any, ayri = false, tarih = ''): OdeSonuc {
   const bugun = OH.tarOk(tarih) ? tarih : OH.tarOk(f.odemeTarih) ? f.odemeTarih : bugunKey(), gecerli = OH.faturaBagli(S, f), bag = gecerli ? f.bag : null;
@@ -80,7 +86,7 @@ export function faturaOde(S: any, f: any, ayri = false, tarih = ''): OdeSonuc {
     const t = OH.tarOk(g.tarih) ? g.tarih : bugun;
     return { p: [...yaz({ giderId: g.id, odemeTarih: t, bag: { tip: 'gider', id: g.id } }), ...(od && !od.odendi ? kapat(S, od, t, true) : [])] };
   }
-  if (!ayri) { const B = benzerler(S, f, !bag); if (B.length) return { soru: B }; }
+  if (!ayri) { const B = benzerler(S, f, !bag); if (B.length) return { soru: B, fatura: String(f.id) }; }
   if (od) {
     if (od.odendi) return { p: yaz({ odemeTarih: bugun }) };
     const r = odemeOde(S, od, bugun); // FT.coz: ödeme fatura tarihiyle ödenir
@@ -93,16 +99,16 @@ export function faturaOde(S: any, f: any, ayri = false, tarih = ''): OdeSonuc {
 }
 
 /** Yaklaşan listesindeki ✓ (beklenen ödeme ya da 'ft:' fatura satırı) */
-export function odendi(S: any, id: string, ayri = false): OdeSonuc & { fatura?: boolean } {
+export function odendi(S: any, id: string, ayri = false): OdeSonuc {
   const faturalar = dizi(S?.tasarruf?.fatura);
   if (id.startsWith('ft:')) {
     const f = faturalar.find((x) => 'ft:' + x.id === id);
-    return f && f.durum != 'odendi' ? { ...faturaOde(S, f, ayri), fatura: true } : { hata: 'Fatura bulunamadı ya da zaten ödendi' };
+    return f && f.durum != 'odendi' ? faturaOde(S, f, ayri) : { hata: 'Fatura bulunamadı ya da zaten ödendi' };
   }
   const o = odemeler(S).find((x) => x.id == id);
   if (!o || o.odendi) return { hata: 'Ödeme bulunamadı ya da zaten ödendi' };
   const bf = faturalar.find((f) => f.durum != 'odendi' && f.bag && f.bag.tip == 'odeme' && f.bag.id == id);
-  return bf ? { ...faturaOde(S, bf, ayri), fatura: true } : { p: odemeOde(S, o, bugunKey()).p };
+  return bf ? faturaOde(S, bf, ayri) : { p: odemeOde(S, o, bugunKey()).p };
 }
 
 /** Araç/ev gideri: beklenen olarak ya da "Ödendi olarak yaz" */

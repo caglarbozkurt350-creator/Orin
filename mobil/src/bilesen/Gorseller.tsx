@@ -5,28 +5,19 @@ import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { Bos } from '@/bilesen/formlar';
 import { Dugme, Ikon, s } from '@/bilesen/ortak';
 import { TamSayfa, useTam } from '@/bilesen/TamSayfa';
+import { OH } from '@/lib/odeme';
 import { R } from '@/lib/tema';
 
 type Gorsel = { name: string; klasor?: string };
 type Proje = { kod: string; ad: string; gorsel: Gorsel[] };
-const trl = (x: unknown) => String(x ?? '').toLocaleLowerCase('tr');
-const kacis = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const tamAd = (x: Gorsel) => (x.klasor ? x.klasor + ' / ' : '') + x.name;
 const bilgisayarda = (x: Gorsel) => Alert.alert(tamAd(x), 'Bilgisayarda açılır.');
 
-/** Proje koduyla başlayan dosyalar o projeye aittir (masaüstündeki imgsFor) */
-function esle(PR: any, items: Gorsel[]) {
-  const gorulen = new Set<string>(), projeler: Proje[] = [], eslenen = new Set<Gorsel>();
-  Object.keys(PR || {}).forEach((ay) => (Array.isArray(PR[ay]) ? PR[ay] : []).forEach((p: any) => {
-    const kod = String(p?.[0] || '');
-    if (!kod || gorulen.has(kod)) return;
-    gorulen.add(kod);
-    const re = new RegExp('^' + kacis(kod) + '(?![0-9]|\\.[0-9])', 'i');
-    const g = items.filter((x) => re.test(x.name));
-    g.forEach((x) => eslenen.add(x));
-    projeler.push({ kod, ad: String(p[1] || ''), gorsel: g });
-  }));
-  return { projeler, diger: items.filter((x) => !eslenen.has(x)) };
+/** [[kod, ad], …]; aynı kod bir kez. Eşleme ve arama ortak dosyada (OH.gorsel*) */
+function kodlar(PR: any): [string, string][] {
+  const m = new Map<string, string>();
+  Object.keys(PR || {}).forEach((ay) => (Array.isArray(PR[ay]) ? PR[ay] : []).forEach((p: any) => { const kod = String(p?.[0] || ''); if (kod && !m.has(kod)) m.set(kod, String(p[1] || '')); }));
+  return [...m];
 }
 
 function Karo({ baslik, alt, onPress }: { baslik: string; alt: string; onPress: () => void }) {
@@ -45,12 +36,12 @@ export function GorsellerSayfa() {
   const [q, setQ] = useState(''), [secili, setSecili] = useState(''), [tum, setTum] = useState(false);
   const liste = t.ek['images:list'], PR = t.st?.PR;
   const items = useMemo<Gorsel[]>(() => (Array.isArray(liste?.items) ? liste.items.filter((x: any) => x && typeof x.name === 'string') : []), [liste]);
-  const { projeler, diger } = useMemo(() => esle(PR, items), [PR, items]);
-  const ara = trl(q.trim());
-  const P = projeler.filter((p) => (ara ? trl(p.kod).includes(ara) || trl(p.ad).includes(ara) || p.gorsel.some((x) => trl(x.name).includes(ara)) : p.gorsel.length > 0))
-    .sort((a, b) => b.gorsel.length - a.gorsel.length);
-  const D = diger.filter((x) => !ara || trl(x.name).includes(ara) || trl(x.klasor).includes(ara));
-  const detay = secili ? projeler.find((p) => p.kod === secili) : undefined;
+  const projeler = useMemo(() => kodlar(PR), [PR]);
+  const ara = q.trim();
+  const proje = ([kod, ad]: [string, string]): Proje => ({ kod, ad, gorsel: OH.gorselProje(items, kod) });
+  const P: Proje[] = (OH.gorselProjeler(items, projeler, ara) as [string, string][]).map(proje);
+  const D: Gorsel[] = OH.gorselDiger(items, projeler, ara);
+  const sec = secili ? projeler.find((p) => p[0] === secili) : undefined, detay = sec ? proje(sec) : undefined;
   return (
     <TamSayfa t={t} grup="İş Günleri" ad="Görseller" alt={liste ? items.length + ' görsel · dosyalar bilgisayarda' : 'Dosyalar bilgisayarda'}>
       {!liste ? (

@@ -36,6 +36,72 @@ export function androidAd(paket: unknown): string {
   const s = p[p.length - 1] || ''; if (s.length < 2) return String(paket);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+// "Tekrar" uyarısı için aynı hizmet kuralı (masaüstü orv-kasa-tur.js ile aynı). Emin olunamayan her durumda "farklı hizmet" sayılır (uyarı kalır).
+const IKINCI = 'com net org gov edu co ac gen k12 bel pol tsk av dr tv info bbs name tel web biz kep ne or go mil nom sch'.split(' ');
+const ORTAK = 'github.io gitlab.io blogspot.com blogspot.com.tr wordpress.com wixsite.com weebly.com herokuapp.com firebaseapp.com web.app appspot.com netlify.app vercel.app pages.dev workers.dev onrender.com azurewebsites.net cloudfront.net amazonaws.com elasticbeanstalk.com myshopify.com webnode.page webnode.com.tr sites.google.com zendesk.com atlassian.net sharepoint.com ngrok.io ngrok-free.app duckdns.org ddns.net no-ip.org synology.me trycloudflare.com surge.sh glitch.me repl.co supabase.co notion.site carrd.co substack.com tumblr.com myideasoft.com'.split(' ');
+const GENEL = 'google android app apps mobile mobil web www com net org github gitlab example huawei samsung sec xiaomi expo ionicframework phonegap cordova appyet andromo'.split(' ');
+/** Ülke uzantısı altında ikinci düzey (com.tr, co.uk …); kısa (≤3) etiketler de temkinli olarak uzantı sayılır */
+const ikiParca = (ikinci: string, ulke: string) => ulke.length === 2 && (ikinci.length <= 3 || IKINCI.includes(ikinci));
+/** Web adresinin kök alan adı; alan adı yoksa (IP, yerel ad, program yolu, başka şema) '' */
+export function kokAlan(u: unknown): string {
+  const m = /^(?:https?:\/\/)?([^\/?#]*)/i.exec(String(u || '').trim()); let h = m ? m[1] : '';
+  h = h.slice(h.lastIndexOf('@') + 1).replace(/:\d*$/, '').replace(/\.$/, '').toLowerCase().replace(/^(?:(?:www|m)\.)+(?=[^.]+\.)/, '');
+  if (!/^[^\s\\:\[\]]+$/.test(h) || /^[0-9.]+$/.test(h)) return '';
+  const p = h.split('.'); if (p.length < 2 || p.includes('')) return '';
+  for (let i = 1; i < p.length - 1; i++) if (ORTAK.includes(p.slice(i).join('.'))) return p.slice(i - 1).join('.');
+  const n = ikiParca(p[p.length - 2], p[p.length - 1]) ? 3 : 2;
+  return p.length <= n ? h : p.slice(-n).join('.');
+}
+/** Paket adının karşılık geldiği alan adı (com.ornek.app → ornek.com; tr.com.ornek.x → ornek.com.tr); genel adlarda '' */
+export function paketAlan(paket: unknown): string {
+  const p = String(paket || '').toLowerCase().split('.'); if (p.length < 2) return '';
+  const n = p.length > 2 && ikiParca(p[1], p[0]) ? 3 : 2, ad = p[n - 1], alan = p.slice(0, n).reverse().join('.');
+  return !ad || GENEL.includes(ad) || ORTAK.includes(alan) ? '' : alan;
+}
+type Hizmet = { kul: string; paket: string; alan: string };
+function hizmet(k: { url?: string; kullanici?: string }): Hizmet {
+  const paket = androidPaket(k.url).toLowerCase();
+  return { kul: String(k.kullanici || '').trim().toLowerCase(), paket, alan: paket ? paketAlan(paket) : kokAlan(k.url) };
+}
+function ayniHizmet(a: Hizmet, b: Hizmet): boolean {
+  if (!a.kul || a.kul !== b.kul) return false;
+  if (a.paket && b.paket) return a.paket === b.paket;
+  return !!a.alan && a.alan === b.alan;
+}
+/** Kayıtların hepsi ikişer ikişer aynı hizmet mi? */
+export function tekHizmet(kayitlar: { url?: string; kullanici?: string }[]): boolean {
+  const gorulen = new Set<string>(), L: Hizmet[] = [];
+  for (const x of kayitlar.map(hizmet)) { const k = x.kul + '|' + x.paket + '|' + x.alan; if (!x.kul || (!x.paket && !x.alan)) L.push(x); else if (!gorulen.has(k)) { gorulen.add(k); L.push(x); } }
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (!ayniHizmet(L[i], L[j])) return false;
+  return true;
+}
+// Kurtarma şifresi / kurtarma e-postası / kullanılan cihazlar: kaydın şifreli gizli parçasında (masaüstü orv-kasa-tur.js ile aynı)
+export const CIHAZ_HIZLI: string[] = ['Pc', 'Vivo 2424', 'Eşimin telefonu'];
+export const CIHAZ_EN = 12;
+export function cihazNorm(liste: unknown): string[] {
+  const gorulen = new Set<string>(), L: string[] = [];
+  for (const x of Array.isArray(liste) ? liste : []) {
+    const a = String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60).trim(), k = a.toLowerCase();
+    if (a && !gorulen.has(k) && L.length < CIHAZ_EN) { gorulen.add(k); L.push(a); }
+  }
+  return L;
+}
+export const epostaGecerli = (e: string): boolean => e === '' || (e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+export type EkAlan = { kurtarmaParola?: string; kurtarmaEposta?: string; cihazlar?: string[] };
+/** Girdide VERİLEN alanlar (verilmeyen alan sonuçta yoktur; boş değer "boşaltıldı" demektir) */
+export function ekAl(o: any): EkAlan {
+  const y: EkAlan = {};
+  if (o && o.kurtarmaParola != null) y.kurtarmaParola = String(o.kurtarmaParola).slice(0, 1000);
+  if (o && o.kurtarmaEposta != null) y.kurtarmaEposta = String(o.kurtarmaEposta).trim().slice(0, 254);
+  if (o && o.cihazlar != null) y.cihazlar = cihazNorm(o.cihazlar);
+  return y;
+}
+/** Düzenleme: verilmeyen alan korunur; hiç doldurulmamış boş alan kayda yazılmaz */
+export function ekBirlestir(eski: unknown, gelen: unknown): EkAlan {
+  const y: any = ekAl(eski), g: any = ekAl(gelen);
+  for (const k of Object.keys(g)) if (g[k].length || k in y) y[k] = g[k];
+  return y;
+}
 export function platTahmin(url: unknown, tur?: unknown): PlatId {
   const u = String(url || '').trim();
   if (androidPaket(u) || /^android:\/\//i.test(u)) return 'android';

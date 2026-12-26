@@ -387,6 +387,79 @@ module.exports = async function kasaTest() {
       t('LAN yalıtımı: kasa-lan.js kasa.js/bulut/Supabase/yapay zekâ yüklemez; kasa.js yine ağ yüklemez', !/require\(\s*['"](\.\/kasa|\.\/bulut|\.\/pb|\.\/sheets|@supabase[^'"]*|@anthropic-ai[^'"]*|https|net)['"]/.test(kl) && !/console\./.test(kl));
     }
 
+    // "Tekrar": yalnız FARKLI hizmetlerde aynı parola
+    {
+      const vakalar = [
+      ['aynı alan adı, www/m/alt alan', false, ['https://www.ornek.invalid/giris', 'Kul'], ['http://m.hesap.ornek.invalid', ' kul ']],
+      ['iki parçalı uzantı aynı site', false, ['https://www.ornek.com.tr', 'u'], ['https://giris.ornek.com.tr', 'u']],
+      ['android paket ↔ alan adı', false, ['android://h==@com.ornek.app/', 'u'], ['https://ornek.com', 'u']],
+      ['android paket ↔ com.tr alan adı', false, ['android://h==@tr.com.ornek.mobil/', 'u'], ['ornek.com.tr', 'u']],
+      ['aynı android paketi', false, ['android://h1==@com.ornek.app/', 'u'], ['android://h2==@com.ornek.app/', 'u']],
+      ['aynı paylaşılan barındırma adı', false, ['https://ali.github.io/a', 'u'], ['https://ali.github.io/b', 'u']],
+      ['farklı alan adı', true, ['https://ornek.com', 'u'], ['https://baska.com', 'u']],
+      ['farklı kullanıcı adı', true, ['https://ornek.com', 'u'], ['https://ornek.com', 'v']],
+      ['boş kullanıcı adı', true, ['https://ornek.com', ''], ['https://ornek.com', '']],
+      ['com.tr altında iki ayrı site', true, ['https://ali.com.tr', 'u'], ['https://veli.com.tr', 'u']],
+      ['co.uk altında iki ayrı site', true, ['https://ali.co.uk', 'u'], ['https://veli.co.uk', 'u']],
+      ['github.io altında iki ayrı kişi', true, ['https://ali.github.io', 'u'], ['https://veli.github.io', 'u']],
+      ['com ve com.tr ayrı', true, ['https://ornek.com', 'u'], ['https://ornek.com.tr', 'u']],
+      ['paket uzantısı uyumsuz', true, ['android://h==@com.ornek.app/', 'u'], ['https://ornek.net', 'u']],
+      ['genel ad: google', true, ['android://h==@com.google.android.gm/', 'u'], ['https://google.com', 'u']],
+      ['genel ad: app', true, ['android://h==@com.app.ornek/', 'u'], ['https://app.com', 'u']],
+      ['paket ↔ paylaşılan uzantı', true, ['android://h==@io.github.ali/', 'u'], ['https://github.io', 'u']],
+      ['adressiz kayıtlar', true, ['', 'u'], ['', 'u']],
+      ['IP adresi', true, ['http://192.168.1.1', 'admin'], ['http://192.168.1.1', 'admin']],
+    ];
+      const KT = yeniKasa(path.join(tmp, 'tekrar.orvk'), makine('A')); await KT.kur(IZ.ana, HIZLI);
+      let n = 0;
+      for (const [ad, beklenen, ...ikili] of vakalar) {
+        const p = 'IZ-tekrar-' + (++n), idler = ikili.map(([url, kul]) => KT.kaydetKayit({ site: 'IZ-t', url, kullanici: kul, parola: p }).id);
+        const L = KT.liste(), v = idler.map(id => L.find(x => x.id === id).tekrar);
+        t('Tekrar: ' + ad + (beklenen ? ' → uyarı' : ' → uyarı yok'), v.every(x => x === beklenen), JSON.stringify(v));
+      }
+      const uc = [['https://uc.invalid', 'u'], ['https://www.uc.invalid', 'u'], ['https://baska.invalid', 'u']].map(([url, kul]) => KT.kaydetKayit({ site: 'IZ-t', url, kullanici: kul, parola: 'IZ-tekrar-uc' }).id);
+      t('Tekrar: aynı hizmetin yanında farklı hizmet de varsa hepsi işaretli', uc.every(id => KT.liste().find(x => x.id === id).tekrar));
+      KT.sil(uc[2]); t('Tekrar: silinen kayıt sayılmaz', uc.slice(0, 2).every(id => !KT.liste().find(x => x.id === id).tekrar));
+    }
+    // Kurtarma şifresi, kurtarma e-postası, kullanılan cihazlar
+    {
+      const fA = path.join(tmp, 'alan.orvk'), KA = yeniKasa(fA, makine('A')); await KA.kur(IZ.ana, HIZLI);
+      const KP = 'IZ-kurtarma-parola-77', KE = 'iz-kurtarma@ornek.invalid', CH = ['Pc', 'IZ-cihaz-el'];
+      const id = KA.kaydetKayit({ site: 'IZ-a', kullanici: 'u', parola: 'IZ-a-parola', kurtarmaParola: KP, kurtarmaEposta: ' ' + KE + ' ', cihazlar: ['Pc', ' IZ-cihaz-el ', 'pc', ''] }).id;
+      const det = KA.kayitAc(id);
+      t('Alanlar: e-posta ve cihazlar ayrıntıda (kırpılmış, tekrarsız); kurtarma şifresi ayrıntıda yok', det.kurtarmaEposta === KE && JSON.stringify(det.cihazlar) === JSON.stringify(CH) && det.kurtarmaParolaVar === true && JSON.stringify(det).indexOf(KP) < 0, JSON.stringify(det));
+      const liste = JSON.stringify(KA.liste()), ham = fs.readFileSync(fA, 'utf8');
+      t('Alanlar: listede ve dosyada düz metin yok', [KP, KE, 'IZ-cihaz-el'].every(x => liste.indexOf(x) < 0 && ham.indexOf(x) < 0) && !/kurtarmaParola|kurtarmaEposta|cihazlar/.test(liste + ham));
+      zamanli = []; const g = KA.parolaGoster(id, 'kurtarma'); KA.kopyala(id, 'kurtarma');
+      t('Alanlar: kurtarma şifresi yalnız göster/kopyala ile; pano 30 sn sonra temizlenir', g.parola === KP && g.sn === 15 && panoIc === KP && zamanli[0].ms === 30000 && (zamanli[0].fn(), panoIc === ''));
+      KA.kaydetKayit({ id, site: 'IZ-a', kullanici: 'u' });
+      t('Alanlar: alan verilmeden düzenleme hepsini korur', KA.parolaGoster(id, 'kurtarma').parola === KP && KA.kayitAc(id).kurtarmaEposta === KE && KA.kayitAc(id).cihazlar.length === 2);
+      KA.kaydetKayit({ site: 'IZ-b', url: 'https://b.invalid', kullanici: 'u', parola: 'IZ-b-p', kurtarmaParola: 'IZ-b-p' });
+      t('Alanlar: kurtarma şifresi tekrar/güç denetimine girmez', KA.liste().every(x => !x.tekrar));
+      t('Alanlar: geçersiz kurtarma e-postası reddedilir', !!(await dene(() => KA.kaydetKayit({ id, site: 'IZ-a', kullanici: 'u', kurtarmaEposta: 'eposta-degil' }))).hata);
+      KA.kaydetKayit({ id, site: 'IZ-a', kullanici: 'u', cihazlar: Array.from({ length: 40 }, (_, i) => 'c' + i + 'x'.repeat(200)), kurtarmaParola: 'p'.repeat(5000) });
+      t('Alanlar: uzunluk sınırı', KA.kayitAc(id).cihazlar.length === 12 && KA.kayitAc(id).cihazlar.every(x => x.length <= 60) && KA.parolaGoster(id, 'kurtarma').parola.length === 1000);
+      saat += 1000; KA.kaydetKayit({ id, site: 'IZ-a', kullanici: 'u', kurtarmaParola: KP, cihazlar: CH });
+      // eşitleme
+      const KB2 = yeniKasa(path.join(tmp, 'alan2.orvk'), makine('A')); await KB2.kur(IZ.ana, HIZLI); KB2.esIce(KA.esDisa());
+      t('Alan eşitleme: yeni kasaya taşınır', KB2.parolaGoster(id, 'kurtarma').parola === KP && KB2.kayitAc(id).kurtarmaEposta === KE && KB2.kayitAc(id).cihazlar.length === 2);
+      const eskiSurum = L => L.map(x => ({ id: x.id, m: x.m, s: { parola: x.s.parola, not: x.s.not, gecmis: x.s.gecmis } }));
+      saat += 1000; const yeniDeg = eskiSurum(KB2.esDisa()).map(x => x.id === id ? { ...x, m: { ...x.m, degisim: new Date(saat).toISOString() } } : x); const r1a = KA.esIce(yeniDeg);
+      t('Alan eşitleme: alanları bilmeyen daha yeni kayıt silmez', r1a.guncel === 1 && KA.parolaGoster(id, 'kurtarma').parola === KP && KA.kayitAc(id).kurtarmaEposta === KE && KA.kayitAc(id).cihazlar.length === 2);
+      const KC2 = yeniKasa(path.join(tmp, 'alan3.orvk'), makine('A')); await KC2.kur(IZ.ana, HIZLI); KC2.esIce(eskiSurum(KA.esDisa())); KC2.esIce(KA.esDisa());
+      t('Alan eşitleme: aynı tarihli kayıtta eksik alanlar tamamlanır', KC2.parolaGoster(id, 'kurtarma').parola === KP && KC2.kayitAc(id).kurtarmaEposta === KE);
+      saat += 1000; KB2.esIce(KA.esDisa()); saat += 1000; KB2.kaydetKayit({ id, site: 'IZ-a', kullanici: 'u', kurtarmaParola: '', kurtarmaEposta: '', cihazlar: [] }); KA.esIce(KB2.esDisa());
+      t('Alan eşitleme: bilerek boşaltma karşıya geçer', KA.parolaGoster(id, 'kurtarma').parola === '' && KA.kayitAc(id).kurtarmaEposta === '' && KA.kayitAc(id).cihazlar.length === 0 && !KA.kayitAc(id).kurtarmaParolaVar);
+      const bos = KA.kaydetKayit({ site: 'IZ-bos', kullanici: 'u', parola: 'IZ-bos-p', kurtarmaEposta: '', cihazlar: [] }).id, sB = KA.esDisa().find(x => x.id === bos).s;
+      t('Alanlar: hiç doldurulmamış boş alan kayda yazılmaz', !('kurtarmaEposta' in sB) && !('cihazlar' in sB) && !('kurtarmaParola' in sB));
+      // CSV
+      saat += 1000; KA.kaydetKayit({ id, site: 'IZ-a', url: 'https://a.invalid', kullanici: 'u', kurtarmaParola: KP, kurtarmaEposta: KE, cihazlar: CH });
+      const dk2 = path.join(tmp, 'alan-disa'); fs.mkdirSync(dk2); KA._disaKlasorAyarla(dk2); const rd2 = await KA.disaAktar({ parola: IZ.ana, onay: true }), c2 = fs.readFileSync(rd2.dosya, 'utf8');
+      t('Alanlar: CSV sütunları aynı, kurtarma bilgisi ve cihazlar yok', c2.split('\n')[0] === 'name,url,username,password,note' && [KP, KE, 'IZ-cihaz-el'].every(x => c2.indexOf(x) < 0));
+      const csv2 = path.join(tmp, 'alan.csv'); fs.writeFileSync(csv2, 'name,url,username,password,note\r\nIZ-a,https://a.invalid,u,IZ-a-yeni,\r\n'); await KA.csvOku(csv2); KA.csvUygula({ secilen: [0], cakisma: { 0: 'yaz' } });
+      t('Alanlar: CSV ile üzerine yazma alanları korur', KA.parolaGoster(id).parola === 'IZ-a-yeni' && KA.parolaGoster(id, 'kurtarma').parola === KP && KA.kayitAc(id).cihazlar.length === 2);
+    }
+
     // Yalıtım: kasa ağ/bulut modülü yüklemez; bulut/eşitleme/yapay zekâ modülleri kasayı yüklemez
     const kaynak = fs.readFileSync(path.join(kok, 'kasa.js'), 'utf8');
     t('Yalıtım: kasa.js ağ ya da bulut modülü yüklemez', !/require\(\s*['"](https?|net|tls|dgram|child_process|\.\/bulut|\.\/pb|\.\/sheets|\.\/abonelik|\.\/fikir-tasarim|@anthropic-ai[^'"]*|electron-updater)['"]/.test(kaynak));

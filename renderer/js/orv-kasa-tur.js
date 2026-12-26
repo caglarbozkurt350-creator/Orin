@@ -49,5 +49,68 @@
     if (/^https?:\/\//i.test(u)) return 'web';
     return T.norm(tur) === 'uygulama' ? 'masaustu' : 'web';
   };
+  // "Tekrar" uyarısı için aynı hizmet kuralı (telefondaki tur.ts ile aynı). Emin olunamayan her durumda "farklı hizmet" sayılır (uyarı kalır).
+  var IKINCI = 'com net org gov edu co ac gen k12 bel pol tsk av dr tv info bbs name tel web biz kep ne or go mil nom sch'.split(' '), ORTAK = 'github.io gitlab.io fly.dev r2.dev blogspot.com blogspot.com.tr wordpress.com wixsite.com weebly.com herokuapp.com firebaseapp.com web.app appspot.com netlify.app vercel.app pages.dev workers.dev onrender.com azurewebsites.net cloudfront.net amazonaws.com elasticbeanstalk.com myshopify.com webnode.page webnode.com.tr sites.google.com zendesk.com atlassian.net sharepoint.com ngrok.io ngrok-free.app duckdns.org ddns.net no-ip.org synology.me trycloudflare.com surge.sh glitch.me repl.co supabase.co notion.site carrd.co substack.com tumblr.com myideasoft.com'.split(' '), GENEL = 'google android app apps mobile mobil web www com net org github gitlab example huawei samsung sec xiaomi expo ionicframework phonegap cordova appyet andromo'.split(' ');
+  /** Ülke uzantısı altında ikinci düzey (com.tr, co.uk …); kısa (≤3) etiketler de temkinli olarak uzantı sayılır */
+  function ikiParca(ikinci, ulke) { return ulke.length === 2 && (ikinci.length <= 3 || IKINCI.indexOf(ikinci) >= 0); }
+  /** Web adresinin kök alan adı; alan adı yoksa (IP, yerel ad, program yolu, başka şema) '' */
+  T.kokAlan = function (u) {
+    var m = /^(?:https?:\/\/)?([^\/?#]*)/i.exec(String(u || '').trim()), h = m ? m[1] : '';
+    h = h.slice(h.lastIndexOf('@') + 1).replace(/:\d*$/, '').replace(/\.$/, '').toLowerCase().replace(/^(?:(?:www|m)\.)+(?=[^.]+\.)/, '');
+    if (!/^[^\s\\:\[\]]+$/.test(h) || /^[0-9.]+$/.test(h)) return '';
+    var p = h.split('.'); if (p.length < 2 || p.indexOf('') >= 0) return '';
+    for (var i = 1; i < p.length - 1; i++) if (ORTAK.indexOf(p.slice(i).join('.')) >= 0) return p.slice(i - 1).join('.');
+    var n = ikiParca(p[p.length - 2], p[p.length - 1]) ? 3 : 2;
+    return p.length <= n ? h : p.slice(-n).join('.');
+  };
+  /** Paket adının karşılık geldiği alan adı (com.ornek.app → ornek.com; tr.com.ornek.x → ornek.com.tr); genel adlarda '' */
+  T.paketAlan = function (paket) {
+    var p = String(paket || '').toLowerCase().split('.'); if (p.length < 2) return '';
+    var n = p.length > 2 && ikiParca(p[1], p[0]) ? 3 : 2, ad = p[n - 1], alan = p.slice(0, n).reverse().join('.');
+    return !ad || GENEL.indexOf(ad) >= 0 || ORTAK.indexOf(alan) >= 0 ? '' : alan;
+  };
+  function hizmet(k) {
+    var paket = T.androidPaket(k.url).toLowerCase();
+    return { kul: String(k.kullanici || '').trim().toLowerCase(), paket: paket, alan: paket ? T.paketAlan(paket) : T.kokAlan(k.url) };
+  }
+  function ayniHizmet(a, b) {
+    if (!a.kul || a.kul !== b.kul) return false;
+    if (a.paket && b.paket) return a.paket === b.paket;
+    return !!a.alan && a.alan === b.alan;
+  }
+  /** Kayıtların ({url, kullanici}) hepsi ikişer ikişer aynı hizmet mi? */
+  T.tekHizmet = function (kayitlar) {
+    var h = kayitlar.map(hizmet);
+    // Aynı türden anahtarlar tek temsilciye iner (büyük grupta karşılaştırma sayısı küçük kalır)
+    var tek = {}, L = [];
+    h.forEach(function (x) { var k = x.kul + '|' + x.paket + '|' + x.alan; if (!x.kul || (!x.paket && !x.alan)) L.push(x); else if (!tek[k]) { tek[k] = 1; L.push(x); } });
+    for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) if (!ayniHizmet(L[i], L[j])) return false;
+    return true;
+  };
+  // Kurtarma şifresi / kurtarma e-postası / kullanılan cihazlar: kaydın şifreli gizli parçasında (telefondaki tur.ts ile aynı)
+  T.CIHAZ_HIZLI = ['Pc', 'Vivo 2424', 'Eşimin telefonu'];
+  T.CIHAZ_EN = 12;
+  T.cihazNorm = function (liste) {
+    var gorulen = {}, L = [];
+    (Array.isArray(liste) ? liste : []).forEach(function (x) {
+      var a = String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60).trim(), k = '.' + a.toLowerCase();
+      if (a && !gorulen[k] && L.length < T.CIHAZ_EN) { gorulen[k] = 1; L.push(a); }
+    });
+    return L;
+  };
+  T.epostaGecerli = function (e) { return e === '' || (e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)); };
+  var EK = {
+    kurtarmaParola: function (v) { return String(v == null ? '' : v).slice(0, 1000); },
+    kurtarmaEposta: function (v) { return String(v == null ? '' : v).trim().slice(0, 254); },
+    cihazlar: T.cihazNorm
+  };
+  /** Girdide VERİLEN alanlar (verilmeyen alan sonuçta yoktur; boş değer "boşaltıldı" demektir) */
+  T.ekAl = function (o) { var y = {}; Object.keys(EK).forEach(function (k) { if (o && o[k] != null) y[k] = EK[k](o[k]); }); return y; };
+  /** Düzenleme: verilmeyen alan korunur; hiç doldurulmamış boş alan kayda yazılmaz */
+  T.ekBirlestir = function (eski, gelen) {
+    var y = T.ekAl(eski), g = T.ekAl(gelen);
+    Object.keys(g).forEach(function (k) { if (g[k].length || k in y) y[k] = g[k]; });
+    return y;
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else kok.KST = T;
 })(this);

@@ -12,11 +12,12 @@ const TUR = {
 const anahtar = d => d.ad + '|' + d.boyut + '|' + d.ts;
 
 // ayarYolu: bu bilgisayardaki ayar dosyası · varsayilan: {tur: klasör} (yalnız varsayılanı olan türler)
-function kur({ ayarYolu, varsayilan }) {
+function kur({ ayarYolu, varsayilan, izinli }) {
   const ayarDosya = () => (typeof ayarYolu === 'function' ? ayarYolu() : ayarYolu);
   const oku = () => { try { const j = JSON.parse(fs.readFileSync(ayarDosya(), 'utf8')); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } };
   const yaz = j => fs.writeFileSync(ayarDosya(), JSON.stringify(j)); // yalnız programın kendi ayar dosyası
-  const yolu = (j, tur, gorsel) => tur === 'gorsel' ? String(gorsel || '') : (j.yol && j.yol[tur]) || varsayilan()[tur] || '';
+  // Görsel klasörü arayüzden gelir: yalnız ana süreçte onaylı olan kabul edilir
+  const yolu = (j, tur, gorsel) => tur === 'gorsel' ? (gorsel && izinli && izinli(String(gorsel)) ? String(gorsel) : '') : (j.yol && j.yol[tur]) || varsayilan()[tur] || '';
 
   function dosyalar(dir, tur) {
     const L = [], derin = tur === 'gorsel' ? 2 : 0;

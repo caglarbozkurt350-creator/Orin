@@ -877,6 +877,7 @@ ipcMain.handle('fatura:oku', async (e, o) => {
 let _izlenen;
 const izlenen = () => _izlenen || (_izlenen = require('./belge-izlenen').kur({
   ayarYolu: () => path.join(app.getPath('userData'), 'izlenen.json'),
+  izinli: d => klasorler().onayli(d),
   varsayilan: () => ({ bordro: DENEME ? path.join(DATA(), 'izlenen-bordro') : path.join(app.getPath('documents'), 'Orin', 'Belgelerim', 'Finans', 'Maaş Bordroları') })
 }));
 ipcMain.handle('izlenen:liste', belSar(o => izlenen().liste(o)));

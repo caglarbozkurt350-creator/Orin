@@ -21,7 +21,7 @@ function png(c){return new Promise(function(coz){c.toBlob(function(b){b.arrayBuf
 
 F.basla=function(dosyalar){if(!dosyalar||!dosyalar.length)return Promise.resolve();BEL.ui.fq={liste:dosyalar.map(function(x){return {klasor:x.klasor,ad:x.ad}}),i:0};BEL.ui.gor='fatura';
  if(window.ORV&&ORV.git&&!document.querySelector('.bl'))ORV.git('belgeler');return oku()};
-function oku(){var s=su();if(!s)return Promise.resolve();s.hal='oku';s.alan={};s.deger=null;s.onizle='';ciz();var a=A();
+function oku(){var s=su();if(!s)return Promise.resolve();s.hal='oku';s.bag=null;s.alan={};s.deger=null;s.onizle='';ciz();var a=A();
  var bitti=function(r){if(su()!==s)return;if(!r||!r.ok){s.err=(r&&r.err)||'Dosya okunamadı';r={alanlar:{}}}s.alan=r.alanlar||{};s.kucuk=r.kucuk;s.hal=Object.keys(s.alan).length?'form':'okunamadi';ciz()};
  onizle(s);
  return a.faturaOku({klasor:s.klasor,ad:s.ad}).then(function(r){
@@ -42,7 +42,7 @@ function form(s){var o=deger(s),say=FT.sayac(o.tur),n=q().liste.length,ek=eksik(
  var turOpt='<option value="">'+(s.alan.tur?'—':'Boş · seç')+'</option>'+FT.TUR.map(function(t){return '<option value="'+t[0]+'"'+(t[0]==o.tur?' selected':'')+'>'+t[1]+'</option>'}).join('');
  var aday=FT.giderAdaylari();
  return '<div class="ft-fm" id="ftFm"><p class="bl-uy"><b>Okunamayan alanlar boş ve işaretli.</b> Program tahmin yazmaz. Onaylamadan kayıt açılmaz.</p>'+
- (aday.length?'<label class="oa-zl">Giderden al (isteğe bağlı)<select class="oa-in" id="ftGa" onchange="FT.giderdenDoldur(this.value);BEL.fatura.yaz()"><option value="">— seç —</option>'+aday.map(function(k){return '<option value="'+esc(k.id)+'">'+esc(String(k.tarih||'')+' · '+(k.kalem||'Gider')+' · '+k.tutar)+'</option>'}).join('')+'</select></label>':'')+
+ (aday.length?'<label class="oa-zl">Giderden al (isteğe bağlı)<select class="oa-in" id="ftGa" onchange="BEL.fatura.giderden(this.value)"><option value="">— seç —</option>'+aday.map(function(k){return '<option value="'+esc(k.id)+'"'+(s.bag&&s.bag.id==k.id?' selected':'')+'>'+esc(String(k.tarih||'')+' · '+(k.kalem||'Gider')+' · '+k.tutar)+'</option>'}).join('')+'</select></label>':'')+
  '<div class="ft-g2"><label class="oa-zl"><span>Fatura türü *'+etiket(s,'tur')+'</span><select class="oa-in'+(!s.elle&&!s.alan.tur?' bos':'')+'" id="ftTur" onchange="FT.turDegis()">'+turOpt+'</select></label>'+alan(s,o,'donem','Dönem (ay) *','month')+'</div>'+
  '<div class="ft-g2">'+alan(s,o,'kurum','Kurum / abonelik adı','text',' maxlength="60"')+alan(s,o,'tutar','Fatura tutarı (₺) *','text',' inputmode="decimal"')+'</div>'+
  '<div class="ft-g2 ft-sy"'+(say?'':' hidden')+'>'+alan(s,o,'ilkTarih','İlk okuma tarihi','date')+alan(s,o,'sonTarih','Son okuma tarihi','date')+'</div>'+
@@ -53,6 +53,8 @@ function form(s){var o=deger(s),say=FT.sayac(o.tur),n=q().liste.length,ek=eksik(
  '<div class="ft-g2"><label class="oa-zl">Durum<select class="oa-in" id="ftDur" onchange="FT.durDegis()"><option value="bekliyor"'+(o.durum!='odendi'?' selected':'')+'>Bekliyor</option><option value="odendi"'+(o.durum=='odendi'?' selected':'')+'>Ödendi</option></select></label><label class="oa-zl">Not<input class="oa-in" id="ftNot" maxlength="300" value="'+esc(o.not)+'"></label></div>'+
  '<label class="oa-zl" id="ftOdW"'+(o.durum=='odendi'?'':' hidden')+'>Ödeme tarihi<input class="oa-in" id="ftOdT" type="date" value="'+esc(o.odemeTarih)+'"></label>'+
  '<span id="ftEr" class="ft-er" role="alert"></span></div><div class="bl-ra bl-son">'+dg('Yalnız dosyayı sakla','BEL.fatura.sakla()','ghost')+(n>1?dg('Kalanları sonra yap','BEL.fatura.bitir()','ghost'):'')+'<span class="oa-sub" id="blEksik">'+ek+'</span>'+dg('Vazgeç','BEL.fatura.bitir()','ghost')+dg(n>1&&q().i<n-1?'Onayla, sonrakine geç':'Onayla ve kaydet','BEL.fatura.onayla()','',' id="blOnay"'+(ek?' disabled':''))+'</div><p class="oa-sub">Kayıt: Finans › Tasarruf › Faturalar</p>'}
+// "Giderden al": bağ yalnız bu öneri satırında tutulur
+F.giderden=function(gid){var s=su();if(!s)return;var o=FT.giderdenDoldur(gid);s.bag=o?o.bag:null;F.yaz()};
 // Yazılan değerler sayfa yeniden çizilse de kalır
 F.yaz=function(){var s=su();if(!s||s.hal!='form'||!document.getElementById('ftFm'))return;s.deger=FT.formOku();var e=eksik(s.deger),b=document.getElementById('blOnay'),m=document.getElementById('blEksik');if(b)b.disabled=!!e;if(m)m.textContent=e};
 ['input','change'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest('.bl #ftFm'))F.yaz()})});
@@ -78,7 +80,7 @@ F.sakla=function(){var s=su();if(!s)return Promise.resolve();s.kayit='';var p=so
 F.onayla=function(yine){var s=su();if(!s)return Promise.resolve();if(s.hal=='form')F.yaz();var o=s.deger||deger(s);if(eksik(o))return Promise.resolve();
  var c=FT.temizle(o),d=FT.dogrula(c);if(d.hata){var e=document.getElementById('ftEr');if(e)e.textContent=d.hata;return Promise.resolve()}
  if(!yine){var es=FT.eslesen({id:'',tur:c.tur,kurum:c.kurum},c.donem);if(es){s.ayniId=es.id;s.hal='ayni';ciz();return Promise.resolve()}}
- var g={};Object.keys(o).forEach(function(k){g[k]=o[k]});g.dosya={klasor:s.klasor,ad:s.ad};g.bag=(FT.d&&FT.d.bag)||null;
+ var g={};Object.keys(o).forEach(function(k){g[k]=o[k]});g.dosya={klasor:s.klasor,ad:s.ad};g.bag=s.bag||null;
  var r=FT.ekle(g);if(r.hata){toast(r.hata);return Promise.resolve()}FT.d=null;var f=r.fatura;s.kayit=f.id;var p=sonraki();
  ORV.hap('Fatura kaydı eklendi'+(r.uyari&&r.uyari.length?' · uyarı: '+r.uyari.join(' · '):''),function(){geriAl(s,f.id)});
  if(r.soru)FT.bagSor(f.id,r.soru,true);else if(f.durum!='odendi'&&!f.bag){var B=FT.benzerler(f);if(B.length)FT.bagSor(f.id,B)}

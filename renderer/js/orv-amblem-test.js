@@ -5,14 +5,14 @@ window.__amblemTest=function(){var R=[];
  try{
   t('Hareketi azalt açıkken açılış kısa ve durağan (~1 sn), ses yok',function(){var az0=ORV.azalt,A0=window.Audio,n=0;ORV.azalt=function(){return true};window.Audio=function(){n++;this.play=function(){return Promise.resolve()}};INFO=Object.assign({},INFO,{smoke:false});
    try{S.orvAcilisSes=true;var e=ORV.acilis(true),ok=e&&e.classList.contains('azalt')&&!!e.querySelector('svg.hk-azalt')&&n==0;if(e)e.remove();return ok}finally{ORV.azalt=az0;window.Audio=A0;INFO=Object.assign({},INFO,{smoke:true})}});
-  t('Seçilen amblem Orta: açılış ve simgeler orta sürümle (kaynakta süslü/sade de durur)',function(){var o=AMB.svg('orta',300,'anim');return /am-anim/.test(o)&&(o.match(/am-dr/g)||[]).length>=5&&ORV.logo(30).indexOf('am-')>=0});
+  t('Seçilen amblem Orta: açılış ve simgeler orta sürümle (kaynakta süslü/sade de durur)',function(){var o=AMB.svg('orta',300,'anim');return /am-anim/.test(o)&&(o.match(/am-dr/g)||[]).length>=5});
   t('Üç seçenek de çizilir; SVG geçerli ve harici görsel yok',function(){return ['sade','orta','suslu'].every(function(v){var h=AMB.svg(v,256);return /^<svg/.test(h)&&/viewBox="0 0 1024 1024"/.test(h)&&!/<image|href="http/.test(h)})});
   t('≤32 px: küçük (sade O) sürüm; örgü, rün ve çerçeve yok. ≥64: süslüde örgü ve rün var',function(){var k=AMB.svg('suslu',32),b=AMB.svg('suslu',256);return k.length<5000&&!/am-gp|am-tw|stroke-linejoin/.test(k)&&b.length>30000&&(b.match(/stroke-linejoin="round"/g)||[]).length>=24});
   t('Rünler ORVANE yazar (6 harf, üstte ve altta)',function(){var b=AMB.svg('suslu',256);return (b.match(/<path d="M5 1L1 5L5 9L9 5Z/g)||[]).length>=3&&/M2 15V1L6 6L10 1V15/.test(b)});
   t('Sınıf önekleri: dış CSS ile çakışmaz (am-)',function(){var b=AMB.svg('suslu',256,'anim');return /class="am-anim am-amb"/.test(b)&&!/class="(dr|fd|glow|sw)"/.test(b)&&/am-dr/.test(b)});
   t('Durağan mod: azalt sınıfı, parlama/ışık yok (simge dosyası: stat)',function(){var a=AMB.svg('suslu',256,'azalt'),st=AMB.svg('suslu',512,'',true);return /am-azalt/.test(a)&&!/am-anim/.test(a)&&!/am-glow|am-sw|am-fl/.test(st)});
   t('Eşsiz kimlikler: aynı sayfada iki amblem birbirinin dolgusunu bozmaz',function(){var x=AMB.svg('sade',64),y=AMB.svg('sade',64),i=/id="(amb\d+)"|id="g(amb\d+)"/.exec(x),j=/id="g(amb\d+)"/.exec(y);return !!j&&x.indexOf('id="g'+j[1]+'"')<0});
-  t('Üst çubuk logosu yeni amblem (sade O)',function(){var h=ORV.logo(30);return /am-/.test(h)&&/viewBox="0 0 1024 1024"/.test(h)});
+  t('Üst çubuk logosu renkli halka (program ikonu)',function(){var h=ORV.logo(30);return /orv-logo-halka/.test(h)&&(h.match(/<path /g)||[]).length==90});
   t('Açılış sesi: ayar varsayılan açık; smoke’ta çalmaz',function(){delete S.orvAcilisSes;return AMS.acik()===true&&AMS.cal()===0});
   t('Açılış sesi: dosya (ses/acilis.mp3) çalınır; kapalıyken çalmaz; zorla (Dinle) çalar',function(){var log=[],A0=window.Audio;
    window.Audio=function(src){log.push('src:'+src);this.volume=0;this.play=function(){log.push('play');return Promise.resolve()}};

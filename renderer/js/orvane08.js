@@ -100,7 +100,10 @@ ORV.tarihKutu=function(d,boyut){d=d||new Date();var G=['PAZ','PZT','SAL','ÇAR',
 // ORVANE simgesi: tema renginde degradeli kutucuk + beyaz "O" halkası + süzülen nokta
 ORV._lg=0;
 ORV.logo=function(boyut){var id='orvlg'+(++ORV._lg);boyut=boyut||32;
- if(window.AMB)return AMB.svg('sade',boyut,'',true); // 0.9.118: yeni amblem (küçük boyutta sade altın O); eski tema renkli kutucuk yedek olarak durur
+ // 0.9.152: üst çubuk logosu program ikonundaki renkli halka; eski kutucuk yedek olarak durur
+ var R=[[94,231,255],[122,108,255],[255,106,176],[255,184,107],[94,231,255]],yay='',i,x,j,f,nk=function(a){return (50+35*Math.sin(a)).toFixed(2)+' '+(50-35*Math.cos(a)).toFixed(2)};
+ for(i=0;i<90;i++){x=i/90*4;j=Math.floor(x);f=x-j;yay+='<path d="M'+nk(i/90*2*Math.PI)+'A35 35 0 0 1 '+nk((i+1.6)/90*2*Math.PI)+'" stroke="rgb('+R[j].map(function(v,k){return Math.round(v+(R[j+1][k]-v)*f)})+')"/>'}
+ if(window.AMB)return '<svg class="orv-logo-halka" width="'+boyut+'" height="'+boyut+'" viewBox="0 0 100 100" fill="none" stroke-width="24" aria-hidden="true">'+yay+'</svg>';
  return '<svg width="'+boyut+'" height="'+boyut+'" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc2,#ffb020)"/><stop offset="1" style="stop-color:var(--acc,#ff5b37)"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="26" fill="url(#'+id+')"/><path d="M 14 40 Q 14 14 40 14 H 60 Q 86 14 86 40 V 44 Q 50 34 14 50 Z" fill="#fff" opacity=".18"/><circle cx="50" cy="52" r="21" fill="none" stroke="#fff" stroke-width="9"/><circle r="5.5" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1" path="M 82 52 A 32 32 0 1 1 18 52 A 32 32 0 1 1 82 52"/></circle></svg>'};
 
 // ---------- Sayfa geçişleri ----------

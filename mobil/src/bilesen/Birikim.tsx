@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
-import { Dugme, Ekran, Ikon, s, SayfaYolu } from '@/bilesen/ortak';
+import { Dugme, Ekran, Ikon, s, SayfaYolu, Tutar } from '@/bilesen/ortak';
 import { sayiTr, tl } from '@/bilesen/Varlik';
 import { trSayi } from '@/bilesen/VarlikDuzen';
 import { olayEkle, useDurum } from '@/lib/depo';
@@ -93,7 +93,7 @@ function Detay({ k, ekle }: { k: BirikimKart; ekle?: () => void }) {
       <View style={{ borderRadius: 22, padding: 16, gap: 10, backgroundColor: saydam(koyu, 0.12), borderWidth: 1, borderColor: saydam(koyu, 0.3) }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={s.sub}>Biriken</Text><Text style={s.sub}>Hedef {tl(k.hedef)}</Text></View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-          <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: R.yazi, fontSize: 32, fontWeight: '800', flexShrink: 1 }}>{tl(k.bak)}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}><Tutar boy={32} v={tl(k.bak)} style={{ color: R.yazi, fontWeight: '800' }} /></View>
           <Text style={{ marginLeft: 'auto', color: rk(acik), fontSize: 16, fontWeight: '700' }}>{yuzdeY(k.yuzde)}</Text>
         </View>
         <Cubuk y={k.yuzde} r={koyu} boy={10} />
@@ -164,7 +164,7 @@ export function BirikimSayfa() {
             {L.length > 0 && (
               <View style={{ borderRadius: 22, padding: 16, gap: 4, backgroundColor: saydam('#2fbf8a', 0.12), borderWidth: 1, borderColor: saydam('#7ee2a0', 0.22) }}>
                 <Text style={s.sub}>Toplam biriken</Text>
-                <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: R.yazi, fontSize: 30, fontWeight: '800' }}>{tl(top)}</Text>
+                <Tutar boy={30} v={tl(top)} style={{ color: R.yazi, fontWeight: '800' }} />
                 <Text style={[s.sub, { fontSize: 12 }]}>{L.length} kart · hedeflerin toplamı {tl(hed)}</Text>
               </View>
             )}

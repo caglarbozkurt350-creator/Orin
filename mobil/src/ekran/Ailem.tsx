@@ -5,6 +5,7 @@ import { AileTakvimi, OzelGunler } from '@/bilesen/AileOrtak';
 import { KatPanel } from '@/bilesen/AileKat';
 import { OrtakButce } from '@/bilesen/OrtakButce';
 import { PdfDugme } from '@/bilesen/Pdf';
+import { SaglikSayfa } from '@/bilesen/SaglikSayfa';
 import { SayfaBasligi } from '@/bilesen/ortak';
 import { useGezinti } from '@/lib/gezinti';
 import { aktifOge } from '@/lib/menu';
@@ -20,8 +21,8 @@ export function Ailem() {
   const finans = aktifOge(d).kat === 'finans', sec = d.aile.kat && AILE[d.aile.kat] ? d.aile.kat : 'saglik', b = new Date();
   return (
     <View style={{ gap: 14 }}>
-      <SayfaBasligi ust={(finans ? 'Finans' : 'Ailem') + ' · ' + AY[b.getMonth()] + ' ' + b.getFullYear()} baslik={finans ? 'Bütçe' : AILE[sec]} sag={finans ? <View style={{ marginBottom: 4 }}><PdfDugme tur="butce" yazi="Bütçe PDF" /></View> : undefined} />
-      {finans ? <OrtakButce /> : sec === 'takvim' ? <AileTakvimi /> : sec === 'ozelgun' ? <OzelGunler /> : <KatPanel key={sec} id={sec} />}
+      <SayfaBasligi ust={finans ? 'Finans › ' + AY[b.getMonth()] + ' ' + b.getFullYear() + ' · ortak ve aylık' : sec === 'saglik' ? 'Ailem › ilaç · şeker · spor · kilo ve bant' : 'Ailem · ' + AY[b.getMonth()] + ' ' + b.getFullYear()} baslik={finans ? 'Bütçe' : AILE[sec]} sag={finans ? <View style={{ marginBottom: 4 }}><PdfDugme tur="butce" yazi="Bütçe PDF" /></View> : undefined} />
+      {finans ? <OrtakButce /> : sec === 'takvim' ? <AileTakvimi /> : sec === 'ozelgun' ? <OzelGunler /> : sec === 'saglik' ? <SaglikSayfa /> : <KatPanel key={sec} id={sec} />}
     </View>
   );
 }

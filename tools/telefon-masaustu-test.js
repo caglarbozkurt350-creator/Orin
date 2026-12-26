@@ -124,6 +124,13 @@ async function calistir(st, dizin, cikti) {
     const kq = await js(`[TEL.bekleyen().length,D['2031-1-2'],ORV_TEL.hata.slice()]`); t('yazma: yeniden açılınca bekleyenler durur', kq[0] === s.olay.length && kq[1] === 'yillik' && !kq[2].length, kq);
     const g3 = JSON.parse(JSON.stringify(geri)); g3.S.tel = { islendi: Object.fromEntries(s.olay.map(o => [o.id, 1])), cakisma: [], gecmis: [] }; durum(g3); const kb = await js(`(async function(){ORV_TEL.yeni(true);await new Promise(function(r){setTimeout(r,400)});return [TEL.bekleyen().length,D['2031-1-2']===undefined,document.getElementById('telSerit').textContent]})()`);
     t('yazma: bilgisayar işleyince "bekliyor" kalkar', kb[0] === 0 && kb[1] && !/bekliyor/.test(kb[2]), kb); fs.unlinkSync(path.join(dizin, 'kuyruk.js'));
+    // 0.9.150: telefon menüsünden açılan masaüstü sayfaları (tek giriş yolu) açılır, geri tuşu telefona döner
+    durum(geri);
+    for (const id of ['bordro', 'arac', 'ev', 'tasarruf', 'gorseller']) {
+      await w.loadURL('about:blank'); await w.loadFile(path.join(dizin, 'orvane.html'), { hash: id }); await bekle(200);
+      const m = await js(`(function(){var m=[];window.ReactNativeWebView={postMessage:function(x){m.push(JSON.parse(x).t)}};var ak=ORV.aktif();ORV_TEL.geri();return [ak,m,ORV_TEL.hata.slice()]})()`);
+      t('menüden ' + id + ' açılır, geri telefona döner', m[0] === id && m[1].includes('cik') && !m[2].length, m);
+    }
     fs.writeFileSync(path.join(dizin, 'durum.js'), ''); await w.loadFile(path.join(dizin, 'orvane.html')); await bekle(200); t('veri yokken de açılır', (await js('ORV_TEL.hata.length')) === 0 && /henüz veri gelmedi/.test(await js('document.getElementById("telSerit").textContent')), await js('ORV_TEL.hata'));
     if (cikti) fs.writeFileSync(path.join(cikti, 'rapor.json'), JSON.stringify(rapor, null, 1));
   } catch (e) { t('test çalıştı', false, e.stack || e.message); }

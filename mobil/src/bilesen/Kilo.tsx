@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Line, Text as SText } from 'react-native-svg';
 import { Bolumler, s } from '@/bilesen/ortak';
+import { SimgeKutu } from '@/bilesen/Grafik';
 import type { Kisi, Ozet } from '@/lib/depo';
 import { olayEkle } from '@/lib/depo';
 import { AD, benKimim, useRol } from '@/lib/rol';
@@ -177,13 +178,13 @@ function Benim({ o, ben }: { o: Ozet; ben: Kisi }) {
       </Kutu>
       <Ozetler h={h} renk={renk} />
       <Kutu renk={renk}>
-        <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>Kilo grafiği</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SimgeKutu ad="kilo" /><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>Kilo grafiği</Text></View>
         <Grafik sat={h.sat} hedef={h.hedef} renk={renk} />
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><Giris et="Tarih" v={tarih} setV={setTarih} ph="GG.AA.YYYY" klavye="default" /><Giris et="Kilo" v={kg} setV={setKg} ph="kg" /><Btn yazi="Yaz" onPress={kiloKaydet} renk={renk} dolu /></View>
         <Tablo h={h} kim={ben} sil />
       </Kutu>
       <Kutu renk={renk}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: R.yazi, fontSize: 14, fontWeight: '700' }}>Yürüyüş bandı · bugün</Text><Text style={{ color: renk, fontSize: 12.5, fontWeight: '700' }}>{hm}</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SimgeKutu ad="bant" /><Text style={{ flex: 1, color: R.yazi, fontSize: 14, fontWeight: '700' }}>Yürüyüş bandı · bugün</Text><Text style={{ color: renk, fontSize: 12.5, fontWeight: '700' }}>{hm}</Text></View>
         <View style={{ flexDirection: 'row', gap: 8 }}><Giris et="Hedef dk" v={hd} setV={setHd} klavye="number-pad" /><Giris et="Hedef km" v={hk} setV={setHk} /><Giris et="Hedef adım" v={ha} setV={setHa} klavye="number-pad" /></View>
         <Btn yazi="Bant hedefini kaydet" onPress={bantHedefKaydet} renk={renk} />
         <View style={{ flexDirection: 'row', gap: 8 }}><Giris et="Bugün dk" v={bd} setV={setBd} klavye="number-pad" /><Giris et="Bugün km" v={bk} setV={setBk} /><Giris et="Bugün adım" v={ba} setV={setBa} klavye="number-pad" /></View>

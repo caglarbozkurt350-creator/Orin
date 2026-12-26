@@ -61,6 +61,6 @@ T.yeni=function(hemen){clearTimeout(T._y);if(hemen!==true&&yarim()){T._y=setTime
 T.git=function(id){dokunma=0;if(ORV.altBul(id))ORV.git0(id)};
 T.geri=function(){var o=document.getElementById('ov');if(o&&o.style.display!='none'){try{closeM()}catch(e){}o.style.display='none';return}if(hp>0)back();else T.rn({t:'cik'})};
 S.orvMenuSabit=true;TEL.basla(kullanici);bekleyenKoy();H.classList.add('orv-ust-sabit');H.classList.remove('orv-gizli');ORV.navCiz();serit();
-var ilk=(location.hash||'').slice(1);if(ilk&&ORV.altBul(ilk))ORV.git0(ilk);
+var ilk=(location.hash||'').slice(1);if(ilk&&ORV.altBul(ilk)){ORV.git0(ilk);hist=hist.slice(hp,hp+1);hp=hist.length-1} // menüden açılan sayfada geri tuşu telefona döner
 taban();T.rn({t:'hazir'});
 })();

@@ -8,6 +8,7 @@ import { Alert, ScrollView, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Bolumler, Dugme, Ekran, s, SayfaYolu } from '@/bilesen/ortak';
 import { sayiTr } from '@/bilesen/Varlik';
+import { YatirimGrafikleri } from '@/bilesen/YatirimGrafik';
 import { olayEkle, useDurum } from '@/lib/depo';
 import type { Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
@@ -83,6 +84,7 @@ export function YatirimSayfa() {
           <Text style={[s.sub, { fontSize: 12 }]}>Altın birikimin ayrı ekranda durur; burada değişmez.</Text>
           <Dugme yazi="Altın Hesabım’ı aç" ikon="altin" onPress={() => router.push('/altin' as any)} />
         </>}
+        <YatirimGrafikleri o={o} />
       </ScrollView>
       <AltPencere acik={form} kapat={() => setForm(false)}>{form && <HisseFormu kapat={() => setForm(false)} />}</AltPencere>
     </Ekran>

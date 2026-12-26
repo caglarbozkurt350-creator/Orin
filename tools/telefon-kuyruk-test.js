@@ -63,20 +63,23 @@ const path = require('path'), { pathToFileURL } = require('url');
   t('olayEkle sonucu her yerde denetlenir (yazılamazsa form kapanmaz)', !bakmayan.length, bakmayan);
   // 0.9.146 sekme ayrımı: Ailem sayfalarında para yok, finans kartı Ailem'e geri dönemez.
   // Tablo (sekme → sayfa → veri): Ailem → saglik (ilaç, kilo, ölçüm) · market (menü, liste) · satinalma · evisleri · takvim (etkinlik, randevu, izin) · ozelgun · banaozel
-  //                              Finans → butce (ortak bütçe, cep, kasa, ödemeler, grafik) · aylikbutce · birikim · altin · fuzulev · yatirim · sigortalar · bordro
+  //                              Finans → butce (ortak bütçe, cep, kasa, ödemeler, grafik) · birikim · altin · fuzulev · yatirim · sigortalar · bordro
   {
     const oku = f => fs.readFileSync(path.join(kok, f), 'utf8');
     const menu = oku('lib/menu.ts'), grup = (id, son) => [...menu.slice(menu.indexOf("{ id: '" + id + "', ad:"), menu.indexOf("{ id: '" + son + "', ad:")).matchAll(/\{ id: '(\w+)', ad: [^\n]*hedef:/g)].map(m => m[1]).filter(x => x !== id);
     const aile = grup('aile', 'finans'), finans = grup('finans', 'isgunu');
     t('Ailem menüsü: yalnız aile sayfaları', aile.join() === 'saglik,market,satinalma,evisleri,takvim,ozelgun,banaozel', aile);
-    t('Finans menüsü: ilaç, menü, takvim yok', finans.join() === 'butce,aylikbutce,bordro,birikim,yatirim,altin,fuzulev,sigortalar,arac,ev,tasarruf', finans);
+    t('Finans menüsü: ilaç, menü, takvim yok', finans.join() === 'butce,bordro,birikim,yatirim,altin,fuzulev,sigortalar,arac,ev,tasarruf', finans);
     const para = /OrtakButce|CepDuzen|lib\/harcama|FinansFormu|finans_kayit|es_harcama|es_gelir|cep_iste|\.fin\b|\.(kasa|hareket|odeme|trend|cepX)\b|\bO\.(cep|kat)\b/;
     const kirli = ['bilesen/AileOrtak.tsx', 'bilesen/AileKat.tsx'].filter(f => para.test(oku(f)));
     t('Ailem bileşenlerinde bütçe/harcama verisi ve kaydı yok', !kirli.length, kirli);
     const ekran = oku('ekran/Ailem.tsx');
     t('OrtakButce yalnız Finans dalında', ekran.includes('{finans ? <OrtakButce /> :') && ekran.split('<OrtakButce').length === 2);
     const but = oku('bilesen/OrtakButce.tsx');
-    t('Finans Bütçe: harcama, gelir, cep ve ödemeler yerinde', ['harcamaOlayi', 'cep_iste', 'CepPaneli', 'O.odeme', 'O.hareket', 'TrendGrafik'].every(x => but.includes(x)));
+    t('Finans Bütçe: harcama, gelir, cep ve ödemeler yerinde', ['harcamaOlayi', 'cep_iste', 'CepPaneli', 'O.odeme', 'O.hareket', 'ParaFormu'].every(x => but.includes(x)));
+    // 0.9.150: tek Bütçe, tek Sağlık; 6 aylık grafik Anasayfa'da, sağlık Bana Özel'de yinelenmez
+    t('6 aylık gelir-gider grafiği yalnız Anasayfa’da', oku('ekran/Anasayfa.tsx').includes('<TrendGrafik') && !but.includes('TrendGrafik'));
+    t('Sağlık tek sayfada: Bana Özel’de ilaç, şeker, spor yok', ekran.includes('<SaglikSayfa />') && !/IlacSatiri|SekerGrafik|SporKarti|KiloBant/.test(oku('ekran/BanaOzel.tsx') + oku('bilesen/AileKat.tsx')));
     t('İlaç, menü, takvim Finans Bütçe içinde yok', !/\.(ilac|menu|takvim|ozel)\b/.test(but));
   }
   // 0.9.146 açılış: telefondaki sahne masaüstü kaynağından üretilir (kopya değil), ses içinde, dış kaynak yok
@@ -98,5 +101,16 @@ const path = require('path'), { pathToFileURL } = require('url');
   }
   // 0.9.147 güvenlik iyileştirmesi ve dış kaynak yenileme (sahte depo/sunucu, bellekte)
   await require('./telefon-147-test')(t, path.join(kok));
+  // 0.9.150: cep harçlığı tutarı telefonda eşitlemeden önce de uygulanır (ay deseninde ters bölü eksikti). Bellekte sınama verisi.
+  {
+    const ts = require(path.join(__dirname, '..', 'mobil', 'node_modules', 'typescript')), M = { exports: {} };
+    new Function('module', 'exports', 'require', ts.transpileModule(require('fs').readFileSync(path.join(kok, 'lib/ozet.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(M, M.exports, () => ({}));
+    const cep = () => ({ aile: { ortak: { cep: {}, cepX: { ay: '2000-02', c: { aylik: 1, bak: 10, plan: [], h: [], sil: [] } } } } });
+    const uygulaTutar = ay => { const o = cep(); M.exports.uygula(o, { tur: 'cep_tutar', veri: { ay, tutar: 3 } }); return o.aile.ortak.cepX.c; };
+    const bu = uygulaTutar('2000-02'), sonra = uygulaTutar('2000-03');
+    t('cep_tutar: bu ayın tutarı ve bakiye uygulanır', bu.aylik === 3 && bu.bak === 12, bu);
+    t('cep_tutar: ileri ay plana yazılır', JSON.stringify(sonra.plan) === '[["2000-03",3]]' && sonra.aylik === 1, sonra);
+    t('cep_tutar: geçmiş ve bozuk ay uygulanmaz', ['2000-01', 'dddd-dd', '', '2000-2'].every(ay => { const k = uygulaTutar(ay); return k.aylik === 1 && !k.plan.length; }));
+  }
   console.log(hata ? 'KUYRUK HATA: ' + hata : 'KUYRUK TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

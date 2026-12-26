@@ -1,24 +1,30 @@
-// Finans › Bütçe (0.9.146: Ailem sekmesinden buraya taşındı). Harcama: kişisel → kendi cep harçlığından; market, ev, fatura → ortak bütçeden.
-// Olaylar: masaüstü orv-aile.js.
+// Finans › Bütçe: tek sayfa (0.9.150: eski "Aylık Bütçe" ile birleşti). Ailem sayfalarına konmaz.
+// Harcama/gelir: tek form. Olaylar aynı (Çağlar finans_kayit, eş es_harcama / es_gelir); masaüstü orv-aile.js.
+// Tahmin, günlük gider ve hedef masaüstünden gelir; yoksa "—". Mevcut kayıt telefonda değiştirilmez, silinmez.
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
+import { router } from 'expo-router';
 import { CepPaneli } from '@/bilesen/CepDuzen';
 import { AltPencere } from '@/bilesen/formlar';
-import { Dugme, KartK, s } from '@/bilesen/ortak';
+import { Bolumler, Dugme, KartK, s, Tutar } from '@/bilesen/ortak';
+import { Cizgi, Giris, Halka, Lejant, RENKLER, Sallan, SimgeKutu, Sutunlar, useSayan, Yay } from '@/bilesen/Grafik';
 import type { Kisi, Ortak } from '@/lib/depo';
 import { harcamaOlayi } from '@/lib/harcama';
 import { olayEkle } from '@/lib/depo';
+import { sekmeGit } from '@/lib/gezinti';
 import { bosOrtak, useGorunum } from '@/lib/ozet';
 import { AD, benKimim, Rol, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';
-import { AY, kisaTarih, tl } from '@/lib/zaman';
-import { Alan, Secici, bugunTam } from '@/bilesen/AileOrtak';
-const ORTAK_RENK = R.k1, GELIR = R.k1, GIDER = R.k2;
+import { kisaTarih, tamAnahtar, tl } from '@/lib/zaman';
+import { Alan, Secici } from '@/bilesen/AileOrtak';
 const ORTAK_KAT = ['Market', 'Ev', 'Fatura', 'Çocuk', 'Sağlık', 'Ulaşım', 'Diğer'];
-const kisaTl = (n: number) => (Math.abs(n) >= 1000 ? (n / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'b' : String(Math.round(n)));
+const ORTAK_RENK = R.k1;
 const KISI_RENK: Record<Kisi, string> = { cagla: R.k3, kubra: R.k5 };
+const para = (n: number) => (Math.round(n) < 0 ? '−' : '') + tl(Math.abs(n));
+/** Elle seçilemeyen, programın ürettiği kalemler */
+const otoKalem = (k: string) => /^(Cep harçlığı|Aile Bütçesi|Kayıt dışı|Maaş|Devir)/.test(k);
+const sayiOku = (x: string) => Math.round((Number(x.replace(/\./g, '').replace(',', '.')) || 0) * 100) / 100;
 
 // ---------- Cep harçlığı iste (0.9.11) ----------
 // Tutar doğrudan isteyenin cep bakiyesine eklenir; Aile Bütçesi cep harçlıklarını da kapsadığı için değişmez, aylık gelir artmaz.
@@ -39,15 +45,24 @@ function CepIsteFormu({ rol, kapat }: { rol: Rol; kapat: () => void }) {
   );
 }
 
-// ---------- Harcama / gelir formu ----------
-function ParaFormu({ rol, kapat, gelir0 }: { rol: Rol; kapat: () => void; gelir0?: boolean }) {
-  const [gelir, setGelir] = useState(!!gelir0), [kasa, setKasa] = useState<'cep' | 'ortak'>('ortak'), [kat, setKat] = useState('Market');
-  const [tutar, setTutar] = useState(''), [ad, setAd] = useState(''), [hata, setHata] = useState(''), [ozel, setOzel] = useState('');
+// ---------- Tek harcama / gelir formu ----------
+function ParaFormu({ rol, kapat, sik, diger }: { rol: Rol; kapat: () => void; sik: string[]; diger: string[] }) {
+  const es = rol === 'es';
+  const [gelir, setGelir] = useState(false), [kasa, setKasa] = useState<'cep' | 'ortak'>('ortak'), [kat, setKat] = useState(sik[0] || 'Market');
+  const [tutar, setTutar] = useState(''), [tarih, setTarih] = useState(tamAnahtar(new Date())), [ad, setAd] = useState(''), [hata, setHata] = useState(''), [ozel, setOzel] = useState<string | null>(null);
+  const t = sayiOku(tutar), tarihOk = /^\d{4}-\d{2}-\d{2}$/.test(tarih) && !isNaN(new Date(tarih + 'T12:00:00').getTime());
+  const kalem = gelir ? ad.trim() || 'Gelir' : kasa === 'cep' ? 'Cep harçlığım' : ozel != null ? ozel.trim() || 'Diğer' : kat;
   const kaydet = () => {
-    const t = Math.round((Number(tutar.replace(/\./g, '').replace(',', '.')) || 0) * 100) / 100; if (!(t > 0)) return setHata('Tutarı yaz');
-    if (!olayEkle(...harcamaOlayi(rol === 'es', { gelir, kasa, kat: (rol !== 'es' && kat === 'Diğer' && ozel.trim()) || kat, tutar: t, ad, tarih: bugunTam() }))) return; // yazılamadı: form açık kalır
+    if (!(t > 0)) return setHata('Tutarı yaz');
+    if (!tarihOk) return setHata('Tarihi YYYY-AA-GG yaz');
+    if (!olayEkle(...harcamaOlayi(es, { gelir, kasa, kat: kalem, tutar: t, ad, tarih }))) return; // yazılamadı: form açık kalır
     esitleSonra(); kapat();
   };
+  const sec = (k: string, buyuk?: boolean) => { const on = ozel == null && kat === k; return (
+    <Pressable key={k} onPress={() => { setKat(k); setOzel(null); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ minHeight: buyuk ? 56 : 44, width: buyuk ? '47%' : undefined, flexGrow: buyuk ? 1 : 0, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 14, borderRadius: buyuk ? 16 : 999, borderWidth: 1, borderColor: on ? R.ana : R.cizgi, backgroundColor: on ? R.secili : R.ic }}>
+      <Text style={{ color: R.yazi, fontSize: buyuk ? 15 : 13, fontWeight: on ? '700' : '500' }}>{k}</Text>
+    </Pressable>); };
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{gelir ? 'Gelir ekle' : 'Harcama ekle'}</Text>
@@ -56,38 +71,30 @@ function ParaFormu({ rol, kapat, gelir0 }: { rol: Rol; kapat: () => void; gelir0
         <Text style={s.sub}>Nereden?</Text>
         <Secici l={[['ortak', 'Ortak bütçe'], ['cep', 'Cep harçlığım']]} v={kasa} d={setKasa} />
         <Text style={[s.sub, { fontSize: 12 }]}>{kasa === 'ortak' ? 'Market, ev, fatura gibi aile giderleri ortak bütçeden düşer.' : 'Kişisel harcaman kendi cep harçlığından düşer.'}</Text>
-        {kasa === 'ortak' && <Secici l={ORTAK_KAT.map((k) => [k, k] as [string, string])} v={kat} d={setKat} />}
-        {kasa === 'ortak' && kat === 'Diğer' && rol !== 'es' && <View style={{ flexDirection: 'row' }}><Alan et="Kalem adı (isteğe bağlı)" v={ozel} d={setOzel} ph="ör. Kira" /></View>}
+        {kasa === 'ortak' && <>
+          <Text style={s.sub}>Sık kullanılanlar</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{sik.map((k) => sec(k, true))}</View>
+          <Text style={s.sub}>Diğer kalemler</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {diger.map((k) => sec(k))}
+            {!es && <Pressable onPress={() => setOzel(ozel == null ? '' : null)} accessibilityRole="button" accessibilityState={{ selected: ozel != null }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: ozel != null ? R.ana : R.cizgi2 }}><Text style={{ color: R.yazi, fontSize: 13 }}>Başka kalem…</Text></Pressable>}
+          </View>
+          {ozel != null && <View style={{ flexDirection: 'row' }}><Alan et="Kalem adı" v={ozel} d={setOzel} ph="ör. Hediye" /></View>}
+        </>}
       </>}
-      <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Tutar (₺)" v={tutar} d={setTutar} ph="0" k="decimal-pad" /></View>
+      <View style={{ flexDirection: 'row', gap: 8 }}><Alan et="Tutar (₺)" v={tutar} d={setTutar} ph="0" k="decimal-pad" /><Alan et="Tarih" v={tarih} d={setTarih} ph="YYYY-AA-GG" /></View>
       <View style={{ flexDirection: 'row', gap: 8 }}><Alan et={gelir ? 'Ne geliri?' : 'Açıklama'} v={ad} d={setAd} ph={gelir ? 'Maaş, ek iş…' : 'ör. Haftalık market'} /></View>
-      {!!hata && <Text style={{ color: R.kotu, fontSize: 13 }}>{hata}</Text>}
-      <View style={{ flexDirection: 'row', gap: 8 }}><Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} /><Dugme yazi="Kaydet" onPress={kaydet} stil={{ flex: 1 }} /></View>
+      <View style={{ padding: 12, borderRadius: 14, backgroundColor: saydam(R.ana, 0.10), gap: 2 }}>
+        <Text style={[s.sub, { fontSize: 12 }]}>Önizleme</Text>
+        <Text style={{ color: R.yazi, fontSize: 14 }}>{kalem} · {t > 0 ? tl(t) : '— ₺'} · {tarihOk ? tarih.slice(8, 10) + '.' + tarih.slice(5, 7) + '.' + tarih.slice(0, 4) : '—'}</Text>
+      </View>
+      <Sallan hata={hata} />
+      <View style={{ flexDirection: 'row', gap: 8 }}><Dugme yazi="Vazgeç" tur="ikinci" onPress={kapat} stil={{ flex: 1 }} /><Dugme yazi="Onayla ve ekle" onPress={kaydet} stil={{ flex: 1 }} /></View>
     </View>
   );
 }
 
-// ---------- Grafikler ----------
-function TrendGrafik({ trend }: { trend: Ortak['trend'] }) {
-  const [W, setW] = useState(0), H = 110, SOL = 34, mx = Math.max(1, ...trend.flatMap((x) => [x[1], x[2]]));
-  const bw = (W - SOL) / Math.max(1, trend.length), en = Math.max(4, Math.min(12, bw / 2 - 3));
-  return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessible accessibilityLabel={'Son ' + trend.length + ' ay gelir ve gider: ' + trend.map((x) => AY[+x[0].slice(5) - 1] + ' gelir ' + tl(x[1]) + ', gider ' + tl(x[2])).join('; ')}>
-      {W > 0 && <Svg width={W} height={H + 8}>
-        {[0, 0.5, 1].map((o) => { const y = 8 + (H - 8) * (1 - o); return [<Line key={'l' + o} x1={SOL} x2={W} y1={y} y2={y} stroke={R.cizgi} />,
-          <SvgText key={'y' + o} x={SOL - 4} y={y + 4} fontSize={12} fill={R.yazi2} textAnchor="end">{kisaTl(mx * o)}</SvgText>]; })}
-        {trend.map((x, i) => { const hg = (x[1] / mx) * (H - 8), hc = (x[2] / mx) * (H - 8), son = i === trend.length - 1, cx = SOL + i * bw + bw / 2;
-          return [<Rect key={'g' + i} x={cx - en - 1} y={H - hg} width={en} height={Math.max(1, hg)} rx={3} fill={GELIR} opacity={son ? 1 : 0.55} />,
-            <Rect key={'c' + i} x={cx + 1} y={H - hc} width={en} height={Math.max(1, hc)} rx={3} fill={GIDER} opacity={son ? 1 : 0.55} />]; })}
-      </Svg>}
-      <View style={{ flexDirection: 'row', paddingLeft: SOL }}>{trend.map((x, i) => { const net = x[1] - x[2]; return (
-        <View key={x[0]} style={{ flex: 1, alignItems: 'center' }}>
-          <Text style={[s.sub, { color: i === trend.length - 1 ? R.yazi : R.yazi2 }]}>{AY[+x[0].slice(5) - 1].slice(0, 3)}</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: net < 0 ? R.kotu : R.yazi2, fontSize: 12, fontWeight: '600' }}>{kisaTl(net)}</Text>
-        </View>); })}</View>
-    </View>
-  );
-}
+// ---------- Kasa ----------
 function KasaCubuk({ kasa, ad }: { kasa: Ortak['kasa']; ad: Ortak['ad'] }) {
   const top = kasa.ortak + kasa.c + kasa.e || 1, P = [['Ortak bütçe', kasa.ortak, ORTAK_RENK], [ad.cagla + ' cebi', kasa.c, KISI_RENK.cagla], [ad.kubra + ' cebi', kasa.e, KISI_RENK.kubra]] as [string, number, string][];
   return (
@@ -104,8 +111,8 @@ function CepSatir({ ad, c, renk, ben, bakiye, iste, duzen }: { ad: string; c?: O
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: renk }} />
         <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5, fontWeight: '600' }}>{ad} · cep harçlığı{bakiye ? '' : ' %' + c.oran}{ben ? ' (sen)' : ''}</Text>
-        {ben && duzen && <Pressable onPress={duzen} accessibilityRole="button" accessibilityLabel="Cep harçlığımı düzenle" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Düzenle</Text></Pressable>}
-        {ben && iste && <Pressable onPress={iste} accessibilityRole="button" accessibilityLabel="Cep harçlığı iste" hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>İste</Text></Pressable>}
+        {ben && duzen && <Pressable onPress={duzen} accessibilityRole="button" accessibilityLabel="Cep harçlığımı düzenle" hitSlop={12} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>Düzenle</Text></Pressable>}
+        {ben && iste && <Pressable onPress={iste} accessibilityRole="button" accessibilityLabel="Cep harçlığı iste" hitSlop={12} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: saydam(renk, 0.18) }}><Text style={{ color: R.yazi, fontSize: 12, fontWeight: '700' }}>İste</Text></Pressable>}
         <Text style={{ color: asti ? R.kotu : R.yazi, fontSize: 13, fontWeight: '700' }}>{c.kal == null ? '—' : tl(c.kal)}</Text>
       </View>
       <View style={{ height: 7, borderRadius: 4, backgroundColor: R.ic, overflow: 'hidden' }}><View style={{ width: p + '%', height: '100%', backgroundColor: asti ? R.kotu : renk, borderRadius: 4 }} /></View>
@@ -114,74 +121,166 @@ function CepSatir({ ad, c, renk, ben, bakiye, iste, duzen }: { ad: string; c?: O
   );
 }
 
-/** Finans › Bütçe: ortak bütçe, cep, kasa, ödemeler, 6 ay grafiği ve harcama/gelir girişi. Ailem sayfalarına konmaz. */
+/** Büyük tutar (ilk açılışta sayarak gelir) */
+function Buyuk({ v }: { v: number }) {
+  const g = useSayan(v);
+  return <Tutar boy={30} v={para(g)} style={{ color: v < 0 ? R.kotu : R.yazi, fontWeight: '800' }} />;
+}
+const Kutu = ({ et, v, alt, renk }: { et: string; v: string; alt?: string; renk?: string }) => (
+  <View style={{ flex: 1, minWidth: 0, padding: 10, borderRadius: 14, backgroundColor: R.ic, gap: 2 }}>
+    <Text style={[s.sub, { fontSize: 12 }]}>{et}</Text>
+    <Tutar boy={18} v={v} style={{ color: R.yazi, fontWeight: '700' }} />
+    {!!alt && <Text style={[s.sub, { fontSize: 12, color: renk || R.yazi2 }]}>{alt}</Text>}
+  </View>
+);
+const Satir = ({ children, ust = true }: { children: React.ReactNode; ust?: boolean }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: ust ? 1 : 0, borderTopColor: R.ic }}>{children}</View>;
+
 export function OrtakButce() {
-  const o = useGorunum(), rol = useRol(), ben = benKimim(rol);
-  const O: Ortak = o.aile?.ortak || bosOrtak(), ad = O.ad || AD;
-  const [pen, setPen] = useState<null | { t: 'para'; gelir?: boolean } | { t: 'cep' } | { t: 'cepD' }>(null), [n, setN] = useState(0);
-  const ac = (p: NonNullable<typeof pen>) => { setPen(p); setN((x) => x + 1); };
-  const tr = O.trend[O.trend.length - 1] || ['', o.aile?.fin.bu.gelir || 0, o.aile?.fin.bu.gider || 0], once = O.trend[O.trend.length - 2];
-  // 0.9.16: "Kalan" = Aile Bütçesi güncel bakiyesi (masaüstüyle aynı). Önceden bu ayın gelir − gideriydi; devreden ve bildirilen bakiye eksik kalıyordu.
-  const kalan = O.aile ? O.aile.t : tr[1] - tr[2], kat = Object.entries(O.kat).sort((a, b) => b[1] - a[1]), kmax = kat.length ? kat[0][1] : 1;
+  const o = useGorunum(), rol = useRol(), es = rol === 'es', ben = benKimim(rol);
+  const O: Ortak = o.aile?.ortak || bosOrtak(), ad = O.ad || AD, F = es ? undefined : o.aile?.fin;
+  const [geri, setGeri] = useState<'bu' | 'gec'>('bu'), [seyir, setSeyir] = useState<'gun' | 'bir' | 'hafta'>('gun');
+  const [hangi, setHangi] = useState<'tum' | 'ortak'>(es ? 'ortak' : 'tum'), [kat, setKat] = useState<string | null>(null), [kim, setKim] = useState<'tum' | 'ortak' | 'cep'>('tum');
+  const [pen, setPen] = useState<null | 'para' | 'cep' | 'cepD'>(null), [n, setN] = useState(0);
+  const ac = (p: 'para' | 'cep' | 'cepD') => { setPen(p); setN((x) => x + 1); };
+
+  // Ay: Çağlar'da masaüstünün aylık özeti (fin), eşte ortak 6 aylık seri
+  const g = geri === 'gec', tr = (i: number) => O.trend[O.trend.length - 1 - i];
+  const B = F ? (g ? F.once : F.bu) : undefined;
+  const ayKodu = B?.ay || tr(g ? 1 : 0)?.[0] || tamAnahtar(new Date()).slice(0, 7);
+  const gelir = B ? B.gelir : tr(g ? 1 : 0)?.[1], gider = B ? B.gider : tr(g ? 1 : 0)?.[2];
+  const onceGider = F && !g ? F.once.gider : tr(g ? 2 : 1)?.[2];
+  const var0 = gelir != null && gider != null && !!o.aile;
+  const kalan = !var0 ? null : !g && O.aile ? O.aile.t : gelir - gider;
+  const yuzde = var0 && onceGider ? Math.round(((gider - onceGider) / onceGider) * 100) : null;
+  const hedef = es ? 0 : o.giderHedef || 0, payda = hedef || gelir || 0, pay = var0 && payda > 0 ? payda - gider : null;
+
+  // Gider seyri (masaüstünün günlük serisi; eski masaüstünde yok)
+  const G = es ? undefined : o.butceGun?.[geri], gunluk = G && G.ay === ayKodu ? G : undefined;
+  const gunSay = new Date(+ayKodu.slice(0, 4), +ayKodu.slice(5, 7), 0).getDate(), sonGun = g ? gunSay : new Date().getDate();
+  const gunler = Array.from({ length: gunSay }, (_, i) => i + 1), dizi = (l?: number[]) => gunler.map((d) => (l && d <= sonGun ? l[d] ?? null : null));
+  const eksen = ['1', '8', '15', '22', String(gunSay)];
+
+  // Giderler
+  const tum = hangi === 'tum' && !!F;
+  const K: Record<string, number> = tum ? B?.kat || {} : g ? {} : O.kat;
+  const D: Record<string, number> | null = tum && !g ? F!.once.kat : null;
+  const kalemler = Object.keys(K).filter((k) => K[k] > 0).sort((a, b) => K[b] - K[a]), toplam = kalemler.reduce((a, k) => a + K[k], 0);
+  const dilim = [...kalemler.slice(0, 5).map((k) => K[k]), ...(kalemler.length > 5 ? [kalemler.slice(5).reduce((a, k) => a + K[k], 0)] : [])];
+  const artan = D ? kalemler.map((k) => [k, K[k] - (D[k] || 0), D[k] || 0] as const).filter((x) => x[1] > 0 && x[2] > 0).sort((a, b) => b[1] - a[1])[0] : undefined;
+  const islem = (k: string): [string, string, number][] => tum
+    ? F!.islem.filter((x) => x[1] === k && !x[3] && x[0].slice(0, 7) === ayKodu).map((x) => [x[0], x[2] || x[1], x[4]])
+    : O.hareket.filter((h) => !h[1] && h[2] === k && h[5] === 'o' && h[0].slice(0, 7) === ayKodu).map((h) => [h[0], h[3] || h[2], h[4]]);
+
+  // Form: kalem sırası kişinin kendi kayıtlarındaki kullanım sıklığı
+  const sayac: Record<string, number> = {};
+  O.hareket.forEach((h) => { if (!h[1] && h[5] === 'o' && h[6] === ben) sayac[h[2]] = (sayac[h[2]] || 0) + 1; });
+  const hepsi = Array.from(new Set([...ORTAK_KAT, ...(es ? [] : ['Dışarıda yemek', ...Object.keys(F?.bu.kat || {}), ...Object.keys(F?.once.kat || {}), ...Object.keys(O.kat)])]))
+    .filter((k) => k !== 'Kira' && !otoKalem(k) && (!es || ORTAK_KAT.includes(k)));
+  const sirali = [...hepsi].sort((a, b) => (sayac[b] || 0) - (sayac[a] || 0));
+
+  const hareket = O.hareket.filter((h) => kim === 'tum' || (kim === 'ortak' ? !h[1] && h[5] === 'o' : !h[1] && h[5] !== 'o'));
+  const cepSatir = (k: Kisi, c: Ortak['cep']['c']) => <CepSatir ad={ad[k]} c={c} renk={KISI_RENK[k]} ben={ben === k} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac('cep') : undefined} duzen={O.cepX ? () => ac('cepD') : undefined} />;
+
   return (
     <>
-      <KartK ad="ortakButce" baslik="Ortak bütçe" ozet={'Kalan ' + tl(kalan)}>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[['Gelir', tr[1], R.iyi, once?.[1]], ['Gider', tr[2], R.kotu, once?.[2]], ['Kalan', kalan, kalan >= 0 ? R.yazi : R.kotu, undefined]].map(([y, v, r, p]) => {
-            const fark = p != null && p ? Math.round((((v as number) - (p as number)) / Math.abs(p as number)) * 100) : null, kotu = y === 'Gider' ? (fark || 0) > 0 : (fark || 0) < 0;
-            return (
-              <View key={y as string} style={{ flex: 1, padding: 10, borderRadius: 14, backgroundColor: R.ic, gap: 2 }}>
-                <Text style={[s.sub, { fontSize: 12 }]}>{y as string}</Text>
-                <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: r as string, fontSize: 17, fontWeight: '700' }}>{tl(v as number)}</Text>
-                {fark != null && fark !== 0 && <Text style={{ color: kotu ? R.kotu : R.iyi, fontSize: 12, fontWeight: '700' }}>{fark > 0 ? '▲' : '▼'} %{Math.abs(fark)}</Text>}
-              </View>); })}
-        </View>
-        {O.trend.length > 1 && <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Text style={[s.sub, { flex: 1 }]}>Son {O.trend.length} ay</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: GELIR }} /><Text style={[s.sub, { fontSize: 12 }]}>Gelir</Text></View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: GIDER }} /><Text style={[s.sub, { fontSize: 12 }]}>Gider</Text></View>
-          </View>
-          <TrendGrafik trend={O.trend} />
-        </>}
-        <Text style={s.sub}>Bu ay giderler nereden çıktı?</Text>
-        <KasaCubuk kasa={O.kasa} ad={ad} />
-        <CepSatir ad={ad.cagla} c={O.cep.c} renk={KISI_RENK.cagla} ben={ben === 'cagla'} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac({ t: 'cep' }) : undefined} duzen={O.cepX ? () => ac({ t: 'cepD' }) : undefined} />
-        <CepSatir ad={ad.kubra} c={O.cep.e} renk={KISI_RENK.kubra} ben={ben === 'kubra'} bakiye={O.cep.mod === 'bakiye'} iste={O.cep.mod === 'bakiye' ? () => ac({ t: 'cep' }) : undefined} duzen={O.cepX ? () => ac({ t: 'cepD' }) : undefined} />
-        {kat.length > 0 && <View style={{ gap: 7 }}>
-          <Text style={s.sub}>Ortak giderler</Text>
-          {kat.slice(0, 6).map(([k, v]) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ width: 70, color: R.yazi, fontSize: 12.5 }} numberOfLines={1}>{k}</Text>
-              <View style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: R.ic }}><View style={{ width: (v / kmax) * 100 + '%', height: '100%', borderRadius: 4, backgroundColor: ORTAK_RENK }} /></View>
-              <Text style={{ width: 62, textAlign: 'right', color: R.yazi, fontSize: 12.5, fontWeight: '600' }}>{kisaTl(v)} ₺</Text>
-            </View>
-          ))}
-        </View>}
-        {O.odeme.length > 0 && <View style={{ gap: 6 }}>
-          <Text style={s.sub}>Bekleyen ödemeler</Text>
-          {O.odeme.slice(0, 6).map((x, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}><Text style={{ flex: 1, color: R.yazi, fontSize: 13 }}>{x.grup === 'arac' ? 'Araç · ' : x.grup === 'ev' ? 'Ev · ' : ''}{x.ad}</Text><Text style={[s.sub, x.gecikti ? { color: R.kotu, fontWeight: '700' } : null]}>{x.gecikti ? 'gecikti · ' : ''}{x.tarih ? kisaTarih(x.tarih) : ''}</Text><Text style={{ color: R.kotu, fontSize: 13, fontWeight: '700' }}>{tl(x.tutar)}</Text></View>)}
-        </View>}
+      <Bolumler secenek={[['bu', 'Bu ay'], ['gec', 'Geçen ay']]} deger={geri} sec={(v) => { setGeri(v); setKat(null); }} />
+      <Giris sira={0}><KartK ad="butceOzet" baslik="Ay özeti" simge={<SimgeKutu ad="liste" />} ozet={kalan == null ? '—' : 'Kalan ' + para(kalan)}>
         <View style={{ gap: 2 }}>
-          <Text style={s.sub}>Son hareketler</Text>
-          {O.hareket.slice(0, 6).map((h, i) => (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderBottomWidth: i < 5 ? 1 : 0, borderBottomColor: R.ic }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: KISI_RENK[h[6]] }} />
-              <View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13 }}>{h[3] || h[2]}</Text><Text style={[s.sub, { fontSize: 12 }]}>{kisaTarih(h[0])} · {h[1] ? 'gelir' : h[5] === 'o' ? 'ortak · ' + h[2] : (h[5] === 'c' ? ad.cagla : ad.kubra) + ' cebi'} · {ad[h[6]]}</Text></View>
-              <Text style={{ color: h[1] ? R.iyi : R.yazi, fontSize: 13, fontWeight: '700' }}>{h[1] ? '+' : '−'}{tl(h[4])}</Text>
-            </View>
-          ))}
-          {!O.hareket.length && <Text style={s.soluk}>{o.ts ? 'Bu ay hareket yok.' : 'Eşitlenince ortak bütçe burada görünür.'}</Text>}
+          <Text style={s.sub}>{g ? 'Kalan · gelir − gider' : 'Kalan · Aile Bütçesi bakiyesi'}</Text>
+          {kalan == null ? <Text style={{ color: R.yazi, fontSize: 30, fontWeight: '800' }}>— ₺</Text> : <Buyuk key={geri} v={kalan} />}
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Dugme yazi="Harcama" ikon="arti" onPress={() => ac({ t: 'para' })} stil={{ flex: 1 }} />
-          <Dugme yazi="Gelir" tur="ikinci" onPress={() => ac({ t: 'para', gelir: true })} stil={{ flex: 1 }} />
+          <Kutu et="Gelir" v={var0 ? tl(gelir) : '—'} alt="yalnız toplam" />
+          <Kutu et="Gider" v={var0 ? tl(gider) : '—'} alt={'geçen aya göre ' + (yuzde == null ? '%—' : (yuzde > 0 ? '▲ %' : '▼ %') + Math.abs(yuzde))} renk={yuzde == null || !yuzde ? undefined : yuzde > 0 ? R.kotu : R.iyi} />
         </View>
-      </KartK>
+        <Yay key={geri} oran={pay == null ? null : pay / payda} renk={R.ana}>
+          <Text style={s.sub}>{pay != null && pay < 0 ? (hedef ? 'Hedef aşıldı' : 'Gelir aşıldı') : hedef ? 'Hedeften kalan' : 'Gelirden kalan'}</Text>
+          <View style={{ width: 130 }}><Tutar boy={20} v={pay == null ? '— ₺' : tl(Math.abs(pay))} style={{ color: pay != null && pay < 0 ? R.kotu : R.yazi, fontWeight: '800', textAlign: 'center' }} /></View>
+          <Text style={[s.sub, { fontSize: 12, textAlign: 'center' }]}>/ {payda > 0 ? tl(payda) : '— ₺'} {hedef ? 'hedef' : 'gelir'}</Text>
+        </Yay>
+        {!es && <>
+          <Satir><View style={{ flex: 1 }}><Text style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>Kayıt dışı harcama</Text><Text style={[s.sub, { fontSize: 12 }]}>Bakiye bildiriminden çıkan fark</Text></View><Text style={{ color: R.yazi, fontSize: 15, fontWeight: '700' }}>{B ? tl(B.kd || 0) : '— ₺'}</Text></Satir>
+          <Text style={[s.sub, { fontSize: 12 }]}>Bordro ve gelir ayrıntısı masaüstünde.</Text>
+        </>}
+      </KartK></Giris>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Dugme yazi="Harcama / gelir ekle" ikon="arti" onPress={() => ac('para')} stil={{ flexGrow: 1 }} />
+        {!es && <Dugme yazi="Döküm içe aktar" tur="ikinci" onPress={() => router.push('/dokum' as any)} stil={{ flexGrow: 1 }} />}
+      </View>
+
+      <Giris sira={1}><KartK ad="butceKasa" baslik="Kasalar ve cep harçlığı" simge={<SimgeKutu ad="kasa" />}>
+        <KasaCubuk kasa={O.kasa} ad={ad} />
+        {cepSatir('cagla', O.cep.c)}
+        {cepSatir('kubra', O.cep.e)}
+      </KartK></Giris>
+
+      {!es && <Giris sira={2}><KartK ad="butceSeyir" baslik="Gider seyri" simge={<SimgeKutu ad="seyir" />}>
+        <Bolumler secenek={[['gun', 'Gün'], ['bir', 'Birikimli'], ['hafta', 'Hafta']]} deger={seyir} sec={setSeyir} />
+        {seyir === 'hafta' ? <>
+          <Text style={s.sub}>Haftalar (gider)</Text>
+          <Sutunlar key={'h' + geri} gruplar={(B?.hc || [0, 0, 0, 0, 0]).map((v, i) => ({ ad: i + 1 + '.', v: [v], alt: '' }))} renk={[R.k2]}
+            detay={(i) => i + 1 + '. hafta · ' + (B ? tl(B.hc[i]) : '—')} erisim={'Haftalık gider: ' + (B?.hc || []).map((v, i) => i + 1 + '. hafta ' + tl(v)).join(', ')} />
+        </> : <>
+          <Cizgi key={seyir + geri} etiket={gunler.map((d) => d + '. gün')} eksen={eksen} deger={tl}
+            seri={seyir === 'gun' ? [{ v: dizi(gunluk?.g), renk: R.k1, alan: true }] : [{ v: dizi(gunluk?.bir), renk: R.k1, alan: true }, { v: gunler.map(() => payda || null), renk: R.yazi2, kesik: true }]}
+            erisim={(seyir === 'gun' ? 'Günlük gider, kira hariç' : 'Birikimli gider') + (gunluk ? '' : ', veri yok')} />
+          <Text style={[s.sub, { fontSize: 12 }]}>{seyir === 'gun' ? 'Kira hariç. Parmağı sürükle: o günün tutarı.' : 'Kesikli çizgi: ' + (hedef ? 'aylık gider hedefi' : 'aylık gelir') + '.'}</Text>
+        </>}
+      </KartK></Giris>}
+
+      <Giris sira={3}><KartK ad="butceGider" baslik="Giderler" simge={<SimgeKutu ad="gider" />}>
+        {!!F && <Bolumler secenek={[['tum', 'Tüm giderler'], ['ortak', 'Ortak giderler']]} deger={hangi} sec={(v) => { setHangi(v); setKat(null); }} />}
+        {!F && <Text style={s.sub}>Ortak giderler</Text>}
+        <Halka key={hangi + geri} dilim={dilim} orta={toplam ? '%' + Math.round((K[kalemler[0]] / toplam) * 100) : '%—'} alt="en büyük kalem" />
+        {artan && <Text style={s.sub}>En çok artan kalem: <Text style={{ color: R.yazi, fontWeight: '700' }}>{artan[0]}</Text> (geçen aya göre %{Math.round((artan[1] / artan[2]) * 100)})</Text>}
+        {!kalemler.length && <Text style={s.soluk}>{!tum && g ? 'Ortak gider kalemleri yalnız bu ay için gelir.' : o.ts ? 'Bu ay için gider kaydı yok.' : 'Eşitlenince giderler burada görünür.'}</Text>}
+        <View>
+          {kalemler.map((k, i) => { const d = D ? D[k] || 0 : null, fark = d == null ? 0 : K[k] - d, acik = kat === k; return (
+            <View key={k} style={{ borderTopWidth: 1, borderTopColor: R.ic }}>
+              <Pressable onPress={() => setKat(acik ? null : k)} accessibilityRole="button" accessibilityState={{ expanded: acik }} style={{ minHeight: 48, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: RENKLER()[Math.min(i, 5)] }} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 14, fontWeight: '600' }}>{k}</Text>
+                  {d != null && <Text style={[s.sub, { fontSize: 12 }]}>geçen ay {tl(d)}{fark ? ' · fark ' + (fark > 0 ? '+' : '−') + tl(Math.abs(fark)) : ''}</Text>}
+                </View>
+                <Text style={{ color: R.yazi, fontSize: 14, fontWeight: '700' }}>{tl(K[k])}</Text>
+              </Pressable>
+              {acik && <View style={{ paddingLeft: 16, paddingBottom: 8, gap: 4 }}>
+                {islem(k).map((x, j) => <Text key={j} numberOfLines={1} style={{ color: R.yazi, fontSize: 12.5 }}>{kisaTarih(x[0])} · {x[1]} · {tl(x[2])}</Text>)}
+                {!islem(k).length && <Text style={[s.sub, { fontSize: 12 }]}>Son kayıtlar arasında bu kalemden işlem yok.</Text>}
+              </View>}
+            </View>); })}
+        </View>
+      </KartK></Giris>
+
+      <Giris sira={4}><KartK ad="butceOdeme" baslik="Bekleyen ödemeler" simge={<SimgeKutu ad="odeme" />}>
+        {O.odeme.slice(0, 6).map((x, i) => <Satir key={i} ust={i > 0}><View style={{ flex: 1, minWidth: 0 }}><Text style={{ color: R.yazi, fontSize: 13 }}>{x.grup === 'arac' ? 'Araç · ' : x.grup === 'ev' ? 'Ev · ' : ''}{x.ad}</Text><Text style={[s.sub, { fontSize: 12 }, x.gecikti ? { color: R.kotu, fontWeight: '700' } : null]}>{x.gecikti ? 'gecikti · ' : ''}{x.tarih ? kisaTarih(x.tarih) : ''}</Text></View><Text style={{ color: R.kotu, fontSize: 13, fontWeight: '700' }}>{tl(x.tutar)}</Text></Satir>)}
+        {!O.odeme.length && <Text style={s.soluk}>Bekleyen ödeme yok.</Text>}
+      </KartK></Giris>
+
+      <Giris sira={5}><KartK ad="butceHareket" baslik="Hareketler" simge={<SimgeKutu ad="liste" />}>
+        <Bolumler secenek={[['tum', 'Tümü'], ['ortak', 'Ortak'], ['cep', 'Cepler']]} deger={kim} sec={setKim} />
+        <View>
+          {hareket.slice(0, 6).map((h, i) => (
+            <Satir key={i} ust={i > 0}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: KISI_RENK[h[6]] }} />
+              <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13 }}>{h[3] || h[2]}</Text><Text style={[s.sub, { fontSize: 12 }]}>{kisaTarih(h[0])} · {h[1] ? 'gelir' : h[5] === 'o' ? 'ortak · ' + h[2] : (h[5] === 'c' ? ad.cagla : ad.kubra) + ' cebi'} · {ad[h[6]]}</Text></View>
+              <Text style={{ color: h[1] ? R.iyi : R.yazi, fontSize: 13, fontWeight: '700' }}>{h[1] ? '+' : '−'}{tl(h[4])}</Text>
+            </Satir>
+          ))}
+        </View>
+        {!hareket.length && <Text style={s.soluk}>{o.ts ? 'Henüz hareket yok.' : 'Eşitlenince ortak bütçe burada görünür.'}</Text>}
+      </KartK></Giris>
+
+      <Pressable onPress={() => sekmeGit(0)} accessibilityRole="link" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+        <Text style={[s.sub, { flex: 1 }]}>6 aylık gelir · gider grafiği</Text>
+        <Text style={{ color: R.vurgu, fontSize: 13, fontWeight: '700' }}>Anasayfa’da aç ›</Text>
+      </Pressable>
       <AltPencere acik={!!pen} kapat={() => setPen(null)}>
-        {pen?.t === 'cepD' && <CepPaneli key={n} O={O} rol={rol} kapat={() => setPen(null)} />}
-        {pen?.t === 'cep' && <CepIsteFormu key={n} rol={rol} kapat={() => setPen(null)} />}
-        {pen?.t === 'para' && <ParaFormu key={n} rol={rol} gelir0={pen.gelir} kapat={() => setPen(null)} />}
+        {pen === 'cepD' && <CepPaneli key={n} O={O} rol={rol} kapat={() => setPen(null)} />}
+        {pen === 'cep' && <CepIsteFormu key={n} rol={rol} kapat={() => setPen(null)} />}
+        {pen === 'para' && <ParaFormu key={n} rol={rol} sik={sirali.slice(0, 4)} diger={sirali.slice(4)} kapat={() => setPen(null)} />}
       </AltPencere>
     </>
   );

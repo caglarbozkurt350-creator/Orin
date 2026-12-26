@@ -112,6 +112,14 @@ const TEST = {
     t('A6 dengele elle girileni küçültmez/silmez, yalnız program kaydını düşer', q('K.length===1&&K[0].id==="el"&&K[0].tutar===500') && kalan === -300, q('JSON.stringify(K)') + ' kalan ' + kalan);
     q('K=[el("masaustu")]'); q('BKR.dengele("2026-03",200)');
     t('A6 dengele eksik farkı yeni program kaydına yazar', q('K.length===2&&K[0].tutar===500&&K[1].tutar===200&&K[1].kaynak==="bakiye"'), q('JSON.stringify(K)'));
+  },
+  A7() {
+    const d = dizin(); konumAyarla(d); yaz(def, { m: 'taşınacak' });
+    yukleDurum(7); const rn = fs.renameSync;
+    fs.renameSync = (a, b) => { if (path.resolve(a) === path.resolve(def)) { const e = new Error('EPERM test'); e.code = 'EPERM'; throw e; } return rn(a, b); };
+    let r; try { r = kanal['data:adopt'](olay(7)); } finally { fs.renameSync = rn; }
+    const k = kaydet(7, { m: 'kilit-testi' });
+    t('A7 taşıma yarıda kalsa (yeniden adlandırma hatası) kayıt kilidi yine devreye girer', r && r.ok === false && k.ok === false && oku(path.join(d, 'durum.json')).m === 'taşınacak', JSON.stringify(r) + ' kayıt ' + JSON.stringify(k));
   }
 };
 try {

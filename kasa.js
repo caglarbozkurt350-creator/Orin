@@ -13,6 +13,7 @@
 // Kurtarma anahtarı da kaybolur ve parola unutulursa kurtarma yok. Hata mesajları sabit metindir: parola, kullanıcı adı ya da CSV içeriği hiçbir loga/hataya yazılmaz.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const KTM = require('./kasa-telefon-mesaj.js'); // saf modül: ağ ve dosya yok
 const KSG = require('./renderer/js/orv-kasa-guc.js'), KST = require('./renderer/js/orv-kasa-tur.js');
 let argon2id = null; try { argon2id = require('hash-wasm').argon2id; } catch (e) { argon2id = null; }
 
@@ -22,6 +23,10 @@ const AYAR_VARSAYILAN = { kilitDk: 5, kucukKilit: true, panoSn: 30, gosterSn: 15
 const AYAR_SECENEK = { kilitDk: [1, 5, 15, 30], panoSn: [15, 30, 60], gosterSn: [10, 15, 30] };
 const KATEGORI = ['Banka', 'E-posta', 'Alışveriş', 'Sosyal', 'İş / e-Devlet', 'Diğer'];
 const SILINEN_GUN = 30, GECMIS_EN = 5, EN_AZ_PAROLA = 12, CSV_EN_BUYUK = 10 * 1024 * 1024;
+// 0.9.156 · Telefonla aç: hata metinleri (sözleşme §6)
+const TEL_SURE = 7 * 864e5, TEL_RED = 3, TEL_PAROLA_SN = 120;
+const E4 = 'Telefonla açma kapatıldı. Ana parolanla aç.', E5 = 'Bu telefon bu kasayla eşli değil. Ana parolanla açıp yeniden eşleştir.', E6 = 'Ana parolanı unutmaman için bu kez parolayla aç.';
+const E7 = 'Telefonla açma yalnız eşleştirdiğin bilgisayar ve Windows hesabında çalışır.', E15 = 'Bu bilgisayarda telefonla açma kullanılamıyor.';
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', KURTARMA_UZ = 30;
 const CIHAZ_HATA = 'Bu kasa başka bir bilgisayara ya da Windows hesabına bağlı. Burada yalnız kurtarma anahtarıyla açılabilir.';
 const KELIMELER = ('ada agac akil alan altin anahtar armut aslan ayna bahce balik bardak bayrak bilet boya bulut cadde cami canta cicek corba dag damla defter deniz dolap duvar elma ' +
@@ -182,6 +187,10 @@ function olustur(secenek) {
   const ayar = () => Object.assign({}, AYAR_VARSAYILAN, D && D.ayar || {});
   const bekleSn = d => { const n = d && d.hata && d.hata.n || 0; if (n < 5) return 0; const sure = Math.min(3600, 30 * Math.pow(2, n - 5)) * 1000, kalan = d.hata.son + sure - sec.simdi(); return kalan > 0 ? Math.ceil(kalan / 1000) : 0; };
   const kaydet = () => dosyaYaz(yol(), D);
+  let parolaZamani = 0, BD = null; // son parolalı giriş (bellek); telefonla kurtarmada bekleyen DEK
+  const bdSil = () => { if (BD) BD.dek.fill(0); BD = null; };
+  // Parolayla giriş/değişim: eşli kasada dosyaya da yazılır; eşli olmayan (eski) kasaya alan eklenmez
+  const parolaIzi = () => { parolaZamani = sec.simdi(); if (!D.telefon) return false; D.sonParola = parolaZamani; D.telefon.red = 0; return true; };
   // 0.9.149 · Telefona geçmemiş yerel değişiklikler: yalnız kayıt kimlikleri (kasa dosyasında). Eşitlemeyle GELEN kayıt eklenmez.
   const esD = () => D.es || (D.es = { son: '', bek: [] });
   const degisti = id => { const e = esD(); if (e.bek.indexOf(id) < 0) e.bek.push(id); };
@@ -215,12 +224,12 @@ function olustur(secenek) {
   }
   function kurtarmaSar(dek) { const anahtar = yeniKurtarma(), tuz = crypto.randomBytes(16).toString('base64'), k = kurtarmaKek(anahtar, tuz); try { D.sar.kurtarma = sar(k, AAD_K, dek); D.sar.kurtarmaTuz = tuz; } finally { k.fill(0); } return anahtar; }
   function hataSay() { D.hata = { n: (D.hata && D.hata.n || 0) + 1, son: sec.simdi() }; kaydet(); return bekleSn(D); }
-  function acilis(dek) { // DEK elde; meta parçaları çöz, eski silinenleri temizle
+  function acilis(dek, parolali) { // DEK elde; meta parçaları çöz, eski silinenleri temizle
     A = dek; PH = hkdf(A, null, 'orvk-ph'); META = new Map();
     for (const id of Object.keys(D.kayitlar)) { try { META.set(id, metaYukselt(coz(A, aadM(id), D.kayitlar[id].m))); } catch (e) { K.kilitle(); throw H('Kasa dosyası bozuk ya da değiştirilmiş'); } }
     const sinir = sec.simdi() - SILINEN_GUN * 864e5; let degisti = !!(D.hata && D.hata.n);
     for (const [id, m] of META) if (m.silindi && Date.parse(m.silindi) < sinir) { delete D.kayitlar[id]; META.delete(id); degisti = true; }
-    D.hata = { n: 0, son: 0 }; if (degisti) kaydet();
+    D.hata = { n: 0, son: 0 }; if (parolali && parolaIzi()) degisti = true; if (degisti) kaydet();
     sonEtkin = sec.simdi();
   }
   function panoTemizle(zorla) {
@@ -235,8 +244,99 @@ function olustur(secenek) {
     for (const [id, m] of META) { if (m.silindi || m.tur === 'api') continue; const e = eslesme(m.site, m.url, m.kullanici), x = harita.get(e); if (!x || (!x.ayni && m.kaynak === kaynak)) harita.set(e, { id, ayni: m.kaynak === kaynak }); }
     return e => harita.get(e) || null;
   }
+  // ---------- telefonla açma: dosya yardımcıları ----------
+  const telOku = () => { if (A) return D; const d = dosyaOku(yol()); if (!d) throw H('Kasa henüz kurulmadı'); return d; };
+  const telVar = d => !!(d.telefon && d.telefon.v === 1 && d.telefon.eid && d.sar.telefon && d.sar.telefon.v === 1);
+  const sureDoldu = d => !d.sonParola || sec.simdi() - d.sonParola > TEL_SURE;
+  function telSirCoz(d) { // safeStorage(P‖S_pc) → 64 bayt
+    if (!telVar(d)) throw H(E5);
+    let b = null; try { if (sec.cihaz) b = sec.cihaz.coz(d.telefon.sirlar); } catch (e) { b = null; }
+    if (!b || b.length !== 64) throw H(E7); return b;
+  }
+  // Yeni kopya diske yazılmadan bellekteki D değişmez; yazma hatasında eski dosya ve eski D kalır
+  function telYaz(degistir) { const y = JSON.parse(JSON.stringify(telOku())); degistir(y); dosyaYaz(yol(), y); D = y; }
+  function yedekAlZorunlu(hedef) {
+    if (!hedef) throw H('Yedek alınamadı; kasa değiştirilmedi');
+    try { fs.mkdirSync(path.dirname(hedef), { recursive: true }); fs.copyFileSync(yol(), hedef, fs.constants.COPYFILE_EXCL); } catch (e) { throw H('Yedek alınamadı; kasa değiştirilmedi'); }
+  }
+  // kTel ile DEK'i açar (çağıran sıfırlar); parola deneme sayacına dokunmaz
+  function telDek(d, kTel) {
+    if (!Buffer.isBuffer(kTel) || kTel.length !== 32) throw H(E5);
+    const sir = telSirCoz(d), kek = KTM.telefonKek(kTel, sir.subarray(32), Buffer.from(String(d.sar.telefon.tuz || ''), 'base64')); sir.fill(0);
+    const dek = ac_(kek, KTM.telefonAad(d.telefon.eid), d.sar.telefon.veri); kek.fill(0);
+    if (!dek) throw H(E5); return dek;
+  }
+
   const K = {
     KATEGORI, AYAR_SECENEK,
+    // --- Telefonla aç (0.9.156): yalnız ana süreç. Anahtar döndüren işlevler (telSirlar, telEkle, telKPc) arayüze bağlanmaz. ---
+    telDurum() {
+      const d = telOku(); if (!telVar(d)) return { esli: false };
+      const t = d.telefon; return { esli: true, ad: t.ad, eid: t.eid, olusturma: t.olusturma, adresler: (t.adresler || []).slice(), red: t.red || 0, kapali: (t.red || 0) >= TEL_RED, sureDoldu: sureDoldu(d) };
+    },
+    telSirlar() { const d = telOku(), sir = telSirCoz(d), p = Buffer.from(sir.subarray(0, 32)); sir.fill(0); return { eid: d.telefon.eid, p }; },
+    async parolaDenetle(parola) { ister(); return (await parolaDogru(parola)) ? { ok: true } : { hata: 'Ana parola yanlış' }; },
+    // o: { kTel(32), p(32), eid(16), ad, adresler, telKasaVar }. Eşleştirmede eskisinin üstüne yazar. kPc yalnız telefonda kasa varsa döner.
+    telEkle(o, yedekYolu) {
+      ister(); o = o || {};
+      const b = (x, n) => Buffer.isBuffer(x) && x.length === n;
+      if (!b(o.kTel, 32) || !b(o.p, 32) || !b(o.eid, 16)) throw H('Eşleştirme tamamlanmadı. Yeni QR ile yeniden dene.');
+      if (!cihazVar()) throw H(E15);
+      const eid = o.eid.toString('base64'), sPc = crypto.randomBytes(32), tuz = crypto.randomBytes(16), ikili = Buffer.concat([o.p, sPc]);
+      const kek = KTM.telefonKek(o.kTel, sPc, tuz), kPc = o.telKasaVar ? crypto.randomBytes(32) : null;
+      try {
+        let sirlar; try { sirlar = sec.cihaz.sifrele(ikili); } catch (e) { throw H(E15); }
+        const telefon = { v: 1, eid, ad: metin(o.ad, 60), olusturma: new Date(sec.simdi()).toISOString(), adresler: (Array.isArray(o.adresler) ? o.adresler : []).map(x => metin(x, 45)).slice(0, 8), sirlar, red: 0 };
+        if (kPc) telefon.ters = sar(A, KTM.tersAad(eid), kPc);
+        const sarim = { v: 1, tuz: tuz.toString('base64'), veri: sar(kek, KTM.telefonAad(eid), A) };
+        yedekAlZorunlu(yedekYolu);
+        telYaz(y => { y.telefon = telefon; y.sar.telefon = sarim; if (parolaZamani) y.sonParola = parolaZamani; });
+        return { ok: true, kPc };
+      } catch (e) { if (kPc) kPc.fill(0); throw e; } finally { sPc.fill(0); kek.fill(0); ikili.fill(0); }
+    },
+    async telKaldir(parola) {
+      ister(); if (!(await parolaDogru(parola))) return { hata: 'Ana parola yanlış' };
+      telYaz(y => { delete y.telefon; delete y.sar.telefon; });
+      return { ok: true };
+    },
+    // Kullanıcı reddi ya da ac2 sonrası zaman aşımı
+    telRed() { if (!telVar(telOku())) return { red: 0, kapali: false }; telYaz(y => { y.telefon.red = Math.min(TEL_RED, (y.telefon.red || 0) + 1); }); return { red: D.telefon.red, kapali: D.telefon.red >= TEL_RED }; },
+    // Ters kurtarma anahtarı: yalnız açık kasada; yoksa null. Çağıran sıfırlar.
+    telKPc() { ister(); if (!telVar(D) || !D.telefon.ters) return null; const k = ac_(A, KTM.tersAad(D.telefon.eid), D.telefon.ters); if (!k) throw H(E5); return k; },
+    telAc(kTel) {
+      if (A) throw H('Kasa zaten açık');
+      const d = telOku(); if (!telVar(d)) throw H(E5);
+      if ((d.telefon.red || 0) >= TEL_RED) throw H(E4);
+      if (sureDoldu(d)) throw H(E6);
+      const dek = telDek(d, kTel); D = d; bdSil(); acilis(dek);
+      return { ok: true };
+    },
+    // Telefonla kurtarma, 1. adım: telefon onayı geldi. DEK 120 sn bellekte; dosya değişmez. 7 gün sınırı uygulanmaz.
+    telKurtarHazirla(kTel) {
+      if (A) throw H('Kasa zaten açık');
+      const d = telOku(); if (!telVar(d)) throw H(E5);
+      if ((d.telefon.red || 0) >= TEL_RED) throw H(E4);
+      const dek = telDek(d, kTel); bdSil();
+      const bd = BD = { dek, son: sec.simdi() + TEL_PAROLA_SN * 1000 };
+      sec.zamanla(() => { if (BD === bd) bdSil(); }, TEL_PAROLA_SN * 1000);
+      return { ok: true, sn: TEL_PAROLA_SN };
+    },
+    // 2. adım: bilgisayardaki son onaydan SONRA çağrılır. Yedek → yalnız parola sarımı yenilenir → açılır.
+    async telYeniParola(yeni, yedekYolu) {
+      yeni = String(yeni || ''); if (yeni.length < EN_AZ_PAROLA) throw H('Yeni ana parola en az ' + EN_AZ_PAROLA + ' karakter olmalı');
+      if (!BD || sec.simdi() > BD.son) { bdSil(); throw H('Süre doldu. Telefonla yeniden onayla.'); }
+      const d = dosyaOku(yol()); if (!d || !telVar(d)) { bdSil(); throw H(E5); }
+      yedekAlZorunlu(yedekYolu);
+      const bd = BD, dek = Buffer.from(bd.dek); D = d;
+      try {
+        await parolaSar(yeni, dek);
+        if (BD !== bd) throw H('İşlem iptal edildi'); // bu arada kilit/iptal
+        delete D.ipucu; parolaIzi(); D.hata = { n: 0, son: 0 }; kaydet();
+      } catch (e) { dek.fill(0); D = null; throw e; }
+      bdSil(); acilis(dek);
+      return { ok: true };
+    },
+    telIptal() { bdSil(); return { ok: true }; },
     acikMi,
     durum() {
       let f; try { f = sec.dosya(); } catch (e) { f = null; }
@@ -251,7 +351,7 @@ function olustur(secenek) {
       const kdf = yeniKdf(ozelKdf), k = await anahtarTuret(parola, kdf), dek = crypto.randomBytes(32);
       D = { orvk: 2, olusturma: new Date(sec.simdi()).toISOString(), kdf, sar: { parola: sar(k, AAD_P, dek) }, cihaz: { acik: false, sir: null }, ayar: Object.assign({}, AYAR_VARSAYILAN), hata: { n: 0, son: 0 }, kayitlar: {} };
       k.fill(0); const kurtarma = kurtarmaSar(dek);
-      dosyaYaz(f, D);
+      dosyaYaz(f, D); parolaZamani = sec.simdi();
       A = dek; PH = hkdf(A, null, 'orvk-ph'); META = new Map(); sonEtkin = sec.simdi();
       return { ok: true, kdf: kdf.ad, kurtarma }; // kurtarma anahtarı yalnız bu yanıtta bir kez döner; hiçbir yere yazılmaz
     },
@@ -261,7 +361,7 @@ function olustur(secenek) {
       let k; try { k = await parolaKek(parola); } catch (e) { if (e instanceof KasaHata && e.message === CIHAZ_HATA) return { hata: CIHAZ_HATA, cihaz: true }; throw e; }
       const dek = ac_(k, AAD_P, D.sar.parola); k.fill(0);
       if (!dek) { const b2 = hataSay(); return { hata: 'Ana parola yanlış' + (b2 ? '. ' + b2 + ' sn beklemelisin.' : ''), bekleSn: b2, deneme: D.hata.n }; }
-      acilis(dek);
+      bdSil(); acilis(dek, true);
       return { ok: true };
     },
     // Parolamı unuttum: kurtarma anahtarı DEK'i açar, yeni ana parolayla yalnız DEK yeniden sarılır.
@@ -275,11 +375,11 @@ function olustur(secenek) {
       let uyari = null;
       if (D.cihaz && D.cihaz.acik) { try { cihazSir().fill(0); } catch (e) { D.cihaz = { acik: false, sir: null }; uyari = 'Kasa başka bir bilgisayardan ya da Windows hesabından açıldı; cihaz bağı kapatıldı. İstersen Ayarlar’dan bu bilgisayar için yeniden aç.'; } }
       try { await parolaSar(yeni, dek); } catch (e) { dek.fill(0); throw e; }
-      kaydet(); acilis(dek);
+      kaydet(); bdSil(); acilis(dek, true);
       return { ok: true, uyari };
     },
     kilitle() {
-      panoTemizle();
+      panoTemizle(); bdSil();
       if (A) A.fill(0); if (PH) PH.fill(0); A = null; PH = null; META = new Map(); CSV = null; disaKlasor = null;
       try { if (sec.kilitlendi) sec.kilitlendi(); } catch (e) {}
       return { ok: true };
@@ -439,7 +539,7 @@ function olustur(secenek) {
     async parolaDegistir(eski, yeni) {
       ister(); yeni = String(yeni || ''); if (yeni.length < EN_AZ_PAROLA) throw H('Yeni ana parola en az ' + EN_AZ_PAROLA + ' karakter olmalı');
       if (!(await parolaDogru(eski))) return { hata: 'Eski ana parola yanlış' };
-      await parolaSar(yeni, A); kaydet(); // kayıtlar yeniden şifrelenmez
+      await parolaSar(yeni, A); parolaIzi(); kaydet(); // kayıtlar yeniden şifrelenmez
       return { ok: true };
     },
     // Yeni kurtarma anahtarı: ana parola ister; eskisi geçersiz olur. Yeni anahtar yalnız bu yanıtta bir kez döner.

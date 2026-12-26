@@ -93,6 +93,7 @@ function ac3Coz(a, m) {
 const ac4Uret = (a, icerik, iv) => ({ v: 1, t: 'ac4', c: kanalSifrele(a.kPt, T('ac4', a.th, a.amac), icerik, iv) });
 
 // ---------- kasa.orvk sarımı ----------
+// Vektör dosyasındaki "telefonSarimi" telefonda duran sarımdır (sar.masaustu); "masaustuSarimi" bu dosyadakidir. Adlar değiştirilmez.
 function telefonKek(kTel, sPc, tuz) { const ikm = Buffer.concat([kTel, sPc]); try { return hkdf(ikm, tuz, 'orvk-telefon-v1'); } finally { ikm.fill(0); } }
 const telefonAad = eid => 'orvk2|dek|telefon|' + eid;
 const tersAad = eid => 'orvk2|ters|' + eid;

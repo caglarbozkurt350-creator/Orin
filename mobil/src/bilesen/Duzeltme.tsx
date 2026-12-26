@@ -8,7 +8,7 @@ import { Dugme, Ikon, KartK, s } from '@/bilesen/ortak';
 import { SimgeKutu, type SimgeAdi } from '@/bilesen/Grafik';
 import { useTam, type Tam } from '@/bilesen/TamSayfa';
 import { butceDuzeltP, butceKural, butceSilP, ilacP, isGunu, isKaydiP, mesaiP } from '@/lib/duzelt';
-import { yeniKimlik } from '@/lib/olay';
+import { alanP, yeniKimlik } from '@/lib/olay';
 import { AD } from '@/lib/rol';
 import { tutarOku } from '@/lib/sayi';
 import { R } from '@/lib/tema';
@@ -158,6 +158,37 @@ export function EskiGunKaydi() {
         <Dugme yazi="Eski güne kaydet" onPress={kaydet} />
       </>}
     </Kart>
+  );
+}
+
+// ---------- Gün şablonları (masaüstü S.tpl ve son 90 günde en az iki kez girilenler) ----------
+type Sablon = { k: string; i: string; d: number };
+const ayni = (a: Sablon, b: Sablon) => a.k === b.k && a.i === b.i && a.d === b.d;
+function sikGirilen(E: Record<string, any[]>): Sablon[] {
+  const sinir = new Date(); sinir.setDate(sinir.getDate() - 90);
+  const m: Record<string, { s: Sablon; n: number }> = {};
+  Object.keys(E).forEach((g) => { const [y, a, d] = g.split('-').map(Number); if (new Date(y, a - 1, d) < sinir) return; E[g].forEach((e) => { if (e.k === '?') return; const id = e.k + '|' + e.i + '|' + e.d; (m[id] = m[id] || { s: { k: e.k, i: e.i, d: Number(e.d) }, n: 0 }).n++; }); });
+  return Object.values(m).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 4).map((x) => x.s);
+}
+export function Sablonlar({ kod, is, dk, doldur }: { kod: string; is: string; dk: string; doldur: (s: Sablon) => void }) {
+  const t = useTam(), [hata, setHata] = useState('');
+  if (t.es || !t.st) return null;
+  const kayitli: Sablon[] = t.st.S?.tpl || [], L = [...kayitli, ...sikGirilen(t.st.E || {}).filter((f) => !kayitli.some((x) => ayni(x, f)))];
+  const yaz = async (yeni: Sablon[]) => setHata((await t.yaz([alanP(['S', 'tpl'], t.st.S?.tpl, yeni)])) ? '' : 'Yazılamadı');
+  const ekle = () => { const k = kod.trim(), i = is.trim(), d = Number(dk); if (!k || !i || !(d > 0)) return setHata('Şablon için proje kodu, iş ve dakikayı doldur'); yaz([...kayitli, { k, i, d }].slice(-8)); };
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={s.sub}>Şablonlar</Text>
+      {L.map((x, n) => (
+        <View key={x.k + x.i + x.d + n} style={{ flexDirection: 'row', gap: 6 }}>
+          <Pressable onPress={() => doldur(x)} accessibilityRole="button" style={{ flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: R.ic }}>
+            <Text numberOfLines={1} style={{ color: R.yazi, fontSize: 13 }}>{x.k} · {x.i} · {x.d} dk</Text>
+          </Pressable>
+          {n < kayitli.length && <Ok ikon="kapat" ad="Şablonu sil" onPress={() => silOnayi(x.k + ' · ' + x.i + ' şablonu', () => { yaz(kayitli.filter((_, j) => j !== n)); })} />}
+        </View>))}
+      <Dugme yazi="Formu şablon yap" tur="ikinci" onPress={ekle} />
+      <Hata y={hata} />
+    </View>
   );
 }
 

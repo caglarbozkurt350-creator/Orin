@@ -606,7 +606,7 @@ function kasaTasi(eskiDir, yeniDir) {
   try {
     const src = path.join(eskiDir, 'kasa.orvk'), dst = path.join(yeniDir, 'kasa.orvk'); if (!fs.existsSync(src) || path.resolve(src) === path.resolve(dst)) return;
     if (fs.existsSync(dst)) { const yd = path.join(yeniDir, 'Yedekler'); fs.mkdirSync(yd, { recursive: true }); fs.copyFileSync(dst, path.join(yd, 'kasa-tasima-oncesi-' + require('./kasa').damga() + '.orvk')); }
-    fs.copyFileSync(src, dst); fs.renameSync(src, src.replace(/\.orvk$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.orvk'));
+    fs.copyFileSync(src, dst); fs.renameSync(src, bosAd(src.replace(/\.orvk$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.orvk')));
   } catch (e) {}
 }
 let KASA = null;
@@ -885,8 +885,12 @@ ipcMain.handle('state:save', (e, v) => stateKaydet(v, e));
 ipcMain.on('state:saveSync', (e, v) => { e.returnValue = stateKaydet(v, e); }); // pencere kapanırken bekleyen kayıt kaybolmasın
 // Veri klasörü: bilgi, taşıma, varsayılana dönüş
 function dataInfo() { const d = dataDir(); if (!d) return { dir: KONUM_OK || (DWARN && DWARN.dir) || '', def: DATA(), custom: true, file: BLOCK_MSG() + ' · kayıt durduruldu', warn: DWARN, blocked: true }; return { dir: d, def: DATA(), custom: d !== DATA(), file: path.join(d, 'durum.json'), warn: DWARN }; }
+// Var olan dosyanın üstüne yazmayan ad: ad.json doluysa ad-2.json, ad-3.json…
+function bosAd(p) { const x = path.extname(p), k = p.slice(0, p.length - x.length); let y = p; for (let i = 2; fs.existsSync(y); i++) y = k + '-' + i + x; return y; }
+// Hedef durum.json ezilmeden önce Yedekler'e zaman damgalı kopya (kopya alınamazsa işlem durur). Ad 'durum' ile başlamaz: bozuk dosya kurtarması bunu seçmez.
+function ezmedenOnce(f) { if (!fs.existsSync(f)) return; const y = path.join(path.dirname(f), 'Yedekler'); fs.mkdirSync(y, { recursive: true }); fs.copyFileSync(f, bosAd(path.join(y, 'onceki-durum-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json')), fs.constants.COPYFILE_EXCL); }
 // Varsayılandaki daha yeni veriyi seçili klasöre al (seçili klasördeki yedeklenir)
-ipcMain.handle('data:adopt', e => { try { const d = dataDir(); if (!d) return { ok: false, err: BLOCK_MSG() }; const def = path.join(DATA(), 'durum.json'), cus = path.join(d, 'durum.json'), st = '.yedek-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; if (d === DATA() || !fs.existsSync(def)) return { ok: false, err: 'Taşınacak veri yok' }; if (fs.existsSync(cus)) fs.copyFileSync(cus, cus.replace(/\.json$/, st)); fs.copyFileSync(def, cus); fs.renameSync(def, def.replace(/\.json$/, st)); pencereKilitle(e, DEGISTI); DWARN = null; return { ok: true }; } catch (e) { return { ok: false, err: e.message }; } });
+ipcMain.handle('data:adopt', e => { try { const d = dataDir(); if (!d) return { ok: false, err: BLOCK_MSG() }; const def = path.join(DATA(), 'durum.json'), cus = path.join(d, 'durum.json'), st = '.yedek-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; if (d === DATA() || !fs.existsSync(def)) return { ok: false, err: 'Taşınacak veri yok' }; ezmedenOnce(cus); if (fs.existsSync(cus)) fs.copyFileSync(cus, bosAd(cus.replace(/\.json$/, st))); fs.copyFileSync(def, cus); fs.renameSync(def, bosAd(def.replace(/\.json$/, st))); pencereKilitle(e, DEGISTI); DWARN = null; return { ok: true }; } catch (e) { return { ok: false, err: e.message }; } });
 ipcMain.handle('data:dismiss', () => { DWARN = null; return true; });
 ipcMain.handle('data:info', () => dataInfo());
 ipcMain.handle('data:move', (e, { dir, mode }) => {
@@ -901,8 +905,9 @@ ipcMain.handle('data:move', (e, { dir, mode }) => {
     if (fs.existsSync(dst) && !mode) return { ok: false, exists: true };
     const kopyala = mode !== 'use' && !!src && fs.existsSync(src), hedefVeri = !kopyala && (mode === 'use' || fs.existsSync(dst)); // hedefteki dosya bellekten gelmiyor
     if (kopyala) {
+      ezmedenOnce(dst);
       fs.copyFileSync(src, dst);
-      fs.renameSync(src, src.replace(/\.json$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.json'));
+      fs.renameSync(src, bosAd(src.replace(/\.json$/, '.yedek-' + new Date().toISOString().slice(0, 10) + '.json')));
       kasaTasi(path.dirname(src), dir); // 0.9.54: şifre kasası da taşınır; hedefte kasa varsa önce yedeklenir
     }
     if (path.resolve(dir) === path.resolve(DATA())) { try { fs.unlinkSync(LOC()); } catch (er) {} KONUM_OK = null; konumYedekYaz(null); } else { fs.writeFileSync(LOC(), JSON.stringify({ dir })); KONUM_OK = dir; }

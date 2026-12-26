@@ -8,7 +8,7 @@ import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Dugme, Ekran, Ikon, s, SayfaYolu, Tutar } from '@/bilesen/ortak';
 import { sayiTr, tl } from '@/bilesen/Varlik';
 import { trSayi } from '@/bilesen/VarlikDuzen';
-import { olayEkle, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olayEkle, useDurum } from '@/lib/depo';
 import type { BirikimKart, Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
@@ -53,7 +53,7 @@ function Gosterge({ et, deger, alt }: { et: string; deger: string; alt: string }
 }
 /** Telefondan eklenip masaüstünün henüz işlemediği para eklemeleri */
 function Bekleyen({ olaySira }: { olaySira: number }) {
-  const n = useDurum((d) => d.olaylar.filter((o) => o.tur === 'birikim_ekle' && !(o.sira && o.sira <= olaySira)).length);
+  const n = useDurum((d) => d.olaylar.filter((o) => o.tur === 'birikim_ekle' && hesabinOlayi(o, d.ayar.hesap) && !(o.sira && o.sira <= olaySira)).length);
   if (!n) return null;
   return <Text style={[s.sub, { fontSize: 12, color: R.uyari }]}>{n} para ekleme bilgisayarın işlemesini bekliyor; bakiye sonra güncellenir.</Text>;
 }

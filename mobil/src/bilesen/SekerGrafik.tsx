@@ -24,7 +24,8 @@ export function SekerGrafik({ o }: { o: Ozet }) {
   const [n, setN] = useState(30), [W, setW] = useState(0), [sec, setSec] = useState<number | null>(null);
   const seri = sekerSerisi(o.aile?.seker, n), olc = seri.filter((x): x is { k: string; d: Date; v: number } => x.v != null), v = olc.map((x) => x.v);
   const ort = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null, dis = olc.filter((x) => disarida(x.v)).length;
-  const H = 150, SOL = 30, SAG = 8, UST = 10, ALT = 20;
+  // SAG: ortalanmış son etiket ("bugün", ~36 px) kırpılmadan sığar
+  const H = 150, SOL = 30, SAG = 20, UST = 10, ALT = 20;
   const ust = Math.max(160, ...v.map((x) => Math.ceil(x / 10) * 10 + 10)), alt = Math.min(60, ...v.map((x) => Math.floor(x / 10) * 10 - 10));
   const px = (i: number) => SOL + (i * (W - SOL - SAG)) / Math.max(1, n - 1), py = (x: number) => UST + ((ust - x) / (ust - alt)) * (H - UST - ALT);
   // Ardışık olmayan ölçümler de çizgiyle bağlanır (boş gün çizgiyi kesmez); tek ölçümde yalnız nokta

@@ -217,16 +217,25 @@ export function useDurum<T>(sec: (d: Durum) => T): T {
 
 export function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-/** Yeni olay: önce telefonun diskine yazılır, sonra ekranda görünür ve eşitlemede gönderilir.
- *  Yazılamazsa eklenmez (ör. ilaç "içildi" görünmez), kullanıcıya söylenir ve null döner. */
-export function olayEkle(tur: string, veri: any): Olay | null {
-  const o: Olay = { id: uid(), tur, veri, ts: Date.now(), hesap: durum().ayar.hesap };
-  D = { ...D, olaylar: [...D.olaylar, o] };
+/** Olay açık hesabın mı (ekranda ve sayaçlarda yalnız bunlar). Başka hesabınki silinmez, telefonda saklı kalır.
+ *  Hesapsız olay: gönderilmemişse henüz giriş yapılmadan yazılmıştır; gönderilmişse yalnız bir hesap açıkken görünür. */
+export const hesabinOlayi = (o: Olay, hesap?: string) => (o.hesap ? o.hesap === hesap : !o.gitti || !!hesap);
+
+/** Birlikte geçerli olaylar (ör. izin düzeltme: eskiyi sil + yenisini yaz): hepsi tek seferde diske yazılır, yazılamazsa hiçbiri eklenmez. */
+export function olaylarEkle(liste: [string, any][]): Olay[] | null {
+  const ts = Date.now(), L: Olay[] = liste.map(([tur, veri]) => ({ id: uid(), tur, veri, ts, hesap: durum().ayar.hesap }));
+  D = { ...D, olaylar: [...D.olaylar, ...L] };
   if (!kaydetHemen()) {
-    D = { ...D, olaylar: D.olaylar.filter((x) => x.id !== o.id) };
+    const at = new Set(L.map((x) => x.id));
+    D = { ...D, olaylar: D.olaylar.filter((x) => !at.has(x.id)) };
     _sonUyari = 0; uyar('Kaydedilemedi: telefona yazılamadı. Depolama alanını kontrol edip yeniden dene.');
     return null;
   }
   bildir();
-  return o;
+  return L;
+}
+/** Yeni olay: önce telefonun diskine yazılır, sonra ekranda görünür ve eşitlemede gönderilir.
+ *  Yazılamazsa eklenmez (ör. ilaç "içildi" görünmez), kullanıcıya söylenir ve null döner. */
+export function olayEkle(tur: string, veri: any): Olay | null {
+  return olaylarEkle([[tur, veri]])?.[0] ?? null;
 }

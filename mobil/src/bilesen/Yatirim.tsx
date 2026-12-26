@@ -9,7 +9,7 @@ import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Bolumler, Dugme, Ekran, s, SayfaYolu } from '@/bilesen/ortak';
 import { sayiTr } from '@/bilesen/Varlik';
 import { YatirimGrafikleri } from '@/bilesen/YatirimGrafik';
-import { olayEkle, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olayEkle, useDurum } from '@/lib/depo';
 import type { Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
@@ -61,7 +61,7 @@ function HisseFormu({ kapat }: { kapat: () => void }) {
 
 export function YatirimSayfa() {
   const o: Ozet = useGorunum(), [b, setB] = useState<'hisse' | 'oto' | 'altin'>('hisse'), [form, setForm] = useState(false);
-  const bek = useDurum((d) => d.olaylar.filter((x) => x.tur === 'hisse_ekle' && !(x.sira && x.sira <= (o.olaySira || 0))).map((x) => String(x.veri?.kod || '')).join(','));
+  const bek = useDurum((d) => d.olaylar.filter((x) => x.tur === 'hisse_ekle' && hesabinOlayi(x, d.ayar.hesap) && !(x.sira && x.sira <= (o.olaySira || 0))).map((x) => String(x.veri?.kod || '')).join(','));
   const H = o.hisse || [], oto = o.hisseOto, saat = o.ts ? new Date(o.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
   return (
     <Ekran geri baslik={<SayfaYolu grup={'Finans'} ad={'Yatırım'} />}>

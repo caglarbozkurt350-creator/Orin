@@ -2,7 +2,7 @@
 // Masaüstündeki bulut.js / orv-telefon.js / orv-aile.js kurallarıyla aynı. Birini değiştirirken ötekini de güncelle.
 // 0.9.24: ekip (çalışanlar, görev, mesaj, gelişim) kaldırıldı; eski ekip olayları yok sayılır.
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
-import { Aile, ButceAy, Durum, Etkinlik, Kisi, MarketMadde, Olay, Ortak, Ozet, uid, useDurum } from '@/lib/depo';
+import { Aile, ButceAy, Durum, Etkinlik, hesabinOlayi, Kisi, MarketMadde, Olay, Ortak, Ozet, uid, useDurum } from '@/lib/depo';
 const bosAy = (ay: string): ButceAy => ({ ay, gelir: 0, gider: 0, kat: {}, hg: [0, 0, 0, 0, 0], hc: [0, 0, 0, 0, 0] });
 export const SPOR_TUR: Record<string, string> = { kosu: 'Koşu', bisiklet: 'Bisiklet', fitness: 'Fitness', yuzme: 'Yüzme', yoga: 'Yoga', diger: 'Diğer' };
 /** Masaüstündeki OT9.spor ile aynı kurallar */
@@ -189,7 +189,7 @@ export function bosOrtak(): Ortak { return { ad: { cagla: 'Çağlar', kubra: 'K�
  *  Bu telefonda girilen son 62 günün şeker ölçümleri de aynı şekilde yeniden uygulanır (lib/bugun yerelSeker). */
 export function gorunum(d: Durum): Ozet {
   const o: Ozet = JSON.parse(JSON.stringify(d.ozet || bosOzet())), k = bugunAnahtari(), sk = sekerSiniri();
-  d.olaylar.filter((e) => !e.sira || e.sira > o.olaySira || bugunIsareti(e, k) || yerelSeker(e, sk)).sort((a, b) => a.ts - b.ts).forEach((e) => uygula(o, e));
+  d.olaylar.filter((e) => hesabinOlayi(e, d.ayar.hesap)).filter((e) => !e.sira || e.sira > o.olaySira || bugunIsareti(e, k) || yerelSeker(e, sk)).sort((a, b) => a.ts - b.ts).forEach((e) => uygula(o, e));
   return o;
 }
 // Görünüm bütün ekranlarda aynı durum nesnesinden bir kez hesaplanır (her kanca ayrı kopya üretmesin)

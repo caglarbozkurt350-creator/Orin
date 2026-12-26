@@ -11,6 +11,7 @@ import { Alarm, alarmKur, haberOku, haberYenile, kalanGun, kelimeEkle, kelimeSil
 import { sekmeGit, saglikaGit } from '@/lib/gezinti';
 import { R, saydam, rk } from '@/lib/tema';
 import { sayi } from '@/lib/zaman';
+import { trSayi } from '@/lib/sayi';
 
 type Kod = 'GRA' | 'USD' | 'EUR';
 const YESIL = R.iyi, KIRMIZI = R.kotu;
@@ -20,7 +21,7 @@ const KANAL_IKON: Record<string, string> = { Sağlık: 'kalp', Sistem: 'wifi' };
 function AlarmFormu({ kod, ad, fiyat, kapat }: { kod: Kod; ad: string; fiyat: number; kapat: () => void }) {
   const mevcut = useDis((d) => d.tercih.alarm[kod]);
   const [yon, setYon] = useState<Alarm['yon']>(mevcut?.yon || 'ust'), [sinir, setSinir] = useState(String(mevcut?.sinir ?? Math.round(fiyat * (mevcut?.yon === 'alt' ? 0.98 : 1.02) * 100) / 100).replace('.', ','));
-  const n = parseFloat(sinir.replace(/\./g, '').replace(',', '.')), ok = n > 0;
+  const n = trSayi(sinir) || 0, ok = n > 0;
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ color: R.yazi, fontSize: 17, fontWeight: '700' }}>{ad} · fiyat alarmı</Text>

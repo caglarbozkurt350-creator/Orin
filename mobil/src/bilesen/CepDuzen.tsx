@@ -6,13 +6,14 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Dugme, s } from '@/bilesen/ortak';
 import type { CepKisi, Ortak } from '@/lib/depo';
 import { olayEkle } from '@/lib/depo';
+import { tutarOku } from '@/lib/sayi';
 import { Rol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, rk, saydam } from '@/lib/tema';
 import { AY, kisaTarih, tamAnahtar, tarihOf } from '@/lib/zaman';
 
 const tl2 = (n: number) => (Math.round(n * 100) / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ₺';
-const sayi = (x: string) => { const t = x.trim().replace(/\s|₺/g, ''); const y = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t; return Math.round((Number(y) || 0) * 100) / 100; };
+const sayi = tutarOku;
 const ayAd = (ay: string) => { const p = ay.split('-'); return p.length === 2 ? AY[+p[1] - 1] + ' ' + p[0] : ay; };
 const ayEk = (ay: string, d: number) => { let y = +ay.slice(0, 4), m = +ay.slice(5, 7) - 1 + d; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + String(m + 1).padStart(2, '0'); };
 const HAP: Record<string, [string, string, string]> = {

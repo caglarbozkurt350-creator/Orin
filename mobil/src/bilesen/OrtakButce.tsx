@@ -10,6 +10,7 @@ import { Bolumler, Dugme, KartK, s, Tutar } from '@/bilesen/ortak';
 import { Cizgi, Giris, Halka, Lejant, RENKLER, Sallan, SimgeKutu, Sutunlar, useSayan, Yay } from '@/bilesen/Grafik';
 import type { Kisi, Ortak } from '@/lib/depo';
 import { harcamaOlayi } from '@/lib/harcama';
+import { tutarOku } from '@/lib/sayi';
 import { olayEkle } from '@/lib/depo';
 import { sekmeGit } from '@/lib/gezinti';
 import { bosOrtak, useGorunum } from '@/lib/ozet';
@@ -24,14 +25,13 @@ const KISI_RENK: Record<Kisi, string> = { cagla: R.k3, kubra: R.k5 };
 const para = (n: number) => (Math.round(n) < 0 ? '−' : '') + tl(Math.abs(n));
 /** Elle seçilemeyen, programın ürettiği kalemler */
 const otoKalem = (k: string) => /^(Cep harçlığı|Aile Bütçesi|Kayıt dışı|Maaş|Devir)/.test(k);
-const sayiOku = (x: string) => Math.round((Number(x.replace(/\./g, '').replace(',', '.')) || 0) * 100) / 100;
 
 // ---------- Cep harçlığı iste (0.9.11) ----------
 // Tutar doğrudan isteyenin cep bakiyesine eklenir; Aile Bütçesi cep harçlıklarını da kapsadığı için değişmez, aylık gelir artmaz.
 function CepIsteFormu({ rol, kapat }: { rol: Rol; kapat: () => void }) {
   const [tutar, setTutar] = useState(''), [hata, setHata] = useState('');
   const kaydet = () => {
-    const t = Math.round((Number(tutar.replace(/\./g, '').replace(',', '.')) || 0) * 100) / 100; if (!(t > 0)) return setHata('Tutarı yaz');
+    const t = tutarOku(tutar); if (!(t > 0)) return setHata('Tutarı yaz');
     if (!olayEkle(rol === 'es' ? 'es_cep_iste' : 'cep_iste', { tutar: t })) return; esitleSonra(); kapat();
   };
   return (
@@ -50,7 +50,8 @@ function ParaFormu({ rol, kapat, sik, diger }: { rol: Rol; kapat: () => void; si
   const es = rol === 'es';
   const [gelir, setGelir] = useState(false), [kasa, setKasa] = useState<'cep' | 'ortak'>('ortak'), [kat, setKat] = useState(sik[0] || 'Market');
   const [tutar, setTutar] = useState(''), [tarih, setTarih] = useState(tamAnahtar(new Date())), [ad, setAd] = useState(''), [hata, setHata] = useState(''), [ozel, setOzel] = useState<string | null>(null);
-  const t = sayiOku(tutar), tarihOk = /^\d{4}-\d{2}-\d{2}$/.test(tarih) && !isNaN(new Date(tarih + 'T12:00:00').getTime());
+  // gerçek gün denetimi: 31.02 gibi taşan tarih Date'te Mart'a kayar, kabul edilmez
+  const t = tutarOku(tutar), tarihOk = /^\d{4}-\d{2}-\d{2}$/.test(tarih) && tamAnahtar(new Date(tarih + 'T12:00:00')) === tarih;
   const kalem = gelir ? ad.trim() || 'Gelir' : kasa === 'cep' ? 'Cep harçlığım' : ozel != null ? ozel.trim() || 'Diğer' : kat;
   const kaydet = () => {
     if (!(t > 0)) return setHata('Tutarı yaz');

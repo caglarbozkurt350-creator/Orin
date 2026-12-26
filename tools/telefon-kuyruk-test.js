@@ -112,5 +112,7 @@ const path = require('path'), { pathToFileURL } = require('url');
     t('cep_tutar: ileri ay plana yazılır', JSON.stringify(sonra.plan) === '[["2000-03",3]]' && sonra.aylik === 1, sonra);
     t('cep_tutar: geçmiş ve bozuk ay uygulanmaz', ['2000-01', 'dddd-dd', '', '2000-2'].every(ay => { const k = uygulaTutar(ay); return k.aylik === 1 && !k.plan.length; }));
   }
+  // 0.9.151: tutar okuma, hesap ayrımı, izin düzeltme (bellekte)
+  await require('./telefon-151-test')(t);
   console.log(hata ? 'KUYRUK HATA: ' + hata : 'KUYRUK TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

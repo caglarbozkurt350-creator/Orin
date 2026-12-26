@@ -130,7 +130,7 @@ FT.fark=function(f){FT.liste();return OH.faturaFark(S,f)};
 FT.bekleyen=function(){return FT.liste().filter(function(f){return f.durum!='odendi'&&!FT.bagGecerli(f)})};
 FT.yaklasanSatir=function(f){return OH.faturaSatir(f,OA.bugunKey())};
 // Tasarruf › Ortalamayı aşanlar: o ay/tür için fatura kaydı varsa gider değil fatura sayılır
-FT.disla=function(k,t,ay){var L=FT.liste();for(var i=0;i<L.length;i++){var f=L[i];if(f.giderId&&f.giderId==k.id)return true;if(f.bag&&f.bag.tip=='gider'&&f.bag.id==k.id)return true;if(t&&f.tur==t&&f.donem==ay)return true}return false};
+FT.disla=function(k,t,ay){FT.liste();return OH.faturaDisla(S,k,t,ay)};
 FT.aylikTutar=function(tur,ay){return FT.liste().filter(function(f){return f.tur==tur&&f.donem==ay}).reduce(function(s,f){return s+(+f.tutar||0)},0)};
 FT.aylar=function(tur,bas,bit){var o={};FT.liste().forEach(function(f){if(f.tur==tur&&f.donem>=bas&&f.donem<=bit)o[f.donem]=(o[f.donem]||0)+(+f.tutar||0)});return o};
 // Aynı ödeme zaten Beklenen Gider'de ya da gider kaydında mı? (kullanıcıya bağlamayı öneririz; kendiliğinden bağlanmaz)

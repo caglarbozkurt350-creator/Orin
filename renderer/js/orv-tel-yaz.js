@@ -192,8 +192,8 @@ var tarihMi=function(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||''));if(!
 // İş günü anahtarı masaüstündeki gibidir: sıfırsız 'YYYY-A-G'
 var gunAnahtari=function(s){var a=String(s||'').split('-');return a.length==3&&key(new Date(+a[0],+a[1]-1,+a[2]))===s};
 var dakika=function(n){return typeof n=='number'&&n>0&&n<=1440&&Math.floor(n)===n};
-function yerelDenet(p){if(!p.yerel||izinli(p))return;var y=p.y||[],ek='ekle' in p;
- if(finKayit(y)){if(ek?y.length!=3:y.length!=4||!ob(y[3]))throw new Red(DESTEK);var r=ek?p.ekle:GG.bul(y[3].id),A=p.alan||{};if(!ek&&!p.alan&&!p.yok)throw new Red(DESTEK);if(!r)return;
+function yerelDenet(p,geri){if(!p.yerel||izinli(p))return;var y=p.y||[],ek='ekle' in p;
+ if(finKayit(y)){if(ek&&!geri||(ek?y.length!=3:y.length!=4||!ob(y[3])))throw new Red(DESTEK);var r=ek?p.ekle:GG.bul(y[3].id),A=p.alan||{};if(!ek&&!p.alan&&!p.yok)throw new Red(DESTEK);if(!r)return;
   if(GG.kilit(r)){if(!p.alan||Object.keys(A).some(function(k){return k!='not'&&k!='kisi'}))throw new Red('Bordrodan gelen maaş telefondan silinemez, tutarı ve tarihi değiştirilemez')}
   else if(GG.prog(r))throw new Red('Programın ürettiği kayıt (kayıt dışı / bakiye) telefondan düzeltilemez ve silinemez');
   if(r.kim=='sirket')throw new Red('Şirket kaydı telefondan değiştirilemez');
@@ -214,7 +214,7 @@ function kayitDuzelt(p){var id=p.y[3].id,r=GG.bul(id),A=p.alan,o={},ana={tur:1,t
  if(Object.keys(A).some(function(k){return ana[k]})){Object.keys(ana).forEach(function(k){if(A[k]&&k!='hk'&&!(A[k][1]===''&&gizliMetin(r[k],k)))o[k]=k=='tutar'?String(A[k][1]).replace('.',','):A[k][1]==null?'':A[k][1]});if(A.hk)o.kasa=GG.kasa({hk:A.hk[1]});if(!GG.guncelle(id,o))throw new Red('Kayıt düzeltilemedi')}
  r=GG.bul(id);Object.keys(A).forEach(function(k){if(ana[k]||KAYIT_TUREV[k]||KOTU[k]||A[k][1]===''&&gizliMetin(r[k],k))return;if(A[k][1]==null)delete r[k];else r[k]=kopya(A[k][1])});
  if(once&&Object.keys(once).some(function(k){return !esit(once[k],r[k])}))eskiYaz(r,kopya(once))}
-function yap(p,ts){if(p.k&&!p.y){if(p.yerel&&!izinli(p))throw new Red(DESTEK);return komut(p,ts)}yerelDenet(p);var y=p.y,c;
+function yap(p,ts,geri){if(p.k&&!p.y){if(p.yerel&&!izinli(p))throw new Red(DESTEK);return komut(p,ts)}yerelDenet(p,geri);var y=p.y,c;
  if('ekle' in p){if(finKayit(y))return kayitEkle(p.ekle);var L=hazirla(y,true);if(!Array.isArray(L))throw new Red('Liste bulunamadı');if(p.k!=null&&var_(harita(L,y).m,p.k)){c=harita(L,y).m[p.k];L[L.indexOf(c)]=koru(kopya(p.ekle),c);return}c=kopya(p.ekle);L.push(c);if(y[0]=='E')entryAdded(y[1],c);return}
  if(p.alan)return kayitDuzelt(p);
  var son=y[y.length-1];
@@ -222,8 +222,8 @@ function yap(p,ts){if(p.k&&!p.y){if(p.yerel&&!izinli(p))throw new Red(DESTEK);re
   var u=bul(y,y.length-1);if(ob(son)){c=bul(y);u.splice(u.indexOf(c),1);if(y[0]=='E'){entryRemoved(c);if(!u.length)delete E[y[1]]}}else if(y.length==1)throw new Red('Bölüm silinemez');else delete u[son];if(y[0]=='D')dayTypeChanged(y[1]);return}
  if(y.length==1){window[y[0]]=kopya(p.n);return}
  var ust=hazirla(y.slice(0,-1));if(ob(son)){c=bul(y);ust[ust.indexOf(c)]=koru(kopya(p.n),c)}else ust[son]=koru(kopya(p.n),ust[son],son);if(y[0]=='E'&&ob(y[2]))entryEdited(y[1],bul(y,3));if(y[0]=='D')dayTypeChanged(y[1])}
-// Bilgisayarda silinmiş kaydı telefondaki tam haliyle geri koyar
-function geriKoy(p){var i=kayitSirasi(p.y),ly=p.y.slice(0,i);if(!p.tam)throw new Red('Kayıt bilgisayarda silinmiş');yap({y:ly,k:p.y[i].id,ekle:p.tam,yerel:izinli(p)?undefined:p.yerel})}
+// Bilgisayarda silinmiş kaydı telefondaki tam haliyle geri koyar. Bütçe kaydı yalnız karar bilgisayarda verilince eklenir.
+function geriKoy(p,uzak){var i=kayitSirasi(p.y),ly=p.y.slice(0,i);if(!p.tam)throw new Red('Kayıt bilgisayarda silinmiş');yap({y:ly,k:p.y[i].id,ekle:p.tam,yerel:izinli(p)?undefined:p.yerel},undefined,!uzak)}
 // ---------- Silinenlerin kopyası ----------
 // Silmeden hemen önce bilgisayardaki asıl hali alınır (telefondaki süzülmüş kopya değil)
 function silKopya(p){if(!p.y||p.y[2]=='cep'&&p.y[3]=='cepCop')return null;var c;
@@ -231,7 +231,7 @@ function silKopya(p){if(!p.y||p.y[2]=='cep'&&p.y[3]=='cepCop')return null;var c;
  c=bul(p.y);if(c===undefined)return null;var d={p:{y:kopya(p.y),e:kopya(c),yok:1}};
  if(finKayit(p.y)&&p.y.length==4&&GG.kilit(c)&&typeof BR!='undefined'){var m=(BR.st().aylar||[]).filter(function(x){return x.butce&&x.butce.id==c.id})[0];if(m)d.ek={ay:m.ay,butce:kopya(m.butce)}}
  return d}
-function calis(p,ts,zorla,sil){var d=bak(p,ts);if(d=='ayni')return d;if(d=='yok'&&zorla){geriKoy(p);return'temiz'}if(d=='temiz'||zorla){var k=sil&&silKopya(p);yap(p,ts);if(k)sil.push(k)}return d}
+function calis(p,ts,zorla,sil,uzak){var d=bak(p,ts);if(d=='ayni')return d;if(d=='yok'&&zorla){geriKoy(p,uzak);return'temiz'}if(d=='temiz'||zorla){var k=sil&&silKopya(p);yap(p,ts);if(k)sil.push(k)}return d}
 // 200 kırpması geri konmamış silme kopyasını düşürmez
 function kirp(t){var fazla=t.gecmis.length-200;if(fazla>0)t.gecmis=t.gecmis.filter(function(g){if(fazla>0&&!(g.sil&&!g.geri)){fazla--;return false}return true})}
 function silYaz(kimlik,ts,L){if(!L.length)return;var t=TEL.st();L.forEach(function(d,i){t.gecmis.push({id:'sil-'+kimlik+'-'+t.gecmis.length+'-'+i,ts:ts,p:[d.p],ek:d.ek,sil:1,sec:'tel',kts:Date.now()})});kirp(t)}
@@ -287,7 +287,7 @@ TEL.onizle=function(L){L.forEach(function(o){if(!o||!Array.isArray(o.p)||var_(TE
 TEL.coz=function(cid,sec,uzak){var t=TEL.st(),c=t.cakisma.filter(function(x){return x.id==cid})[0];if(!c)return false;
  if(sec=='tel'&&c.onay&&uzak){c.neden='Onay yalnız bilgisayarda verilir';return false}
  var sil=[];if(sec=='tel'){var once=TEL.anlik(),h=sessiz(function(){try{
-   if(c.tur!='onay'){c.p.forEach(function(p){calis(p,c.ts,true,sil)});return''}
+   if(c.tur!='onay'){c.p.forEach(function(p){calis(p,c.ts,true,sil,uzak)});return''}
    // İlk onay olağan yoldan: bilgi bu arada bilgisayarda değiştiyse üstüne yazmadan yeniden sorulur
    var x=dene(c.p,c.ts,sil);if(!x.cak.length&&!x.bol)return'';TEL.geri(once);return NEDEN}catch(e){TEL.geri(once);return e.message||'hata'}});
   if(h===NEDEN&&c.tur=='onay'){c=TEL.st().cakisma.filter(function(x){return x.id==cid})[0];c.neden=NEDEN;c.tur='cakisma';toast(NEDEN+': yeniden karar ver');if(typeof save=='function')save();return false}

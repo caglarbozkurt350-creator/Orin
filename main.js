@@ -92,6 +92,8 @@ function ikonTema(win, acik) {
 }
 
 function createWindow() {
+  // Tek ana pencere: ikinci tam durum kopyası açılmaz (pencereler birbirinin kaydını eziyordu)
+  if (ANA && !ANA.isDestroyed()) { if (!DENEME) { if (ANA.isMinimized()) ANA.restore(); ANA.show(); } ANA.focus(); return ANA; }
   const IS_WIN = process.platform === 'win32';
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 900, minHeight: 560,

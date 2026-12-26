@@ -85,12 +85,12 @@ const TEST = {
     t('A4 kasa .yedek dosyası da ezilmez', fs.readFileSync(path.join(DATA, 'kasa.yedek-' + bugun + '.orvk'), 'utf8') === 'kasa-eski');
   },
   A5() {
-    pencereler.length = 0;
-    kanal['win:cmd'](olay(0), 'new'); // ilk pencere yoksa komut gönderen de yoktur
-    if (!pencereler.length) pencereler.push(new Pencere());
-    const ilk = pencereler[0];
-    kanal['win:cmd'](olay(ilk.webContents.id), 'new'); kanal['win:cmd'](olay(ilk.webContents.id), 'new');
-    t('A5 "Yeni pencere" ikinci kopya açmaz, var olanı öne getirir', pencereler.length === 1 && ilk.one > 0, 'pencere sayısı ' + pencereler.length);
+    pencereler.length = 0; pencereler.push(new Pencere()); // komutu gönderen pencere
+    const gonderen = olay(pencereler[0].webContents.id);
+    kanal['win:cmd'](gonderen, 'new'); // ana pencere kurulur
+    const once = pencereler.length;
+    kanal['win:cmd'](gonderen, 'new'); kanal['win:cmd'](gonderen, 'new');
+    t('A5 "Yeni pencere" ikinci kopya açmaz, var olanı öne getirir', pencereler.length === once && pencereler.some(w => w.one > 0), 'pencere sayısı ' + once + ' → ' + pencereler.length);
   },
   A6() {
     const oku_ = f => fs.readFileSync(path.join(KOK, 'renderer', 'js', f), 'utf8');

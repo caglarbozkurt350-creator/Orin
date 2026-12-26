@@ -15,6 +15,7 @@ import { Ilac, olayEkle, Ozet, uid } from '@/lib/depo';
 import { kaydirma } from '@/lib/kaydirma';
 import { useGorunum } from '@/lib/ozet';
 import { kalanStok } from '@/lib/pdf';
+import { GecmisIlac } from '@/bilesen/Duzeltme';
 import { AD, benKimim, ilacTur, Rol, useRol } from '@/lib/rol';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam, rk } from '@/lib/tema';
@@ -145,7 +146,7 @@ export function SaglikSayfa() {
             {ilac.length ? ilac.slice().sort((a, b) => a.saat.localeCompare(b.saat)).map((i, sira) => { const k = kalanStok(i); return (
               <IlacSatiri key={i.id} o={o} i={i} no={sira + 1} ek={k != null ? 'stok ' + k + ' gün' : undefined} duzenle={() => { setForm({ i }); setN((x) => x + 1); }} />); }) : <Bos yazi={o.ts ? (es ? 'Henüz ilacın yok. Ekle ile başla; günlük işaretlerin Anasayfa’da görünür.' : 'Kayıtlı ilaç yok. Ekle ile başla; masaüstündeki İlaç Planı ile eşitlenir.') : 'Masaüstü ile eşitlenince ilaç planın burada görünür.'} ikon="ilac" />}
             <Dugme yazi="İlaç ekle" ikon="arti" tur="ikinci" onPress={() => { setForm({ i: null }); setN((x) => x + 1); }} />
-          </KartK></Giris>,
+          </KartK>{!es && <GecmisIlac />}</Giris>,
           <Giris key="seker" sira={1}><KartK ad="sekerGrafik" baslik="Açlık şekeri" simge={<SimgeKutu ad="seker" />} ozet={sekerSay ? sekerSay + ' ölçüm · son ' + o.aile!.seker[sekerSon!] + ' mg/dL' : 'ölçüm yok'}>
             <SekerSatiri key={'sk' + o.ts} o={o} />
             <SekerGrafik o={o} />

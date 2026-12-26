@@ -1,7 +1,7 @@
 // 0.9.153 · Yerel sayfaların yazma olayları (saf; içe aktarma yok → tools/telefon-olay-test.js). Biçim renderer/js/orv-tel-yaz.js ile aynıdır:
 // {id, ts, v:1, p:[{y,e,n} | {y,e,yok:1} | {y,ekle,k} | {k,a}]}. Buradaki "önizle" yalnız bekleyeni ekranda gösterir; kararı bilgisayar verir.
 export type Yol = (string | { id: string })[];
-export type Parca = { y?: Yol; e?: unknown; n?: unknown; yok?: 1; ekle?: any; k?: string; a?: unknown[]; bos?: 1; alan?: Record<string, [unknown, unknown]>; tam?: unknown };
+export type Parca = { y?: Yol; e?: unknown; n?: unknown; yok?: 1; ekle?: any; k?: string; a?: unknown[]; bos?: 1; alan?: Record<string, [unknown, unknown]>; tam?: unknown; yerel?: 1 };
 export type Olay = { id: string; ts: number; v: number; p: Parca[] };
 
 // Gizli bilgi süzgeci: orv-tel-yaz.js ile AYNI ölçü (test eşliği denetler)

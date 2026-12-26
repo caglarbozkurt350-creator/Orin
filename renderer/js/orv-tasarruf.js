@@ -12,16 +12,10 @@
 var TSR=window.TSR||{};
 (function(){
 var e_=function(s){return typeof esc=='function'?esc(s):String(s==null?'':s)};
+var OH=window.OrvHesap;
 var r0=function(n){return Math.round(+n||0)};
 var tl=function(n){return r0(n).toLocaleString('tr-TR')+' ₺'};
-var AYU=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-var ayAd=function(ay){var p=String(ay||'').split('-');return p.length>=2?AYU[+p[1]-1]+' '+p[0]:'—'};
-var ayKay=function(ay,d){var x=new Date(+ay.slice(0,4),+ay.slice(5,7)-1+d,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
-var aya=function(t){return String(t||'').slice(0,7)};
-var norm=function(s){return String(s==null?'':s).toLocaleLowerCase('tr-TR').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/\u0307/g,'').replace(/\s+/g,' ').trim()};
-var hs=function(s){var h=5381;s=String(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
-var medyan=function(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
-var ort=function(a){return a.length?a.reduce(function(s,x){return s+x},0)/a.length:0};
+var ayAd=OH.ayAd,aya=function(t){return String(t||'').slice(0,7)};
 var tst=function(m){try{toast(m)}catch(x){}};
 var yenile=function(){try{ORV.yenile()}catch(x){}};
 var kaydet=function(){try{save()}catch(x){}};
@@ -32,91 +26,25 @@ TSR.st=function(){var t=S.tasarruf;if(!t||typeof t!='object'||Array.isArray(t))t
  ['esik','isaret','kullan'].forEach(function(k){if(!t[k]||typeof t[k]!='object'||Array.isArray(t[k]))t[k]={}});
  ['oneri','not'].forEach(function(k){if(!Array.isArray(t[k]))t[k]=[]});return t};
 TSR.ui={aralik:6,yoksay:false};
-// Kişisel gider kayıtları (şirket kayıtları hariç). Yalnız OKUNUR.
-TSR.gider=function(){return ((window.S&&S.finans&&S.finans.kayit)||[]).filter(function(k){return k&&k.tur=='gider'&&k.kim!='sirket'&&+k.tutar>0})};
-TSR.gelirAy=function(ay){return ((window.S&&S.finans&&S.finans.kayit)||[]).reduce(function(s,k){return k&&k.tur=='gelir'&&k.kim!='sirket'&&aya(k.tarih)==ay?s+(+k.tutar||0):s},0)};
-TSR.toplam=function(K,ay,f){return K.reduce(function(s,k){return aya(k.tarih)==ay&&(!f||f(k))?s+(+k.tutar||0):s},0)};
+// Hesaplar ortak dosyada (orv-ortak-hesap.js; telefon da aynısını kullanır). Burada yalnız durum verilir.
+TSR.gider=function(){return OH.tasarrufGider(window.S)};
+TSR.gelirAy=function(ay){return OH.tasarrufGelirAy(window.S,ay)};
+TSR.toplam=OH.tasarrufToplam;
 TSR.sayi=function(x){if(x===''||x==null)return null;var v=(typeof OA!='undefined'&&OA.okuTL)?OA.okuTL(x):+String(x).replace(',','.');return typeof v=='number'&&isFinite(v)&&v>=0?v:NaN};
 
-// ---------- Tekrarlayan ödeme ----------
-var FB_DISI={market:1,ulasim:1,'disarida yemek':1};
-TSR._tek=function(L,tol,gunTol){var ay={},days=[];L.forEach(function(k){var m=aya(k.tarih);ay[m]=(ay[m]||0)+(+k.tutar||0);days.push(+String(k.tarih).slice(8,10)||0)});
- var ms=Object.keys(ay).sort();if(ms.length<3)return null;
- for(var i=1;i<ms.length;i++){var a=+ms[i-1].slice(0,4)*12+ +ms[i-1].slice(5,7),b=+ms[i].slice(0,4)*12+ +ms[i].slice(5,7);if(b-a>2)return null}
- var v=ms.map(function(m){return ay[m]}),md=medyan(v);if(!(md>0))return null;
- if(v.some(function(x){return Math.abs(x-md)/md>tol}))return null;
- if(gunTol!=null){var g=medyan(days);if(days.some(function(d){return Math.abs(d-g)>gunTol}))return null}
- return{aylar:ms.length,ort:ort(v),son:v[v.length-1],sonAy:ms[ms.length-1],gun:gunTol!=null?medyan(days):null}};
-TSR.tekrar=function(K,ay){var bas=ayKay(ay,-11),L=K.filter(function(k){var m=aya(k.tarih);return m>=bas&&m<=ay}),gr={},out=[],gk={};
- L.forEach(function(k){var nt=norm(k.not).replace(/[0-9]+/g,'').replace(/\s+/g,' ').trim();if(nt){var a=norm(k.kalem)+'|'+nt;(gr[a]=gr[a]||[]).push(k)}else{var nk=norm(k.kalem);if(!FB_DISI[nk])(gk[nk]=gk[nk]||[]).push(k)}});
- Object.keys(gr).forEach(function(a){var r=TSR._tek(gr[a],.15,null);if(r)out.push(Object.assign(r,{anahtar:a,id:'t'+hs(a),ad:gr[a][0].not||gr[a][0].kalem,kalem:gr[a][0].kalem}))});
- Object.keys(gk).forEach(function(nk){var s=gk[nk].slice().sort(function(a,b){return a.tutar-b.tutar}),cl=[];
-  s.forEach(function(k){var c=cl[cl.length-1];if(c&&Math.abs(k.tutar-c[0].tutar)/c[0].tutar<=.05)c.push(k);else cl.push([k])});
-  cl.forEach(function(c){var r=TSR._tek(c,.05,3);if(r){var a=nk+'|~'+r0(c[0].tutar);out.push(Object.assign(r,{anahtar:a,id:'t'+hs(a),ad:c[0].kalem+' · yaklaşık '+tl(r.ort),kalem:c[0].kalem}))}})});
- return out.sort(function(a,b){return b.ort-a.ort})};
-
-// ---------- Osmangazi referans tablosu (sabit, kaynaklı, tarihli; güven düşük) ----------
-// ref/alt/ust = aylık hane ₺. kar=false: mevsim/kapsam yüzünden karşılaştırma yapılmaz, yalnız bilgi gösterilir.
-TSR.REF_TARIH='Aralık 2026';
-TSR.REF=[
- {id:'elektrik',ad:'Elektrik',ref:1000,alt:750,ust:1300,dayanak:'~333 kWh/ay; birim fiyat 1,895808 ₺/kWh (4 Nis 2026 zammı); kaynaklar birbirini tutmuyor',kaynak:'Cumhuriyet, NTV, Bloomberg HT',tarih:'Nis 2026',kar:true,
-  kw:/elektrik|enerjisa|uedas|bedas|uludag elektrik|\bedas\b/},
- {id:'su',ad:'Su',ref:600,alt:500,ust:700,dayanak:'BUSKİ Ocak 2026 konut tarifesi, 12–15 m³/ay (Bursalıların %87’si 15 m³ altı); Haziran 2026 indirimi doğrulanamadı',kaynak:'Bursa Hakimiyet',tarih:'Oca 2026',kar:true,
-  kw:/\bsu\b|buski/},
- {id:'dogalgaz',ad:'Doğalgaz',ref:null,alt:1788,ust:3600,dayanak:'kış, 100–200 m³/ay (kademe-1 16,23 ₺/m³); yaz ve ara mevsim çok daha düşük. Tüketim miktarı varsayımdır',kaynak:'Milliyet, Politikam',tarih:'tarih belirsiz',kar:false,
-  kw:/dogalgaz|bursagaz|igdas|\bgaz\b/},
- {id:'internet',ad:'İnternet',ref:600,alt:350,ust:800,dayanak:'tek hat, kampanyalı 200 Mbps; 1 Gbps 800–1.450 ₺',kaynak:'Webtekno',tarih:'Yaz 2026',kar:true,
-  kw:/internet|fiber|adsl|superonline|turknet|kablonet|ttnet/},
- {id:'cep',ad:'Cep telefonu',ref:317,alt:317,ust:317,dayanak:'BTK mobil ortalama gelir (ARPU), hat başına; liste fiyatı değildir',kaynak:'BTK',tarih:'2026',kar:true,hat:true,
-  kw:/\bcep\b|\bgsm\b|\bhat\b|turkcell|vodafone|mobil/},
- {id:'market',ad:'Market',ref:8200,alt:8200,ust:8200,dayanak:'ulusal ortalama hane: aylık harcama 45.344 ₺ × gıda %18,1; enflasyonla bugün daha yüksek',kaynak:'TÜİK / Alomaliye',tarih:'2024',kar:true,kalemMi:'market',
-  kw:/market|migros|\bbim\b|\ba101\b|\bsok\b|carrefour/}];
-TSR.refBul=function(id){return TSR.REF.filter(function(r){return r.id==id})[0]||null};
-// Kaydın türü (kalem/not anahtar kelimesiyle). Döner REF.id | 'fatura' (kalem Fatura ama tür anlaşılamadı) | null
-TSR.tur=function(k){var nk=norm(k.kalem),m=nk+' '+norm(k.not),i,r;
- for(i=0;i<TSR.REF.length;i++){r=TSR.REF[i];if(r.kalemMi){if(nk==r.kalemMi)return r.id;continue}if(r.kw.test(m))return r.id}
- if(nk=='market')return 'market';return nk=='fatura'?'fatura':null};
-// Son 12 ayda tür başına: kayıtlı ayların aylık toplam ortalaması
-var o_ok=function(t){return TSR.REF.some(function(r){return r.id==t})};
-TSR.turOrt=function(K,ay){var bas=ayKay(ay,-11),o={},bil={n:0,t:0};
- K.forEach(function(k){var m=aya(k.tarih);if(m<bas||m>ay)return;var t=TSR.tur(k);if(!t)return;if(window.FT&&FT.disla&&FT.disla(k,t=='fatura'?null:t,m))return;/* 0.9.134: faturası kayıtlı ay/tür gider olarak ikinci kez sayılmaz */if(t=='fatura'){bil.n++;bil.t+=+k.tutar||0;return}var x=o[t]=o[t]||{ay:{},kayit:0};x.ay[m]=(x.ay[m]||0)+(+k.tutar||0);x.kayit++});
- if(window.FT&&FT.liste)FT.liste().forEach(function(f){if(f.donem<bas||f.donem>ay||!o_ok(f.tur))return;var x=o[f.tur]=o[f.tur]||{ay:{},kayit:0};x.ay[f.donem]=(x.ay[f.donem]||0)+(+f.tutar||0);x.kayit++});
- Object.keys(o).forEach(function(t){var v=Object.keys(o[t].ay).map(function(m){return o[t].ay[m]});o[t].aySay=v.length;o[t].ort=ort(v)});
- o._bilinmeyen=bil;return o};
-// Karşılaştırma: Aşıyor (ort > üst), Sınırda (ref < ort ≤ üst), Altında; karşılaştırılamaz → null
-TSR.karsi=function(R,t,hat){if(!t||!R.kar||R.ref==null)return null;var o=t.ort,div=R.hat&&hat>0?hat:1,v=o/div,fark=(v-R.ref)/R.ref*100;
- return{v:v,fark:fark,durum:v>R.ust+.5?'asiyor':v>R.ref+.5?'sinirda':'altinda',hat:R.hat?div:0}};
-
-// ---------- Kurallar ----------
-TSR.KURAL={artis:'Kategori artışı',fatura:'Fatura artışı',abonelik:'Unutulmuş abonelik',kucuk:'Sık küçük harcama',sigorta:'Sigorta yenileme',taksit:'Taksit yükü'};
+// ---------- Hesaplar (ortak) ----------
+TSR._tek=OH.tasarrufTek;
+TSR.tekrar=OH.tasarrufTekrar;
+TSR.REF_TARIH=OH.TASARRUF_REF_TARIH;
+TSR.REF=OH.TASARRUF_REF;
+TSR.refBul=OH.tasarrufRefBul;
+TSR.tur=OH.tasarrufTur;
+TSR.turOrt=function(K,ay){return OH.tasarrufTurOrt(window.S,K,ay)};
+TSR.karsi=OH.tasarrufKarsi;
+TSR.KURAL=OH.TASARRUF_KURAL;
 TSR.isaret=function(id){return TSR.st().isaret[id]||{d:'',not:''}};
-// Döner {kartlar:[{id,kural,baslik,metin,hesap}], kapali:[kural]}
-TSR.oneriler=function(K,ay,st){st=st||TSR.st();var es=st.esik||{},C=[],kapali=[],p1=ayKay(ay,-1),i;
- var kartla=function(kural,anahtar,baslik,metin,hesap,aysiz){C.push({id:kural+':'+hs(anahtar+(aysiz?'':'|'+p1)),kural:kural,baslik:baslik,metin:metin,hesap:hesap})};
- // 1. Kategori artışı: son tamamlanan ay ↔ ondan önceki 3 ayın ortalaması (en az 2 ayda veri)
- if(es.artis>0){var kal={};K.forEach(function(k){var m=aya(k.tarih);if(m<=p1&&m>=ayKay(p1,-3)){var n=norm(k.kalem);(kal[n]=kal[n]||{ad:k.kalem,ay:{}}).ay[m]=((kal[n].ay[m])||0)+(+k.tutar||0)}});
-  Object.keys(kal).forEach(function(n){var x=kal[n],cur=x.ay[p1]||0,onc=[1,2,3].map(function(d){return x.ay[ayKay(p1,-d)]}).filter(function(v){return v>0});if(!(cur>0)||onc.length<2)return;
-   var a=ort(onc),pct=(cur-a)/a*100;if(pct>=es.artis&&cur>a)kartla('artis',n,x.ad+' harcaması arttı',ayAd(p1)+': '+tl(cur)+', önceki '+onc.length+' ayın ortalaması '+tl(a)+' (+%'+r0(pct)+').','Son tamamlanan ay ('+ayAd(p1)+') ↔ ondan önceki 3 ayın (verisi olanların) ortalaması. Eşik: %'+es.artis+'.')})}else kapali.push('artis');
- // 2. Fatura artışı (tür anahtar kelimeyle): son tamamlanan ay ↔ bir önceki ay
- if(es.fatura>0){['elektrik','su','dogalgaz','internet','cep'].forEach(function(id){var R=TSR.refBul(id),f=function(k){return TSR.tur(k)==id},a=TSR.toplam(K,p1,f),b=TSR.toplam(K,ayKay(p1,-1),f);
-   if(a>0&&b>0&&(a-b)/b*100>=es.fatura)kartla('fatura',id,R.ad+' faturası arttı',ayAd(p1)+': '+tl(a)+', bir önceki ay '+tl(b)+' (+%'+r0((a-b)/b*100)+').','Tür kalem/not anahtar kelimesiyle bulunur. Son tamamlanan ay ↔ bir önceki ay. Eşik: %'+es.fatura+'.')})}else kapali.push('fatura');
- // 3. Unutulmuş abonelik: kalemi "Abonelik" olan tekrarlayan ödeme; "hâlâ kullanıyorum" işaretlenmediyse
- TSR.tekrar(K,ay).forEach(function(t){if(norm(t.kalem)=='abonelik'&&st.kullan[t.id]!==true)kartla('abonelik',t.anahtar,t.ad+' hâlâ kullanılıyor mu?','Her ay yaklaşık '+tl(t.ort)+' ödeniyor ('+t.aylar+' ay). Kullanıyorsan listede “hâlâ kullanıyorum” de; öneri kalkar.','Kalemi Abonelik olan, ≥3 ay tekrarlayan ödeme; “hâlâ kullanıyorum” işaretli değil.',true)});
- // 4. Sık küçük harcama
- if(es.kucukSayi>0&&es.kucukTutar>0){var kk=K.filter(function(k){return aya(k.tarih)==p1&&+k.tutar<=es.kucukTutar});
-  if(kk.length>=es.kucukSayi)kartla('kucuk','kucuk','Sık küçük harcamalar',ayAd(p1)+': '+es.kucukTutar+' ₺ ve altı '+kk.length+' harcama, toplam '+tl(kk.reduce(function(s,k){return s+k.tutar},0))+'.','Son tamamlanan ayda tutarı ≤ '+es.kucukTutar+' ₺ olan kayıtlar; en az '+es.kucukSayi+' adet olunca öneri çıkar.')}else kapali.push('kucuk');
- // 5. Sigorta yenileme (prim girilmemişse tutar yazılmaz)
- if(es.sigortaGun>0){if(typeof SIG!='undefined'&&SIG.liste)SIG.liste().forEach(function(p){if(!p||p.arsiv||!p.bit)return;var g=SIG.kalan(p.bit);if(g==null||g<0||g>es.sigortaGun)return;
-   var pr=SIG.sayi?SIG.sayi(p.prim):null,ad=(p.urun||p.tur||'Poliçe')+(p.sirket?' · '+p.sirket:'');
-   kartla('sigorta',String(p.id)+'|'+p.bit,ad+' yenileniyor',g+' gün kaldı'+(pr>0?'; prim '+tl(pr):'; prim girilmemiş')+'. Yenilemeden önce teklifleri karşılaştırabilirsin.','Aktif poliçenin bitişine kalan gün ≤ '+es.sigortaGun+'.',true)})}else kapali.push('sigorta');
- // 6. Taksit yükü: bu ayın vadesi gelen FuzulEv taksitleri ↔ ayın geliri
- if(es.taksit>0){if(typeof FE!='undefined'&&FE.st){var tk=FE.st().taksit.filter(function(t){return aya(t.vade)==ay&&+t.tutar>0}),tt=tk.reduce(function(s,t){return s+(+t.tutar||0)},0),ge=TSR.gelirAy(ay);
-   if(tt>0&&ge>0&&tt/ge*100>=es.taksit)kartla('taksit','taksit','Taksit yükü yüksek',ayAd(ay)+': taksitler '+tl(tt)+', gelirin %'+r0(tt/ge*100)+'’i ('+tl(ge)+').','Bu ayın vadesi gelen FuzulEv taksitleri ÷ ayın geliri. Eşik: %'+es.taksit+'.')}}else kapali.push('taksit');
- return{kartlar:C,kapali:kapali}};
-
-// ---------- Kategori eğilimi ----------
-TSR.egilim=function(K,ay,n){var bas=ayKay(ay,-(n-1)),o={};K.forEach(function(k){var m=aya(k.tarih);if(m<bas||m>ay)return;var a=norm(k.kalem),x=o[a]=o[a]||{ad:k.kalem,t:0};x.t+=+k.tutar||0});
- return Object.keys(o).map(function(a){return{ad:o[a].ad,ort:o[a].t/n,t:o[a].t}}).sort(function(a,b){return b.t-a.t})};
+TSR.oneriler=function(K,ay,st){return OH.tasarrufOneriler(window.S,K,ay,OH.iso(new Date()),st||TSR.st())};
+TSR.egilim=OH.tasarrufEgilim;
 
 // ---------- Eylemler (yalnız S.tasarruf) ----------
 TSR.hedefKaydet=function(v){var s=TSR.st(),x=TSR.sayi(v);if(v===''||v==null){s.hedef=null;kaydet();yenile();return{ok:true}}if(!(x>0)){tst('Hedef tutarı yaz');return{hata:1}}s.hedef=Math.round(x*100)/100;kaydet();yenile();return{ok:true}};

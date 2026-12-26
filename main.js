@@ -875,10 +875,12 @@ function stateYukle() {
 const PKILIT = new Map(), DEGISTI = 'Veri klasörü değişti; sayfa yeniden yüklenene kadar kayıt kapalı';
 const wcId = e => e && e.sender ? e.sender.id : null;
 function pencereKilitle(e, neden) { const L = BrowserWindow.getAllWindows().map(w => w.webContents.id); if (wcId(e) !== null) L.push(wcId(e)); L.forEach(i => PKILIT.set(i, neden)); }
-ipcMain.on('state:load', e => { PKILIT.delete(wcId(e)); e.returnValue = stateYukle(); });
+const YOKTU = 'Veri klasörü açılışta bulunamadığı için Orvane boş açıldı; gerçek verilerin ezilmesin diye kayıt kapalı. Orvane’yi yeniden başlat.';
+// Klasör yokken boş açılan pencere, klasör sonradan bağlansa da yazamaz
+ipcMain.on('state:load', e => { const id = wcId(e), var_ = !!STATE_FILE(); if (!var_) { if (id !== null) PKILIT.set(id, YOKTU); } else { PKILIT.delete(id); if (DWARN && DWARN.kind === 'latedir') DWARN = null; } e.returnValue = var_ ? stateYukle() : null; });
 ipcMain.on('state:uyari', e => { e.returnValue = STATE_UYARI; });
 // Kayıt yeri güvenli değilse (konum.json okunamıyor / klasör yok) yazma: varsayılana düşüp veriyi bölmek yerine reddet
-function stateKaydet(v, e) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; if (PKILIT.has(wcId(e))) return { ok: false, err: PKILIT.get(wcId(e)) }; try { writeJSON(f, v); if (TAM) TAM.degisti(); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
+function stateKaydet(v, e) { if (STATE_KILIT) return { ok: false, err: STATE_UYARI }; const f = STATE_FILE(); if (!f) return { ok: false, err: BLOCK_MSG() + '. Veri karışmasın diye kaydedilmedi.', warn: DWARN }; if (PKILIT.has(wcId(e))) { const n = PKILIT.get(wcId(e)); if (n === YOKTU) DWARN = { kind: 'latedir', dir: path.dirname(f) }; return { ok: false, err: n, warn: DWARN }; } try { writeJSON(f, v); if (TAM) TAM.degisti(); return { ok: true }; } catch (er) { return { ok: false, err: 'Kaydedilemedi: ' + er.message }; } }
 ipcMain.handle('state:save', (e, v) => stateKaydet(v, e));
 ipcMain.on('state:saveSync', (e, v) => { e.returnValue = stateKaydet(v, e); }); // pencere kapanırken bekleyen kayıt kaybolmasın
 // Veri klasörü: bilgi, taşıma, varsayılana dönüş

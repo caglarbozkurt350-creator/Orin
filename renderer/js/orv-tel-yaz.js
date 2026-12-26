@@ -309,7 +309,7 @@ TEL.coz=function(cid,sec,uzak){var t=TEL.st(),c=t.cakisma.filter(function(x){ret
  var sil=[];if(sec=='tel'){var once=TEL.anlik(),h=sessiz(function(){try{
    if(c.tur!='onay'){c.p.forEach(function(p){calis(p,c.ts,true,sil,uzak)});return''}
    // İlk onay olağan yoldan: bilgi bu arada bilgisayarda değiştiyse üstüne yazmadan yeniden sorulur
-   var x=dene(c.p,c.ts,sil);if(!x.cak.length&&!x.bol)return'';TEL.geri(once);return NEDEN}catch(e){TEL.geri(once);return e.message||'hata'}});
+   var x=dene(c.p,c.ts,sil);if(!x.cak.length&&!x.bol)return'';TEL.geri(once);return NEDEN}catch(e){TEL.geri(once);if(e.gelir)BKK.telefonRed(c.id,'Çağlar’ın',+e.gelir.tutar,e.message,e.gelir);return e.message||'hata'}});
   if(h===NEDEN&&c.tur=='onay'){c=TEL.st().cakisma.filter(function(x){return x.id==cid})[0];c.neden=NEDEN;c.tur='cakisma';toast(NEDEN+': yeniden karar ver');if(typeof save=='function')save();return false}
   if(h){c.neden=h;c.tur='red';toast('Uygulanamadı: '+h);if(typeof save=='function')save();return false}}
  t=TEL.st();t.cakisma=t.cakisma.filter(function(x){return x.id!=cid});t.gecmis.push(Object.assign({},c,{sec:sec,kts:Date.now()}));kirp(t);silYaz(c.id,c.ts,sil);if(typeof save=='function')save();return true};

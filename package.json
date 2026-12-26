@@ -1,7 +1,7 @@
 {
   "name": "orin",
   "productName": "Orvane",
-  "version": "0.9.154",
+  "version": "0.9.155",
   "description": "Orvane · iş günleri, aile bütçesi ve belgeler için masaüstü uygulaması",
   "main": "main.js",
   "author": "Çağlar",
@@ -18,7 +18,8 @@
     "test:telefon-kasa": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-kasa-test.js",
     "test:telefon-kuyruk": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-kuyruk-test.js",
     "test:telefon-olay": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-olay-test.js",
-    "test:telefon-odeme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-odeme-test.js"
+    "test:telefon-odeme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/telefon-odeme-test.js",
+    "test:menuplan": "node tools/menuplan-esitlik-test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/menuplan-telefon-test.js"
   },
   "dependencies": {
     "@tesseract.js-data/tur": "^1.0.0",

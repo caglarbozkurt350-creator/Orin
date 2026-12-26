@@ -36,7 +36,7 @@ function telefon(sunucu, disk = { m: new Map(), yazHak: Infinity }) {
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'Parca' },
     'react-native': { Alert: { alert() {} }, AppState: { currentState: 'active', addEventListener() {} }, Platform: { OS: 'android' }, BackHandler: { addEventListener: () => ({ remove() {} }) }, Pressable: 'Pressable', Text: 'Text', TextInput: 'TextInput', View: 'View' },
     'expo-secure-store': {}, 'expo-document-picker': {},
-    '@/bilesen/formlar': { AltPencere: 'AltPencere', Bos: 'Bos' },
+    '@/bilesen/formlar': { AltPencere: 'AltPencere', Bos: 'Bos' }, '@/bilesen/Planlayici': { Planlayici: 'Planlayici', PlanCubugu: 'PlanCubugu' },
     '@supabase/supabase-js': { createClient: () => istemci },
     'expo-asset': { Asset: {} }, 'expo-file-system': { File: Dosya, Directory: Dosya, Paths: { document: 'belge' } },
     '@/lib/guvenliDepo': { guvenliDepo: (d) => d }, '@/lib/foto': { fotoOzettenAl() {} }, '@/lib/tema': { temaOzettenAl() {}, R: {}, saydam: () => '', rk: (x) => x },
@@ -211,8 +211,8 @@ module.exports = async function (t) {
     try { ben = ac(tum, false, D); es = ac(undefined, true, D); eski = ac(undefined, false, D); } catch (e) { hata = e.stack; }
     t('ekranlar: her görünüm hatasız kurulur', !hata, hata);
     if (!hata) {
-      t('ekranlar: Çağlar düzenle/sil ve tarif yazma görür', /düzenle ya da sil/.test(ben[0]) && /Kaldır \(/.test(ben[1]) && /Elle yeni tarif/.test(ben[6]) && /Düzenle/.test(ben[7]) && /BESLENME|Beslenme notları/.test(ben[3]), ben);
-      t('ekranlar: eşte silme, düzenleme, toplu kaldırma, beslenme notu, tarif yazma yok', !/düzenle ya da sil|Kaldır \(|Reyon ▾|Elle yeni tarif|Tarif içe aktar ·|Düzenle|Tarifi sil|Beslenme|BESLENMENOTU|kcal/.test(es.slice(0, 8).join(' · ')), es);
+      t('ekranlar: Çağlar düzenle/sil ve tarif yazma görür', /düzenle ya da sil/.test(ben[0]) && /Kaldır \(/.test(ben[1]) && /Elle yeni tarif/.test(ben[6]) && /Menü Planlayıcı/.test(ben[3]) && /Düzenle/.test(ben[7]) && /BESLENME|Beslenme notları/.test(ben[3]), ben);
+      t('ekranlar: eşte silme, düzenleme, toplu kaldırma, beslenme notu, tarif yazma yok', !/Menü Planlayıcı|düzenle ya da sil|Kaldır \(|Reyon ▾|Elle yeni tarif|Tarif içe aktar ·|Düzenle|Tarifi sil|Beslenme|BESLENMENOTU|kcal/.test(es.slice(0, 8).join(' · ')), es);
       t('ekranlar: eski masaüstünde yeni olay türleri sunulmaz', !/düzenle ya da sil|Kaldır \(|Reyon ▾|Elle yeni tarif|Tarifi sil/.test(eski.join(' · ')), eski);
     }
   }

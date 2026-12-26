@@ -17,6 +17,7 @@ var E=function(s){return typeof esc=='function'?esc(s):String(s==null?'':s).repl
 var p2=function(n){return String(n).padStart(2,'0')};
 var r2=function(n){return Math.round((+n||0)*100)/100};
 var tl=function(n){return Math.round(+n||0).toLocaleString('tr-TR')};
+var tlK=function(n){return (+n||0).toLocaleString('tr-TR',{maximumFractionDigits:2})}; // giriş alanları: kuruş yuvarlanmaz
 var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 FE.KALEM='FuzulEv taksiti';
 FE.TUR=['Tasarruf','Tahsisat','Finansman'];
@@ -253,7 +254,7 @@ FE.geriAl=function(id){var t=FE.bul(id);if(!t)return;confirmBox(t.no+'. taksit �
 FE.odeDlg=function(id){var t=FE.bul(id);if(!t)return;var bugun=FE.bugun(),tarih=t.odemeTarih||bugun,tutar=t.odenen!=null?t.odenen:t.tutar,yazili=!!FE.kayitBul(t.butceId);
  var buAy=FE.varsayilanYaz(tarih);
  OA.dlg('<h3>'+t.no+'. taksit ödendi</h3><span class="oa-sub">'+E(t.tur)+' · vade '+FE.tarihYaz(t.vade)+'</span>'+
-  '<label class="oa-zl">Ödenen tutar (₺)<input class="oa-in" id="feOt" inputmode="decimal" value="'+(tutar!=null?E(tl(tutar)):'')+'" placeholder="ör. 30.000"></label>'+
+  '<label class="oa-zl">Ödenen tutar (₺)<input class="oa-in" id="feOt" inputmode="decimal" value="'+(tutar!=null?E(tlK(tutar)):'')+'" placeholder="ör. 30.000"></label>'+
   '<label class="oa-zl">Ödeme tarihi<input class="oa-in" id="feOd" type="date" value="'+E(tarih)+'" onchange="FE.odeTarihDegis()"></label>'+
   (yazili?'<span class="oa-sub">Bu taksit Aile Bütçesine zaten yazılı; ikinci kez yazılmaz.</span>':
   '<label class="fe-bk"><input type="checkbox" id="feOb"'+(buAy?' checked':'')+'><span><b>Aile Bütçesine gider olarak yaz</b><small>“'+FE.KALEM+'” · seçilen kasadan düşer. Bankadan içe aktarılan aynı ödeme varsa ikinci kez yazılmaz, ona bağlanır.<span id="feOn">'+(buAy?'':' Ödeme kapanmış (net 0) bir aya ait: varsayılan kapalı; yazılırsa ayın kayıt dışı harcaması dengeler, bakiye değişmez.')+'</span></small></span></label>'+
@@ -263,7 +264,7 @@ FE.odeTarihDegis=function(){var d=document.getElementById('feOd'),b=document.get
 FE.odeKaydet=function(id){var g=function(x){var e=document.getElementById(x);return e?(e.type=='checkbox'?e.checked:e.value):''};var tt=g('feOt');if(String(tt).trim()===''&&FE.bul(id)&&FE.bul(id).tutar==null){toast('Ödenen tutarı yaz');return}
  var s=FE.odendi(id,{tutar:tt,odemeTarih:g('feOd'),butce:!!g('feOb'),kasa:g('feOk')||'aile'});if(!s)return;OA.dlgKapat();
  var b=s.butce.durum;toast(s.t.no+'. taksit ödendi'+(b=='yazildi'?' · Aile Bütçesine yazıldı':b=='bagli'?' · bankadan gelen kayda bağlandı (ikinci kez yazılmadı)':b=='zaten'?' · bütçede zaten vardı':''));FE.cizYenile()};
-FE.sozDlg=function(){var s=FE.st().soz;OA.dlg('<h3>FuzulEv sözleşmesi</h3><div class="fe-sd">'+FE.SOZ.map(function(d){var v=s[d[0]];v=v==null?'':d[2]=='tl'?tl(v):String(v);
+FE.sozDlg=function(){var s=FE.st().soz;OA.dlg('<h3>FuzulEv sözleşmesi</h3><div class="fe-sd">'+FE.SOZ.map(function(d){var v=s[d[0]];v=v==null?'':d[2]=='tl'?tlK(v):String(v);
   return '<label class="oa-zl">'+d[1]+'<input class="oa-in" id="feS_'+d[0]+'"'+(d[2]=='tarih'?' type="date"':d[2]=='sayi'?' type="number" min="0" max="600"':d[2]=='tl'?' inputmode="decimal"':'')+' value="'+E(v)+'"></label>'}).join('')+'</div>'+
   '<span class="oa-sub">Bilmediğin alanı boş bırak. Sözleşme bilgilerinin asıl kaydı bu bilgisayarda durur; kendi telefonuna yalnız kendi hesabınla gider, eşine gitmez.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="FE.sozDlgKaydet()">Kaydet</button></div>')};
 FE.sozDlgKaydet=function(){var o={};FE.SOZ.forEach(function(d){var e=document.getElementById('feS_'+d[0]);if(e)o[d[0]]=e.value});FE.sozKaydet(o);OA.dlgKapat();toast('Sözleşme kaydedildi');FE.cizYenile();if(typeof pg!='undefined'&&pg=='fuzulev')ORV.yenile()};

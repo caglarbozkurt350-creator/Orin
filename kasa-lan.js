@@ -56,9 +56,10 @@ function olustur(K, secenek) {
           if (iptal) return;
           try {
             const gelen = coz(kIst, 'orvk-es-istek', JSON.parse(Buffer.concat(parca).toString('utf8')).n);
+            const bek = K.esBekleyen ? K.esBekleyen() : [];
             const sonuc = K.esIce(Array.isArray(gelen.kayitlar) ? gelen.kayitlar : []);
             bitir(200, JSON.stringify({ n: sifrele(kYan, 'orvk-es-yanit', { kayitlar: K.esDisa() }) }));
-            res.on('finish', () => dur({ ok: true, yeni: sonuc.yeni, guncel: sonuc.guncel, atla: sonuc.atla, gelen: (gelen.kayitlar || []).length }));
+            res.on('finish', () => { try { if (K.esTamam) K.esTamam(bek); } catch (e) {} dur({ ok: true, yeni: sonuc.yeni, guncel: sonuc.guncel, atla: sonuc.atla, gelen: (gelen.kayitlar || []).length }); });
           } catch (e) { hata++; bitir(401); if (hata >= EN_COK_HATA) dur({ hata: 'Eşitleme güvenlik nedeniyle kapatıldı (hatalı istek).' }); }
         });
       });
@@ -85,6 +86,7 @@ function bagla(K, h) {
   h('esBaslat', () => L.baslat());
   h('esDur', () => L.dur());
   h('esDurum', () => L.durum());
+  h('esErtele', () => K.esErtele());
   return L;
 }
 module.exports = { olustur, bagla, qrResmi, yerelIp, ORTAK };

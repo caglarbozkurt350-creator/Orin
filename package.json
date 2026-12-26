@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "smoke": "node tools/tema-uret.js --kontrol && node tools/paket-denetim.js && node tools/guvenlik-test.js && node tools/aile-kapat-test.js && node tools/bulut-adres-test.js && node tools/gezinme-test.js && node tools/kalem-cipi-test.js && electron . --smoke",
+    "smoke": "node tools/tema-uret.js --kontrol && node tools/paket-denetim.js && node tools/guvenlik-test.js && node tools/aile-kapat-test.js && node tools/bulut-adres-test.js && node tools/gezinme-test.js && node tools/kalem-cipi-test.js && node tools/kasa-esitleme-test.js && electron . --smoke",
     "tema": "node tools/tema-uret.js",
     "icon": "electron tools/make-icon.js",
     "dist": "electron-builder --win nsis && node tools/arsivle.js",

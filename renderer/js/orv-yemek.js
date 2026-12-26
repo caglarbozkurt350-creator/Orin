@@ -1,11 +1,11 @@
 // ========================================================================
 // YEMEK & MARKET (0.9.50) — Ailem › Menü & Market › Aylık menü · Haftalık market
 // Aylık menü: S.orvA.menu içinde "YYYY-AA-GG-ogle|aksam" anahtarları (haftalık şablon "0-6-ogle|aksam" aynen kalır).
-// Haftalık market: S.orvA.market maddelerine isteğe bağlı gun (YYYY-AA-GG), kat (et·sut·sebze·temel·diger), mk (miktar).
+// Market ekranı: orv-mm.js. S.orvA.market maddelerine isteğe bağlı gun (YYYY-AA-GG), kat (et·sut·sebze·temel·diger), mk (miktar).
 // Öneri → onay: S.orvA.menuOneri yalnız bu bilgisayarda bekler; onaylanınca menüye yazılır. Onaysız öneri telefona/buluta gitmez.
 // Beslenme notları: S.orvA.beslenme (masaüstünde düzenlenir, telefona özetle salt okunur gider). Program yemek uydurmaz.
 // ========================================================================
-var YM={ui:{ay:0,hf:0}};
+var YM={ui:{ay:0}};
 YM.KAT=[['et','Et / Tavuk','#ff5b37'],['sut','Süt ürünleri','#6aa7ff'],['sebze','Sebze ve yeşillik','#3ecf5a'],['temel','Temel ürünler','#ffb020'],['diger','Diğer','#a9a9b0']];
 YM.KATS={et:1,sut:1,sebze:1,temel:1,diger:1};
 YM.AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -17,11 +17,10 @@ YM.gi=function(d){return (d.getDay()+6)%7}; // 0 = Pazartesi (haftalık şablonl
 YM.tarih=function(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 YM.st=function(){var a=OA.st();a.menuOneri=a.menuOneri||{};if(!a.beslenme)a.beslenme={not:'',dikkat:[],por:{},su:0};var b=a.beslenme;b.dikkat=b.dikkat||[];b.por=b.por||{};return a};
 /** Madde adından kategori ön seçimi (Menü Planlayıcı MP.GRUP eşlemesi + temel ürünler) */
-YM.tahmin=function(ad){ad=String(ad||'');var K=['et','sut','sebze','temel'],G=(typeof MP!='undefined'&&MP.GRUP)||[];
- for(var i=0;i<G.length&&i<4;i++)if(G[i][1].test(ad))return K[i];
- return /Ekmek|Yağ|Tuz|Şeker|Salça|Sirke|Baharat|Çay|Kahve|Pirinç|Bulgur|Makarna|Un\b/i.test(ad)?'temel':'diger'};
+YM.tahmin=function(ad){ad=String(ad||'').toLocaleLowerCase('tr');var K=['et','sut','sebze','temel'],G=(typeof MP!='undefined'&&MP.GRUP)||[],re=function(k){return new RegExp(k.toLocaleLowerCase('tr').replace(/\|un(\\b)?(?=\||$)/,'|(^|[^a-zçğıöşü])un($|[^a-zçğıöşü])'))};
+ for(var i=0;i<G.length&&i<4;i++)if(re(G[i][1].source).test(ad))return K[i];
+ return re('ekmek|yağ|tuz|şeker|salça|sirke|baharat|çay|kahve|pirinç|bulgur|makarna|un\\b').test(ad)?'temel':'diger'};
 YM.katAd=function(k){var x=YM.KAT.filter(function(z){return z[0]==k})[0];return x?x[1]:'Diğer'};
-YM.hafta=function(){var t=new Date(),pz=new Date(t.getFullYear(),t.getMonth(),t.getDate()-YM.gi(t)+YM.ui.hf*7),L=[];for(var i=0;i<7;i++)L.push(new Date(pz.getFullYear(),pz.getMonth(),pz.getDate()+i));return L};
 YM.sekerOrt=function(){var a=OA.st(),s=a.seker||{},sin=YM.k(new Date(Date.now()-30*864e5)),n=0,top=0;Object.keys(s).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&k>=sin&&+s[k]>0){n++;top+=+s[k]}});return n?{ort:Math.round(top/n),n:n}:null};
 YM.dolu=function(){var a=OA.st();return a.market.length>0||Object.keys(a.menu).length>0};
 
@@ -45,10 +44,10 @@ YM.yanH=function(){var a=YM.st(),b=a.beslenme,so=YM.sekerOrt(),duz='<button type
 YM.aySayfa=function(){var B=YM.ayBilgi(),n=YM.oneriSay(B.on),yar=Math.ceil(B.son/2);
  var bant=n?'<div class="ym-bant" role="status"><span><b>'+n+' öğün</b> öneri onay bekliyor. Öneriler kesik çizgiyle gösterilir; onaylanmadan menüye girmez. Tek tek onaylamak için hücreye tıkla.</span><span style="flex:1"></span><button type="button" class="oa-btn sm" onclick="YM.onayHepsi()">Hepsini onayla</button><button type="button" class="oa-btn ghost sm" onclick="YM.vazgec()">Vazgeç</button></div>':'';
  var bas=OA.hd(OA.ico('linear-gradient(160deg,#fda4af,#e11d48)','liste'),YM.AY[B.m]+' '+B.y,'<span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="oa-btn ghost sm" onclick="YM.ayGit(-1)" aria-label="Önceki ay">‹</button><button type="button" class="oa-btn ghost sm" onclick="YM.ayGit(1)" aria-label="Sonraki ay">›</button><button type="button" class="oa-btn ghost sm" onclick="YM.doldur()">Haftalık menüden öner</button></span>');
- return bant+'<div class="ym-ayl">'+OA.kart(bas,'<span class="oa-sub">İşyeri öğle yemeği · Akşam yemeği. Boş hücrede haftalık menü soluk görünür; hücreye tıkla, yemeği yaz.</span><div class="ym-tablo">'+YM.tabloH(B,1,yar)+YM.tabloH(B,yar+1,B.son)+'</div>')+YM.yanH()+'</div>'};
+ return bant+OA.kart(bas,'<span class="oa-sub">İşyeri öğle yemeği · Akşam yemeği. Boş hücrede haftalık menü soluk görünür; hücreye tıkla, yemeği yaz.</span><div class="ym-tablo">'+YM.tabloH(B,1,yar)+YM.tabloH(B,yar+1,B.son)+'</div>')};
 YM.ayGit=function(n){YM.ui.ay+=n;ORV.yenile()};
 YM.doldur=function(){var a=YM.st(),B=YM.ayBilgi(),n=0;for(var g=1;g<=B.son;g++){var d=new Date(B.y,B.m,g);['ogle','aksam'].forEach(function(og){var k=YM.k(d)+'-'+og,s=a.menu[YM.gi(d)+'-'+og];if(s&&!a.menu[k]&&!a.menuOneri[k]){a.menuOneri[k]=s;n++}})}
- if(!n){toast(Object.keys(a.menu).some(function(k){return /^[0-6]-/.test(k)})?'Önerilecek boş gün yok':'Haftalık menü boş; önce Menü & Liste sekmesinde haftalık menüyü yaz');return}OA.kaydet();toast(n+' öğün öneri olarak eklendi; onayla ya da vazgeç');ORV.yenile()};
+ if(!n){toast(Object.keys(a.menu).some(function(k){return /^[0-6]-/.test(k)})?'Önerilecek boş gün yok':'Haftalık menü boş; önce Haftalık şablon sekmesinde menüyü yaz');return}OA.kaydet();toast(n+' öğün öneri olarak eklendi; onayla ya da vazgeç');ORV.yenile()};
 YM.onayHepsi=function(){var a=YM.st(),on=YM.ayBilgi().on,n=0;Object.keys(a.menuOneri).forEach(function(k){if(k.indexOf(on)!==0)return;if(!a.menu[k]){a.menu[k]=String(a.menuOneri[k]).slice(0,60);n++}delete a.menuOneri[k]});OA.kaydet();OA.telefonaGonder();toast(n+' öğün menüye yazıldı');ORV.yenile()};
 YM.vazgec=function(){var a=YM.st(),on=YM.ayBilgi().on;Object.keys(a.menuOneri).forEach(function(k){if(k.indexOf(on)===0)delete a.menuOneri[k]});OA.kaydet();ORV.yenile()};
 YM.hucre=function(k){var a=YM.st(),d=YM.tarih(k.slice(0,10)),og=k.slice(11),v=a.menu[k],o=a.menuOneri[k];
@@ -66,44 +65,14 @@ YM.besKaydet=function(){var b=YM.st().beslenme,g=function(id){var e=document.get
  YM.POR.forEach(function(p){var v=g('ymBp_'+p[0]).trim().slice(0,20);if(v)b.por[p[0]]=v;else delete b.por[p[0]]});
  var s=Math.round((+String(g('ymBs')).replace(',','.')||0)*4)/4;b.su=s>0&&s<=6?s:0;OA.kaydet();OA.dlgKapat();OA.telefonaGonder();ORV.yenile()};
 
-// ---------------- HAFTALIK MARKET ----------------
-YM.mSatir=function(m){return '<button type="button" class="oa-chk'+(m.al?' on':'')+'" onclick="OA.marketTik(\''+jq(m.id)+'\')" aria-pressed="'+(m.al?'true':'false')+'"><span class="oa-ck">'+ORV.svg('tik',12,3.4)+'</span><span class="oa-ct">'+esc(m.ad)+(m.mk?' <small>· '+esc(m.mk)+'</small>':'')+'</span></button>'};
-YM.haftaSayfa=function(){var a=OA.st(),L=YM.hafta(),bg=YM.k(new Date()),ks=L.map(YM.k),H=a.market.filter(function(m){return m.gun&&ks.indexOf(m.gun)>=0}),kalan=H.filter(function(m){return !m.al}).length,genel=a.market.filter(function(m){return !m.gun}).length,son=L[6];
- var bas=OA.hd(OA.ico('linear-gradient(160deg,#ffc24a,#ff7a2f)','sepet'),L[0].getDate()+' '+YM.AY[L[0].getMonth()]+' – '+son.getDate()+' '+YM.AY[son.getMonth()],'<span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+OA.kp(kalan+' kaldı','n')+'<button type="button" class="oa-btn ghost sm" onclick="YM.hfGit(-1)" aria-label="Önceki hafta">‹</button><button type="button" class="oa-btn ghost sm" onclick="YM.hfGit(1)" aria-label="Sonraki hafta">›</button></span>');
- var gun=L.map(function(d,i){var k=ks[i],ak=a.menu[k+'-aksam'],M=H.filter(function(m){return m.gun==k});
-  return '<div class="ym-gun'+(k==bg?' bugun':'')+'"><b class="ym-gh">'+d.getDate()+' '+YM.AY[d.getMonth()].slice(0,3)+' <span>'+YM.GK[i]+'</span></b><div class="ym-ak"><small>Akşam</small>'+(ak?esc(ak):'<span class="oa-sub">Menü girilmedi</span>')+'</div>'+
-   (M.length?M.map(YM.mSatir).join(''):'<span class="oa-sub">Madde yok</span>')+'<button type="button" class="oa-btn ghost sm" onclick="YM.mDlg(\''+k+'\')" aria-label="'+d.getDate()+' '+YM.AY[d.getMonth()]+' için market maddesi ekle">+ Madde</button></div>'}).join('');
- var G={};H.forEach(function(m){var kt=YM.KATS[m.kat]?m.kat:YM.tahmin(m.ad),ad=m.ad.toLocaleLowerCase('tr');G[kt]=G[kt]||{};(G[kt][ad]=G[kt][ad]||[]).push(m)});
- var toplu=YM.KAT.map(function(K){var g=G[K[0]]||{},ads=Object.keys(g).sort(function(x,y){return x.localeCompare(y,'tr')});
-  return '<div class="ym-kat" style="--k:'+K[2]+'"><b class="ym-kh">'+K[1]+' <span>'+(ads.length||'—')+'</span></b>'+(ads.length?ads.map(function(ad){var X=g[ad],al=X.every(function(m){return m.al}),mk=X.map(function(m){return m.mk}).filter(Boolean);
-   return '<button type="button" class="oa-chk'+(al?' on':'')+'" onclick="YM.topluTik(\''+X.map(function(m){return jq(m.id)}).join(',')+'\')" aria-pressed="'+al+'"><span class="oa-ck">'+ORV.svg('tik',12,3.4)+'</span><span class="oa-ct">'+esc(X[0].ad)+(X.length>1?' <small>×'+X.length+'</small>':'')+(mk.length?' <small>· '+esc(mk.join(', '))+'</small>':'')+'</span></button>'}).join(''):'<span class="oa-sub">Madde yok</span>')+'</div>'}).join('');
- return OA.kart(bas,'<span class="oa-sub">Her gün: o günün akşam yemeği (aylık menüden) ve o günün market listesi.</span><div class="ym-hafta">'+gun+'</div>')+
-  OA.kart(OA.hd('','Haftalık toplu liste',H.some(function(m){return m.al})?'<button type="button" class="oa-btn ghost sm" onclick="OA.marketTemizle()">Alınanları kaldır</button>':''),'<span class="oa-sub">Günlük listelerin toplamı; aynı madde birleşir, işaret iki yerde de güncellenir.'+(genel?' Güne bağlı olmayan '+genel+' madde Menü & Liste sekmesindeki market listesinde.':'')+'</span><div class="ym-toplu">'+toplu+'</div>',.06)};
-YM.hfGit=function(n){YM.ui.hf+=n;ORV.yenile()};
-YM.topluTik=function(ids){var a=OA.st(),I=ids.split(','),X=a.market.filter(function(m){return I.indexOf(m.id)>=0}),al=!X.every(function(m){return m.al});X.forEach(function(m){m.al=al});OA.kaydet();ORV.yenile()};
-YM.mDlg=function(k){var d=YM.tarih(k);
- OA.dlg('<h3>'+d.getDate()+' '+YM.AY[d.getMonth()]+' '+YM.GT[YM.gi(d)]+' · market maddesi</h3><label class="oa-zl">Madde<input class="oa-in" id="ymMa" maxlength="60" oninput="YM.katOner()" onkeydown="if(event.key===\'Enter\')YM.mKaydet(\''+k+'\')"></label>'+
-  '<label class="oa-zl">Miktar (isteğe bağlı)<input class="oa-in" id="ymMm" maxlength="20" placeholder="ör. 1 kg"></label>'+
-  '<label class="oa-zl">Kategori<select class="oa-in" id="ymMk">'+YM.KAT.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><span class="oa-sub">Kategori madde adına göre önceden seçilir; değiştirebilirsin.</span>'+
-  '<div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="YM.mKaydet(\''+k+'\')">Ekle</button></div>');
- YM._katElle=false;setTimeout(function(){var s=document.getElementById('ymMk'),e=document.getElementById('ymMa');if(s)s.onchange=function(){YM._katElle=true};if(e)e.focus()},30)};
-YM.katOner=function(){if(YM._katElle)return;var e=document.getElementById('ymMa'),s=document.getElementById('ymMk');if(e&&s)s.value=YM.tahmin(e.value)};
-YM.mKaydet=function(k){var e=document.getElementById('ymMa'),t=e&&e.value.trim();if(!t)return;var m=document.getElementById('ymMm'),s=document.getElementById('ymMk'),kt=s&&YM.KATS[s.value]?s.value:YM.tahmin(t),x={id:uid(),ad:t.slice(0,60),al:false,gun:k,kat:kt},mk=m?m.value.trim().slice(0,20):'';
- if(mk)x.mk=mk;OA.st().market.push(x);OA.kaydet();OA.dlgKapat();OA.telefonaGonder();ORV.yenile()};
-
-// ---------------- Menü & Market alt sekmeleri ----------------
-// MP.tabH (orv-menuplan.js) iki sekmeliydi; aynı düğme yapısıyla Aylık menü ve Haftalık market eklenir. Menü & Liste ve Planlayıcı aynen kalır.
-if(typeof MP!='undefined'){
- MP.tabH=function(){return '<div class="mp-tabs"><div class="oa-tabs" role="tablist" aria-label="Menü & Market">'+[['liste','Menü & Liste'],['ay','Aylık menü'],['hafta','Haftalık market'],['plan','🪄 Menü Planlayıcı']].map(function(x){var on=MP.ui.tab==x[0];return '<button type="button" role="tab" aria-selected="'+on+'" class="mp-tab'+(on?' on':'')+'" onclick="MP.sekme(\''+x[0]+'\')">'+esc(x[1])+'</button>'}).join('')+'</div></div>'};
- (function(){var d=ORV.sayfalar.market;if(!d||d._ym)return;var c=d.ciz;d._ym=1;d.ciz=function(){
-  if(MP.ui.tab=='ay'||MP.ui.tab=='hafta')return '<div class="oa-pg" id="oaAi_market">'+OA.aiBas('market',YM.dolu())+MP.tabH()+'<div class="ym-pg">'+(MP.ui.tab=='ay'?YM.aySayfa():YM.haftaSayfa())+'</div></div>';
-  return c.apply(this,arguments)}})();
-}
-
 // ---------------- Telefon özeti ----------------
-// Telefona: aylık menü (geçen 45 gün → gelecek 75 gün), market maddelerinin gun/kat/mk alanları ve beslenme notları. Onaysız öneri gitmez.
+// Telefona: aylık menü (geçen 45 gün → gelecek 75 gün), market maddelerinin gun/kat/mk alanları ve beslenme notları, tarifler. Onaysız öneri gitmez.
 if(typeof OT9!='undefined'&&OT9.aile){(function(){var _a=OT9.aile;OT9.aile=function(){var r=_a(),a=OA.st(),alt=YM.k(new Date(Date.now()-45*864e5)),ust=YM.k(new Date(Date.now()+75*864e5)),menu={};
  Object.keys(a.menu||{}).forEach(function(k){if(/^[0-6]-/.test(k)||(k.slice(0,10)>=alt&&k.slice(0,10)<=ust))menu[k]=a.menu[k]});r.menu=menu;
+ r.tarifler=(a.tarifler||[]).slice(0,100);
  r.market=(a.market||[]).slice(0,150).map(function(m){var o={id:m.id,ad:m.ad,al:!!m.al};if(m.gun)o.gun=m.gun;if(m.kat)o.kat=m.kat;if(m.mk)o.mk=m.mk;return o});
  var b=a.beslenme;if(b&&(b.not||(b.dikkat||[]).length||Object.keys(b.por||{}).length||b.su))r.beslenme={not:b.not||'',dikkat:(b.dikkat||[]).slice(0,10),por:Object.assign({},b.por||{}),su:+b.su||0};
  return r}})()}
+// 0.9.149: telefon bu masaüstünün hangi yeni olayları anladığını özetten bilir; alan yoksa göndermez (eski masaüstü tanımadığı olayı kaybeder).
+YM.YETENEK=['market_sil','market_duzelt','market_toplu_sil','market_toplu_ata','tarif_ekle','tarif_duzelt','tarif_sil','kasa_bekliyor'];
+if(typeof bulutOzet=='function'){(function(){var _o=bulutOzet;bulutOzet=function(){var oz=_o.apply(this,arguments);oz.yetenek=YM.YETENEK.slice();return oz}})()}

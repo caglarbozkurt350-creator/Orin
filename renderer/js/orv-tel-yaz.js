@@ -137,10 +137,37 @@ function gelirDenet(r,haric){if(r.tur!='gelir'||r.kim=='sirket'||otoKayit(r)||!(
 function kayitEkle(x){var r=kopya(x),kas=r.bakDus,be=r.bakEk,ay=String(r.tarih||'').slice(0,7),is=r.tur=='gelir'?1:-1;gelirDenet(r);
  delete r.bakDus;if(be!='duzeltme'&&!otoKayit(r))delete r.bakEk;fnS().kayit.push(r);var L=BKK.silinen(),i=L.indexOf(String(r.id));if(i>=0)L.splice(i,1);
  if(be=='duzeltme'||otoKayit(r)||!(kas||be))return;if(BKR.kapali(ay,r.id)){BKR.isle(r);return}var kk=kas||(OA.KASA_AD[be]?be:null);if(kk&&OA.bakIsle(kk,is*(+r.tutar||0)).length)r.bakDus=kk}
-function kayitDuzelt(p){var id=p.y[3].id,r=GG.bul(id),A=p.alan,o={},ana={tur:1,tutar:1,kalem:1,tarih:1,not:1,kisi:1,hk:1},g=kopya(r);Object.keys(A).forEach(function(k){g[k]=A[k][1]});gelirDenet(g,id);
+// ---------- Telefonun kendi ekranları (0.9.154): parça yerel:1 taşır ----------
+// Yalnız dört iş kabul edilir: bütçe kaydı düzeltme/silme, fazla mesai, geçmiş güne iş kaydı, ilaç işareti. Kuşkuda reddedilir.
+// İşaret parçada durur: çakışma kartından "Telefondakini uygula" denince de aynı denetim çalışır.
+var YEREL_ALAN={tutar:1,tarih:1,kalem:1,not:1,tur:1,kisi:1,hk:1},DESTEK='Bu işlem telefondan desteklenmiyor';
+var tarihMi=function(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||''));if(!m)return false;var d=new Date(+m[1],+m[2]-1,+m[3]);return d.getMonth()==+m[2]-1&&d.getDate()==+m[3]};
+// İş günü anahtarı masaüstündeki gibidir: sıfırsız 'YYYY-A-G'
+var gunAnahtari=function(s){var a=String(s||'').split('-');return a.length==3&&key(new Date(+a[0],+a[1]-1,+a[2]))===s};
+var dakika=function(n){return typeof n=='number'&&n>0&&n<=1440&&Math.floor(n)===n};
+function yerelDenet(p){if(!p.yerel)return;var y=p.y||[],ek='ekle' in p;
+ if(finKayit(y)){if(ek?y.length!=3:y.length!=4||!ob(y[3]))throw new Red(DESTEK);var r=ek?p.ekle:GG.bul(y[3].id),A=p.alan||{};if(!ek&&!p.alan&&!p.yok)throw new Red(DESTEK);if(!r)return;
+  if(GG.kilit(r)){if(!p.alan||Object.keys(A).some(function(k){return k!='not'&&k!='kisi'}))throw new Red('Bordrodan gelen maaş telefondan silinemez, tutarı ve tarihi değiştirilemez')}
+  else if(GG.prog(r))throw new Red('Programın ürettiği kayıt (kayıt dışı / bakiye) telefondan düzeltilemez ve silinemez');
+  if(r.kim=='sirket')throw new Red('Şirket kaydı telefondan değiştirilemez');
+  if(Object.keys(A).some(function(k){return !YEREL_ALAN[k]||!Array.isArray(A[k])||A[k].length!=2}))throw new Red('Bu alan telefondan değiştirilemez');
+  if(A.tarih&&!tarihMi(A.tarih[1]))throw new Red('Tarih geçersiz');
+  if(A.tur&&A.tur[1]!='gelir'&&A.tur[1]!='gider')throw new Red('Tür geçersiz');
+  return}
+ if(y[0]=='OT'&&y.length==2){if(!gunAnahtari(y[1])||!p.yok&&!dakika(p.n))throw new Red('Fazla mesai geçersiz');return}
+ if(y[0]=='E'&&y.length==2&&ek){var x=p.ekle;if(!gunAnahtari(y[1])||pk(y[1])>new Date())throw new Red('İş kaydının günü geçersiz ya da ileri tarihli');
+  if(!ob(x)||!x.u||p.k!==x.u||typeof x.k!='string'||!x.k||typeof x.i!='string'||!dakika(x.d))throw new Red('İş kaydı eksik ya da geçersiz');return}
+ if(y[0]=='S'&&y[1]=='orvA'&&y[2]=='ilacAl'&&y.length==4){var a=String(y[3]).split('|');
+  if(a.length!=2||!tarihMi(a[0])||a[0]>OA.bugunKey())throw new Red('İlaç işaretinin günü geçersiz ya da ileri tarihli');
+  if(!p.yok&&(!(p.n>0)||!(OA.st().ilac||[]).some(function(i){return i.id==a[1]})))throw new Red('İlaç bilgisayarda yok');return}
+ throw new Red(DESTEK)}
+// Telefondan düzeltilen bütçe kaydında eski değerler kayıtta kalır (k.eski; program kayıtlarındaki iz ile aynı liste)
+function eskiYaz(r,once){r.eski=(Array.isArray(r.eski)?r.eski:[]).concat([{t:once.tutar,ts:Date.now(),kaynak:'telefon',once:once}]).slice(-20)}
+function kayitDuzelt(p){var id=p.y[3].id,r=GG.bul(id),A=p.alan,o={},ana={tur:1,tutar:1,kalem:1,tarih:1,not:1,kisi:1,hk:1},g=kopya(r),once=p.yerel?{tur:r.tur,tutar:r.tutar,kalem:r.kalem,tarih:r.tarih,not:r.not,kisi:r.kisi,hk:r.hk}:null;Object.keys(A).forEach(function(k){g[k]=A[k][1]});gelirDenet(g,id);
  if(Object.keys(A).some(function(k){return ana[k]})){Object.keys(ana).forEach(function(k){if(A[k]&&k!='hk'&&!(A[k][1]===''&&gizliMetin(r[k],k)))o[k]=k=='tutar'?String(A[k][1]).replace('.',','):A[k][1]==null?'':A[k][1]});if(A.hk)o.kasa=GG.kasa({hk:A.hk[1]});if(!GG.guncelle(id,o))throw new Red('Kayıt düzeltilemedi')}
- r=GG.bul(id);Object.keys(A).forEach(function(k){if(ana[k]||KAYIT_TUREV[k]||KOTU[k]||A[k][1]===''&&gizliMetin(r[k],k))return;if(A[k][1]==null)delete r[k];else r[k]=kopya(A[k][1])})}
-function yap(p,ts){if(p.k&&!p.y)return komut(p,ts);var y=p.y,c;
+ r=GG.bul(id);Object.keys(A).forEach(function(k){if(ana[k]||KAYIT_TUREV[k]||KOTU[k]||A[k][1]===''&&gizliMetin(r[k],k))return;if(A[k][1]==null)delete r[k];else r[k]=kopya(A[k][1])});
+ if(once&&Object.keys(once).some(function(k){return !esit(once[k],r[k])}))eskiYaz(r,kopya(once))}
+function yap(p,ts){if(p.k&&!p.y){if(p.yerel)throw new Red(DESTEK);return komut(p,ts)}yerelDenet(p);var y=p.y,c;
  if('ekle' in p){if(finKayit(y))return kayitEkle(p.ekle);var L=hazirla(y,true);if(!Array.isArray(L))throw new Red('Liste bulunamadı');if(p.k!=null&&var_(harita(L,y).m,p.k)){c=harita(L,y).m[p.k];L[L.indexOf(c)]=koru(kopya(p.ekle),c);return}c=kopya(p.ekle);L.push(c);if(y[0]=='E')entryAdded(y[1],c);return}
  if(p.alan)return kayitDuzelt(p);
  var son=y[y.length-1];
@@ -149,7 +176,7 @@ function yap(p,ts){if(p.k&&!p.y)return komut(p,ts);var y=p.y,c;
  if(y.length==1){window[y[0]]=kopya(p.n);return}
  var ust=hazirla(y.slice(0,-1));if(ob(son)){c=bul(y);ust[ust.indexOf(c)]=koru(kopya(p.n),c)}else ust[son]=koru(kopya(p.n),ust[son],son);if(y[0]=='E'&&ob(y[2]))entryEdited(y[1],bul(y,3));if(y[0]=='D')dayTypeChanged(y[1])}
 // Bilgisayarda silinmiş kaydı telefondaki tam haliyle geri koyar
-function geriKoy(p){var i=kayitSirasi(p.y),ly=p.y.slice(0,i);if(!p.tam)throw new Red('Kayıt bilgisayarda silinmiş');yap({y:ly,k:p.y[i].id,ekle:p.tam})}
+function geriKoy(p){var i=kayitSirasi(p.y),ly=p.y.slice(0,i);if(!p.tam)throw new Red('Kayıt bilgisayarda silinmiş');yap({y:ly,k:p.y[i].id,ekle:p.tam,yerel:p.yerel})}
 // ---------- Silinenlerin kopyası ----------
 // Silmeden hemen önce bilgisayardaki asıl hali alınır (telefondaki süzülmüş kopya değil)
 function silKopya(p){if(!p.y||p.y[2]=='cep'&&p.y[3]=='cepCop')return null;var c;

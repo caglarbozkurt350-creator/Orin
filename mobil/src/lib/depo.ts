@@ -172,7 +172,9 @@ export type Durum = {
   ozet: Ozet | null;
   olaylar: Olay[];
   /** rol: bu telefonun profili (ben = Çağlar, es = eşi; eşitlemede kendiliğinden bulunur) · sahip: eşin bağlı olduğu hesap */
-  ayar: { url: string; anahtar: string; rol?: 'ben' | 'es'; sahip?: string; hesap?: string };
+  ayar: { url: string; anahtar: string; rol?: 'ben' | 'es'; sahip?: string; hesap?: string;
+    /** kasa: bu cihazın son başarılı yerel ağ eşitlemesi ve masaüstüne "bekliyor" işaretinin verildiği an */
+    kasaSon?: number; kasaBildirildi?: number };
   senk: { son?: number; hata?: string; calisiyor?: boolean };
 };
 

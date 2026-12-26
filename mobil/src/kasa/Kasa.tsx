@@ -18,6 +18,10 @@ import { PLATFORMLAR, TURLER, androidPaket, platBul, platNorm, platTahmin, platV
 import { bioAcikMi, bioKaydet, bioOku, bioSil, bioVarMi, dosyaDepo, parolaIleAcildi } from './depo';
 import { esitle, qrCoz, type QrBilgi } from './lanEs';
 import { rastgele } from './kripto';
+import { bekleyenSay, kasaDegisti, kasaEsitlendi } from './bekleyen';
+import { useDurum } from '@/lib/depo';
+import { useGorunum } from '@/lib/ozet';
+import { useRol } from '@/lib/rol';
 
 const KASA = kasaOlustur(dosyaDepo);
 const PANO_SN = 30, GOSTER_SN = 15, ARKA_PLAN_SN = 60;
@@ -176,21 +180,23 @@ function CsvEkran({ c }: { c: Ctx }) {
     <Dug y="Masaüstü ile eşitle" tur="ikinci" onPress={() => setEkr('es')} /></ScrollView>;
 }
 
-function EsEkran({ c }: { c: Ctx }) {
+function EsEkran({ c, hemen }: { c: Ctx; hemen: { current: boolean } }) {
   const { ekr, mesaj, ipucu, ipucuAcik, bekle, liste, sec, ara, fKaynak, fTur, fKul, filtreAcik, bioVar, bioAcik, kurtarma, setEkr, setMesaj, setIpucu, setBekle, setSec, setBioAcik, setKurtarma, durumYukle, listeYenile, ac, kopyala, kilitle, bioDene, IpucuSimge, setListe } = c;
   const [izin, izinIste] = useCameraPermissions(), [tara, setTara] = useState(false), [mes, setMes] = useState(''), [mesgul, setMesgul] = useState(false), islendi = useRef(false);
   const oku = async (veri: string) => {
     if (islendi.current) return; islendi.current = true; setTara(false);
     const qr: QrBilgi | null = qrCoz(veri); if (!qr) { setMes('Bu QR Orvane kasa eşitlemesi için değil ya da ev ağı dışında.'); islendi.current = false; return; }
     setMesgul(true); setMes('Eşitleniyor…');
-    try { const y = await esitle(qr, KASA.esDisa()), s = await KASA.esIce(y.kayitlar); listeYenile(); setMes('Eşitlendi: ' + s.yeni + ' yeni, ' + s.guncel + ' güncellendi.'); } catch (e) { setMes(e instanceof Error ? e.message : 'Eşitlenemedi'); } finally { setMesgul(false); islendi.current = false; }
+    try { const y = await esitle(qr, KASA.esDisa()), s = await KASA.esIce(y.kayitlar); listeYenile(); kasaEsitlendi(KASA.liste()); setMes('Eşitlendi: ' + s.yeni + ' yeni, ' + s.guncel + ' güncellendi.'); } catch (e) { setMes(e instanceof Error ? e.message : 'Eşitlenemedi'); } finally { setMesgul(false); islendi.current = false; }
   };
+  const basla = async () => { if (!izin || !izin.granted) { const r = await sistemde(izinIste); if (!r.granted) { setMes('Kamera izni gerekli.'); return; } } setMes(''); islendi.current = false; setTara(true); };
+  useEffect(() => { if (!hemen.current) return; hemen.current = false; void basla(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}><Bas y="Masaüstü ile eşitle" geri={() => setEkr('liste')} />
     <View style={ST.kart}><View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(62,207,90,0.14)' }}><Text style={{ color: R.iyi, fontSize: 12, fontWeight: '600' }}>Yalnız ev ağı (Wi-Fi)</Text></View><Text style={ST.alt}>Kasa internetten ya da buluttan geçmez. İki cihaz aynı Wi-Fi’de olmalı. Aktarım QR’daki tek kullanımlık anahtarla uçtan uca şifrelenir.</Text></View>
     <View style={ST.kart}><Text style={{ color: R.yazi, fontWeight: '700' }}>Nasıl?</Text><Text style={ST.alt}>1 · Masaüstünde Şifre kasası › Ayarlar › Telefonla eşitle: QR görünür (2 dk geçerli).{'\n'}2 · Burada “QR’ı tara”.{'\n'}Her eşitlemede yeni QR gerekir.</Text></View>
     {tara && izin && izin.granted ? <View style={{ height: 280, borderRadius: 20, overflow: 'hidden' }}><CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={e => void oku(e.data)} /></View> : null}
     {mes ? <View style={ST.kart}><Text style={{ color: R.yazi }}>{mes}</Text></View> : null}
-    <Dug y={tara ? 'Taramayı durdur' : 'QR’ı tara'} kapali={mesgul} onPress={async () => { if (tara) { setTara(false); return; } if (!izin || !izin.granted) { const r = await sistemde(izinIste); if (!r.granted) { setMes('Kamera izni gerekli.'); return; } } setMes(''); islendi.current = false; setTara(true); }} />
+    <Dug y={tara ? 'Taramayı durdur' : 'QR’ı tara'} kapali={mesgul} onPress={() => { if (tara) setTara(false); else void basla(); }} />
     <Text style={ST.alt}>Aynı kayıt iki yerde değişmişse son değişiklik kazanır; silinen kayıt iki tarafta da silinir (30 gün içinde geri alınabilir).</Text></ScrollView>;
 }
 
@@ -211,6 +217,7 @@ function AyarEkran({ c }: { c: Ctx }) {
 
 export function KasaSayfa() {
   const [ekr, setEkr] = useState<Ekr>('yukleniyor'), [mesaj, setMesaj] = useState(''), [ipucu, setIpucu] = useState(''), [ipucuAcik, setIpucuAcik] = useState(false), [bekle, setBekle] = useState(0);
+  const hemen = useRef(false), es = useRol() === 'es', oz = useGorunum(), kasaSon = useDurum((d) => d.ayar.kasaSon);
   const [liste, setListe] = useState<ListeSatir[]>([]), [sec, setSec] = useState<string | null>(null), [ara, setAra] = useState(''), [fKaynak, setFKaynak] = useState(''), [fTur, setFTur] = useState(''), [fDog, setFDog] = useState(''), [fPlat, setFPlat] = useState(''), [grup, setGrup] = useState(false), [fKul, setFKul] = useState(''), [filtreAcik, setFiltreAcik] = useState(false);
   const [bioVar, setBioVar] = useState(false), [bioAcik, setBioAcik] = useState(false), [kurtarma, setKurtarma] = useState('');
   const arkaPlan = useRef(0), panoDeger = useRef<string | null>(null), panoZ = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -236,6 +243,11 @@ export function KasaSayfa() {
     });
     return () => a.remove();
   }, [kilitle]);
+
+  // eşitleme hatırlatıcısı: yalnız Çağlar; eşte şerit ve işaret yok
+  useEffect(() => { if (KASA.acikMi()) kasaDegisti(liste, !es && !!oz.yetenek?.includes('kasa_bekliyor')); }, [liste]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bekleyen = es || kasaSon == null ? 0 : bekleyenSay(liste, kasaSon), uzak = !es && oz.kasaBekliyor === 1 && !(kasaSon && oz.ts <= kasaSon);
+  const serit = (bekleyen || uzak) && (ekr === 'liste' || ekr === 'detay') ? (bekleyen ? bekleyen + ' değişiklik bilgisayara geçmedi' : 'Bilgisayarda bekleyen değişiklik var') : '';
 
   const kopyala = async (deger: string, ad: string) => { await Clipboard.setStringAsync(deger); panoDeger.current = deger; if (panoZ.current) clearTimeout(panoZ.current); panoZ.current = setTimeout(() => { void panoTemizle(); }, PANO_SN * 1000); setMesaj(ad + ' kopyalandı · ' + PANO_SN + ' sn sonra panodan silinecek'); };
 
@@ -305,9 +317,10 @@ export function KasaSayfa() {
   return (
     <Ekran>
       <View style={{ flex: 1, paddingTop: 36 }}>
+        {serit ? <Pressable accessibilityRole="button" onPress={() => { hemen.current = true; setEkr('es'); }} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14, backgroundColor: R.uyariZ }}><Text style={{ flex: 1, color: R.yazi, fontSize: 13 }}>{serit}</Text><Text style={{ color: R.vurgu, fontSize: 13.5, fontWeight: '700' }}>Eşitle</Text></Pressable> : null}
         {ekr === 'yukleniyor' ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: R.yazi2 }}>Kasa açılıyor…</Text></View> : null}
         {ekr === 'kurulum' ? <KurulumEkran c={ctx} /> : null}{ekr === 'kurtarma' ? <KurtarmaEkran c={ctx} /> : null}{ekr === 'kilit' ? KilitEkran() : null}{ekr === 'parola' ? <ParolaEkran c={ctx} /> : null}{ekr === 'unuttum' ? <UnuttumEkran c={ctx} /> : null}
-        {ekr === 'liste' ? ListeEkran() : null}{ekr === 'detay' ? <DetayEkran c={ctx} /> : null}{ekr === 'duzen' ? <DuzenEkran c={ctx} /> : null}{ekr === 'csv' ? <CsvEkran c={ctx} /> : null}{ekr === 'es' ? <EsEkran c={ctx} /> : null}{ekr === 'ayar' ? <AyarEkran c={ctx} /> : null}
+        {ekr === 'liste' ? ListeEkran() : null}{ekr === 'detay' ? <DetayEkran c={ctx} /> : null}{ekr === 'duzen' ? <DuzenEkran c={ctx} /> : null}{ekr === 'csv' ? <CsvEkran c={ctx} /> : null}{ekr === 'es' ? <EsEkran c={ctx} hemen={hemen} /> : null}{ekr === 'ayar' ? <AyarEkran c={ctx} /> : null}
       </View>
     </Ekran>
   );

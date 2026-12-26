@@ -215,6 +215,20 @@ module.exports = async function (t) {
       t('ekranlar: eski masaüstünde yeni olay türleri sunulmaz', !/düzenle ya da sil|Kaldır \(|Reyon ▾|Elle yeni tarif|Tarifi sil/.test(eski.join(' · ')), eski);
     }
   }
+
+  // ---- kasa eşitleme hatırlatıcısı (uydurma tarih; kasa açılmaz) ----
+  {
+    const T = telefon(sunucuKur()), depo = T.al('@/lib/depo'), K = T.al('@/kasa/bekleyen'); T.al('@/lib/senk').esitleSonra = () => {};
+    const kayit = (ms) => ({ id: 'k1', site: 'GIZLISITE', kullanici: 'gizli-kullanici', degisim: new Date(ms).toISOString() }), olaylar = () => depo.durum().olaylar;
+    K.kasaDegisti([kayit(Date.now() - 1000)], true);
+    t('kasa: ilk açılışta yalnız başlangıç noktası', !olaylar().length && !!depo.durum().ayar.kasaSon, olaylar());
+    const yeni = kayit(Date.now() + 5000);
+    K.kasaDegisti([yeni], false); t('kasa: masaüstü bilmiyorsa ya da eşte işaret gitmez', !olaylar().length, olaylar());
+    K.kasaDegisti([yeni], true); K.kasaDegisti([yeni, kayit(Date.now() + 9000)], true);
+    const g = JSON.stringify(olaylar());
+    t('kasa: art arda değişiklikte tek gövdesiz işaret, kayıt bilgisi yok', olaylar().length === 1 && olaylar()[0].tur === 'kasa_bekliyor' && JSON.stringify(olaylar()[0].veri) === '{}' && !/GIZLISITE|gizli/.test(g), g);
+    K.kasaEsitlendi([yeni]); t('kasa: eşitlemeyle gelen ileri saatli kayıt yeniden sayılmaz', K.bekleyenSay([yeni], depo.durum().ayar.kasaSon) === 0, depo.durum().ayar);
+  }
 };
 if (require.main === module) {
   let hata = 0; module.exports((n, ok, m) => { if (!ok) hata++; console.log((ok ? '  ✓ ' : '  ✗ ') + n + (ok ? '' : ' → ' + JSON.stringify(m))); }).then(() => { console.log(hata ? 'HATA: ' + hata : 'TAMAM'); process.exit(hata ? 1 : 0); }, (e) => { console.error(e); process.exit(1); });

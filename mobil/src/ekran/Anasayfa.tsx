@@ -8,7 +8,7 @@ import { EsitleHalka } from '@/bilesen/Efekt';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { Bos } from '@/bilesen/formlar';
-import { Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
+import { Hap, Ikon, KartK, SayfaBasligi, s, Tutar } from '@/bilesen/ortak';
 import { bugunIlac, alindiMi, IlacSatiri, SekerSatiri } from '@/bilesen/Saglik';
 import { useBugun } from '@/lib/bugun';
 import { useDurum } from '@/lib/depo';
@@ -136,13 +136,13 @@ function TahminKart({ o }: { o: Ozet }) {
     ['Kalan ' + T.kalanGun + ' gün × günlük ' + tl(T.hiz || 0), '−' + tl(T.kalanGun * (T.hiz || 0))], ['Bilinen ödemeler', '−' + tl(T.bilinen)]] : [];
   return (
     <KartK ad="tahmin" baslik="Ay sonu tahmini" simge={<SimgeKutu ad="seyir" />} ozet={v == null ? '—' : para(v)} sag={<Hap yazi={kalanGun + ' gün kaldı'} />}>
-      <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: renk, fontSize: 30, fontWeight: '800' }}>{v == null ? '— ₺' : para(v)}</Text>
+      <Tutar boy={30} v={v == null ? '— ₺' : para(v)} style={{ color: renk, fontWeight: '800' }} />
       <Text style={s.sub}>{v != null ? 'Bu hızla ay sonunda kalacak tahmini tutar' : T?.az ? T.neden + (T.altNeden ? ' · ' + T.altNeden : '') : 'Tahmin masaüstündeki Orvane güncellenip eşitlenince görünür.'}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {[['Günlük ort.', T && T.hiz != null ? tl(T.hiz) : '—'], ['Bu hızla', yeter]].map(([y, x]) => (
           <View key={y} style={{ flex: 1, minWidth: 0, padding: 10, borderRadius: 14, backgroundColor: R.ic, gap: 2 }}>
             <Text style={[s.sub, { fontSize: 12 }]}>{y}</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: R.yazi, fontSize: 16, fontWeight: '700' }}>{x}</Text>
+            <Tutar boy={16} v={x} style={{ color: R.yazi, fontWeight: '700' }} />
           </View>))}
       </View>
       {neden.length > 0 && <>
@@ -177,7 +177,7 @@ function ButceKart({ o }: { o: Ozet }) {
         {[['Gelir', bu.gelir, R.iyi], ['Gider', bu.gider, R.kotu], ['Kalan', kalan, kalan >= 0 ? R.yazi : R.kotu]].map(([y, v, r]) => (
           <View key={y as string} style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 14, backgroundColor: R.ic, gap: 2 }} accessible accessibilityLabel={y + ' ' + para(v as number)}>
             <Text style={[s.sub, { fontSize: 12 }]}>{y as string}</Text>
-            <Text adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={1} style={{ color: r as string, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{para(v as number)}</Text>
+            <Tutar boy={17} v={para(v as number)} style={{ color: r as string, fontWeight: '700', fontVariant: ['tabular-nums'] }} />
           </View>
         ))}
       </View>

@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { CepPaneli } from '@/bilesen/CepDuzen';
 import { AltPencere } from '@/bilesen/formlar';
-import { Bolumler, Dugme, KartK, s } from '@/bilesen/ortak';
+import { Bolumler, Dugme, KartK, s, Tutar } from '@/bilesen/ortak';
 import { Cizgi, Giris, Halka, Lejant, RENKLER, Sallan, SimgeKutu, Sutunlar, useSayan, Yay } from '@/bilesen/Grafik';
 import type { Kisi, Ortak } from '@/lib/depo';
 import { harcamaOlayi } from '@/lib/harcama';
@@ -124,12 +124,12 @@ function CepSatir({ ad, c, renk, ben, bakiye, iste, duzen }: { ad: string; c?: O
 /** Büyük tutar (ilk açılışta sayarak gelir) */
 function Buyuk({ v }: { v: number }) {
   const g = useSayan(v);
-  return <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: v < 0 ? R.kotu : R.yazi, fontSize: 30, fontWeight: '800' }}>{para(g)}</Text>;
+  return <Tutar boy={30} v={para(g)} style={{ color: v < 0 ? R.kotu : R.yazi, fontWeight: '800' }} />;
 }
 const Kutu = ({ et, v, alt, renk }: { et: string; v: string; alt?: string; renk?: string }) => (
   <View style={{ flex: 1, minWidth: 0, padding: 10, borderRadius: 14, backgroundColor: R.ic, gap: 2 }}>
     <Text style={[s.sub, { fontSize: 12 }]}>{et}</Text>
-    <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: R.yazi, fontSize: 18, fontWeight: '700' }}>{v}</Text>
+    <Tutar boy={18} v={v} style={{ color: R.yazi, fontWeight: '700' }} />
     {!!alt && <Text style={[s.sub, { fontSize: 12, color: renk || R.yazi2 }]}>{alt}</Text>}
   </View>
 );
@@ -195,7 +195,7 @@ export function OrtakButce() {
         </View>
         <Yay key={geri} oran={pay == null ? null : pay / payda} renk={R.ana}>
           <Text style={s.sub}>{pay != null && pay < 0 ? (hedef ? 'Hedef aşıldı' : 'Gelir aşıldı') : hedef ? 'Hedeften kalan' : 'Gelirden kalan'}</Text>
-          <Text adjustsFontSizeToFit numberOfLines={1} style={{ color: pay != null && pay < 0 ? R.kotu : R.yazi, fontSize: 20, fontWeight: '800' }}>{pay == null ? '— ₺' : tl(Math.abs(pay))}</Text>
+          <View style={{ width: 130 }}><Tutar boy={20} v={pay == null ? '— ₺' : tl(Math.abs(pay))} style={{ color: pay != null && pay < 0 ? R.kotu : R.yazi, fontWeight: '800', textAlign: 'center' }} /></View>
           <Text style={[s.sub, { fontSize: 12, textAlign: 'center' }]}>/ {payda > 0 ? tl(payda) : '— ₺'} {hedef ? 'hedef' : 'gelir'}</Text>
         </Yay>
         {!es && <>

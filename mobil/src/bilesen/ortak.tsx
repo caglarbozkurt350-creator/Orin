@@ -2,12 +2,25 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, useWindowDimensions, View, TextStyle, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { acikMi, lekeOpak, R, renkDegisince, saydam, rk, siviRenkler, Y, YZ } from '@/lib/tema';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
+
+/** Tutar metni: kutuya sığana kadar küçülür (en az 12), yine sığmazsa satır kırar; "…" ile kısalmaz (0.9.150) */
+export function Tutar({ v, boy, style, etiket }: { v: string; boy: number; style?: TextStyle; etiket?: string }) {
+  const [w, setW] = useState(0);
+  // kalın rakam ≈ 0.62 em, ayraç ve boşluk ≈ 0.3 em
+  const en = [...v].reduce((t, c) => t + (c === '.' || c === ',' || c === ' ' ? 0.3 : 0.62), 0);
+  const fontSize = w && en ? Math.max(12, Math.min(boy, Math.floor((w / en) * 2) / 2)) : boy;
+  return (
+    <View style={{ alignSelf: 'stretch', flexShrink: 1, minWidth: 0 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <Text accessibilityLabel={etiket} style={[style, { fontSize }]}>{v}</Text>
+    </View>
+  );
+}
 
 export const P: Record<string, string> = {
   gorev: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',

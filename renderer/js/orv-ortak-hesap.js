@@ -20,6 +20,10 @@ H.polKalan=function(bit,bugun){var b=H.polTar(bit),n=tar(bugun);return b&&n?Math
 // ---------- Fatura ----------
 H.AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 H.FATURA_TUR=[['elektrik','Elektrik','kWh',true],['su','Su','m³',true],['dogalgaz','Doğalgaz','m³',true],['internet','İnternet','',false],['cep','Cep telefonu','',false],['diger','Diğer','',false]];
+// Türe göre görünen (isteğe bağlı) form alanları; listede olmayan alan o türde sorulmaz, eski değeri korunur
+H.FATURA_ALAN={elektrik:['ilkTarih','sonTarih','ilkSayac','sonSayac','destek'],su:['ilkTarih','sonTarih','ilkSayac','sonSayac'],dogalgaz:['ilkTarih','sonTarih','ilkSayac','sonSayac','destek'],internet:['paket','taahhut'],cep:['hatNo','paket','asim'],diger:[]};
+H.FATURA_KURUM={elektrik:'ör. Uludağ Elektrik, abone no',su:'ör. su idaresi, abone no',dogalgaz:'ör. doğalgaz dağıtım şirketi, abone no',internet:'ör. internet sağlayıcı, hizmet no',cep:'ör. operatör adı',diger:'ör. kurum adı, abone no'};
+H.faturaAlanVar=function(tur,alan){return (H.FATURA_ALAN[tur]||[]).indexOf(alan)>=0};
 H.ayAd=function(ay){var p=String(ay||'').split('-');return p.length>=2&&+p[1]>=1&&+p[1]<=12?H.AYLAR[+p[1]-1]+' '+p[0]:'—'};
 H.turBul=function(id){return H.FATURA_TUR.filter(function(t){return t[0]==id})[0]||null};
 H.turAd=function(id){var t=H.turBul(id);return t?t[1]:'Fatura'};

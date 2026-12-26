@@ -24,3 +24,6 @@
 .ft-ust{justify-content:space-between;text-align:left}
 .ft-ak{justify-content:flex-start}
 .ft-bil{justify-content:flex-start}
+/* 0.9.153: türe göre alanlar, önceki aya göre fark rozeti */
+.ft-fm .ft-ek[hidden],.ft-fm [data-alan][hidden]{display:none}
+.ft-bil .br-fk{font-size:12px;margin-left:4px}

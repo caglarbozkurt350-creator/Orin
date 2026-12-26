@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Acilis } from '@/bilesen/Acilis';
+import { MarketAlt } from '@/bilesen/Market';
 import { MASAUSTU_MENU_H, MasaustuMenu } from '@/bilesen/MasaustuMenu';
+import { useMarket } from '@/lib/marketUi';
 import { Ikon, Logo, SiviZemin } from '@/bilesen/ortak';
 import { Ailem } from '@/ekran/Ailem';
 import { Anasayfa } from '@/ekran/Anasayfa';
@@ -57,6 +59,7 @@ export default function Kabuk() {
   useEffect(() => { kaydirma.koy(0); }, [sekme, grup]); // yeni sayfa en üstten başlar
   const g = useGorunumAyari(), { cevrim } = useVeri(), { okunmamis } = useBildirimler(), ins = useSafeAreaInsets(), kb = useKlavyeKaydir();
   kaydirma.sc = kb.sc;
+  const mm = useMarket(), ekleBoy = mm.acik && mm.tab === 'market' && !mm.gor && !mm.sec ? 84 : 0; // Menü & Market sabit ekleme çubuğu
   const [splash, setSplash] = useState(() => g.acilis && !ACILDI);
   const giris = useRef(new Animated.Value(1)).current;
 
@@ -90,11 +93,12 @@ export default function Kabuk() {
           <View pointerEvents="none" style={{ position: 'absolute', right: -160, bottom: -140, width: 420, height: 420, borderRadius: 210, backgroundColor: 'rgba(70,90,115,0.14)' }} />
         </>}
         <Animated.View style={[{ flex: 1 }, stil]}>
-          <ScrollView key={sekme + grup} ref={kb.sc} onScroll={(e) => { kb.kaydir(e); kaydirma.koy(e.nativeEvent.contentOffset.y); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: kb.ortu ? kb.ortu + 40 : MASAUSTU_MENU_H + 30 + ins.bottom }}>
+          <ScrollView key={sekme + grup} ref={kb.sc} onScroll={(e) => { kb.kaydir(e); kaydirma.koy(e.nativeEvent.contentOffset.y); }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: ins.top + 8 + 60 + 14, paddingHorizontal: 16, paddingBottom: (kb.ortu ? kb.ortu + 40 : MASAUSTU_MENU_H + 30 + ins.bottom) + ekleBoy }}>
             {SEKMELER[sekme]}
           </ScrollView>
         </Animated.View>
         <Ust cevrim={cevrim} />
+        <MarketAlt alt={kb.ortu ? kb.ortu + 8 : MASAUSTU_MENU_H + 8 + ins.bottom} />
         <MasaustuMenu bildirim={okunmamis} />
       </View>
       {splash && <Acilis bitti={() => { ACILDI = true; setSplash(false); }} />}

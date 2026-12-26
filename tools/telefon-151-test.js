@@ -34,13 +34,14 @@ function telefon(sunucu, disk = { m: new Map(), yazHak: Infinity }) {
     'expo-sqlite/kv-store': { __esModule: true, default: Storage },
     'react': { useSyncExternalStore: (_c, al) => al(), useState: (v) => [typeof v === 'function' ? v() : v, () => {}], useEffect() {}, useMemo: (f) => f(), useRef: (v) => ({ current: v }) },
     'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: 'Parca' },
-    'react-native': { Alert: { alert() {} }, AppState: { currentState: 'active', addEventListener() {} }, Platform: { OS: 'android' }, Pressable: 'Pressable', Text: 'Text', TextInput: 'TextInput', View: 'View' },
-    'expo-secure-store': {},
+    'react-native': { Alert: { alert() {} }, AppState: { currentState: 'active', addEventListener() {} }, Platform: { OS: 'android' }, BackHandler: { addEventListener: () => ({ remove() {} }) }, Pressable: 'Pressable', Text: 'Text', TextInput: 'TextInput', View: 'View' },
+    'expo-secure-store': {}, 'expo-document-picker': {},
+    '@/bilesen/formlar': { AltPencere: 'AltPencere', Bos: 'Bos' },
     '@supabase/supabase-js': { createClient: () => istemci },
     'expo-asset': { Asset: {} }, 'expo-file-system': { File: Dosya, Directory: Dosya, Paths: { document: 'belge' } },
     '@/lib/guvenliDepo': { guvenliDepo: (d) => d }, '@/lib/foto': { fotoOzettenAl() {} }, '@/lib/tema': { temaOzettenAl() {}, R: {}, saydam: () => '', rk: (x) => x },
     '@/lib/tam': { tamCikis: async () => 0, tamEsitle: async () => false, tamSil: async () => {} },
-    '@/bilesen/ortak': { Dugme: 'Dugme', Ikon: 'Ikon', s: {} },
+    '@/bilesen/ortak': { Dugme: 'Dugme', Ikon: 'Ikon', Bolumler: 'Bolumler', s: {} },
     '@/veri/surum': { SURUM: '0' },
   };
   function al(ad, gercek) {
@@ -157,6 +158,62 @@ module.exports = async function (t) {
     T.disk.yazHak = hak; bul(agac).props.onPress();
     const tur = depo.durum().olaylar.map((o) => o.tur).join();
     t('izin düzeltme (disk ' + hak + ' yazma sonra dolu): ya ikisi de yazılır ya hiçbiri', tur === '' || tur === 'izin_sil,izin', tur);
+  }
+
+  // ---- Menü & Market kuralları (masaüstüyle aynı) ----
+  {
+    const M = telefon(sunucuKur()).al('@/lib/market'), b = (x) => { const r = M.bol(x); return r.ad + '|' + r.mk; };
+    t('market: miktar yalnız tek sayı + birimde ayrılır', b('Süt 2 lt') === 'Süt|2 lt' && b('1,5 kg elma') === 'elma|1,5 kg' && ['Süt %3 yağlı 1 lt', 'Un 2-3 kg', 'Peynir (1 kg)', '2 lt', 'Yumurta 10'].every((x) => b(x) === x + '|'), ['Süt 2 lt', '1,5 kg elma', '2 lt'].map(b));
+    t('market: reyon addan, "un" yalnız tek sözcük', M.tahmin('Ispanak') === 'sebze' && M.tahmin('Tam un') === 'temel' && M.tahmin('Sabun') === 'diger' && M.tahmin('Kaşar Peyniri') === 'sut', ['Ispanak', 'Sabun'].map(M.tahmin));
+    const o = M.marketOku('- Süt 2 lt, ekmek\n1,5 kg elma\n123', [{ id: 'a', ad: 'Ekmek' }]).map((x) => x.tur).join();
+    t('market: toplu ekleme satır ve virgülle ayırır', o === 'yeni,var,yeni,anlasilmadi', o);
+    const n = M.menuOku('25.12.2030 akşam: Çorba\nPilav\nSalı: eksik', { '2030-01-01-ogle': 'x' }, '2030-01-01');
+    t('menü: tarihli, günsüz (sıradaki boş öğün) ve eksik satır', n[0].k === '2030-12-25-aksam' && n[1].k === '2030-01-01-aksam' && n[2].tur === 'anlasilmadi', n);
+    const R = M.tarifOku('Deneme\n2 su bardağı un\ntuz\nKaç kişilik: 4\nÖğün: akşam\nYapılışı: karıştır', []);
+    t('tarif: metinden okunur', R.length === 1 && R[0].r.kisi === 4 && R[0].r.ogun === 'a' && R[0].r.mz[0].m === 2 && R[0].r.mz[0].b === 'su bardağı' && R[0].r.yap === 'karıştır', R);
+    const C = M.tarifOku('tarif;malzeme;miktar;birim\nA;un;1,5;kg\nA;su;;', [{ id: 'x', ad: 'a', mz: [] }]);
+    t('tarif: CSV ada göre toplanır, aynı ad işaretlenir', C.length === 1 && C[0].var === 'x' && C[0].r.mz.length === 2 && C[0].r.mz[0].m === 1.5, C);
+    const eski = [{ ad: 'un', m: 3 }]; t('tarif: değişmeyen malzeme satırı aynen kalır', M.malzemeler(M.satirYaz(eski[0]), eski)[0] === eski[0], M.malzemeler(M.satirYaz(eski[0]), eski));
+  }
+  {
+    const T = telefon(sunucuKur()), depo = T.al('@/lib/depo'), O = T.al('@/lib/ozet'), o = O.bosOzet();
+    o.aile = { ...O.bosAile(), market: [{ id: 'a', ad: 'Süt', kat: 'sut', al: 0 }, { id: 'b', ad: 'Un', al: 1 }, { id: 'c', ad: 'Tuz', al: 0 }], tarifler: [{ id: 'r', ad: 'Bir', mz: [] }] };
+    const ol = (tur, veri) => O.uygula(o, { id: tur, ts: 9, tur, veri });
+    ol('market_duzelt', { id: 'a', kat: '', mk: '2 lt' }); ol('market_toplu_ata', { ids: ['c'], gun: '2030-01-01' }); ol('market_sil', { id: 'b' });
+    ol('tarif_ekle', { id: 's', ad: 'İki', mz: [{ ad: 'un' }] }); ol('tarif_duzelt', { id: 'yok', ad: 'Y', mz: [] }); ol('tarif_sil', { id: 'r' });
+    const m = o.aile.market;
+    t('özet: tek/toplu market ve tarif olayları hemen görünür', m.map((x) => x.id).join() === 'a,c' && !m[0].kat && m[0].mk === '2 lt' && m[1].gun === '2030-01-01' && o.aile.tarifler.map((x) => x.id).join() === 's', o.aile);
+    ol('market_toplu_sil', { ids: ['a', 'c'] }); t('özet: toplu kaldırma', !o.aile.market.length, o.aile.market);
+  }
+  // ---- ekranlar: eşte silme/düzenleme/tarif yazma yok ----
+  {
+    const ac = (yetenek, es, durumu) => {
+      const T = telefon(sunucuKur()), depo = T.al('@/lib/depo'), U = T.al('@/lib/marketUi');
+      const aile = { ilac: [], al: {}, seker: {}, market: [{ id: 'a', ad: 'Süt', al: 0 }, { id: 'b', ad: 'Un', al: 1 }], menu: {}, tarifler: [{ id: 'r', ad: 'Bir', kisi: 2, mz: [{ ad: 'un', m: 1, b: 'kg' }] }], beslenme: { not: 'BESLENMENOTU', su: 2, por: {}, dikkat: [] } };
+      depo.guncelle((d) => ({ ...d, ayar: { ...d.ayar, rol: es ? 'es' : 'ben' }, ozet: { v: 1, ts: 1, olaySira: 0, gun: {}, proj: [], ayar: {}, aile, yetenek } }));
+      const M = T.al('@/bilesen/Market'), yazi = [];
+      const gez = (n) => {
+        if (n == null || n === false) return;
+        if (typeof n !== 'object') { yazi.push(String(n)); return; }
+        if (Array.isArray(n)) return n.forEach(gez);
+        if (typeof n.type === 'function') return gez(n.type(n.props));
+        if (n.type === 'AltPencere' && !n.props.acik) return;
+        for (const k of ['yazi', 'alt', 'accessibilityLabel']) if (typeof n.props[k] === 'string') yazi.push(n.props[k]);
+        gez(n.props.children);
+      };
+      const bak = (y) => { U.marketKoy({ gor: '', sec: null, pencere: false, tarif: '', ...y }); yazi.length = 0; gez(M.MenuMarket()); return yazi.join(' · '); };
+      return durumu.map(bak);
+    };
+    const tum = ['market_sil', 'market_duzelt', 'market_toplu_sil', 'market_toplu_ata', 'tarif_ekle', 'tarif_duzelt', 'tarif_sil'];
+    const D = [{ tab: 'market' }, { tab: 'market', sec: { a: 1 } }, { tab: 'market', gor: 'toplu' }, { tab: 'menu' }, { tab: 'menu', gor: 'ay' }, { tab: 'menu', sec: {} }, { tab: 'menu', gor: 'tarif' }, { tab: 'menu', gor: 'tarif', tarif: 'r' }, { tab: 'menu', gor: 'aktar' }];
+    let ben, es, eski, hata = '';
+    try { ben = ac(tum, false, D); es = ac(undefined, true, D); eski = ac(undefined, false, D); } catch (e) { hata = e.stack; }
+    t('ekranlar: her görünüm hatasız kurulur', !hata, hata);
+    if (!hata) {
+      t('ekranlar: Çağlar düzenle/sil ve tarif yazma görür', /düzenle ya da sil/.test(ben[0]) && /Kaldır \(/.test(ben[1]) && /Elle yeni tarif/.test(ben[6]) && /Düzenle/.test(ben[7]) && /BESLENME|Beslenme notları/.test(ben[3]), ben);
+      t('ekranlar: eşte silme, düzenleme, toplu kaldırma, beslenme notu, tarif yazma yok', !/düzenle ya da sil|Kaldır \(|Reyon ▾|Elle yeni tarif|Tarif içe aktar ·|Düzenle|Tarifi sil|Beslenme|BESLENMENOTU|kcal/.test(es.slice(0, 8).join(' · ')), es);
+      t('ekranlar: eski masaüstünde yeni olay türleri sunulmaz', !/düzenle ya da sil|Kaldır \(|Reyon ▾|Elle yeni tarif|Tarifi sil/.test(eski.join(' · ')), eski);
+    }
   }
 };
 if (require.main === module) {

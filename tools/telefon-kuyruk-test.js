@@ -104,7 +104,7 @@ const path = require('path'), { pathToFileURL } = require('url');
   // 0.9.150: cep harçlığı tutarı telefonda eşitlemeden önce de uygulanır (ay deseninde ters bölü eksikti). Bellekte sınama verisi.
   {
     const ts = require(path.join(__dirname, '..', 'mobil', 'node_modules', 'typescript')), M = { exports: {} };
-    new Function('module', 'exports', 'require', ts.transpileModule(require('fs').readFileSync(path.join(kok, 'lib/ozet.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(M, M.exports, () => ({}));
+    new Function('module', 'exports', 'require', ts.transpileModule(require('fs').readFileSync(path.join(kok, 'lib/ozet.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(M, M.exports, () => ({})); // ozet.ts'in içe aktardıkları bu sınamada çağrılmaz
     const cep = () => ({ aile: { ortak: { cep: {}, cepX: { ay: '2000-02', c: { aylik: 1, bak: 10, plan: [], h: [], sil: [] } } } } });
     const uygulaTutar = ay => { const o = cep(); M.exports.uygula(o, { tur: 'cep_tutar', veri: { ay, tutar: 3 } }); return o.aile.ortak.cepX.c; };
     const bu = uygulaTutar('2000-02'), sonra = uygulaTutar('2000-03');

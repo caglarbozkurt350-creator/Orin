@@ -1,4 +1,4 @@
-// Orin · durum, hesaplar, gezinme, menüler
+// Orvane · durum, hesaplar, gezinme, menüler
 var API=window.api||null,INFO=API?API.info():{version:'dev',smoke:false},APPNAME='Orvane';
 var CONNECTED=false; // eski Sheets bağlantısı kaldırıldı; hep false
 function mk(y,m,d){return y+'-'+m+'-'+d}

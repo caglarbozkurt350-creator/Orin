@@ -1,4 +1,4 @@
-// Orin · dışa aktarma (Excel .xlsx ve PDF) ve haberler. Ek kütüphane kullanmaz.
+// Orvane · dışa aktarma (Excel .xlsx ve PDF) ve haberler. Ek kütüphane kullanmaz.
 const { BrowserWindow } = require('electron');
 const fs = require('fs');
 

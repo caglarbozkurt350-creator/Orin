@@ -270,6 +270,6 @@ FE.sozDlgKaydet=function(){var o={};FE.SOZ.forEach(function(d){var e=document.ge
 
 // ---------- Menü (0.9.30): Finans › Yatırım içinde, Altın Hesabım sonrasına (sayfa içi bölüm şeridi) ----------
 (function(){var k=ORV.katBul&&(ORV.katBul('finans')||ORV.katBul('aile'));if(!k||k.alt.some(function(a){return a.id=='fuzulev'}))return;var yer=function(id){return k.alt.map(function(a){return a.id}).indexOf(id)};
- var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['team','calisan','otto']})})();
+ var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['orv','fuzulev']})})();
 ORV.sayfa('fuzulev',{ciz:FE.sayfa,sonra:function(){},baslik:'Finans › FuzulEv'});
 })();

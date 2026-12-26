@@ -28,13 +28,13 @@ function bulutTamYaz(){if(!API||!API.bulut||!API.bulut.tamDurum)return;call(API.
 function bulutDurum(){if(!API||!API.bulut)return Promise.resolve(null);return call(API.bulut.status()).then(function(s){BL.st=s;return s},function(){return null})}
 function bulutTick(zorla){if(BL.busy){BL.tekrar=1;return Promise.resolve()}if(!API||!API.bulut||(INFO.smoke&&!zorla))return Promise.resolve();if(!BL.st||!BL.st.eposta||!navigator.onLine)return Promise.resolve();
 BL.busy=true;var gelen=0,b0=BLS(),sira0=b0.olaySira,hata0=b0.hata||'';
-// 0.7.20 (Ada): her olay ayrı korunur — bozuk bir olay sırayı tıkamaz, atlanır ve hataya yazılır
+// 0.7.20: her olay ayrı korunur — bozuk bir olay sırayı tıkamaz, atlanır ve hataya yazılır
 return call(API.bulut.pull(BLS().olaySira)).then(function(rows){var bozuk=[];(rows||[]).forEach(function(r){if(r.kaynak=='telefon'){try{bulutUygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)});gelen++}catch(e){bozuk.push((r.tur||'?')+' #'+(r.sira||'?')+': '+(e&&e.message||e))}}BLS().olaySira=Math.max(BLS().olaySira,+r.sira||0)});
 if(bozuk.length){BL.olayHata='Telefondan gelen '+bozuk.length+' işlem uygulanamadı ve atlandı ('+bozuk.join('; ').slice(0,200)+')';if(window.console)console.warn('[bulut] '+BL.olayHata)}
 if(gelen){toast(gelen+' işlem telefondan geldi');if(area=='team'||area=='home'||area=='orv')render()}
 var oz=bulutOzet(),k=JSON.stringify(Object.assign({},oz,{ts:0}));if(!zorla&&k==BL.yayin)return;return call(API.bulut.push(oz)).then(function(){BL.yayin=k})})
 .then(function(){BLS().son=Date.now();BLS().hata=BL.olayHata||'';BL.olayHata=''},function(e){BLS().hata=e.message;if(/giriş|Oturum/i.test(e.message))bulutDurum()})
-// 0.7.20 (Ada): durum dosyası yalnız gerçek değişiklikte yazılır (olay geldi, sıra ilerledi ya da hata değişti); "son eşitleme" zamanı bellekte kalır
+// 0.7.20: durum dosyası yalnız gerçek değişiklikte yazılır (olay geldi, sıra ilerledi ya da hata değişti); "son eşitleme" zamanı bellekte kalır
 .then(function(){var b=BLS();if(gelen||b.olaySira!=sira0||(b.hata||'')!=hata0)save();BL.busy=false;if(BL.tekrar){BL.tekrar=0;setTimeout(bulutTick,300)}if(area=='set'&&pg=='telefon')bulutDurumYaz((b.hata||'')!=hata0)})}
 // Ayarlar › Telefon açıkken her turda sayfa baştan çizilmez (yazı kutuları silinmesin); yalnız durum satırı güncellenir
 function bulutDurumYaz(tam){var e=document.getElementById('blSon');if(tam||!e){render();return}var b=BLS();e.textContent=b.son?new Date(b.son).toLocaleString('tr-TR'):'—'}

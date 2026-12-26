@@ -3,7 +3,7 @@
 // Veri: S.orvA.altin = {kalem:[{id,tur,miktar,alis,tarih,not,ts}], fiyat:{t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts}} (durum.json).
 //  • miktar: gram türlerinde gram (3 basamağa kadar), adetli türlerde tam sayı adet. alis: toplam alış tutarı (TL, isteğe bağlı).
 //  • Birim fiyat = satış fiyatı (Anasayfa'daki gram altın kartı gibi); "bozdurursan" değeri alış fiyatıyla ayrıca gösterilir.
-//  • Fiyat: Truncgil v4 (ücretsiz; ana süreç 'piyasa:altin'). KARARLAR › 4: Kapalıçarşı tercih edilir → Otto'nun bugünkü piyasa verisi
+//  • Fiyat: Truncgil v4 (ücretsiz; ana süreç 'piyasa:altin'). KARARLAR › 4: Kapalıçarşı tercih edilir → bugünkü eski piyasa kaydı
 //    Kapalıçarşı kaynaklıysa gram ve çeyrek satış fiyatı ondan alınır. Günlük değişim Truncgil'in günlük % değişiminden (▲ / ▼).
 //  • 0.9.15 gram ve ayar: kalem.gram (isteğe bağlı) adetli üründe toplam ağırlık (adet başı ağırlık × adet). Yoksa türün standart ağırlığıyla
 //    GÖSTERİLİR (≈), veriye yazılmaz. Standart ağırlığa eşit girilen gram da yazılmaz (aynı sonuç). kalem.ayar yalnız Bilezik/Takı'da (24/22/18/14);
@@ -43,7 +43,7 @@ AH.miktarOku=function(x,birim){var s=String(x==null?'':x).trim().replace(/\s/g,'
 // raw: ana süreçten {ham:{GRA:{Buying,Selling,Change},…},kaynak,tarih}. Döner {t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts} ya da null
 AH.fiyatOku=function(raw){if(!raw||!raw.ham)return null;var t={};AH.TUR.forEach(function(x){var h=raw.ham[x[3]];if(!h)return;var s=+h.Selling||0,a=+h.Buying||0;if(!(s>0||a>0))return;t[x[0]]={satis:r2(s||a),alis:r2(a||s),deg:Math.round((+h.Change||0)*100)/100,kaynak:raw.kaynak||'Truncgil'}});
  if(!t.gram)return null;var f={t:t,kaynak:raw.kaynak||'Truncgil',tarih:String(raw.tarih||''),ts:+raw.alindi||Date.now()};if(raw.eski)f.eski=true;return AH.kapali(f)};
-// Kapalıçarşı tercihi: Otto'nun bugünkü verisi Kapalıçarşı kaynaklıysa gram/çeyrek satış fiyatı ondan
+// Kapalıçarşı tercihi: bugünkü eski piyasa kaydı Kapalıçarşı kaynaklıysa gram/çeyrek satış fiyatı ondan
 AH.kapali=function(f){try{var p=fnS().piyasa||{},o=p.otto,v=o&&o.veri;if(!v||o.gun!=OA.bugunKey()||!/kapal/i.test(String(v.kaynak||'')))return f;
   [['gram','gram_altin'],['ceyrek','ceyrek_altin']].forEach(function(x){var n=+v[x[1]];if(n>0&&f.t[x[0]]){f.t[x[0]].satis=r2(n);f.t[x[0]].kaynak='Kapalıçarşı'}})}catch(e){}return f};
 AH.fiyat=function(){return AH.st().fiyat||null};

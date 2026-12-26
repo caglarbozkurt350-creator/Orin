@@ -1,7 +1,7 @@
-// Orin · sayfalar
+// Orvane · sayfalar
 var P={};
 function cm(n){var t=pk(TODAY),h=hireD();if(n==0){calY=t.getFullYear();calM=t.getMonth()}else{var i=calY*12+calM+n;if(i<h.getFullYear()*12+h.getMonth()||i>2027*12+11)return;calY=Math.floor(i/12);calM=i%12}if(area=='cal')render();else if(n==0)nav('cal','takvim')}
-function applyPlan(id){var m=id=='A'?best(kal()):best(Math.max(0,kal()-res)),np={};pick(m).forEach(function(it){it.L.forEach(function(l){np[l[3]]={v:1,s:PL[l[3]]?PL[l[3]].s:0,n:it.n}})});PL=np;PA=id;infoChanged('Orin izin planı (otomatik)');render();save();toast('Plan uygulandı · onay durumlarını güncelle')}
+function applyPlan(id){var m=id=='A'?best(kal()):best(Math.max(0,kal()-res)),np={};pick(m).forEach(function(it){it.L.forEach(function(l){np[l[3]]={v:1,s:PL[l[3]]?PL[l[3]].s:0,n:it.n}})});PL=np;PA=id;infoChanged('Orvane izin planı (otomatik)');render();save();toast('Plan uygulandı · onay durumlarını güncelle')}
 function cyc(k){PL[k].s=(PL[k].s+1)%3;infoChanged('Orin izin planı (otomatik)');render();save()}
 
 P.takvim=function(){var first=new Date(calY,calM,1),dim=new Date(calY,calM+1,0).getDate(),off=(first.getDay()+6)%7,mt=0,er=0;
@@ -134,7 +134,7 @@ function pickF(k){API.pickFolder(S[k]).then(function(p){if(p)sx(k,p)})}
 var DI=null,MV=null;
 function dataInfo(){if(API&&API.data)API.data.info().then(function(i){DI=i;if(area=='set'&&(pg=='kur'||pg=='sorun'))render()})}
 function moveData(dir,mode){saveNow();setTimeout(function(){API.data.move(dir,mode).then(function(r){
-if(r.exists){MV=dir;var o=document.getElementById('ov');o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:12px;line-height:1.45">Bu klasörde zaten bir Orin veri dosyası var. Ne yapalım?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt" onclick="cfNo();moveData(MV,\'use\')">Oradakini kullan</button><button class="bt d" onclick="cfNo();moveData(MV,\'overwrite\')">Benimkiyle değiştir</button></div></div>';o.style.display='flex';return}
+if(r.exists){MV=dir;var o=document.getElementById('ov');o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:12px;line-height:1.45">Bu klasörde zaten bir Orvane veri dosyası var. Ne yapalım?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt" onclick="cfNo();moveData(MV,\'use\')">Oradakini kullan</button><button class="bt d" onclick="cfNo();moveData(MV,\'overwrite\')">Benimkiyle değiştir</button></div></div>';o.style.display='flex';return}
 if(!r.ok){toast('Taşınamadı: '+r.err);return}var wasBl=DI&&DI.blocked;DI=r.info;toast('Veri klasörü: '+r.info.dir);if(mode=='use'||wasBl)setTimeout(function(){location.reload()},600);else render()})},300)}
 function pickData(){API.pickFolder(DI&&DI.dir).then(function(p){if(p)moveData(p)})}
 function resetData(){confirmBox('Veri dosyası varsayılan klasöre geri taşınsın mı?<div class="hn" style="margin-top:6px">'+esc(DI.def)+'</div>',function(){moveData(DI.def,'overwrite')},'Geri taşı')}

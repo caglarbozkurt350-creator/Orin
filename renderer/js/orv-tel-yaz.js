@@ -138,7 +138,7 @@ function kayitEkle(x){var r=kopya(x),kas=r.bakDus,be=r.bakEk,ay=String(r.tarih||
  delete r.bakDus;if(be!='duzeltme'&&!otoKayit(r))delete r.bakEk;fnS().kayit.push(r);var L=BKK.silinen(),i=L.indexOf(String(r.id));if(i>=0)L.splice(i,1);
  if(be=='duzeltme'||otoKayit(r)||!(kas||be))return;if(BKR.kapali(ay,r.id)){BKR.isle(r);return}var kk=kas||(OA.KASA_AD[be]?be:null);if(kk&&OA.bakIsle(kk,is*(+r.tutar||0)).length)r.bakDus=kk}
 // ---------- İzin listesi (0.9.154) ----------
-// Telefonun Bordro / Araçlarım / Evim / Tasarruf / fatura / Ödendi ekranlarının gönderdiği biçimler. İşaretsiz (yerel'siz) bir olayda
+// Telefonun Bordro / Araçlarım / Evim / Tasarruf / fatura / Ödendi ekranlarının ve iş şablonlarının gönderdiği biçimler. İşaretsiz (yerel'siz) bir olayda
 // listede olmayan parça varsa olayın tümü uygulanmaz: "Telefondan gelenler" kartında onay bekler. yerel:1 taşısa da listedekiler geçer.
 var alanlar=function(x){var m={};x.split(' ').forEach(function(k){m[k]=1});return m};
 var IZ_BAS=alanlar('tip lokasyon engel sicil ad lider pozisyon medeni cocuk gorev birim'),
@@ -171,6 +171,7 @@ var IZ_YAZ=[
  [/^S\/tasarruf\/fatura\/@\/(\w+)$/,function(n,m){return var_(IZ_FATURA,m[1])&&(n===undefined||faturaDeger(m[1],n))}],
  [/^S\/tasarruf\/esik\/(\w+)$/,function(n,m){return var_(IZ_ESIK,m[1])&&(n===undefined||sayiMi(n)&&n>0)}],
  [/^S\/tasarruf\/hedef$/,function(n){return n===null||sayiMi(n)&&n>0}],
+ [/^S\/tpl$/,function(n){return Array.isArray(n)&&n.length<=50&&n.every(function(x){return yalniz(x,{k:1,i:1,d:1})&&metin(x.k)&&metin(x.i)&&sayiMi(x.d)&&x.d>0})}], // iş şablonları (telefon Günlük)
  [/^S\/tasarruf\/isaret\/[^\/]{1,80}\/(d|not|ts)$/,function(n){return sade(n)&&n!==undefined}],
  [/^S\/tasarruf\/kullan\/[^\/]{1,80}$/,function(n){return typeof n=='boolean'}]];
 var IZ_SIL=/^S\/(bordro\/aylar\/@|tasarruf\/(fatura|oneri|not)\/@|tasarruf\/isaret\/o:[^\/]{1,80})$/;

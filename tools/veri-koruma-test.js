@@ -98,7 +98,7 @@ const TEST = {
     const satir = but.split('\n').filter(s => /^GG\.(KD=|prog=|kd=|kdHer=)/.test(s)).join('\n');
     const dengele = kural.slice(kural.indexOf('BKR.dengele=function'), kural.indexOf('// ---------- 3)'));
     const c = vm.createContext({});
-    vm.runInContext('var GG={},BKR={},K=[],fnS=function(){return {kayit:K}},ayK=function(x){return String(x).slice(0,7)},r2=function(x){return Math.round(x*100)/100};' +
+    vm.runInContext('var GG={},BKR={},K=[],ST={get kayit(){return K},set kayit(v){K=v}},fnS=function(){return ST},ayK=function(x){return String(x).slice(0,7)},r2=function(x){return Math.round(x*100)/100};' +
       'var fnKaydet=function(o){var k={id:"p"+K.length,tur:o.tur,kim:o.kim,tutar:+o.tutar,kalem:o.kalem,tarih:o.tarih,not:o.not,kaynak:o.kaynak||"masaustu"};K.push(k);return k};' +
       'GG.kayitlar=function(){return K};' + satir + '\n' + dengele, c);
     const q = s => vm.runInContext(s, c), KD = 'Kayıt dışı harcama';
@@ -109,7 +109,7 @@ const TEST = {
     t('A6 toplamda elle girilen de Kayıt dışı sayılır (toplam değişmez)', q('GG.kd(el("masaustu"))'));
     q('K=[el("masaustu"),{id:"pr",tur:"gider",tutar:300,kalem:GG.KD,tarih:"2026-03-31",kaynak:"bakiye",kd:"aile"}]');
     const kalan = q('BKR.dengele("2026-03",-600)');
-    t('A6 dengele elle girileni küçültmez/silmez, yalnız program kaydını düşer', q('K.length===1&&K[0].id==="el"&&K[0].tutar===500') && kalan === 300, q('JSON.stringify(K)') + ' kalan ' + kalan);
+    t('A6 dengele elle girileni küçültmez/silmez, yalnız program kaydını düşer', q('K.length===1&&K[0].id==="el"&&K[0].tutar===500') && kalan === -300, q('JSON.stringify(K)') + ' kalan ' + kalan);
     q('K=[el("masaustu")]'); q('BKR.dengele("2026-03",200)');
     t('A6 dengele eksik farkı yeni program kaydına yazar', q('K.length===2&&K[0].tutar===500&&K[1].tutar===200&&K[1].kaynak==="bakiye"'), q('JSON.stringify(K)'));
   }

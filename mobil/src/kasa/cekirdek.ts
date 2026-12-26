@@ -11,7 +11,7 @@ export type Meta = {
   site: string; url: string; kullanici: string; kategori: string; etiketler: string[]; olusturma: string; degisim: string; parolaDegisim: string;
   kaynak: string; tur: TurId; ortam?: 'canli' | 'test'; anahtarTarih?: string; sonKullanma?: string; silindi?: string; ph?: string; dogrulandi?: string; platform?: PlatId;
 };
-export type Gizli = { parola: string; not: string; gecmis: { parola: string; tarih: string }[] };
+export type Gizli = { parola: string; not: string; gecmis: { parola: string; tarih: string }[] } & EkAlan;
 export type ListeSatir = Meta & { id: string; kalanGun: number | null; paket: string; tekrar: boolean };
 export type EsKayit = { id: string; m: Meta; s: Gizli };
 
@@ -25,7 +25,7 @@ const kaynakAd = (v: unknown) => { const k = String(v == null ? '' : v).replace(
 export function host(u: string): string { try { return new URL(/^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } }
 export const eslesme = (site: string, url: string, kul: string) => (host(url) || String(site || '').trim().toLowerCase()) + '|' + String(kul || '').trim().toLowerCase();
 /** Yalnız http/https açılır; şema yoksa https eklenir. Geçersiz ya da başka şema (javascript:, file: …) → null. */
-import { type TurId, type PlatId, turNorm, platNorm, platTahmin, androidPaket, androidAd, tekHizmet } from './tur.ts';
+import { type TurId, type PlatId, turNorm, platNorm, platTahmin, androidPaket, androidAd, tekHizmet, ekAl, ekBirlestir, epostaGecerli, type EkAlan } from './tur.ts';
 /** Google CSV android://HASH@paket/ satırında ad paket adı gibiyse okunur ada çevrilir */
 export function androidAdUret(site: string, url: string): string { const pk = androidPaket(url); return pk && (!site || (/^[A-Za-z0-9._]+$/.test(site) && site.includes('.'))) ? androidAd(pk) : site; }
 export function acilirUrl(u: string): string | null {
@@ -112,9 +112,9 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       return [...META.entries()].map(([id, m]) => Object.assign({}, m, { ph: undefined, id, tekrar: tekrarli.has(id), paket: androidPaket(m.url), platform: platNorm(m.platform) || platTahmin(m.url, m.tur), kalanGun: m.tur === 'api' && m.sonKullanma ? Math.round((Date.parse(m.sonKullanma) - bugun) / 864e5) : null }))
         .sort((a, b) => a.site.localeCompare(b.site, 'tr'));
     },
-    kayitAc(id: string) { ister(); kimlik(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '', paket: androidPaket(m.url), platform: platNorm(m.platform) || platTahmin(m.url, m.tur) }); },
-    /** Parola / API anahtarı değeri: yalnız tek kayıt için, kopyala ya da göster anında çözülür */
-    gizliDeger(id: string): string { ister(); kimlik(id); return gizliOku(id).parola || ''; },
+    kayitAc(id: string) { ister(); kimlik(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '', kurtarmaParolaVar: !!s.kurtarmaParola, kurtarmaEposta: s.kurtarmaEposta || '', cihazlar: s.cihazlar || [], paket: androidPaket(m.url), platform: platNorm(m.platform) || platTahmin(m.url, m.tur) }); },
+    /** Parola / API anahtarı ya da kurtarma şifresi: yalnız tek kayıt için, kopyala ya da göster anında çözülür */
+    gizliDeger(id: string, alan?: 'kurtarma'): string { ister(); kimlik(id); const s = gizliOku(id); return (alan === 'kurtarma' ? s.kurtarmaParola : s.parola) || ''; },
     async kaydetKayit(o: any, yaz = true) {
       ister(); o = o || {}; const site = metin(o.site, 200).trim(); if (!site) throw H('Site adı boş olamaz');
       const yeni = !o.id, id = yeni ? uuid() : kimlik(o.id); if (!yeni && !META.has(id)) throw H('Kayıt bulunamadı');
@@ -129,7 +129,9 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       // 0.9.61 · "Güncel" işareti: parola ya da kullanıcı adı değişince kendiliğinden kalkar
       if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = o.ortam === 'test' ? 'test' : (o.ortam === 'canli' ? 'canli' : eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
-      gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) }); metaYaz(id, m); if (yaz) await kaydet(); return { ok: true as const, id };
+      const ek = ekBirlestir(eskiS, o);
+      if (o.kurtarmaEposta != null && ek.kurtarmaEposta && !epostaGecerli(ek.kurtarmaEposta)) throw H('Kurtarma e-postası geçerli bir adres değil');
+      gizliYaz(id, Object.assign({ parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) }, ek)); metaYaz(id, m); if (yaz) await kaydet(); return { ok: true as const, id };
     },
     /** "✓ Çalışıyor / Güncel": doğrulama tarihi şifreli kayıt meta verisinde; acik=false işareti kaldırır. degisim ilerler ki eşitlemede kazansın. */
     async dogrula(id: string, acik = true) {
@@ -180,10 +182,15 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
         if (r.m.silindi && !isNaN(Date.parse(r.m.silindi))) m.silindi = String(r.m.silindi);
         if (r.m.dogrulandi && !isNaN(Date.parse(r.m.dogrulandi)) && !(Date.parse(r.m.dogrulandi) < Date.parse(m.parolaDegisim || '0'))) m.dogrulandi = String(r.m.dogrulandi).slice(0, 40);
         const s: Gizli = { parola: metin(r.s.parola, 1000), not: metin(r.s.not, 5000), gecmis: (Array.isArray(r.s.gecmis) ? r.s.gecmis : []).slice(0, GECMIS_EN).map((x: any) => ({ parola: metin(x && x.parola, 1000), tarih: metin(x && x.tarih, 40) })) };
-        const eski = META.get(r.id);
-        if (eski) { if (Date.parse(m.degisim) <= Date.parse(eski.degisim || '0')) { atla++; continue; } gizliYaz(r.id, s); metaYaz(r.id, m); guncel++; continue; }
+        const eski = META.get(r.id), ek = ekAl(r.s); // karşı tarafın hiç bilmediği alan (eski sürüm) silme sayılmaz
+        if (eski) {
+          const fark = Date.parse(m.degisim) - Date.parse(eski.degisim || '0');
+          if (fark > 0) { gizliYaz(r.id, Object.assign(s, ekAl(gizliOku(r.id)), ek)); metaYaz(r.id, m); guncel++; continue; }
+          if (fark === 0) { const y: any = gizliOku(r.id), eksik = Object.keys(ek).filter(k => !(k in y)); if (eksik.length) { for (const k of eksik) y[k] = (ek as any)[k]; gizliYaz(r.id, y); guncel++; continue; } }
+          atla++; continue;
+        }
         const p = parmak(m, s); if (var_.has(p)) { atla++; continue; }
-        gizliYaz(r.id, s); metaYaz(r.id, m); var_.set(p, r.id); yeni++;
+        gizliYaz(r.id, Object.assign(s, ek)); metaYaz(r.id, m); var_.set(p, r.id); yeni++;
       }
       if (yeni || guncel) await kaydet(); return { yeni, guncel, atla };
     },

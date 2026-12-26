@@ -75,6 +75,33 @@ export function tekHizmet(kayitlar: { url?: string; kullanici?: string }[]): boo
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (!ayniHizmet(L[i], L[j])) return false;
   return true;
 }
+// Kurtarma şifresi / kurtarma e-postası / kullanılan cihazlar: kaydın şifreli gizli parçasında (masaüstü orv-kasa-tur.js ile aynı)
+export const CIHAZ_HIZLI: string[] = ['Pc', 'Vivo 2424', 'Eşimin telefonu'];
+export const CIHAZ_EN = 12;
+export function cihazNorm(liste: unknown): string[] {
+  const gorulen = new Set<string>(), L: string[] = [];
+  for (const x of Array.isArray(liste) ? liste : []) {
+    const a = String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60).trim(), k = a.toLowerCase();
+    if (a && !gorulen.has(k) && L.length < CIHAZ_EN) { gorulen.add(k); L.push(a); }
+  }
+  return L;
+}
+export const epostaGecerli = (e: string): boolean => e === '' || (e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+export type EkAlan = { kurtarmaParola?: string; kurtarmaEposta?: string; cihazlar?: string[] };
+/** Girdide VERİLEN alanlar (verilmeyen alan sonuçta yoktur; boş değer "boşaltıldı" demektir) */
+export function ekAl(o: any): EkAlan {
+  const y: EkAlan = {};
+  if (o && o.kurtarmaParola != null) y.kurtarmaParola = String(o.kurtarmaParola).slice(0, 1000);
+  if (o && o.kurtarmaEposta != null) y.kurtarmaEposta = String(o.kurtarmaEposta).trim().slice(0, 254);
+  if (o && o.cihazlar != null) y.cihazlar = cihazNorm(o.cihazlar);
+  return y;
+}
+/** Düzenleme: verilmeyen alan korunur; hiç doldurulmamış boş alan kayda yazılmaz */
+export function ekBirlestir(eski: unknown, gelen: unknown): EkAlan {
+  const y: any = ekAl(eski), g: any = ekAl(gelen);
+  for (const k of Object.keys(g)) if (g[k].length || k in y) y[k] = g[k];
+  return y;
+}
 export function platTahmin(url: unknown, tur?: unknown): PlatId {
   const u = String(url || '').trim();
   if (androidPaket(u) || /^android:\/\//i.test(u)) return 'android';

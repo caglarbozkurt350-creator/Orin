@@ -87,5 +87,30 @@
     for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) if (!ayniHizmet(L[i], L[j])) return false;
     return true;
   };
+  // Kurtarma şifresi / kurtarma e-postası / kullanılan cihazlar: kaydın şifreli gizli parçasında (telefondaki tur.ts ile aynı)
+  T.CIHAZ_HIZLI = ['Pc', 'Vivo 2424', 'Eşimin telefonu'];
+  T.CIHAZ_EN = 12;
+  T.cihazNorm = function (liste) {
+    var gorulen = {}, L = [];
+    (Array.isArray(liste) ? liste : []).forEach(function (x) {
+      var a = String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60).trim(), k = '.' + a.toLowerCase();
+      if (a && !gorulen[k] && L.length < T.CIHAZ_EN) { gorulen[k] = 1; L.push(a); }
+    });
+    return L;
+  };
+  T.epostaGecerli = function (e) { return e === '' || (e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)); };
+  var EK = {
+    kurtarmaParola: function (v) { return String(v == null ? '' : v).slice(0, 1000); },
+    kurtarmaEposta: function (v) { return String(v == null ? '' : v).trim().slice(0, 254); },
+    cihazlar: T.cihazNorm
+  };
+  /** Girdide VERİLEN alanlar (verilmeyen alan sonuçta yoktur; boş değer "boşaltıldı" demektir) */
+  T.ekAl = function (o) { var y = {}; Object.keys(EK).forEach(function (k) { if (o && o[k] != null) y[k] = EK[k](o[k]); }); return y; };
+  /** Düzenleme: verilmeyen alan korunur; hiç doldurulmamış boş alan kayda yazılmaz */
+  T.ekBirlestir = function (eski, gelen) {
+    var y = T.ekAl(eski), g = T.ekAl(gelen);
+    Object.keys(g).forEach(function (k) { if (g[k].length || k in y) y[k] = g[k]; });
+    return y;
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else kok.KST = T;
 })(this);

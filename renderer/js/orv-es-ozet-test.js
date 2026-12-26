@@ -16,6 +16,8 @@ window.__esOzetTest=function(){var R=[];
   S.finans.kayit=[{id:'s1',tur:'gider',kim:'sirket',tutar:'111',kalem:'SIRKETISARET',tarih:OA.bugunKey()},{id:'br2026-12',tur:'gelir',kim:'cagla',tutar:'7777',kalem:'Maaş · BORDROAYISARET',not:'Bordrodan otomatik (Net Ödenen) BORDRONOTISARET',tarih:OA.bugunKey(),bakEk:'KASAISARET'},{id:'c1',tur:'gider',kim:'cagla',tutar:'20',kalem:'Market',tarih:OA.bugunKey()}];
   a.takvim=[{id:'t1',tur:'randevu',ad:'CAGLARRANDEVUISARET',kim:'cagla',kisi:'cagla',tarih:g(3),yer:'CAGLARHASTANEISARET'},{id:'t2',tur:'etkinlik',ad:'Deneme veli toplantısı',kim:'cagla',kisi:'aile',tarih:g(4)},{id:'t3',tur:'randevu',ad:'Deneme eş randevusu',kim:'kubra',kisi:'kubra',tarih:g(5)}];
   a.beslenme={not:'BESLENMENOTUISARET',dikkat:['SEKERDIKKATISARET'],por:{},su:0};
+  a.tarifler=[{id:'tr1',ad:'Deneme tarif',mz:[{ad:'Un',m:100,b:'g',fiyat:'MALZEMEFIYATISARET'}],kisi:2,ogun:'a',yap:'Deneme yapılış',kcal:4321,plan:true,saglik:'TARIFSAGLIKISARET',not:'TARIFNOTUISARET',maliyet:'MALIYETISARET',bilinmeyen:'BILINMEYENISARET'}];
+  t('Tarif eşe gider: yalnız id, ad, malzeme (ad, miktar, birim), kişi, öğün, yapılış; kayıt değişmez',function(){var once=JSON.stringify(a.tarifler),g=JSON.stringify(OAI.esOzet().aile.tarifler);return g==JSON.stringify([{id:'tr1',ad:'Deneme tarif',mz:[{ad:'Un',m:100,b:'g'}],kisi:2,ogun:'a',yap:'Deneme yapılış'}])&&JSON.stringify(a.tarifler)==once});
   var tk=(OAI.esOzet().aile.ortak.takvim||[]).map(function(x){return x.id}).join();
   t('Sağlık randevusu eşe gitmez; etkinlik ve eşin kendi randevusu kalır',tk=='t2,t3',tk);
   t('Çağlar’ın kendi özetinde randevu durur; kayıt değişmez',OAI.ortak().takvim.length==3&&OA.st().takvim.length==3);
@@ -25,7 +27,7 @@ window.__esOzetTest=function(){var R=[];
   t('Ödenmiş gider özete girmez; eski beklenen ödeme aynen (grupsuz)',function(){var k=by('Deneme kira');return !by('Ödenmiş araç gideri')&&k&&!k.grup&&!k.gecikti});
   t('Sıra: vadeye göre (geciken önce); en çok 20 kayıt',function(){var tr=od.map(function(o){return o.tarih});return tr.join()==tr.slice().sort().join()&&od.length<=20});
   var js=JSON.stringify(OAI.esOzet()),js2=JSON.stringify(OAI.ortak());
-  ['CAGLARRANDEVUISARET','CAGLARHASTANEISARET','BESLENMENOTUISARET','SEKERDIKKATISARET','SIRKETISARET','BORDRONETISARET','BORDROISARET','CAGLARILACISARET','PLAKAISARET','ADRESISARET','POLICEISARET','POLSIRKETISARET','POLNOISARET','BORDROAYISARET','BORDRONOTISARET','KASAISARET'].forEach(function(m){
+  ['CAGLARRANDEVUISARET','CAGLARHASTANEISARET','BESLENMENOTUISARET','SEKERDIKKATISARET','SIRKETISARET','BORDRONETISARET','BORDROISARET','CAGLARILACISARET','PLAKAISARET','ADRESISARET','POLICEISARET','POLSIRKETISARET','POLNOISARET','BORDROAYISARET','BORDRONOTISARET','KASAISARET','MALZEMEFIYATISARET','TARIFSAGLIKISARET','TARIFNOTUISARET','MALIYETISARET','BILINMEYENISARET'].forEach(function(m){
    t('Eşin özetine girmez: '+m,js.indexOf(m)<0&&(/RANDEVU|HASTANE/.test(m)||js2.indexOf(m)<0))});
   t('Bordro maaş kaydı eşe yalnız Maaş + net tutar + tarih gider',function(){var h=(OAI.esOzet().aile.ortak.hareket||[]).filter(function(x){return x[4]==7777})[0];return h&&h[0]==OA.bugunKey()&&h[1]==1&&h[2]=='Maaş'&&h[3]==''&&h[4]==7777});
   t('Şirket (kim:sirket) kaydı ortak blokta yok; kişisel kayıt var',function(){var h=(ort.hareket||[]).map(function(x){return x[2]}).join();return h.indexOf('SIRKETISARET')<0&&h.indexOf('Market')>=0});

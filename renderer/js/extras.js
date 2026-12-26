@@ -1,4 +1,4 @@
-// Orin · Aşama 4: arama, tema, belgeler, yedek, hatırlatma, gelişim önerileri, dışa aktarma, haberler
+// Orvane · Aşama 4: arama, tema, belgeler, yedek, hatırlatma, gelişim önerileri, dışa aktarma, haberler
 function trl(s){return String(s||'').toLocaleLowerCase('tr')}
 
 // ---------- Ctrl+K arama ----------
@@ -52,7 +52,7 @@ if(top&&tn>5)r.push({id:'d-acilis-'+top,t:'En çok açtığın ekran: '+top+' ('
 if(tt&&dig/tt>.08)r.push({id:'d-diger',t:'Diğer ve standart dışı işler sürenin %'+Math.round(dig/tt*100)+'’i. Proje/diğer dağılım grafiği önerilir.',k:'Kullanımına göre'});
 if(hata>3)r.push({id:'d-hata',t:'Geçmiş raporlarda '+hata+' hatalı gün var. Gün sonu hatırlatmasını açık tutmak işe yarar.',k:'Kullanımına göre'});
 return r}
-var WANT_KEY='Orin istenen özellikler (otomatik)';
+var WANT_KEY='Orvane istenen özellikler (otomatik)';
 function sugSet(id,v){S.sg=S.sg||{};if(v)S.sg[id]=v;else delete S.sg[id];if(typeof infoChanged=='function')infoChanged(WANT_KEY);save();render()}
 function sugWant(id,on){sugSet(id,on?'istek':null);if(on)toast('Sonraki sürüm listesine eklendi')}
 function wantedText(){var sg=S.sg||{},all=SUG.concat(S.mysug||[]),w=all.filter(function(x){return sg[x.id]=='istek'});return w.length?w.map(function(x,i){return (i+1)+') '+x.t}).join(' · ')+' · Son güncelleme '+new Date().toLocaleString('tr-TR'):'Seçili istek yok'}

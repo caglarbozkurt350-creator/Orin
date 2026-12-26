@@ -1,4 +1,4 @@
-// Orin · arayüz ile ana süreç arasındaki güvenli köprü
+// Orvane · arayüz ile ana süreç arasındaki güvenli köprü
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {

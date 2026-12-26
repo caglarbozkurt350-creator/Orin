@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Dugme, Ikon, s } from '@/bilesen/ortak';
-import { olayEkle, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olaylarEkle, useDurum } from '@/lib/depo';
 import { izinOnizleme } from '@/lib/izinCumartesi';
 import { gunAnahtari, useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
@@ -58,7 +58,7 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
   const [hata, setHata] = useState(''), [ok, setOk] = useState('');
   const bit = once(son, b) ? b : son, gunler = izinGunleri(b, bit);
   const isGunu = gunler.filter((k) => { const g = o.gun[k]; if (g) return !!g.L && (!g.D || g.D === tur || (!!duzelt && g.D === duzelt.t)); const d = tarihOf(k).getDay(); return d !== 0 && d !== 6; });
-  const bekleyen = olaylar.filter((e) => e.tur === 'izin' && !e.gitti);
+  const hesap = useDurum((d) => d.ayar.hesap), bekleyen = olaylar.filter((e) => e.tur === 'izin' && !e.gitti && hesabinOlayi(e, hesap));
   // 0.9.52: yıllık izinde Cumartesi bağlama önizlemesi (düzeltilen eski aralık mevcut sayılmaz)
   const eski = duzelt && duzelt.t === 'yillik' ? new Set(izinGunleri(duzelt.b, duzelt.s)) : null;
   const onizleme = tur === 'yillik' ? izinOnizleme(isGunu, Object.keys(o.gun).filter((k) => o.gun[k].D === 'yillik' && !eski?.has(k))) : '';
@@ -68,8 +68,9 @@ export function IzinGirisi({ duzelt, bitti }: { duzelt?: IzinAraligi | null; bit
     setOk('');
     if (gunler.length > 31) return setHata('En fazla 31 gün girilebilir');
     if (!isGunu.length) return setHata('Bu aralıkta izin yazılacak iş günü yok (hafta sonu, tatil ya da dolu)');
-    if (duzelt && !olayEkle('izin_sil', { t: duzelt.t, b: duzelt.b, s: duzelt.s })) return;
-    if (!olayEkle('izin', { t: tur, b, s: bit, a: not.trim() })) return; // form ve not dolu kalır
+    const yeni: [string, any] = ['izin', { t: tur, b, s: bit, a: not.trim() }];
+    // düzeltmede silme ve yazma birlikte: biri yazılamazsa eski izin kaybolmaz; form ve not dolu kalır
+    if (!olaylarEkle(duzelt ? [['izin_sil', { t: duzelt.t, b: duzelt.b, s: duzelt.s }], yeni] : [yeni])) return;
     esitleSonra(); setHata(''); setNot('');
     setOk(isGunu.length + ' iş günü ' + AD[tur].toLocaleLowerCase('tr') + (duzelt ? ' olarak düzeltildi' : ' olarak gönderildi'));
     bitti?.();

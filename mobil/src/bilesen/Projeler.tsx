@@ -6,7 +6,7 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { AltPencere, Bos, Secim } from '@/bilesen/formlar';
 import { Dugme, Ekran, Ikon, s, SayfaYolu } from '@/bilesen/ortak';
 import { sayiTr } from '@/bilesen/Varlik';
-import { olayEkle, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olayEkle, useDurum } from '@/lib/depo';
 import type { Ozet } from '@/lib/depo';
 import { bugunAnahtari } from '@/lib/bugun';
 import { Sutunlar } from '@/bilesen/Grafik';
@@ -44,7 +44,7 @@ export function projeSatirlari(o: Ozet): Satir[] {
 }
 
 function Bekleyen({ olaySira }: { olaySira: number }) {
-  const n = useDurum((d) => d.olaylar.filter((o) => (o.tur === 'proje_ekle' || o.tur === 'proje_duzenle') && !(o.sira && o.sira <= olaySira)).length);
+  const n = useDurum((d) => d.olaylar.filter((o) => (o.tur === 'proje_ekle' || o.tur === 'proje_duzenle') && hesabinOlayi(o, d.ayar.hesap) && !(o.sira && o.sira <= olaySira)).length);
   if (!n) return null;
   return <Text style={[s.sub, { fontSize: 12, color: R.uyari }]}>{n} proje değişikliği bilgisayarın işlemesini bekliyor.</Text>;
 }

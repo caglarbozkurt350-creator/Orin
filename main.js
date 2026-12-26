@@ -65,7 +65,7 @@ const STATE_FILE = () => { const d = dataDir(); return d ? path.join(d, 'durum.j
 const BLOCK_MSG = () => DWARN && DWARN.kind === 'missing' ? 'Seçili veri klasörü bulunamadı: ' + DWARN.dir : 'Veri klasörü bilgisi (konum.json) okunamadı';
 const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp)$/i;
 
-if (!SMOKE && !SEED && !app.requestSingleInstanceLock()) app.exit(0); // 0.7.20 (Ada): ikinci kopya hemen çıkar, veri klasörüne dokunmaz
+if (!SMOKE && !SEED && !app.requestSingleInstanceLock()) app.exit(0); // 0.7.20: ikinci kopya hemen çıkar, veri klasörüne dokunmaz
 app.setAppUserModelId('com.caglar.orin'); // Windows bildirimleri için
 const exp = require('./export');
 const ARKA_BASLA = process.argv.includes('--arka-plan'); // 0.9.97: Windows ile başlatma → pencere açılmadan tepside
@@ -128,7 +128,7 @@ function gezinme(e, url, simdiki, ac) {
 // Otomatik kontrol: sayfaları gezer, hataları toplar, ekran görüntüsü alır, kapanır
 function smoke(win) {
   // Gelen kutusu deneme dosyası (renderer testi okur)
-  try { const gd = GELEN(); fs.mkdirSync(gd, { recursive: true }); fs.writeFileSync(path.join(gd, 'bozuk.json'), '{yarım'); fs.writeFileSync(path.join(gd, 'deneme.json'), JSON.stringify([{ tur: 'gelisim', kim: 'ada', gtur: 'hafiza', ad: 'Mimari', metin: 'Orvane Electron + Expo.' }, { tur: 'gelisim', kim: 'ada', gtur: 'beceri', ad: 'Smoke testi', metin: 'npx electron . --smoke' }, { tur: 'mesaj', kim: 'ada', metin: 'Rapor hazır. ÖĞRENİLENLER: [] ' }])); const eski = new Date(Date.now() - 60000); ['bozuk.json', 'deneme.json'].forEach(x => fs.utimesSync(path.join(gd, x), eski, eski)); } catch (e) {}
+  try { const gd = GELEN(); fs.mkdirSync(gd, { recursive: true }); fs.writeFileSync(path.join(gd, 'bozuk.json'), '{yarım'); fs.writeFileSync(path.join(gd, 'deneme.json'), JSON.stringify([{ tur: 'gelisim', kim: 'eski', gtur: 'hafiza', ad: 'Mimari', metin: 'Orvane Electron + Expo.' }, { tur: 'gelisim', kim: 'eski', gtur: 'beceri', ad: 'Smoke testi', metin: 'npx electron . --smoke' }, { tur: 'mesaj', kim: 'eski', metin: 'Rapor hazır. ÖĞRENİLENLER: [] ' }])); const eski = new Date(Date.now() - 60000); ['bozuk.json', 'deneme.json'].forEach(x => fs.utimesSync(path.join(gd, x), eski, eski)); } catch (e) {}
   const errors = [];
   win.webContents.on('console-message', (e, level, msg) => { if (level >= 3) errors.push(msg); });
   win.webContents.on('render-process-gone', (e, d) => errors.push('render-gone ' + d.reason));

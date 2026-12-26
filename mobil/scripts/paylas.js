@@ -7,6 +7,7 @@ const cp = (a, b) => { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.co
 require('child_process').execFileSync(process.execPath, [path.join(R, 'tools/tema-uret.js')], { stdio: 'inherit' });
 cp(path.join(R, 'assets/icon.png'), path.join(M, 'assets/icon.png'));
 cp(path.join(R, 'assets/logo.png'), path.join(M, 'assets/logo.png'));
+cp(path.join(R, 'renderer/js/orv-ortak-hesap.js'), path.join(M, 'src/veri/orv-ortak-hesap.js')); // 0.9.153: masaüstüyle ortak hesaplar (elle düzenlenmez; test eşliği denetler)
 require('../masaustu/paketle').yaz(require('../masaustu/paketle').HEDEF); // 0.9.127: masaüstü arayüzü telefon paketine
 const acilis = require('../masaustu/acilis'); fs.writeFileSync(acilis.HEDEF, acilis.uret()); // 0.9.146: masaüstünün açılış sahnesi ve sesi
 const pj = JSON.parse(fs.readFileSync(path.join(R, 'package.json'), 'utf8'));

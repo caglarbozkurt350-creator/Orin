@@ -17,5 +17,7 @@ const fs = require('fs'), path = require('path'), { pathToFileURL } = require('u
   t('silme', O.onizle(st, [O.olayKur([O.silP([...L, { id: 'a' }], { id: 'a', n: 1 })])]).S.x.L.length === 0);
   let red = ''; try { O.olayKur([O.alanP(['S', 'x', 'parola'], undefined, 'gizli')]); } catch (e) { red = e.message; }
   t('gizli bilgi reddedilir', /gizli/.test(red));
+  const oku = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8').replace(/\r\n/g, '\n');
+  t('telefondaki ortak hesap kopyası güncel (cd mobil && npm run paylas)', oku('renderer/js/orv-ortak-hesap.js') === oku('mobil/src/veri/orv-ortak-hesap.js'));
   process.exit(hata ? 1 : 0);
 })();

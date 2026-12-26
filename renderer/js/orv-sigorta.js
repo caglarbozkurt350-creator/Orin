@@ -15,7 +15,7 @@ SIG.kalan=function(bit,bugun){var b=SIG.tar(bit);if(!b)return null;return Math.r
 // 'bos' (tarih yok) | 'gecti' (<0) | 'amber' (0..30) | 'tamam'
 SIG.durum=function(p,bugun){var k=SIG.kalan(p.bit,bugun);return k==null?'bos':k<0?'gecti':k<=30?'amber':'tamam'};
 SIG.kalanYaz=function(p,bugun){var k=SIG.kalan(p.bit,bugun);return k==null?'Bitiş tarihi girilmemiş':k<0?'Süresi '+(-k)+' gün önce doldu':k==0?'Bugün bitiyor':k+' gün kaldı'};
-SIG.sayi=function(v){if(v===''||v==null)return null;var n=+String(v).replace(',','.');return isFinite(n)?n:null};
+SIG.sayi=function(v){var n=tutarCoz(v);return n==null||isNaN(n)?null:n};
 SIG.hasarOzet=function(p){var h=p.hasar||[],t=0;h.forEach(function(x){var n=SIG.sayi(x.odeme);if(n)t+=n});return {say:h.length,toplam:t}};
 SIG.limitYaz=function(t){var n=SIG.sayi(t.limit);return n?SIG.para(n)+' '+(t.para||'TL'):'limitsiz / belirtilmemiş'}; // 0 ya da boş: "0 ₺" yazılmaz
 SIG.para=function(n){return (Math.round(n*100)/100).toLocaleString('tr-TR')};

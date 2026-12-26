@@ -3989,7 +3989,7 @@ var S0={w1:525,w2:435,cts:true,hak:14,kul:8,dev:0,ref:5,rap:4,top:true,cak:true,
 
 </script>
 <script data-f="js/app.js">
-// Orin · durum, hesaplar, gezinme, menüler
+// Orvane · durum, hesaplar, gezinme, menüler
 var API=window.api||null,INFO=API?API.info():{version:'dev',smoke:false},APPNAME='Orvane';
 var CONNECTED=false; // eski Sheets bağlantısı kaldırıldı; hep false
 function mk(y,m,d){return y+'-'+m+'-'+d}
@@ -4296,11 +4296,11 @@ if(API&&API.update)API.update.on(function(s){UPD=s;if(s.s=='hazir'){var o=docume
 
 </script>
 <script data-f="js/pages.js">
-// Orin · sayfalar
+// Orvane · sayfalar
 var P={};
 function cm(n){var t=pk(TODAY),h=hireD();if(n==0){calY=t.getFullYear();calM=t.getMonth()}else{var i=calY*12+calM+n;if(i<h.getFullYear()*12+h.getMonth()||i>2027*12+11)return;calY=Math.floor(i/12);calM=i%12}if(area=='cal')render();else if(n==0)nav('cal','takvim')}
-function applyPlan(id){var m=id=='A'?best(kal()):best(Math.max(0,kal()-res)),np={};pick(m).forEach(function(it){it.L.forEach(function(l){np[l[3]]={v:1,s:PL[l[3]]?PL[l[3]].s:0,n:it.n}})});PL=np;PA=id;infoChanged('Orin izin planı (otomatik)');render();save();toast('Plan uygulandı · onay durumlarını güncelle')}
-function cyc(k){PL[k].s=(PL[k].s+1)%3;infoChanged('Orin izin planı (otomatik)');render();save()}
+function applyPlan(id){var m=id=='A'?best(kal()):best(Math.max(0,kal()-res)),np={};pick(m).forEach(function(it){it.L.forEach(function(l){np[l[3]]={v:1,s:PL[l[3]]?PL[l[3]].s:0,n:it.n}})});PL=np;PA=id;infoChanged('Orvane izin planı (otomatik)');render();save();toast('Plan uygulandı · onay durumlarını güncelle')}
+function cyc(k){PL[k].s=(PL[k].s+1)%3;infoChanged('Orvane izin planı (otomatik)');render();save()}
 
 P.takvim=function(){var first=new Date(calY,calM,1),dim=new Date(calY,calM+1,0).getDate(),off=(first.getDay()+6)%7,mt=0,er=0;
 var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div class="h" style="margin:0">'+AY[calM]+' '+calY+'</div><div style="display:flex;gap:6px"><button class="bt" onclick="cm(-1)">‹</button><button class="bt" onclick="cm(0)">Bugün</button><button class="bt" onclick="cm(1)">›</button></div></div><div class="cg">';
@@ -4432,7 +4432,7 @@ function pickF(k){API.pickFolder(S[k]).then(function(p){if(p)sx(k,p)})}
 var DI=null,MV=null;
 function dataInfo(){if(API&&API.data)API.data.info().then(function(i){DI=i;if(area=='set'&&(pg=='kur'||pg=='sorun'))render()})}
 function moveData(dir,mode){saveNow();setTimeout(function(){API.data.move(dir,mode).then(function(r){
-if(r.exists){MV=dir;var o=document.getElementById('ov');o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:12px;line-height:1.45">Bu klasörde zaten bir Orin veri dosyası var. Ne yapalım?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt" onclick="cfNo();moveData(MV,\'use\')">Oradakini kullan</button><button class="bt d" onclick="cfNo();moveData(MV,\'overwrite\')">Benimkiyle değiştir</button></div></div>';o.style.display='flex';return}
+if(r.exists){MV=dir;var o=document.getElementById('ov');o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:12px;line-height:1.45">Bu klasörde zaten bir Orvane veri dosyası var. Ne yapalım?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt" onclick="cfNo();moveData(MV,\'use\')">Oradakini kullan</button><button class="bt d" onclick="cfNo();moveData(MV,\'overwrite\')">Benimkiyle değiştir</button></div></div>';o.style.display='flex';return}
 if(!r.ok){toast('Taşınamadı: '+r.err);return}var wasBl=DI&&DI.blocked;DI=r.info;toast('Veri klasörü: '+r.info.dir);if(mode=='use'||wasBl)setTimeout(function(){location.reload()},600);else render()})},300)}
 function pickData(){API.pickFolder(DI&&DI.dir).then(function(p){if(p)moveData(p)})}
 function resetData(){confirmBox('Veri dosyası varsayılan klasöre geri taşınsın mı?<div class="hn" style="margin-top:6px">'+esc(DI.def)+'</div>',function(){moveData(DI.def,'overwrite')},'Geri taşı')}
@@ -4506,7 +4506,7 @@ function setChanged(){}
 
 </script>
 <script data-f="js/extras.js">
-// Orin · Aşama 4: arama, tema, belgeler, yedek, hatırlatma, gelişim önerileri, dışa aktarma, haberler
+// Orvane · Aşama 4: arama, tema, belgeler, yedek, hatırlatma, gelişim önerileri, dışa aktarma, haberler
 function trl(s){return String(s||'').toLocaleLowerCase('tr')}
 
 // ---------- Ctrl+K arama ----------
@@ -4560,7 +4560,7 @@ if(top&&tn>5)r.push({id:'d-acilis-'+top,t:'En çok açtığın ekran: '+top+' ('
 if(tt&&dig/tt>.08)r.push({id:'d-diger',t:'Diğer ve standart dışı işler sürenin %'+Math.round(dig/tt*100)+'’i. Proje/diğer dağılım grafiği önerilir.',k:'Kullanımına göre'});
 if(hata>3)r.push({id:'d-hata',t:'Geçmiş raporlarda '+hata+' hatalı gün var. Gün sonu hatırlatmasını açık tutmak işe yarar.',k:'Kullanımına göre'});
 return r}
-var WANT_KEY='Orin istenen özellikler (otomatik)';
+var WANT_KEY='Orvane istenen özellikler (otomatik)';
 function sugSet(id,v){S.sg=S.sg||{};if(v)S.sg[id]=v;else delete S.sg[id];if(typeof infoChanged=='function')infoChanged(WANT_KEY);save();render()}
 function sugWant(id,on){sugSet(id,on?'istek':null);if(on)toast('Sonraki sürüm listesine eklendi')}
 function wantedText(){var sg=S.sg||{},all=SUG.concat(S.mysug||[]),w=all.filter(function(x){return sg[x.id]=='istek'});return w.length?w.map(function(x,i){return (i+1)+') '+x.t}).join(' · ')+' · Son güncelleme '+new Date().toLocaleString('tr-TR'):'Seçili istek yok'}
@@ -4600,7 +4600,7 @@ setTimeout(autoBackup,8000);
 
 </script>
 <script data-f="js/stage5.js">
-// Orin · Aşama 5: hafta görünümü, ay sonu özeti, proje grafiği, süre tahmini, kayıt şablonları, bildirimler
+// Orvane · Aşama 5: hafta görünümü, ay sonu özeti, proje grafiği, süre tahmini, kayıt şablonları, bildirimler
 // ---------- Takvim: Ay / Hafta ----------
 var calW=null;
 function monday(k){var d=pk(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d)}
@@ -4663,7 +4663,7 @@ SUG.push({id:'ses',t:'Sesli kayıt: “00.00.00.00 panel 300 dakika” deyince f
 
 </script>
 <script data-f="js/v041.js">
-// Orin 0.4.1: izin günü bilgisi, Günü doldur koruması, takip başlangıcı ayarı, veri klasörü uyarısı
+// Orvane 0.4.1: izin günü bilgisi, Günü doldur koruması, takip başlangıcı ayarı, veri klasörü uyarısı
 var _fillDay041=fillDay;
 fillDay=function(){var k=sel;if(IZL[D[k]]){var m=leaveMin(k);document.getElementById('er').textContent='Bu gün '+IZL[D[k]].toLocaleLowerCase('tr')+': '+(D[k]=='ucretsiz'?'ücretsiz izin, süre 0':'tam gün ('+m+' dk) izin satırında sayılıyor')+'. Ayrıca kayıt gerekmez.';return}_fillDay041()};
 var _gun041=P.gun;
@@ -4715,13 +4715,13 @@ function bulutTamYaz(){if(!API||!API.bulut||!API.bulut.tamDurum)return;call(API.
 function bulutDurum(){if(!API||!API.bulut)return Promise.resolve(null);return call(API.bulut.status()).then(function(s){BL.st=s;return s},function(){return null})}
 function bulutTick(zorla){if(BL.busy){BL.tekrar=1;return Promise.resolve()}if(!API||!API.bulut||(INFO.smoke&&!zorla))return Promise.resolve();if(!BL.st||!BL.st.eposta||!navigator.onLine)return Promise.resolve();
 BL.busy=true;var gelen=0,b0=BLS(),sira0=b0.olaySira,hata0=b0.hata||'';
-// 0.7.20 (Ada): her olay ayrı korunur — bozuk bir olay sırayı tıkamaz, atlanır ve hataya yazılır
+// 0.7.20: her olay ayrı korunur — bozuk bir olay sırayı tıkamaz, atlanır ve hataya yazılır
 return call(API.bulut.pull(BLS().olaySira)).then(function(rows){var bozuk=[];(rows||[]).forEach(function(r){if(r.kaynak=='telefon'){try{bulutUygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)});gelen++}catch(e){bozuk.push((r.tur||'?')+' #'+(r.sira||'?')+': '+(e&&e.message||e))}}BLS().olaySira=Math.max(BLS().olaySira,+r.sira||0)});
 if(bozuk.length){BL.olayHata='Telefondan gelen '+bozuk.length+' işlem uygulanamadı ve atlandı ('+bozuk.join('; ').slice(0,200)+')';if(window.console)console.warn('[bulut] '+BL.olayHata)}
 if(gelen){toast(gelen+' işlem telefondan geldi');if(area=='team'||area=='home'||area=='orv')render()}
 var oz=bulutOzet(),k=JSON.stringify(Object.assign({},oz,{ts:0}));if(!zorla&&k==BL.yayin)return;return call(API.bulut.push(oz)).then(function(){BL.yayin=k})})
 .then(function(){BLS().son=Date.now();BLS().hata=BL.olayHata||'';BL.olayHata=''},function(e){BLS().hata=e.message;if(/giriş|Oturum/i.test(e.message))bulutDurum()})
-// 0.7.20 (Ada): durum dosyası yalnız gerçek değişiklikte yazılır (olay geldi, sıra ilerledi ya da hata değişti); "son eşitleme" zamanı bellekte kalır
+// 0.7.20: durum dosyası yalnız gerçek değişiklikte yazılır (olay geldi, sıra ilerledi ya da hata değişti); "son eşitleme" zamanı bellekte kalır
 .then(function(){var b=BLS();if(gelen||b.olaySira!=sira0||(b.hata||'')!=hata0)save();BL.busy=false;if(BL.tekrar){BL.tekrar=0;setTimeout(bulutTick,300)}if(area=='set'&&pg=='telefon')bulutDurumYaz((b.hata||'')!=hata0)})}
 // Ayarlar › Telefon açıkken her turda sayfa baştan çizilmez (yazı kutuları silinmesin); yalnız durum satırı güncellenir
 function bulutDurumYaz(tam){var e=document.getElementById('blSon');if(tam||!e){render();return}var b=BLS();e.textContent=b.son?new Date(b.son).toLocaleString('tr-TR'):'—'}
@@ -7824,7 +7824,7 @@ BKR.denetle=function(){return BKD.denetle(BKR.st(),GG.buAy())};
 // Veri: S.orvA.altin = {kalem:[{id,tur,miktar,alis,tarih,not,ts}], fiyat:{t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts}} (durum.json).
 //  • miktar: gram türlerinde gram (3 basamağa kadar), adetli türlerde tam sayı adet. alis: toplam alış tutarı (TL, isteğe bağlı).
 //  • Birim fiyat = satış fiyatı (Anasayfa'daki gram altın kartı gibi); "bozdurursan" değeri alış fiyatıyla ayrıca gösterilir.
-//  • Fiyat: Truncgil v4 (ücretsiz; ana süreç 'piyasa:altin'). KARARLAR › 4: Kapalıçarşı tercih edilir → Otto'nun bugünkü piyasa verisi
+//  • Fiyat: Truncgil v4 (ücretsiz; ana süreç 'piyasa:altin'). KARARLAR › 4: Kapalıçarşı tercih edilir → bugünkü eski piyasa kaydı
 //    Kapalıçarşı kaynaklıysa gram ve çeyrek satış fiyatı ondan alınır. Günlük değişim Truncgil'in günlük % değişiminden (▲ / ▼).
 //  • 0.9.15 gram ve ayar: kalem.gram (isteğe bağlı) adetli üründe toplam ağırlık (adet başı ağırlık × adet). Yoksa türün standart ağırlığıyla
 //    GÖSTERİLİR (≈), veriye yazılmaz. Standart ağırlığa eşit girilen gram da yazılmaz (aynı sonuç). kalem.ayar yalnız Bilezik/Takı'da (24/22/18/14);
@@ -7864,7 +7864,7 @@ AH.miktarOku=function(x,birim){var s=String(x==null?'':x).trim().replace(/\s/g,'
 // raw: ana süreçten {ham:{GRA:{Buying,Selling,Change},…},kaynak,tarih}. Döner {t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts} ya da null
 AH.fiyatOku=function(raw){if(!raw||!raw.ham)return null;var t={};AH.TUR.forEach(function(x){var h=raw.ham[x[3]];if(!h)return;var s=+h.Selling||0,a=+h.Buying||0;if(!(s>0||a>0))return;t[x[0]]={satis:r2(s||a),alis:r2(a||s),deg:Math.round((+h.Change||0)*100)/100,kaynak:raw.kaynak||'Truncgil'}});
  if(!t.gram)return null;var f={t:t,kaynak:raw.kaynak||'Truncgil',tarih:String(raw.tarih||''),ts:+raw.alindi||Date.now()};if(raw.eski)f.eski=true;return AH.kapali(f)};
-// Kapalıçarşı tercihi: Otto'nun bugünkü verisi Kapalıçarşı kaynaklıysa gram/çeyrek satış fiyatı ondan
+// Kapalıçarşı tercihi: bugünkü eski piyasa kaydı Kapalıçarşı kaynaklıysa gram/çeyrek satış fiyatı ondan
 AH.kapali=function(f){try{var p=fnS().piyasa||{},o=p.otto,v=o&&o.veri;if(!v||o.gun!=OA.bugunKey()||!/kapal/i.test(String(v.kaynak||'')))return f;
   [['gram','gram_altin'],['ceyrek','ceyrek_altin']].forEach(function(x){var n=+v[x[1]];if(n>0&&f.t[x[0]]){f.t[x[0]].satis=r2(n);f.t[x[0]].kaynak='Kapalıçarşı'}})}catch(e){}return f};
 AH.fiyat=function(){return AH.st().fiyat||null};
@@ -8439,7 +8439,7 @@ FE.sozDlgKaydet=function(){var o={};FE.SOZ.forEach(function(d){var e=document.ge
 
 // ---------- Menü (0.9.30): Finans › Yatırım içinde, Altın Hesabım sonrasına (sayfa içi bölüm şeridi) ----------
 (function(){var k=ORV.katBul&&(ORV.katBul('finans')||ORV.katBul('aile'));if(!k||k.alt.some(function(a){return a.id=='fuzulev'}))return;var yer=function(id){return k.alt.map(function(a){return a.id}).indexOf(id)};
- var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['team','calisan','otto']})})();
+ var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['orv','fuzulev']})})();
 ORV.sayfa('fuzulev',{ciz:FE.sayfa,sonra:function(){},baslik:'Finans › FuzulEv'});
 })();
 

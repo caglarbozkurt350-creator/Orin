@@ -1,4 +1,4 @@
-// Orin · Aşama 5: hafta görünümü, ay sonu özeti, proje grafiği, süre tahmini, kayıt şablonları, bildirimler
+// Orvane · Aşama 5: hafta görünümü, ay sonu özeti, proje grafiği, süre tahmini, kayıt şablonları, bildirimler
 // ---------- Takvim: Ay / Hafta ----------
 var calW=null;
 function monday(k){var d=pk(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d)}

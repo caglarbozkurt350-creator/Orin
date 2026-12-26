@@ -12,10 +12,10 @@ function birlestir(eski, metin) {
 }
 function saf() {
   const R = [], t = (n, ok, m) => R.push({ n: 'Tam yayın: ' + n, ok: !!ok, m: ok ? '' : JSON.stringify(m) });
-  const gizli = 'abcdefghijklmnopqrstuvwx', st = { v: 1, V: { a: 1 }, Q: [1], E: { b: 1, a: 2 }, S: { w1: 5, bordro: { net: 3 }, team: { x: 1 }, orvPb: { eposta: 'x' }, bulut: { olaySira: 1 }, z: { apiKey: 'gizli1', sifre: 'gizli2', token: 7, l: [{ access_token: 'gizli3' }], not: 'not sk-ant-' + gizli, ad: 'Ada' } } };
+  const gizli = 'abcdefghijklmnopqrstuvwx', st = { v: 1, V: { a: 1 }, Q: [1], E: { b: 1, a: 2 }, S: { w1: 5, bordro: { net: 3 }, team: { x: 1 }, orvPb: { eposta: 'x' }, bulut: { olaySira: 1 }, z: { apiKey: 'gizli1', sifre: 'gizli2', token: 7, l: [{ access_token: 'gizli3' }], not: 'not sk-ant-' + gizli, ad: 'KalanMetin' } } };
   const b = T.bolumle(st, { 'images:list': { ok: true, items: [{ name: 'a.jpg', klasor: '', url: 'file:///C:/gizliyol' }] } }), tum = JSON.stringify(b);
   t('bölümler', b.E === '{"b":1,"a":2}' && b['S.bordro'] === '{"net":3}' && b['S.w1'] === '5', b);
-  t('parola, anahtar, token gitmez', !/gizli\d|sk-ant|gizliyol/.test(tum) && /Ada/.test(tum), tum);
+  t('parola, anahtar, token gitmez', !/gizli\d|sk-ant|gizliyol/.test(tum) && /KalanMetin/.test(tum), tum);
   t('eski ekip, PocketBase, eşitleme durumu gitmez', !b['S.team'] && !b['S.orvPb'] && !b['S.bulut'] && !b.V && !b.Q, Object.keys(b));
   t('kaynak nesne değişmez', st.S.z.apiKey === 'gizli1', st.S.z);
   const f = T.fark(b, null, '1', 9), g = T.fark(b, f.dizin, '1', 10); t('ilk yayın hepsi + dizin, değişmeyince hiç', f.satir.length === Object.keys(b).length + 1 && !g.satir.length, [f.satir.length, g.satir.length]);

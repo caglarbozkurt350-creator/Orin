@@ -4,18 +4,18 @@ import { gcm } from '@noble/ciphers/aes.js';
 import { b64, b64Coz, H, hkdfAl, metinDen, rastgele, utf8 } from './kripto.ts';
 
 // Kanal biçimi (masaüstü Node crypto ile aynı): IV(12) ‖ etiket(16) ‖ şifreli veri. (Kasa dosyasındaki biçim IV ‖ veri ‖ etiket'tir; karışmasın diye ayrı.)
-function kanalSifrele(k: Uint8Array, aad: string, obj: unknown): string {
-  const iv = rastgele(12), c = gcm(k, iv, utf8(aad)).encrypt(utf8(JSON.stringify(obj))), o = new Uint8Array(12 + c.length);
+export function kanalSifrele(k: Uint8Array, aad: string | Uint8Array, obj: unknown): string {
+  const iv = rastgele(12), c = gcm(k, iv, typeof aad === 'string' ? utf8(aad) : aad).encrypt(utf8(JSON.stringify(obj))), o = new Uint8Array(12 + c.length);
   o.set(iv); o.set(c.subarray(c.length - 16), 12); o.set(c.subarray(0, c.length - 16), 28); return b64(o);
 }
-function kanalCoz(k: Uint8Array, aad: string, s: string): any {
+export function kanalCoz(k: Uint8Array, aad: string | Uint8Array, s: string): any {
   const b = b64Coz(s); if (b.length < 29) throw H('Yanıt geçersiz');
   const c = new Uint8Array(b.length - 12); c.set(b.subarray(28)); c.set(b.subarray(12, 28), b.length - 28);
-  try { return JSON.parse(metinDen(gcm(k, b.subarray(0, 12), utf8(aad)).decrypt(c))); } catch { throw H('Yanıt geçersiz ya da değiştirilmiş'); }
+  try { return JSON.parse(metinDen(gcm(k, b.subarray(0, 12), typeof aad === 'string' ? utf8(aad) : aad).decrypt(c))); } catch { throw H('Yanıt geçersiz ya da değiştirilmiş'); }
 }
 
 export type QrBilgi = { ip: string; port: number; anahtar: Uint8Array };
-const OZEL = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
+export const OZEL = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
 export function qrCoz(metin: string): QrBilgi | null {
   const p = String(metin || '').split(':'); if (p.length !== 5 || p[0] !== 'orvk-es' || p[1] !== '1') return null;
   const port = Number(p[3]); if (!OZEL.test(p[2]) || !Number.isInteger(port) || port < 1024 || port > 65535) return null;

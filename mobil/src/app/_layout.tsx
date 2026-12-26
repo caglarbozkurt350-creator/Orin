@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BirakHap } from '@/bilesen/BirakHap';
 import { TemaGecis } from '@/bilesen/TemaGecis';
 import { Ikon } from '@/bilesen/ortak';
+import { KasaTelOnay } from '@/kasa/TelOnay';
 import { apkIndir, useGuncelleme, yenidenBaslat } from '@/lib/guncelle';
 import { esitle, onde } from '@/lib/senk';
 import { acikMi, R, useGorunumAyari } from '@/lib/tema';
@@ -49,6 +50,7 @@ export default function KokDuzen() {
         <TemaGecis />
         <GuncellemeSeridi />
         <BirakHap />
+        <KasaTelOnay />
       </View>
     </ThemeProvider>
   );

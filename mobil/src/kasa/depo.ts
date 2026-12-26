@@ -12,6 +12,12 @@ export const dosyaDepo = atomikDepo({
   tasi: (kaynak, hedef) => { dosya(kaynak).moveSync(dosya(hedef), { overwrite: true }); },
 }, 'kasa.orvk');
 
+/** Eşleştirme ve parola sıfırlamadan önce kasa dosyasının kopyası (her neden için bir tane, yalnız bu telefonda) */
+export async function kasaYedekle(neden: 'eslesme' | 'sifirlama') {
+  const s = await dosyaDepo.oku(); if (!s) return;
+  const f = dosya('kasa-elle-' + neden + '.orvk'); if (!f.exists) f.create(); f.write(s);
+}
+
 const ANAHTAR = 'orvk-dek', SON = 'orvk-son-parola', BIO_ACIK = 'orvk-bio-acik', YEDI_GUN = 7 * 864e5;
 /** Cihazda parmak izi/yüz tanımlı ve güvenli depo biyometrik kapıyı destekliyor mu */
 export const bioVarMi = async () => { try { return await SecureStore.canUseBiometricAuthentication(); } catch { return false; } };

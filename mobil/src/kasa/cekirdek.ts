@@ -4,6 +4,7 @@
 // Bulut, Supabase, eş, yapay zekâ YOK. Hata metinleri sabittir; parola/kullanıcı adı/CSV içeriği hiçbir hataya ya da loga yazılmaz.
 import { b64, b64Coz, coz, H, hkdfAl, ipucuParolaIcerir, KasaHata, kurtarmaKek, rastgele, sar, sarAc, sha, sifrele, utf8, yeniKdf, yeniKurtarma, anahtarTuret, type Kdf } from './kripto.ts';
 import type { CsvSatir } from './csv.ts';
+import { masaustuAad, masaustuKek } from './telMesaj.ts';
 
 export { KasaHata };
 export type Depo = { oku(): Promise<string | null>; yaz(s: string): Promise<void> };
@@ -97,6 +98,32 @@ export function kasaOlustur(depo: Depo, secenek?: { simdi?: () => number; kdf?: 
       const k = kurtarmaKek(anahtar, d.sar.kurtarmaTuz), dek = sarAc(k, AAD_K, d.sar.kurtarma); k.fill(0);
       if (!dek) { const b2 = await hataSay(); return { hata: 'Kurtarma anahtarı yanlış' + (b2 ? '. ' + b2 + ' sn beklemelisin.' : ''), bekleSn: b2 }; }
       acilis(dek); await parolaSar(yeni, dek); await kaydet(); return { ok: true as const };
+    },
+    // ---- Bilgisayarla kurtarma (telefonla açma v1): DEK ayrıca K_pc‖K_tel ile sarılır ----
+    /** Sarımın eşleşme kimliği; sarım yoksa null */
+    async masaustuEid(): Promise<string | null> { const d = A ? D : await yukle(); return (d && d.sar.masaustu && d.sar.masaustu.eid) || null; },
+    async masaustuBagla(kPc: Uint8Array, kTel: Uint8Array, eid: string) {
+      const dek = ister(), tuz = rastgele(16), k = masaustuKek(kPc, kTel, tuz);
+      D.sar.masaustu = { v: 1, eid, tuz: b64(tuz), veri: sar(k, masaustuAad(eid), dek) }; k.fill(0); await kaydet();
+    },
+    async masaustuAyir() { const d = A ? D : await yukle(); if (d && d.sar.masaustu) { delete d.sar.masaustu; await kaydet(); } },
+    /** İki anahtar da doğruysa DEK bellekte tutulur; dosya ancak bitir(yeni parola) ile değişir. Kasa kilidini açmaz. */
+    async masaustuKurtar(kPc: Uint8Array, kTel: Uint8Array, eid: string) {
+      const d = A ? D : await yukle(), m = d && d.sar.masaustu; if (!m || m.eid !== eid) return null;
+      const k = masaustuKek(kPc, kTel, b64Coz(m.tuz)), dek = sarAc(k, masaustuAad(eid), m.veri); k.fill(0); if (!dek) return null;
+      let bitti = false;
+      return {
+        async bitir(yeni: string) {
+          if (bitti) throw H('Süre doldu. Bilgisayardan yeniden başlat.');
+          yeni = String(yeni || ''); if (yeni.length < EN_AZ_PAROLA) throw H('Yeni ana parola en az ' + EN_AZ_PAROLA + ' karakter olmalı');
+          const kopya = dek.slice(); // parola türetilirken vazgec() gelirse sıfırlanmış anahtar sarılmasın
+          try {
+            if (!A) await yukle();
+            await parolaSar(yeni, kopya); delete D.ipucu; D.hata = { n: 0, son: 0 }; await kaydet(); bitti = true; dek.fill(0);
+          } finally { kopya.fill(0); }
+        },
+        vazgec() { bitti = true; dek.fill(0); },
+      };
     },
     kilitle() { if (A) A.fill(0); A = null; META = new Map(); PAR.clear(); return { ok: true as const }; },
     liste(): ListeSatir[] {

@@ -130,4 +130,58 @@ t('geçmiş güne ilaç işareti: koy, iki kez, kaldır, geri koy', () => {
 sifir();
 red('ilaç: ileri gün', { y: ['S', 'orvA', 'ilacAl', '2099-01-05|i1'], n: 1 }, /günü/);
 red('ilaç: olmayan ilaç', { y: ['S', 'orvA', 'ilacAl', '2020-01-05|yok'], n: 1 }, /yok/);
+// ---- izin listesi: eski (işaretsiz) biçim, yeni (yerel:1) biçim, listede olmayan
+const ham = p => ({ id: 'dn' + (++no), ts: Date.now(), v: 1, p: kop(p) });
+const bordro = () => ({ aylar: [{ ay: '2031-01', h: {}, v: { gun: 30 }, duz: {} }] });
+const ornek = () => {
+  const od = { id: 'o1', ad: 'Deneme ödeme', tutar: 20, tarih: bu, odendi: false }, gd = { id: 'fnx1', tur: 'gider', kim: 'cagla', tutar: 20, kalem: 'Deneme ödeme', tarih: bu, not: 'Beklenen ödeme', ts: 1, kaynak: 'masaustu', bakDus: 'aile' };
+  const ft = { id: 'ft1', tur: 'su', kurum: '', donem: '2031-01', tutar: 5, ilkSayac: null, sonSayac: null, durum: 'bekliyor', odemeTarih: '', not: '', dosya: null, bag: null, giderId: '', ts: 1 };
+  return [
+    [{ y: ['S', 'bordro', 'aylar', { id: '2031-01' }, 'v', 'gun'], e: 30, n: 29, tam: {} }, { y: ['S', 'bordro', 'aylar', { id: '2031-01' }, 'duz', 'gun'], n: 5, tam: {} }],
+    [{ y: ['S', 'bordro', 'aylar', { id: '2031-01' }, 'h', 'sicil'], n: '1' }],
+    [{ y: ['S', 'orvA', 'varlik', 'arac'], k: 'v1', ekle: { id: 'v1', ad: 'Deneme araç', ayrinti: '' } }],
+    [{ y: ['S', 'orvA', 'varlik', 'pol', 'p1'], n: { g: 'arac', id: 'v1' } }],
+    [{ y: ['S', 'orvA', 'odeme'], k: 'o1', ekle: od }],
+    [{ y: ['S', 'finans', 'kayit'], k: 'fnx1', ekle: gd }, { y: ['S', 'orvA', 'odeme', { id: 'o1' }, 'odendi'], e: false, n: true, tam: {} }],
+    [{ y: ['S', 'tasarruf', 'fatura'], k: 'ft1', ekle: ft }],
+    [{ y: ['S', 'tasarruf', 'fatura', { id: 'ft1' }, 'tutar'], e: 5, n: 6, tam: {} }],
+    [{ y: ['S', 'tasarruf', 'esik', 'artis'], n: 10 }, { y: ['S', 'tasarruf', 'hedef'], n: 100 }, { y: ['S', 'tasarruf', 'kullan', 'x1'], n: true }],
+    [{ y: ['S', 'tasarruf', 'isaret', 'o:to1', 'd'], n: 'ise' }, { y: ['S', 'tasarruf', 'not'], k: 'tn1', ekle: { id: 'tn1', m: 'deneme', ts: 1 } }],
+    [{ y: ['S', 'tasarruf', 'fatura', { id: 'ft1' }], e: Object.assign({}, ft, { tutar: 6 }), yok: 1 }]];
+};
+const hazir = () => { sifir(); c.S.bordro = bordro(); c.S.tasarruf = { fatura: [], oneri: [], not: [], esik: {}, isaret: {}, kullan: {} }; };
+for (const [ad, ek] of [['eski biçim', {}], ['yerel:1', { yerel: 1 }]]) t(ad + ': izinli olayların hepsi onaysız uygulanır', () => {
+  hazir();
+  for (const p of ornek()) { isle(ham(p.map(x => Object.assign({}, x, ek)))); assert.strictEqual(cak().length, 0, JSON.stringify([p, cak()])); }
+  assert.strictEqual(c.S.bordro.aylar[0].v.gun, 29); assert.strictEqual(c.S.orvA.odeme[0].odendi, true); assert.ok(fin('fnx1')); assert.strictEqual(c.S.tasarruf.hedef, 100);
+});
+const yabanci = [
+  ['komut', [{ k: 'OA.transfer', a: ['aile', 5] }]],
+  ['bütçe düzeltme', [duz('g1', { tutar: [150, 200] }, gider('g1', 200))]],
+  ['bütçe silme', [sil(gider('g1', 150))]],
+  ['bütün liste', [{ y: K, e: [], n: [] }]],
+  ['izinli + izinsiz birlikte', [{ y: ['S', 'tasarruf', 'hedef'], n: 5 }, { y: ['OT', '2020-1-5'], n: 60 }]],
+  ['fazla alanlı ödeme', [{ y: ['S', 'orvA', 'odeme'], k: 'z', ekle: { id: 'z', ad: 'x', odendi: false, baska: 1 } }]]];
+for (const [ad, p] of yabanci) t('işaretsiz ' + ad + ': onaya düşer, veri değişmez', () => {
+  hazir(); c.S.finans.kayit = [gider('g1', 150)];
+  const veri = () => JSON.stringify([c.S.finans.kayit, c.S.orvA.bak, c.S.orvA.odeme, c.S.tasarruf, c.OT]), once = veri(), o = ham(p);
+  isle(o); isle(o);
+  assert.strictEqual(veri(), once); assert.strictEqual(cak().length, 1); assert.strictEqual(cak()[0].tur, 'onay');
+});
+t('onay: telefondan verilemez; bilgisayarda onaylanınca bir kez uygulanır', () => {
+  hazir(); c.S.finans.kayit = [gider('g1', 150)]; const o = ham([duz('g1', { tutar: [150, 200] }, gider('g1', 200))]); isle(o);
+  const cid = cak()[0].id; isle(ham([{ k: 'TEL.coz', a: [cid, 'tel'] }]));
+  assert.strictEqual(fin('g1').tutar, 150); assert.strictEqual(cak().length, 1); assert.strictEqual(cak()[0].id, cid);
+  c.__c = cid; assert.strictEqual(calis('TEL.coz(__c,"tel")'), true); isle(o);
+  assert.strictEqual(fin('g1').tutar, 200); assert.strictEqual(bak(), 950); assert.strictEqual(cak().length, 0);
+});
+t('onay sırasında bilgi değişmişse önce çakışma sorulur', () => {
+  hazir(); c.S.finans.kayit = [gider('g1', 150)]; isle(ham([duz('g1', { tutar: [150, 200] }, gider('g1', 200))])); fin('g1').tutar = 300;
+  c.__c = cak()[0].id; assert.strictEqual(calis('TEL.coz(__c,"tel")'), false); assert.strictEqual(fin('g1').tutar, 300); assert.strictEqual(cak()[0].tur, 'cakisma');
+  assert.strictEqual(calis('TEL.coz(__c,"tel")'), true); assert.strictEqual(fin('g1').tutar, 200);
+});
+t('onay bekleyen telefonda önizlenir, "bilgisayardaki kalsın" telefondan da verilir', () => {
+  hazir(); c.__o = [ham([{ y: ['OT', '2020-1-5'], n: 60 }])]; calis('TEL.onizle(__o)'); assert.strictEqual(c.OT['2020-1-5'], 60); assert.strictEqual(cak().length, 0);
+  delete c.OT['2020-1-5']; isle(c.__o[0]); isle(ham([{ k: 'TEL.coz', a: [cak()[0].id, 'pc'] }])); assert.strictEqual(cak().length, 0); assert.ok(!('2020-1-5' in c.OT));
+});
 console.log(`telefon düzeltme olayları: ${say} durum — tamam`);

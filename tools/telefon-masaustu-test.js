@@ -109,7 +109,7 @@ async function calistir(st, dizin, cikti) {
     const yk = await js(`(async function(){ORV_TEL.yeni(true);await new Promise(function(r){setTimeout(r,400)});return [TEL.bekleyen().length,D['2031-1-2'],(E['2031-1-3']||[{}])[0].d,ORV_TEL.hata.slice()]})()`);
     t('yazma: yeni veri gelince bekleyenler üstünde kalır', yk[0] === s.olay.length && yk[1] === 'yillik' && yk[2] === 45 && !yk[3].length, yk);
     // bilgisayar: ilk veri + olaylar, sırayla ve iki kez teslim
-    const pc = await js(`(function(){TEL.geri(__ilk);S.tel={};TEL.isle(${JSON.stringify(s.olay)});TEL.isle(${JSON.stringify(s.olay)});var y=function(j){return JSON.parse(j.replace(/"b?ts":\\d+/g,'"ts":0'))},a=y(TEL.anlik()),b=y(${JSON.stringify(s.son)});['silinen'].forEach(function(k){delete a.S.finans[k];delete b.S.finans[k]});if(a.S.orvA&&b.S.orvA){delete a.S.orvA.olayIz;delete b.S.orvA.olayIz}
+    const pc = await js(`(function(){TEL.geri(__ilk);S.tel={};TEL.isle(${JSON.stringify(s.olay)});TEL.isle(${JSON.stringify(s.olay)});S.tel.cakisma.filter(function(c){return c.onay}).forEach(function(c){TEL.coz(c.id,'tel')});var y=function(j){return JSON.parse(j.replace(/"b?ts":\\d+/g,'"ts":0'))},a=y(TEL.anlik()),b=y(${JSON.stringify(s.son)});['silinen'].forEach(function(k){delete a.S.finans[k];delete b.S.finans[k]});if(a.S.orvA&&b.S.orvA){delete a.S.orvA.olayIz;delete b.S.orvA.olayIz}
       var f=TEL.fark(a,b);return {ck:S.tel.cakisma,f:f.p.slice(0,3),bak:TEL.esit(a.S.orvA.bak,b.S.orvA.bak),n:Object.keys(S.tel.islendi).length}})()`);
     t('yazma: bilgisayarda işlenince telefondakiyle aynı sonuç (bakiye dahil), çakışma yok', !pc.ck.length && !pc.f.length && pc.bak && pc.n === s.olay.length, pc);
     // telefonun diskine yazılamazsa

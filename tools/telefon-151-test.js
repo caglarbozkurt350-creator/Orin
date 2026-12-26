@@ -93,7 +93,7 @@ const esSatiri = () => ({ uye: 'B', sahip: 'A', ts: '2', veri: { olaySira: 0, ai
 module.exports = async function (t) {
   // ---- tutar okuma ----
   let trSayi = null; try { trSayi = telefon(sunucuKur()).al('@/lib/sayi').tutarOku; } catch (e) { /* eski kodda ortak okuyucu yok */ }
-  const beklenen = [['12.50', 12.5], ['12,50', 12.5], ['1.250', 1250], ['1.250,50', 1250.5], ['12.500', 12500], ['', 0], ['abc', 0], [' 1.000 ₺', 1000]];
+  const beklenen = [['12.50', 12.5], ['12,50', 12.5], ['1.250', 1250], ['1.250,50', 1250.5], ['12.500', 12500], ['0.500', 0.5], ['', 0], ['abc', 0], [' 1.000 ₺', 1000]];
   t('tutar: nokta yalnız binlik kalıbında silinir', !!trSayi && beklenen.every(([g, c]) => trSayi(g) === c), trSayi ? beklenen.map(([g]) => [g, trSayi(g)]) : 'ortak okuyucu yok');
   const kod = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
   const kendi = ['bilesen/OrtakButce.tsx', 'bilesen/CepDuzen.tsx', 'bilesen/VarlikDuzen.tsx', 'ekran/Bildirim.tsx'].filter((f) => /replace\(\/\\\.\/g/.test(kod(f)) || !kod(f).includes("from '@/lib/sayi'"));
@@ -111,14 +111,15 @@ module.exports = async function (t) {
     const { S, T, depo, senk, gor } = await hazir();
     depo.olayEkle('seker', { k: bugun, v: 111 }); await senk.esitle(); // gönderildi
     S.olay.push({ id: 'pc1', user_id: 'A', tur: 'seker', veri: { k: '2000-01-02', v: 102 }, ts: new Date().toISOString(), sira: ++S.sira }); await senk.esitle(); // başka cihazdan
-    S.ret = () => true; depo.olayEkle('seker', { k: bugun, v: 112 }); await senk.esitle(); S.ret = null; // bekliyor
+    S.ret = () => true; depo.olayEkle('seker', { k: bugun, v: 112 }); depo.olayEkle('finans_kayit', { kim: 'cagla', tur: 'gider', tutar: 5, kalem: 'Market', tarih: bugun }); await senk.esitle(); S.ret = null; // bekliyor
     await senk.cikis();
     t('çıkıştan sonra önceki hesabın sağlık kaydı ve özeti görünmez', !Object.keys(gor().seker || {}).length && !depo.durum().ozet && !depo.durum().ayar.rol, gor().seker);
     t('çıkışta gönderilmemiş olay silinmez, hesabına bağlı kalır', depo.durum().olaylar.some((o) => !o.gitti && o.hesap === 'A' && o.veri.v === 112), depo.durum().olaylar);
     T.oturum.uid = 'B'; await senk.esitle();
     t('eş girince: rol eş, önceki hesabın sağlık kaydı yok ve gönderilmez', depo.durum().ayar.rol === 'es' && !Object.keys(gor().seker || {}).length && !S.aileOlay.length, [depo.durum().ayar.rol, gor().seker, S.aileOlay]);
+    t('eş girince önceki hesabın bekleyen kaydı es_* türüne çevrilmez', ['seker', 'finans_kayit'].every((x) => depo.durum().olaylar.some((o) => !o.gitti && o.hesap === 'A' && o.tur === x)), depo.durum().olaylar.map((o) => o.tur));
     await senk.cikis(); T.oturum.uid = 'A'; await senk.esitle();
-    t('aynı hesap dönünce bekleyen olay gider', S.olay.some((e) => e.veri.v === 112) && gor().seker[bugun] === 112, S.olay);
+    t('aynı hesap dönünce bekleyen olay gider', S.olay.some((e) => e.tur === 'seker' && e.veri.v === 112) && S.olay.some((e) => e.tur === 'finans_kayit') && gor().seker[bugun] === 112, S.olay);
   }
   {
     const { T, depo, senk, gor } = await hazir();

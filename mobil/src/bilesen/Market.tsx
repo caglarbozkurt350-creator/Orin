@@ -124,7 +124,11 @@ function MarketSekmesi() {
   const bugun = gunK(new Date()), yarin = ekGun(bugun, 1), H = suz(market, U.gun), acik = H.filter((m) => !m.al), alinan = H.filter((m) => m.al);
   const duzenle = yapar('market_duzelt') || yapar('market_sil') ? (x: Grup) => setDuz(x.L) : null;
   const yemek = U.gun ? o.aile?.menu?.[U.gun + '-aksam'] : '';
-  const temizle = () => { const ids = market.filter((m) => m.al).map((m) => m.id); kaldirErtele(ids.length + ' madde kaldırıldı', ids, () => { gonder('market_temizle', {}); }); };
+  const temizle = () => { const ids = market.filter((m) => m.al).map((m) => m.id); kaldirErtele(ids.length + ' madde kaldırıldı', ids, () => {
+    // Yalnız ekranda görülenler gider; geri alma süresinde işaretlenen madde kalır. Toplu silme yetkisi yoksa eski olay kullanılır.
+    if (!yapar('market_toplu_sil')) { gonder('market_temizle', {}); return; }
+    for (let i = 0; i < ids.length; i += 200) gonder('market_toplu_sil', { ids: ids.slice(i, i + 200) });
+  }); };
   if (U.sec) return <MarketSecim H={H} />;
   return (
     <View style={{ gap: 10 }}>

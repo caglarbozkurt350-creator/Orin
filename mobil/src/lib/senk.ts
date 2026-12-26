@@ -236,7 +236,7 @@ function esKarsiligi(o: Olay): Olay | null {
 async function esitleEs(c: SupabaseClient, sahip: string, uidS: string, nesil: number) {
   // 0.9.46: profil belli olmadan yazılmış olaylar eskiden burada SİLİNİYORDU (ör. ilk kurulumda girilen harcama 'finans_kayit'
   // olarak kalıp atılıyordu). Artık karşılığı olan ES_TUR türüne çevrilir; karşılığı olmayan silinmez, gönderilmez, hata olarak görünür.
-  guncelle((d) => ({ ...d, olaylar: d.olaylar.map((o) => { if (o.gitti || ES_TUR.includes(o.tur)) return o; const k = esKarsiligi(o); return k || (o.red ? o : { ...o, red: 'Eşin profiliyle gönderilemeyen işlem (' + o.tur + ')' }); }) }));
+  guncelle((d) => ({ ...d, olaylar: d.olaylar.map((o) => { if (o.gitti || !benimOlay(o, uidS) || ES_TUR.includes(o.tur)) return o; const k = esKarsiligi(o); return k || (o.red ? o : { ...o, red: 'Eşin profiliyle gönderilemeyen işlem (' + o.tur + ')' }); }) }));
   const gid = durum().olaylar.filter((o) => !o.gitti && benimOlay(o, uidS) && ES_TUR.includes(o.tur));
   if (gid.length) {
     // orvane_aile_olay'da eşin yalnız INSERT izni var (UPDATE politikası yok). Düz upsert, daha önce gitmiş bir olay yeniden

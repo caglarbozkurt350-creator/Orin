@@ -48,3 +48,31 @@ export function ilacP(gun: string, ilac: { id: string; saat?: string }, eski: un
   const [ya, ay, g] = gun.split('-').map(Number), [sa, dk] = String(ilac.saat || '12:00').split(':').map(Number);
   return { y, n: new Date(ya, ay - 1, g, sa || 0, dk || 0).getTime(), yerel: 1 };
 }
+
+/** Bordro, Araç/Ev, Tasarruf/Fatura, Yaklaşan parçaları. "Geri koy" ve çakışma kararı (TEL.*) işaretsiz kalır. */
+export const yerelP = (p: Parca[]): Parca[] => p.map((x) => (x.k && !x.y && x.k.startsWith('TEL.') ? x : { ...x, yerel: 1 }));
+
+/** Proje silme (masaüstü delProj ile aynı kapsam: proje, ona girilmiş kayıtlar, durum ve plan satırları).
+ *  yerel YOK: bilgisayar genel yoldan işler (yerel denetimi yalnız dört işi kabul eder). */
+export function projeSilP(st: any, kod: string): { p: Parca[]; kayit: number } {
+  const p: Parca[] = [], sil = (y: any[], e: unknown) => { p.push({ y, e: kopya(e), yok: 1 }); };
+  let kayit = 0;
+  for (const g of Object.keys(st?.E || {})) {
+    const L: any[] = st.E[g] || [], giden = L.filter((e) => e.k === kod), kim = (e: any) => String(e.u || e.pid || '');
+    if (!giden.length) continue;
+    kayit += giden.length;
+    if (giden.every((e) => kim(e) && L.filter((x) => kim(x) === kim(e)).length === 1)) giden.forEach((e) => sil(['E', g, { id: kim(e) }], e));
+    else if (giden.length === L.length) sil(['E', g], L);
+    else p.push({ y: ['E', g], e: kopya(L), n: kopya(L.filter((e) => e.k !== kod)) });
+  }
+  for (const m of Object.keys(st?.PR || {})) {
+    const L: any[] = st.PR[m] || [], x = L.find((r) => r[0] === kod);
+    if (!x) continue;
+    if (L.length === 1 && st.UM?.[m] !== undefined) { sil(['PR', m], L); sil(['UM', m], st.UM[m]); }
+    else sil(['PR', m, { id: kod }], x);
+  }
+  for (const b of ['UP', 'PS']) if (st?.[b]?.[kod] !== undefined) sil([b, kod], st[b][kod]);
+  const pt: any[] = st?.PT || [], kalan = pt.filter((x) => x[0] !== kod);
+  if (kalan.length !== pt.length) p.push({ y: ['PT'], e: kopya(pt), n: kopya(kalan) });
+  return { p, kayit };
+}

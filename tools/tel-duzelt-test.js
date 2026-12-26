@@ -131,3 +131,18 @@ sifir();
 red('ilaç: ileri gün', { y: ['S', 'orvA', 'ilacAl', '2099-01-05|i1'], n: 1 }, /günü/);
 red('ilaç: olmayan ilaç', { y: ['S', 'orvA', 'ilacAl', '2020-01-05|yok'], n: 1 }, /yok/);
 console.log(`telefon düzeltme olayları: ${say} durum — tamam`);
+// ---- proje silme (telefonun ürettiği parçalar genel yoldan)
+(async () => {
+  const D = await import(require('url').pathToFileURL(path.join(__dirname, '..', 'mobil', 'src', 'lib', 'duzelt.ts')).href);
+  sifir([]); c.__v = kop({
+    E: { '2000-1-2': [{ u: 'a', k: '1.1', i: 'x', d: 5 }, { u: 'b', k: '2.2', i: 'y', d: 6 }], '2000-1-3': [{ k: '1.1', i: 'eski', d: 1 }, { k: '2.2', i: 'z', d: 2 }], '2000-1-4': [{ u: 'd', k: '1.1', i: 'w', d: 3 }] },
+    PR: { SY1: [['1.1', 'Bir']], SY2: [['2.2', 'İki']] }, UM: { SY1: true }, UP: { '1.1': true }, PS: { '1.1': 'Başlandı' }, PT: [['1.1', 1], ['2.2', 2]] });
+  calis('E=__v.E;PR=__v.PR;UM=__v.UM;UP=__v.UP;PS=__v.PS;PT=__v.PT;function entryRemoved(){}');
+  const s = D.projeSilP({ E: c.E, PR: c.PR, UM: c.UM, UP: c.UP, PS: c.PS, PT: c.PT }, '1.1');
+  assert.strictEqual(s.kayit, 3);
+  c.__o = kop([{ id: 'prj', ts: Date.now(), v: 1, p: s.p }]); calis('TEL.isle(__o)');
+  assert.strictEqual(cak().length, 0, JSON.stringify(cak()));
+  assert.deepStrictEqual(kop(c.E), { '2000-1-2': [{ u: 'b', k: '2.2', i: 'y', d: 6 }], '2000-1-3': [{ k: '2.2', i: 'z', d: 2 }] });
+  assert.deepStrictEqual(kop([c.PR, c.UM, c.UP, c.PS, c.PT]), [{ SY2: [['2.2', 'İki']] }, {}, {}, {}, [['2.2', 2]]]);
+  console.log('proje silme: tamam');
+})().catch((e) => { console.error(e); process.exit(1); });

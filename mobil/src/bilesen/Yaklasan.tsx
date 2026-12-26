@@ -39,7 +39,7 @@ const gecikti = (x: any) => x.fark != null && x.fark < 0;
 const topla = (L: any[]) => L.reduce((a, x) => a + (x.tip !== 'sigorta' && x.tutar != null ? x.tutar : 0), 0);
 
 export function YaklasanMasraflar({ yedek }: { yedek: ReactNode }) {
-  const t = useTam(), ode = useOdendi(t);
+  const t = useTam(true), ode = useOdendi(t);
   const [acik, setAcik] = useState(false), [n, setN] = useState(0);
   if (t.es || !t.st) return <>{yedek}</>;
   const L = OH.yaklasan(t.st.S, bugunKey(), 30) as any[];

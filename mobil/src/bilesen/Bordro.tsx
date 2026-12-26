@@ -166,7 +166,7 @@ function BilgiForm({ t, m, kapat }: { t: Tam; m: Ay; kapat: () => void }) {
 type Pencere = { tur: 'satir'; f: Alan } | { tur: 'bilgi' | 'yeni' | 'sil' | 'ay' } | null;
 
 export function BordroSayfa() {
-  const t = useTam();
+  const t = useTam(true);
   const [secili, setSecili] = useState(''), [sekme, setSekme] = useState<Sekme>('kaz'), [p, setP] = useState<Pencere>(null), [gonderilen, setGonderilen] = useState<string[]>([]);
   const mesgul = useRef(false);
   const L: Ay[] = (Array.isArray(t.st?.S?.bordro?.aylar) ? t.st.S.bordro.aylar : []).filter((x: any) => x && typeof x.ay === 'string').sort((a: Ay, b: Ay) => a.ay.localeCompare(b.ay));

@@ -39,5 +39,11 @@ const fs = require('fs'), path = require('path'), { pathToFileURL } = require('u
   t('bekleyen olay ekranda görünür', o.OT[G] === 60 && o.E[G].length === 1 && o.S.orvA.ilacAl['2000-01-02|i1'] === i.n);
   const k = D.ilacP('2000-01-02', { id: 'i1' }, i.n), m = D.mesaiP(G, 60, null);
   t('kaldırma eski değeri taşır', k.yok === 1 && k.e === i.n && m.yok === 1 && m.e === 60);
+  // cep→Aile düzeltmesi beklerken silme: e'de hk kalmaz (yoksa sahte çakışma)
+  const cep = { id: 'c1', tur: 'gider', tutar: 1, tarih: '2000-01-02', kalem: 'x', hk: 'c' };
+  const v = O.onizle({ S: { finans: { kayit: [cep] } } }, [O.olayKur([D.butceDuzeltP(cep, { tutar: 1, tarih: cep.tarih, kalem: 'x', not: '', tur: 'gider', hk: null })])]).S.finans.kayit[0];
+  t('önizlemede null alan silinir', !('hk' in v) && !('hk' in D.butceSilP(v).e));
+  const yp = D.yerelP([{ y: ['S', 'x'], n: 1 }, { k: 'BR.butceEkle', a: [] }, { k: 'TEL.silGeri', a: ['s'] }, { k: 'TEL.coz', a: [] }]);
+  t('yerel:1 eklenir, geri koy ve çakışma kararı hariç', yp.map((p) => p.yerel || 0).join() === '1,1,0,0');
   process.exit(hata ? 1 : 0);
 })();

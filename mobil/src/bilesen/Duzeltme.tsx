@@ -1,13 +1,13 @@
 // 0.9.154 · Telefondan düzeltme: bütçe kaydı düzelt/sil, fazla mesai, 4 haftadan eski güne iş kaydı, geçmiş güne ilaç işareti.
 // Yalnız kendi hesabı (eşte yok). Veri tam kopyadan (useTam), yazma aynı kuyruk; yazılamazsa form açık kalır.
-import { ReactNode, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Alan, Secici, tarihGecerli } from '@/bilesen/AileOrtak';
 import { AltPencere } from '@/bilesen/formlar';
 import { Dugme, Ikon, KartK, s } from '@/bilesen/ortak';
 import { SimgeKutu, type SimgeAdi } from '@/bilesen/Grafik';
 import { useTam, type Tam } from '@/bilesen/TamSayfa';
-import { butceDuzeltP, butceKural, butceSilP, ilacP, isGunu, isKaydiP, mesaiP } from '@/lib/duzelt';
+import { butceDuzeltP, butceKural, butceSilP, ilacP, isGunu, isKaydiP, mesaiP, projeSilP } from '@/lib/duzelt';
 import { alanP, yeniKimlik } from '@/lib/olay';
 import { AD } from '@/lib/rol';
 import { tutarOku } from '@/lib/sayi';
@@ -132,6 +132,7 @@ export function MesaiKarti({ gun }: { gun: string }) {
 // ---------- 4 haftadan eski güne iş kaydı ----------
 export function EskiGunKaydi() {
   const t = useTam(), [tarih, setTarih] = useState(''), [kod, setKod] = useState(''), [is, setIs] = useState(''), [dk, setDk] = useState(''), [du, setDu] = useState('bitti'), [hata, setHata] = useState(''), [ok, setOk] = useState('');
+  const mesgul = useRef(false); // çift dokunuş işi iki kez eklemesin
   if (t.es) return null;
   const gecerli = tarihGecerli(tarih) && tarih <= tamAnahtar(new Date()), gun = gecerli ? isGunu(new Date(tarih + 'T12:00:00')) : '';
   const L: any[] = (gun && t.st?.E?.[gun]) || [];
@@ -142,7 +143,11 @@ export function EskiGunKaydi() {
     if (!k) return setHata('Proje kodunu yaz'); if (!is.trim()) return setHata('Yapılan işi yaz');
     if (!(Number.isInteger(d) && d > 0 && d <= 1440)) return setHata('1 ile 1440 arasında dakika yaz');
     setHata('');
-    if (!(await t.yaz([isKaydiP(gun, yeniKimlik(), { kod: k, is: is.trim(), dk: d, du })]))) return setHata('Yazılamadı');
+    if (mesgul.current) return;
+    mesgul.current = true;
+    const oldu = await t.yaz([isKaydiP(gun, yeniKimlik(), { kod: k, is: is.trim(), dk: d, du })]);
+    mesgul.current = false;
+    if (!oldu) return setHata('Yazılamadı');
     setIs(''); setDk(''); setOk('Kaydedildi · ' + kisaTarih(gun) + ' · ' + d + ' dk');
   };
   return (
@@ -190,6 +195,25 @@ export function Sablonlar({ kod, is, dk, doldur }: { kod: string; is: string; dk
       <Hata y={hata} />
     </View>
   );
+}
+
+// ---------- Proje silme ----------
+export function ProjeSil({ kod, bitti }: { kod: string; bitti: () => void }) {
+  const t = useTam(), mesgul = useRef(false);
+  if (t.es) return null;
+  const sil = () => {
+    if (!t.st) return Alert.alert('Silinemiyor', 'Bilgisayardaki veri henüz gelmedi.');
+    const { p, kayit } = projeSilP(t.st, kod);
+    if (!p.length) return Alert.alert('Silinecek bir şey yok', 'Silme bilgisayarı bekliyor olabilir.');
+    Alert.alert(kod + ' projesi silinsin mi?', 'Bu projeye girilmiş ' + kayit + ' kayıt da silinir.', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Sil', style: 'destructive', onPress: async () => {
+      if (mesgul.current) return;
+      mesgul.current = true;
+      const oldu = await t.yaz(p);
+      mesgul.current = false;
+      if (oldu) { bitti(); Alert.alert('Silme gönderildi', 'Liste, bilgisayar işleyip eşitleyince güncellenir.'); }
+    } }]);
+  };
+  return <Dugme yazi="Projeyi sil" tur="tehlike" onPress={sil} />;
 }
 
 // ---------- Geçmiş güne ilaç işareti ----------

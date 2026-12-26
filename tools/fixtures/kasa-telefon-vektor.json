@@ -1,0 +1,244 @@
+{
+ "aciklama": "Telefonla açma protokol v1. T: her alan uint32BE(uzunluk)‖bayt; metin UTF-8, ikili ham, sayı ondalık metin. JSON ikilileri base64 (eid dahil), QR base64url. uint32 = HKDF çıktısının ilk 4 baytı.",
+ "anahtar": {
+  "eid": "67aa7ab1d3f4b38489c2c1afa287ad15",
+  "eidB64": "Z6p6sdP0s4SJwsGvooetFQ==",
+  "q": "662fb968eb0fe9a739a5d61150732e3b2c7b4985ba7950c2c7cc5f770e7ce481",
+  "kTel": "a43c10ecacaad5ff9dfbd9a5b5ee3f38355643cb1db0e10f7d5d031e6dd26b17",
+  "sPc": "6d00438c2d5c797b2fdc047f3ad5ed9b3546da5e12b00b7656db98b12d7fe56b",
+  "kPc": "69beedb55d17765d04f4713c8b0cce089b423fd10d03ed20969beafef8c96724",
+  "dek": "f205b51e2e165dec245b2af0d023408e4af37f8fecfdc6c9aba14d303c541142"
+ },
+ "t": {
+  "alanlar": [
+   "es1",
+   "İ",
+   57
+  ],
+  "sonuc": "0000000365733100000002c4b0000000023537"
+ },
+ "es": {
+  "telAd": "IZ-telefon ğüşİ",
+  "pcAd": "IZ-bilgisayar çöı",
+  "skT": "b3b639dea6c024537c321013a2a5255ba8ecbef79339f2f0c42e411ea80215cc",
+  "skP": "174efddcc037801353d5ddabfa196a7b2ee18b9aedd7a66d1eb2cfcc1d4276e9",
+  "nT": "dd4f8c1e63cae10bee212173fad96654",
+  "nP": "a4b2a44b08cf9458513cc537fc88504d",
+  "epkT": "f5ff1c3f5e20119c36a6aa6891ea86c85b5b9e9c6121a1a995f6c4256e4c1655",
+  "epkP": "f397f12d7ebbad68ef3e70f3f2b4a3cd38db54c442bdc3d99af3f75a4f157049",
+  "qr": "orvk-tel:1:192.168.1.20:47615:Z6p6sdP0s4SJwsGvooetFQ:Zi-5aOsP6ac5pdYRUHMuOyx7SYW6eVDCx8xfdw585IE",
+  "es1": {
+   "v": 1,
+   "t": "es1",
+   "eid": "Z6p6sdP0s4SJwsGvooetFQ==",
+   "epkT": "9f8cP14gEZw2pqpokeqGyFtbnpxhIaGplfbEJW5MFlU=",
+   "nT": "3U+MHmPK4QvuISFz+tlmVA==",
+   "telAd": "IZ-telefon ğüşİ",
+   "mac": "MROVlTW7bHw5n+gpzS7avg/iO8ioGNjVEDuSaxp5nTo="
+  },
+  "es2": {
+   "v": 1,
+   "t": "es2",
+   "epkP": "85fxLX67rWjvPnDz8rSjzTjbVMRCvcPZmvP3Wk8VcEk=",
+   "nP": "pLKkSwjPlFhRPMU3/IhQTQ==",
+   "pcAd": "IZ-bilgisayar çöı",
+   "mac": "IOBHFGftWlTp9saDSfttpry265v4pkJyDDvAYy0Ib78="
+  },
+  "z": "49e1d6e4c9933257e9d9d9b7dbf28b3e0f22cdc5c4ccb388cedff2e70d11a755",
+  "th": "0ed373a1185d8ba7925495ac5bd5ba453b81b1b6077c5e5594e1a3c03441baea",
+  "kTp": "3a02b66e17a961af9378a5a31c32da65b31254cfe2adad2ccd8ad5d1d1e1d602",
+  "kPt": "c6d41d5c4a8242b0aa1061b524a8037aa3eec524b1f1e2409c74670bd419de7d",
+  "p": "c9e63e32bd6144710c067901039a58a979eb6cb428ed5110b990f80aae558ef0",
+  "kod": "416940",
+  "es3": {
+   "aad": "00000003657333000000200ed373a1185d8ba7925495ac5bd5ba453b81b1b6077c5e5594e1a3c03441baea",
+   "iv": "d031f679878cbfcbdceefd0f",
+   "icerik": {
+    "kTel": "pDwQ7Kyq1f+d+9mlte4/ODVWQ8sdsOEPfV0DHm3Saxc=",
+    "telKasaVar": true
+   },
+   "c": "0DH2eYeMv8vc7v0PeEZNG0UIlNLkK6+BJo8LtxNbPhrJKz2JCQj+DCVuS5811PZU6Fe3YZI28ACku7x/pMdrWhrEBQLlX55BzQi6R3dirbOLwe/KFScm6d7hI40Ed8+udbU1eWc="
+  },
+  "es4": {
+   "aad": "00000003657334000000200ed373a1185d8ba7925495ac5bd5ba453b81b1b6077c5e5594e1a3c03441baea",
+   "iv": "091eb11cdfc777ade126f6bc",
+   "icerik": {
+    "sonuc": "tamam",
+    "kPc": "ab7ttV0Xdl0E9HE8iwzOCJtCP9ENA+0glpvq/vjJZyQ=",
+    "adresler": [
+     "192.168.1.20"
+    ]
+   },
+   "c": "CR6xHN/Hd63hJva8WSOfRKNhT2XYd6ZlFSKdZ2kIeoFKM8QzwPFpN7kNpTmtYD4dMKDwWQ4obw8Lrv/+nDlyIisNtkRsOQu/qn/yo4ZdLFiWYrx2oI8Gk07BJzhk3rBvdlGbWCP0HSQjItshRLOZMDFzk2eA+h2mK7D1k+wy"
+  }
+ },
+ "acQr": "orvk-tel-ac:1:192.168.1.20:47615:Z6p6sdP0s4SJwsGvooetFQ",
+ "ac": {
+  "ac": {
+   "skT": "fb1f4e413db352faa79600c519b5d93287c736b9fabfd154e044a098e3442789",
+   "skP": "7fb9d66c909605cf0004f82e0bf2314c78b5b1245a8f6a3b2fcaaa47c880d877",
+   "nT": "10077cfae46e32b7ba56dea45eb4bb36",
+   "nP": "87503ebd6ce5dde381662beed74d701a",
+   "istekId": "7fd671ae5e4c507115668aff14d9f205",
+   "saat": "14:05",
+   "kalanSn": 57,
+   "ac1": {
+    "v": 1,
+    "t": "ac1",
+    "eid": "Z6p6sdP0s4SJwsGvooetFQ==",
+    "epkT": "wIhO7D3bDXanib5rlSilvefA29uK6MHFqY+eImMqiiE=",
+    "nT": "EAd8+uRuMre6Vt6kXrS7Ng==",
+    "mac": "SK9VpmyjcqNfQXjilTFxlMVokTYzph/F3Sx+zjF3Hhs="
+   },
+   "ac2": {
+    "v": 1,
+    "t": "ac2",
+    "istekId": "f9Zxrl5MUHEVZor/FNnyBQ==",
+    "epkP": "ZAxA98ADibCmsj53sJuQM8RmRXXbV2VwgyZcqEWMJxc=",
+    "nP": "h1A+vWzl3eOBZivu101wGg==",
+    "amac": "ac",
+    "pcAd": "IZ-bilgisayar çöı",
+    "saat": "14:05",
+    "kalanSn": 57,
+    "mac": "yAIec/w+3dYF/5CVlBk2SZ9RLSs8+Ap7ukBfYFfUDZU="
+   },
+   "z": "3c976423b818f1f158cdfdb8d2402b0c1374121ca8d9250c753e841a42d2ee3e",
+   "th": "9e906ac15e471b7cbe0f047d1b176cf8317ba40456599b47cc3c3f67cd616c20",
+   "kTp": "521bdabd687c35dd03b2e4c4aff8040867c402281b355d333d1307bbf8cebf35",
+   "kPt": "56d621c50a01961bf41144a2cbee997acb77ba19328d9a5b264b390964aab071",
+   "sayi": 57,
+   "ac3": {
+    "aad": "00000003616333000000209e906ac15e471b7cbe0f047d1b176cf8317ba40456599b47cc3c3f67cd616c20000000026163",
+    "iv": "03a18248159c42565ef89b23",
+    "icerik": {
+     "karar": "onay",
+     "kTel": "pDwQ7Kyq1f+d+9mlte4/ODVWQ8sdsOEPfV0DHm3Saxc="
+    },
+    "c": "A6GCSBWcQlZe+JsjMPklHiKvovZbZb2MH+x3tPQdk1MEElhFzFXODDPkzMKsBJxS66q8bATvvbpG3Ef/3EK7t0KTFzqgFeNsTTNBgk6aE5K5SMYYsipbRF+40sniDX9Rt8c="
+   },
+   "ac4": {
+    "aad": "00000003616334000000209e906ac15e471b7cbe0f047d1b176cf8317ba40456599b47cc3c3f67cd616c20000000026163",
+    "iv": "9e3c25ee89d2b5c7a4f06281",
+    "icerik": {
+     "sonuc": "tamam"
+    },
+    "c": "njwl7onStcek8GKBGUDf6vYXzjBqqddewEeA5Pt1iYEsm/q+iUlqEC95UTY1"
+   }
+  },
+  "kurtar": {
+   "skT": "9fff86c6a5a707bd256150e9e79f9e2fb1e7a2412b94aed3b5bb6b552b33fc8e",
+   "skP": "46b61a31165c5370578ee292bc035e8a2d4470fedf0cb958603558d516290289",
+   "nT": "47f46b968283af56b9bbdadcaa394759",
+   "nP": "45c0e6eb86a684abf39ae5356ed998fc",
+   "istekId": "bdd394ac2540730231e7fa3cde22aab7",
+   "saat": "14:05",
+   "kalanSn": 57,
+   "ac1": {
+    "v": 1,
+    "t": "ac1",
+    "eid": "Z6p6sdP0s4SJwsGvooetFQ==",
+    "epkT": "QGY/aA/AOkRxv4Lef4rhD5LSwG6qNB5CyodwkNrNzF8=",
+    "nT": "R/RrloKDr1a5u9rcqjlHWQ==",
+    "mac": "qLCryqd7lns+9rKhiiC4016QrUHYhQUZNAAmVGsBOjo="
+   },
+   "ac2": {
+    "v": 1,
+    "t": "ac2",
+    "istekId": "vdOUrCVAcwIx5/o83iKqtw==",
+    "epkP": "2W1/FsQQXiPzR+8nSJinC/agrjtzjb9Fg1wX50hRKjk=",
+    "nP": "RcDm64amhKvzmuU1btmY/A==",
+    "amac": "kurtar",
+    "pcAd": "IZ-bilgisayar çöı",
+    "saat": "14:05",
+    "kalanSn": 57,
+    "mac": "XKWecYUIhkIlD9AGVCJGOiAvas0bwzLCz6ImB7w/bcs="
+   },
+   "z": "ed6a9cf0414aa73a22d714630f8a095cd707b439c0f4e4f1736608378afa9325",
+   "th": "5203755dc9df20cf3d3840bd6c955a18b7d4bd631f60edd08daea809d4096ce4",
+   "kTp": "91ecdd6d92899eebee897de13d90a390bccaeb0ed1dbd2b256bdb147db408e83",
+   "kPt": "f1388919855da51cf72544327d1c3b573defa32983af72f0885474ab876a3251",
+   "sayi": 69,
+   "ac3": {
+    "aad": "00000003616333000000205203755dc9df20cf3d3840bd6c955a18b7d4bd631f60edd08daea809d4096ce4000000066b7572746172",
+    "iv": "4f10694a325774ac2b823c80",
+    "icerik": {
+     "karar": "onay",
+     "kTel": "pDwQ7Kyq1f+d+9mlte4/ODVWQ8sdsOEPfV0DHm3Saxc="
+    },
+    "c": "TxBpSjJXdKwrgjyAvtC1JzVgOQj8lmKBgLYm8rh+Vt9M8PG21M4c91abbxM1oK67YdKo4wI7/Kqm1zMTjr4epzXVmRI9kCNKqkG8OnZZIZN6VOEhw14yVJcVw7fO82PaLV0="
+   },
+   "ac4": {
+    "aad": "00000003616334000000205203755dc9df20cf3d3840bd6c955a18b7d4bd631f60edd08daea809d4096ce4000000066b7572746172",
+    "iv": "76f851bfa37dc726b72c9d9c",
+    "icerik": {
+     "sonuc": "tamam"
+    },
+    "c": "dvhRv6N9xya3LJ2c09U8uUSZUUT5ZMTXW0AoF/FutF+SoL70UhNbP2gHVq8+"
+   }
+  },
+  "tel-kurtar": {
+   "skT": "19cb0a5977a51bd2c69d4eb9cd9abd672b0741d67a47f09aa619631e199e5cdc",
+   "skP": "32e174ae4eb885e9d466ad5e628f346cc76a48341c880dc4599873a5a2c07875",
+   "nT": "800bda69fb111d7f4c79e7bdd0526f8b",
+   "nP": "f4e19fdab6f0aa6f1d69c9e0ac9110ee",
+   "istekId": "20bdd1d0cfb670640db5602ef926fa87",
+   "saat": "14:05",
+   "kalanSn": 57,
+   "ac1": {
+    "v": 1,
+    "t": "ac1",
+    "eid": "Z6p6sdP0s4SJwsGvooetFQ==",
+    "epkT": "NdrK7UsN/agQGtUv0wznaSl38GRLfOQX9zs0rnVo4Q0=",
+    "nT": "gAvaafsRHX9Meee90FJviw==",
+    "mac": "XdarnjmAxffo/fdwroKEqsBJAONflpiy7R3HzuoPO9M="
+   },
+   "ac2": {
+    "v": 1,
+    "t": "ac2",
+    "istekId": "IL3R0M+2cGQNtWAu+Sb6hw==",
+    "epkP": "8L65iqfLU+M5giKEh5ZYOT2sKfO+11PvqKn59cjCVgc=",
+    "nP": "9OGf2rbwqm8dacngrJEQ7g==",
+    "amac": "tel-kurtar",
+    "pcAd": "IZ-bilgisayar çöı",
+    "saat": "14:05",
+    "kalanSn": 57,
+    "mac": "5j654/5Ivc8lf5ztaeS03V4F2vVA3EypIlswFylmiPc="
+   },
+   "z": "d2d8fd09ca8f6eac7cd668829be135c5d45c37b4e648d8d968cdd2e049baef6e",
+   "th": "25cac50502f57819ed891ddd9110e516540547a8f63a7fda146142f6ae2a5bc7",
+   "kTp": "2c01468b7af38addd7d5d54eacb2012afe370fac8d440bc144cd44daea25e64d",
+   "kPt": "6ba97c5f3e55f7981493cf6279fbdc68dbf97b20ca2f597e83f4fe2326f9832f",
+   "sayi": 98,
+   "ac3": {
+    "aad": "000000036163330000002025cac50502f57819ed891ddd9110e516540547a8f63a7fda146142f6ae2a5bc70000000a74656c2d6b7572746172",
+    "iv": "02b2beb95bbc54534ff2dcce",
+    "icerik": {
+     "karar": "onay"
+    },
+    "c": "ArK+uVu8VFNP8tzOK2v9ws/LyDRQx1YHc8RP9jpb0Y6D4yNgH+UV3yZtYTE="
+   },
+   "ac4": {
+    "aad": "000000036163340000002025cac50502f57819ed891ddd9110e516540547a8f63a7fda146142f6ae2a5bc70000000a74656c2d6b7572746172",
+    "iv": "379b6314e2095b19e8a7223d",
+    "icerik": {
+     "sonuc": "tamam",
+     "kPc": "ab7ttV0Xdl0E9HE8iwzOCJtCP9ENA+0glpvq/vjJZyQ="
+    },
+    "c": "N5tjFOIJWxnopyI9gA8a0Lq3rValF0KOeJ+6Iy4lzt1j7CTjOL8Jt13gyk9qs/dTiJIVX6Vcvr+dnmfLnvU+DdQkK5xZoKepkzoHH3pPux9NZ5FnuVedbTQdG+CBxBdISIA="
+   }
+  }
+ },
+ "telefonSarimi": {
+  "tuz": "477c997e8c4ffe0f4d5b0df9eac91fae",
+  "kek": "debf8171d049e45f60a19126e09ba71b6413c4ef98eab95bb289ea81cd29cad0",
+  "aad": "orvk1|dek|masaustu|Z6p6sdP0s4SJwsGvooetFQ==",
+  "iv": "a20cda6b4ad6b1dc07d33ed1",
+  "veri": "ogzaa0rWsdwH0z7RfjRNwS48HFxaWnzv27T+QozZHs95TG0PmyffYbMMIaBj+cqQRDErLFi35dwTLy9J"
+ },
+ "masaustuSarimi": {
+  "tuz": "477c997e8c4ffe0f4d5b0df9eac91fae",
+  "kek": "e3141c58257f96334b41e3591e20a1267dee21ab445082315abb6ae384a75980",
+  "aad": "orvk2|dek|telefon|Z6p6sdP0s4SJwsGvooetFQ==",
+  "tersAad": "orvk2|ters|Z6p6sdP0s4SJwsGvooetFQ=="
+ }
+}

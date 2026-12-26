@@ -1,6 +1,6 @@
 // Finans › Bütçe: tek sayfa (0.9.150: eski "Aylık Bütçe" ile birleşti). Ailem sayfalarına konmaz.
 // Harcama/gelir: tek form. Olaylar aynı (Çağlar finans_kayit, eş es_harcama / es_gelir); masaüstü orv-aile.js.
-// Tahmin, günlük gider ve hedef masaüstünden gelir; yoksa "—". Mevcut kayıt telefonda değiştirilmez, silinmez.
+// Tahmin, günlük gider ve hedef masaüstünden gelir; yoksa "—". Mevcut kayıt "Kayıtlar" kartından düzeltilir/silinir (0.9.154, yalnız Çağlar).
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -20,6 +20,7 @@ import { R, saydam } from '@/lib/tema';
 import { kisaTarih, tamAnahtar, tl } from '@/lib/zaman';
 import { Alan, Secici } from '@/bilesen/AileOrtak';
 import { YaklasanMasraflar } from '@/bilesen/Yaklasan';
+import { ButceKayitlari } from '@/bilesen/Duzeltme';
 const ORTAK_KAT = ['Market', 'Ev', 'Fatura', 'Çocuk', 'Sağlık', 'Ulaşım', 'Diğer'];
 const ORTAK_RENK = R.k1;
 const KISI_RENK: Record<Kisi, string> = { cagla: R.k3, kubra: R.k5 };
@@ -274,6 +275,8 @@ export function OrtakButce() {
         </View>
         {!hareket.length && <Text style={s.soluk}>{o.ts ? 'Henüz hareket yok.' : 'Eşitlenince ortak bütçe burada görünür.'}</Text>}
       </KartK></Giris>
+
+      {!es && <Giris sira={6}><ButceKayitlari /></Giris>}
 
       <Pressable onPress={() => sekmeGit(0)} accessibilityRole="link" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
         <Text style={[s.sub, { flex: 1 }]}>6 aylık gelir · gider grafiği</Text>

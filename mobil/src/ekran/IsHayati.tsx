@@ -7,6 +7,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Dugme, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { PdfDugme } from '@/bilesen/Pdf';
+import { EskiGunKaydi, MesaiKarti, Sablonlar } from '@/bilesen/Duzeltme';
 import { IZIN_AD, IzinAraligi, IzinGirisi } from '@/ekran/IzinGirisi';
 import { Kalem, olayEkle, useDurum } from '@/lib/depo';
 import { gunAnahtari, useGorunum } from '@/lib/ozet';
@@ -300,6 +301,7 @@ function IsHayatiBen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {projeler.map((p) => <Pressable key={p} onPress={() => setKod(p)} accessibilityRole="button" accessibilityState={{ selected: kod === p }} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: kod === p ? R.secili : R.ic }}><Text style={{ color: rk('#d4d4da'), fontSize: 12.5 }}>{p}</Text></Pressable>)}
         </View>
+        <Sablonlar kod={kod} is={is} dk={dk} doldur={(x) => { setKod(x.k); setIs(x.i); setDk(String(x.d)); }} />
         <Text style={s.sub}>Durum</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {DURUM.map((d) => { const on = du === d[0]; return (
@@ -322,6 +324,8 @@ function IsHayatiBen() {
         </>}
         <Text style={[s.soluk, { fontSize: 12 }]}>Kayıt, düzeltme ve silme önce eşitlemeye gider; bilgisayardaki Orvane alır ve Sheets’e işler. İnternet yokken sırada bekler.</Text>
       </View>}
+      <MesaiKarti key={sec} gun={sec} />
+      <EskiGunKaydi />
       </>}
 
       {izinSayfa && <KartK ad="izin" baslik={izinDuz ? 'İzni düzelt' : 'İzin ekle'} ozet={izinler.length + ' kayıtlı izin'}>
@@ -357,7 +361,7 @@ function IsHayatiBen() {
           <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}>
             {[[R.yesil, 'Tam'], [R.turuncu, 'Eksik'], [R.kirmizi, 'Boş'], [IZIN_RENK, 'İzin']].map(([r, y]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: r }} /><Text style={s.sub}>{y}</Text></View>)}
           </View>
-          <Text style={[s.sub, { fontSize: 12 }]}>Güne dokun: o haftaya gider. Son 4 hafta açılabilir.</Text>
+          <Text style={[s.sub, { fontSize: 12 }]}>Güne dokun: o haftaya gider. Son 4 hafta açılabilir; daha eskisi için Günlük’teki “Daha eski güne kayıt”.</Text>
         </View>
       </AltPencere>
 

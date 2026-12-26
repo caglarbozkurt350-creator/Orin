@@ -9,6 +9,7 @@ import { MASAUSTU_MENU_H, MasaustuMenu } from '@/bilesen/MasaustuMenu';
 import { Ekran, s, SayfaBasligi } from '@/bilesen/ortak';
 import { useBildirimler } from '@/lib/bildirim';
 import { useDurum } from '@/lib/depo';
+import { yerelP } from '@/lib/duzelt';
 import { SEKME_AYAR, sekmeGit } from '@/lib/gezinti';
 import { useKlavyeKaydir } from '@/lib/klavye';
 import { olayKur, onizle, Parca } from '@/lib/olay';
@@ -17,7 +18,8 @@ import { istemci, onde } from '@/lib/senk';
 import { kuyrukUyari, tamDinle, tamEsitle, tamGonder, tamHata, tamOku, tamOlayEkle } from '@/lib/tam';
 import { R } from '@/lib/tema';
 
-export function useTam() {
+/** yerel: parçalar "telefonun kendi ekranı" işaretiyle gider (yerel:1) */
+export function useTam(yerel = false) {
   const hesap = useDurum((d) => d.ayar.hesap), es = useRol() === 'es';
   const [ham, setHam] = useState<Awaited<ReturnType<typeof tamOku>> | null>(null), [uyari, setUyari] = useState('');
   const oku = useCallback(() => tamOku().then(setHam, (e) => setUyari(String(e?.message || e))), []);
@@ -37,11 +39,11 @@ export function useTam() {
   const bekleyen = (ham?.bekleyen || []).filter((o) => !(o.id in islendi)).length;
   /** Tek olay yazar. Döner false: yazılamadı (kullanıcıya söylendi) */
   const yaz = useCallback(async (p: Parca[]) => {
-    try { await tamOlayEkle(olayKur(p)); } catch (e: any) { Alert.alert('Kaydedilemedi', String(e?.message || e)); return false; }
+    try { await tamOlayEkle(olayKur(yerel ? yerelP(p) : p)); } catch (e: any) { Alert.alert('Kaydedilemedi', String(e?.message || e)); return false; }
     await oku();
     const c = istemci(); if (c && hesap) tamGonder(c, hesap).catch(() => {}); // çevrimdışı: 30 sn'lik tur yeniden dener
     return true;
-  }, [hesap, oku]);
+  }, [hesap, oku, yerel]);
   return { es, st, ek: ham?.ek || {}, ts: ham?.ts || 0, hazir: !!ham, bekleyen, karar: (st?.S?.tel?.cakisma || []).length as number, uyari, yaz, yenile, asil: ham?.st, sira: ham?.bekleyen || [] };
 }
 export type Tam = ReturnType<typeof useTam>;

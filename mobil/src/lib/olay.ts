@@ -1,7 +1,7 @@
 // 0.9.153 · Yerel sayfaların yazma olayları (saf; içe aktarma yok → tools/telefon-olay-test.js). Biçim renderer/js/orv-tel-yaz.js ile aynıdır:
 // {id, ts, v:1, p:[{y,e,n} | {y,e,yok:1} | {y,ekle,k} | {k,a}]}. Buradaki "önizle" yalnız bekleyeni ekranda gösterir; kararı bilgisayar verir.
 export type Yol = (string | { id: string })[];
-export type Parca = { y?: Yol; e?: unknown; n?: unknown; yok?: 1; ekle?: any; k?: string; a?: unknown[]; bos?: 1; alan?: Record<string, [unknown, unknown]>; tam?: unknown };
+export type Parca = { y?: Yol; e?: unknown; n?: unknown; yok?: 1; ekle?: any; k?: string; a?: unknown[]; bos?: 1; alan?: Record<string, [unknown, unknown]>; tam?: unknown; yerel?: 1 };
 export type Olay = { id: string; ts: number; v: number; p: Parca[] };
 
 // Gizli bilgi süzgeci: orv-tel-yaz.js ile AYNI ölçü (test eşliği denetler)
@@ -68,7 +68,7 @@ export function onizle(st: any, L: Olay[]): any {
         if (u[a] == null) u[a] = [];
         if (!Array.isArray(u[a]) || (p.k != null && u[a].some((x: any) => String(kim(x)) === p.k))) continue;
         u[a].push(kopya(p.ekle));
-      } else if (p.alan) { if (u[a]) for (const k of Object.keys(p.alan)) if (!yasak(k)) u[a][k] = kopya(p.alan[k][1]); }
+      } else if (p.alan) { if (u[a]) for (const k of Object.keys(p.alan)) if (!yasak(k)) { const v = p.alan[k][1]; if (v === null) delete u[a][k]; else u[a][k] = kopya(v); } }
       else if (p.yok) { if (Array.isArray(u)) u.splice(a, 1); else delete u[a]; }
       else if (!p.bos || u[a] === undefined) u[a] = kopya(p.n);
     }

@@ -1,6 +1,6 @@
 // 0.9.83 · İş Günleri › Projeler. Tasarım: Claude Design telefon tuvali, pano 22.
 // Veri: ozet.proj + ozet.projAd (kod → ad) ve ozet.gun (saatler telefonda hesaplanır). Olaylar: proje_ekle {kod, ad}, proje_duzenle {kod, ad}
-// (masaüstü renderer/js/orv-telefon-yzp.js uygular) ve günlük kayda bağlama için mevcut kayit_duzelt. Proje silme yok.
+// (masaüstü renderer/js/orv-telefon-yzp.js uygular) ve günlük kayda bağlama için mevcut kayit_duzelt. Silme 0.9.154: Duzeltme.tsx › ProjeSil.
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos, Secim } from '@/bilesen/formlar';
@@ -10,6 +10,7 @@ import { hesabinOlayi, olayEkle, useDurum } from '@/lib/depo';
 import type { Ozet } from '@/lib/depo';
 import { bugunAnahtari } from '@/lib/bugun';
 import { Sutunlar } from '@/bilesen/Grafik';
+import { ProjeSil } from '@/bilesen/Duzeltme';
 import { useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';
@@ -68,7 +69,7 @@ function ProjeFormu({ x, kapat }: { x?: Satir; kapat: () => void }) {
       <View style={{ gap: 4 }}><Text style={[s.sub, { fontSize: 12 }]}>{x ? x.kod + ' · proje adı' : 'Proje adı'}</Text>
         <TextInput value={ad} onChangeText={setAd} maxLength={60} placeholder="Proje adı" placeholderTextColor={R.soluk} accessibilityLabel="Proje adı" style={kutu} /></View>
       <Text style={[s.sub, { fontSize: 12, lineHeight: 17, padding: 10, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: R.cizgi }]}>
-        Ad değişince eski kayıtlar yeni adla görünür; kayıtların kendisi değişmez. Proje silinmez.</Text>
+        Ad değişince eski kayıtlar yeni adla görünür; kayıtların kendisi değişmez.</Text>
       <Dugme yazi="Önizle ve kaydet" onPress={kaydet} />
     </View>
   );
@@ -165,6 +166,7 @@ export function ProjelerSayfa() {
         {x ? <>
           {!!x.ad && <Text style={{ color: R.yazi, fontSize: 20, fontWeight: '600' }}>{x.ad}</Text>}
           <Detay x={x} gunluk={o.projGun?.[x.kod]} ac={ac} />
+          {!!ac && <ProjeSil key={x.kod} kod={x.kod} bitti={() => setKod(null)} />}
         </> : <>
           <TextInput value={q} onChangeText={setQ} placeholder="Proje kodu ara" placeholderTextColor={R.soluk} accessibilityLabel="Proje kodu ara" autoCorrect={false} style={kutu} />
           {F.length ? (

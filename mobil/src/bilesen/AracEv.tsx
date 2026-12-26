@@ -92,7 +92,7 @@ function PoliceFormu({ S, g, v, yaz, kapat }: { S: any; g: G; v: any; yaz: Yaz; 
 }
 
 export function AracEv({ g }: { g: G }) {
-  const t = useTam(), ode = useOdendi(t), A = AD[g];
+  const t = useTam(true), ode = useOdendi(t), A = AD[g];
   const [sec, setSec] = useState(''), [gr, setGr] = useState<'yak' | 'gec' | 'pol'>('yak');
   const [pen, setPen] = useState<null | 'ekle' | 'duzelt' | 'gider' | 'pol'>(null), [n, setN] = useState(0);
   const ac = (p: 'ekle' | 'duzelt' | 'gider' | 'pol') => { setPen(p); setN((x) => x + 1); };

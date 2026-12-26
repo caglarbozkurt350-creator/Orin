@@ -293,7 +293,7 @@ const onay = (soru: string, alt: string, yazi: string, git: () => void) => Alert
 type Pencere = null | { p: 'fatura'; f?: any } | { p: 'soru'; soru: Soru } | { p: 'esik' } | { p: 'oneri' };
 
 export function TasarrufSayfa() {
-  const t = useTam(), yaz = t.yaz, { bagla } = useLocalSearchParams<{ bagla?: string }>();
+  const t = useTam(true), yaz = t.yaz, { bagla } = useLocalSearchParams<{ bagla?: string }>();
   const [pen, setPen] = useState<Pencere>(null), [n, setN] = useState(0);
   const ac = (x: Pencere) => { setPen(x); setN((i) => i + 1); };
   const kapat = () => setPen(null);

@@ -58,6 +58,8 @@
       "yazili-giris.js",
       "yazili-preload.js",
       "bordro-oku.js",
+      "fatura-oku.js",
+      "belge-izlenen.js",
       "bordro-ocr-isci.js",
       "renderer/**",
       "assets/**",

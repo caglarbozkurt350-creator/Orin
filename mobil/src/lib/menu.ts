@@ -1,12 +1,12 @@
 // Masaüstü menüsünün telefondaki aynısı (0.9.49): ana sekmeler, sıra, simgeler ve gruplar renderer/js/orvane08-kabuk.js › ORV.KAT
 // (+ orv-birikim.js Birikim) ile aynıdır. Her öğenin telefondaki karşılığı `hedef`te; karşılığı olmayan öğe (null) menüde kalır,
 // "masaüstünde" notuyla soluk gösterilir. Telefonda olup masaüstünde olmayan sayfa (Bana Özel) silinmez: `tel: true` ile kendi grubunda durur.
-// 0.9.146: Altın Hesabım ve FuzulEv de hapta (telefonda başka yol yok); Araçlarım, Evim, Tasarruf "Masaüstü" ekranında ilgili sayfayı açar.
+// 0.9.146: Altın Hesabım ve FuzulEv de hapta (telefonda başka yol yok); Bordro, Görseller, Araçlarım, Evim, Tasarruf 0.9.153'ten beri yerel sayfa.
 // Eşin telefonunda onun kullanamadığı sayfalar menüde görünmez (`ESE_KAPALI`).
 import { router } from 'expo-router';
 import { aileSec, gezinti, ogeSec, sekmeGit } from '@/lib/gezinti';
 
-export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' | '/kasa' | `/masaustu?sayfa=${'bordro' | 'gorseller' | 'arac' | 'ev' | 'tasarruf'}` } | null;
+export type Hedef = { sekme: number; kat?: string; kayit?: 'ozet' | 'gun' | 'izin'; ayar?: 'ayar' | 'esit' | 'guncel' } | { yol: '/altin' | '/birikim' | '/fuzulev' | '/projeler' | '/yatirim' | '/zamanli' | '/emeklilik' | '/sigorta' | '/belgeler' | '/kasa' | '/bordro' | '/gorseller' | '/arac' | '/ev' | '/tasarruf' } | null;
 export type MenuOge = { id: string; ad: string; renk: string; ikon: string; hedef: Hedef; tel?: boolean };
 export type MenuKat = { id: string; ad: string; ikon?: string; renk?: [string, string]; tarih?: boolean; giris?: string; alt: MenuOge[] };
 
@@ -23,20 +23,20 @@ export const MENU: MenuKat[] = [
     { id: 'banaozel', ad: 'Bana Özel', renk: '#ffb3d9', ikon: 'kisi', hedef: { sekme: 3 }, tel: true }] },
   { id: 'finans', ad: 'Finans', ikon: 'cuzdan', renk: ['#7cf096', '#16a34a'], alt: [
     { id: 'butce', ad: 'Bütçe', renk: '#ff9ad4', ikon: 'pasta', hedef: { sekme: 1, kat: 'butce' } },
-    { id: 'bordro', ad: 'Bordro', renk: '#7cf096', ikon: 'bordroA', hedef: { yol: '/masaustu?sayfa=bordro' } },
+    { id: 'bordro', ad: 'Bordro', renk: '#7cf096', ikon: 'bordroA', hedef: { yol: '/bordro' } },
     { id: 'birikim', ad: 'Birikim', renk: '#7ee2a0', ikon: 'kumbara', hedef: { yol: '/birikim' } },
     { id: 'yatirim', ad: 'Yatırım', renk: '#fde68a', ikon: 'trend', hedef: { yol: '/yatirim' } },
     { id: 'altin', ad: 'Altın Hesabım', renk: '#fde68a', ikon: 'trend', hedef: { yol: '/altin' } },
     { id: 'fuzulev', ad: 'FuzulEv', renk: '#5fe0f5', ikon: 'evA', hedef: { yol: '/fuzulev' } },
     { id: 'sigortalar', ad: 'Sigortalar', renk: '#a5f3fc', ikon: 'cuzdan', hedef: { yol: '/sigorta' } },
-    { id: 'arac', ad: 'Araçlarım', renk: '#a5f3fc', ikon: 'cantaA', hedef: { yol: '/masaustu?sayfa=arac' } },
-    { id: 'ev', ad: 'Evim', renk: '#c4b0ff', ikon: 'evA', hedef: { yol: '/masaustu?sayfa=ev' } },
-    { id: 'tasarruf', ad: 'Tasarruf', renk: '#a7f3d0', ikon: 'kumbara', hedef: { yol: '/masaustu?sayfa=tasarruf' } }] },
+    { id: 'arac', ad: 'Araçlarım', renk: '#a5f3fc', ikon: 'cantaA', hedef: { yol: '/arac' } },
+    { id: 'ev', ad: 'Evim', renk: '#c4b0ff', ikon: 'evA', hedef: { yol: '/ev' } },
+    { id: 'tasarruf', ad: 'Tasarruf', renk: '#a7f3d0', ikon: 'kumbara', hedef: { yol: '/tasarruf' } }] },
   { id: 'isgunu', ad: 'İş Günleri', tarih: true, giris: 'ozet', alt: [
     { id: 'ozet', ad: 'Özet', renk: '#7cf096', ikon: 'sutun', hedef: { sekme: 2, kayit: 'ozet' } },
     { id: 'gunluk', ad: 'Günlük', renk: '#5fe0f5', ikon: 'kalemA', hedef: { sekme: 2, kayit: 'gun' } },
     { id: 'projeler', ad: 'Projeler', renk: '#ffc24a', ikon: 'klasorA', hedef: { yol: '/projeler' } },
-    { id: 'gorseller', ad: 'Görseller', renk: '#8ff3cf', ikon: 'resimA', hedef: { yol: '/masaustu?sayfa=gorseller' } },
+    { id: 'gorseller', ad: 'Görseller', renk: '#8ff3cf', ikon: 'resimA', hedef: { yol: '/gorseller' } },
     { id: 'izinler', ad: 'İzinler', renk: '#fde68a', ikon: 'semsiye', hedef: { sekme: 2, kayit: 'izin' } },
     { id: 'emeklilik', ad: 'Emeklilik', renk: '#c4b0ff', ikon: 'takvimA', hedef: { yol: '/emeklilik' } }] },
   { id: 'merkez', ad: 'Merkez', ikon: 'disliA', renk: ['#c4b0ff', '#7c3aed'], alt: [
@@ -77,6 +77,8 @@ export const katBul = (id: string) => MENU.find((k) => k.id === id);
 export function ogeGit(a: MenuOge): boolean {
   const h = a.hedef;
   if (!h) return false;
+  // Alt sayfadaki menüden gidince sayfalar üst üste yığılmaz
+  if (router.canDismiss()) router.dismissAll();
   if ('yol' in h) { router.push(h.yol as any); return true; }
   if (h.kat) aileSec(h.kat);
   ogeSec(a.id);

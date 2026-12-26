@@ -93,6 +93,13 @@ export async function tamSil() {
   dinle.forEach((f) => f());
 }
 
+/** Yerel sayfalar (0.9.153): açık hesabın son alınan verisi + bekleyen olayları. Veri gelmediyse st null. */
+export async function tamOku(): Promise<{ st: any; ek: any; ts: number; bekleyen: TelOlay[] }> {
+  const uid = durum().ayar.hesap; if (!uid || Platform.OS === 'web') return { st: null, ek: {}, ts: 0, bekleyen: [] };
+  const t = await yukle(), k = kur(t && t.uid === uid ? t : null);
+  return { st: k.st, ek: k.ek, ts: Number(k.ts) || 0, bekleyen: await kuyruk.bekleyen(uid) };
+}
+
 let _mesgul: Promise<boolean> | null = null;
 /** Yalnız değişen bölümleri indirir. Değiştiyse true. Hata eski veriyi bozmaz. */
 export function tamEsitle(c: SupabaseClient, uid: string): Promise<boolean> {

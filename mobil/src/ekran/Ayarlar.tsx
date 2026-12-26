@@ -4,6 +4,7 @@ import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { Alert, Animated, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Gelenler } from '@/bilesen/Gelenler';
 import { HareketAyar } from '@/bilesen/HareketAyar';
 import { Dugme, Hap, Ikon, KartK, SayfaBasligi, s } from '@/bilesen/ortak';
 import { useAzalt, useHareketAyari } from '@/lib/hareket';
@@ -58,6 +59,7 @@ export function AyarlarSayfasi() {
       <KartK ad={'esit-' + bolum} baslik={bolum === 'esit' ? 'Eşitleme' : 'Güncellemeler'} ozet={senk.hata ? 'Bağlantı yok' : senk.son ? 'Eşitlendi' : o.ts ? 'Bağlı' : 'Giriş gerekli'}>
         <Esitleme bolum={bolum} />
       </KartK>
+      {bolum === 'esit' && !es && <Gelenler />}
       <Text style={[s.soluk, { textAlign: 'center', marginTop: 4 }]}>ORVANE · sürüm {SURUM} · masaüstüyle aynı sürüm</Text>
     </View>
   );

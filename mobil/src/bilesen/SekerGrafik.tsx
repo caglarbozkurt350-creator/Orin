@@ -24,12 +24,12 @@ export function SekerGrafik({ o }: { o: Ozet }) {
   const [n, setN] = useState(30), [W, setW] = useState(0), [sec, setSec] = useState<number | null>(null);
   const seri = sekerSerisi(o.aile?.seker, n), olc = seri.filter((x): x is { k: string; d: Date; v: number } => x.v != null), v = olc.map((x) => x.v);
   const ort = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null, dis = olc.filter((x) => disarida(x.v)).length;
-  const H = 150, SOL = 30, SAG = 8, UST = 10, ALT = 20;
+  // SAG: ortalanmış son etiket ("bugün", ~36 px) kırpılmadan sığar
+  const H = 150, SOL = 30, SAG = 20, UST = 10, ALT = 20;
   const ust = Math.max(160, ...v.map((x) => Math.ceil(x / 10) * 10 + 10)), alt = Math.min(60, ...v.map((x) => Math.floor(x / 10) * 10 - 10));
   const px = (i: number) => SOL + (i * (W - SOL - SAG)) / Math.max(1, n - 1), py = (x: number) => UST + ((ust - x) / (ust - alt)) * (H - UST - ALT);
   // Ardışık olmayan ölçümler de çizgiyle bağlanır (boş gün çizgiyi kesmez); tek ölçümde yalnız nokta
   const yol = seri.map((x, i) => (x.v == null ? '' : `${px(i).toFixed(1)} ${py(x.v).toFixed(1)}`)).filter(Boolean).map((p, i) => (i ? 'L' : 'M') + p).join(' ');
-  const yedi = sekerSerisi(o.aile?.seker, 7).map((x) => x.v).filter((x): x is number => x != null);
   const izgara = [alt, HEDEF_ALT, HEDEF_UST, ust].filter((x, i, a) => a.indexOf(x) === i);
   const etiketAdim = n <= 14 ? 2 : n <= 30 ? 7 : 14;
   const secili = sec != null ? seri[sec] : null;
@@ -38,7 +38,6 @@ export function SekerGrafik({ o }: { o: Ozet }) {
   return (
     <View style={{ gap: 10 }}>
       <Bolumler secenek={SURE} deger={String(n) as '14' | '30' | '60'} sec={(g) => { setN(Number(g)); setSec(null); }} />
-      <Text style={{ color: R.yazi, fontSize: 13, fontWeight: '600' }}>7 günlük ortalama: {yedi.length ? Math.round(yedi.reduce((a, b) => a + b, 0) / yedi.length) + ' mg/dL · ' + yedi.length + ' ölçüm' : 'ölçüm yok'}</Text>
       {/* Dokunma: Pressable (kaydırmayı engellemez); en yakın ölçümlü günün değeri alttaki satırda yazar */}
       <Pressable onLayout={(e) => setW(e.nativeEvent.layout.width)} onPress={(e) => dokun(e.nativeEvent.locationX)}
         accessible accessibilityLabel={'Açlık şekeri, son ' + n + ' gün: ' + (v.length ? v.length + ' ölçüm, ortalama ' + ort + ', en düşük ' + Math.min(...v) + ', en yüksek ' + Math.max(...v) : 'ölçüm yok')} style={{ height: H }}>

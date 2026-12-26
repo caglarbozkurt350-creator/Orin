@@ -123,6 +123,7 @@ async function indir(c: SupabaseClient, uid: string): Promise<boolean> {
   if (durum().ayar.hesap !== uid) return false; // indirirken çıkış yapıldı
   const y: Tam = { uid, dizinTs: d.ts, dizin, veri };
   hazirla(); await dosya('tam.json').write(JSON.stringify(y)); _tam = y; await durumYaz(y);
+  if (durum().ayar.hesap !== uid) { await tamSil(); return false; } // yazarken çıkış yapıldı: veri telefonda kalmaz
   try { if (await kuyruk.temizle(uid, JSON.parse(veri['S.tel'] || '{}').islendi)) await kuyrukYaz(uid); } catch (e) { console.warn('[tam] kuyruk temizlenemedi', e); }
   dinle.forEach((f) => f());
   return true;

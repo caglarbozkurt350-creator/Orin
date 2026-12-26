@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), crypto = require('crypto');
 const V = process.argv[2], NOT = process.argv[3], KAY = 'C:/Users/PC/Documents/Cloude Dosyaları/is-raporu', ADRES = require('../adresler'), imza = require('../imza');
 if (!V || !NOT) { console.log('kullanım: node yayin.js 0.7.15 notlar.md'); process.exit(1); }
+require('./oneri-denetim'); // yalnız uyarı
 const cred = execFileSync('git', ['credential', 'fill'], { input: 'protocol=https\nhost=github.com\n\n', encoding: 'utf8' });
 const TOKEN = (cred.match(/^password=(.*)$/m) || [])[1]; if (!TOKEN) { console.log('GitHub belirteci yok'); process.exit(1); }
 const H = { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'orvane-yayin' };

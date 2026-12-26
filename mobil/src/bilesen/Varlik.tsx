@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { AltinFormu, BekleyenNot, OdendiFormu, TaksitFormu } from '@/bilesen/VarlikDuzen';
-import { Bolumler, Dugme, Ekran, Hap, Ikon, s, SayfaYolu } from '@/bilesen/ortak';
+import { Bolumler, Dugme, Ekran, Hap, Ikon, s, SayfaYolu, Tutar } from '@/bilesen/ortak';
 import type { Altin, AltinGrup, AltinKalem, FeDurum, FeKural, FuzulEv, Ozet } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { R, saydam, rk } from '@/lib/tema';
@@ -98,7 +98,7 @@ export function AltinPanel({ o, ac }: { o: Ozet; ac?: Ac }) {
         </View>
         {f ? (
           <>
-            <Text adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={'Toplam değer ' + tl(T.deger)} style={{ color: R.yazi, fontSize: 34, fontWeight: '800', letterSpacing: -0.5 }}>{tl(T.deger)}</Text>
+            <Tutar boy={34} v={tl(T.deger)} etiket={'Toplam değer ' + tl(T.deger)} style={{ color: R.yazi, fontWeight: '800', letterSpacing: -0.5 }} />
             <Text style={[s.sub, { color: rk('#e6dcc4') }]}>
               Bugün <Text style={{ color: renk(T.gunluk), fontWeight: '700' }}>{ok(T.gunluk)}{tl(Math.abs(T.gunluk))} {yuzde(T.gunlukP, 2)}</Text> · bozdurursan ≈ <Text style={{ color: R.yazi, fontWeight: '700' }}>{tl(T.bozdur)}</Text>
               {T.eksik ? ' · ' + T.eksik + ' türün fiyatı yok' : ''}

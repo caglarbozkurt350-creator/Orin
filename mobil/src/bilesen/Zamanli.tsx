@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos, Secim } from '@/bilesen/formlar';
 import { Dugme, Ekran, s, SayfaYolu } from '@/bilesen/ortak';
-import { olayEkle, uid, useDurum } from '@/lib/depo';
+import { hesabinOlayi, olayEkle, uid, useDurum } from '@/lib/depo';
 import type { Ozet, ZpIs } from '@/lib/depo';
 import { useGorunum } from '@/lib/ozet';
 import { esitleSonra } from '@/lib/senk';
@@ -25,7 +25,7 @@ export const SAAT = /^([01]?\d|2[0-3]):[0-5]\d$/;
 
 /** Masaüstünün henüz işlemediği (özete girmemiş) zp olayları: iş → kuyruktaki komut, ayrıca bekleyen yeni iş sayısı */
 function useKuyruk(olaySira: number) {
-  const ol = useDurum((d) => d.olaylar);
+  const tumu = useDurum((d) => d.olaylar), hesap = useDurum((d) => d.ayar.hesap), ol = useMemo(() => tumu.filter((o) => hesabinOlayi(o, hesap)), [tumu, hesap]);
   return useMemo(() => {
     const k: Record<string, string> = {}; let yeni = 0;
     ol.forEach((e) => { if (e.sira && e.sira <= olaySira) return; if (e.tur === 'zp_komut') k[e.veri?.id] = KOMUT[e.veri?.komut] || '…'; else if (e.tur === 'zp_yeni') yeni++; });

@@ -1,8 +1,9 @@
 // Orvane Mobil · masaüstü özetinin ekranda görünen hâli ve telefondan gelen olayların uygulanması.
 // Masaüstündeki bulut.js / orv-telefon.js / orv-aile.js kurallarıyla aynı. Birini değiştirirken ötekini de güncelle.
 // 0.9.24: ekip (çalışanlar, görev, mesaj, gelişim) kaldırıldı; eski ekip olayları yok sayılır.
+import { tarifTemizle } from '@/lib/market';
 import { bugunAnahtari, bugunIsareti, sekerSiniri, yerelSeker } from '@/lib/bugun';
-import { Aile, ButceAy, Durum, Etkinlik, Kisi, MarketMadde, Olay, Ortak, Ozet, uid, useDurum } from '@/lib/depo';
+import { Aile, ButceAy, Durum, Etkinlik, hesabinOlayi, Kisi, MarketMadde, Olay, Ortak, Ozet, uid, useDurum } from '@/lib/depo';
 const bosAy = (ay: string): ButceAy => ({ ay, gelir: 0, gider: 0, kat: {}, hg: [0, 0, 0, 0, 0], hc: [0, 0, 0, 0, 0] });
 export const SPOR_TUR: Record<string, string> = { kosu: 'Koşu', bisiklet: 'Bisiklet', fitness: 'Fitness', yuzme: 'Yüzme', yoga: 'Yoga', diger: 'Diğer' };
 /** Masaüstündeki OT9.spor ile aynı kurallar */
@@ -72,7 +73,7 @@ export function uygula(o: Ozet, e: Olay) {
     sporUygula(o, v);
   } else if (/^(kilo_yaz|kilo_sil|kilo_hedef|bant_hedef|bant_yaz)$/.test(e.tur)) {
     kiloBantUygula(o, e);
-  } else if (/^(menu_yaz|market_ekle|market_tik|market_temizle|oneri_ekle|oneri_karar|ev_ekle|ev_tik|ev_temizle)$/.test(e.tur)) {
+  } else if (/^(menu_yaz|market_ekle|market_tik|market_temizle|market_sil|market_duzelt|market_toplu_sil|market_toplu_ata|tarif_ekle|tarif_duzelt|tarif_sil|oneri_ekle|oneri_karar|ev_ekle|ev_tik|ev_temizle)$/.test(e.tur)) {
     katUygula(o, e);
   } else if (/^es_ilac_(al|kaydet|sil)$/.test(e.tur) || e.tur === 'ilac_al' || e.tur === 'ilac_kaydet' || e.tur === 'ilac_sil' || e.tur === 'seker' || e.tur === 'es_seker') {
     const a = (o.aile = o.aile || bosAile());
@@ -118,6 +119,12 @@ function yzpUygula(o: Ozet, e: Olay) {
     o.zp = [...(o.zp || []), { id, ad, tur: String(v.tur), sik: String(v.sik), saat: String(v.saat || ''), durum: 'aktif', son: null, siradaki: '', metin: String(v.metin || '').slice(0, 80) }];
   }
 }
+/** mk/kat/gun: alan yoksa dokunulmaz, '' siler, geçersiz değer yok sayılır (masaüstü OT9.alan) */
+function maddeAlan(m: MarketMadde, v: any) {
+  if (v.mk != null) { const mk = String(v.mk).trim().slice(0, 20); if (mk) m.mk = mk; else delete m.mk; }
+  if (v.kat === '') delete m.kat; else if (['et', 'sut', 'sebze', 'temel', 'diger'].includes(v.kat)) m.kat = v.kat;
+  if (v.gun === '') delete m.gun; else if (/^\d{4}-\d{2}-\d{2}$/.test(v.gun || '')) m.gun = v.gun;
+}
 /** Ailem kategorileri (masaüstü orv-telefon.js → OT9.aileOlay ile aynı kurallar): menü, market, satın alma, ev işleri */
 function katUygula(o: Ozet, e: Olay) {
   const v = e.veri || {}, a = (o.aile = o.aile || bosAile());
@@ -126,6 +133,18 @@ function katUygula(o: Ozet, e: Olay) {
   else if (e.tur === 'market_ekle') { const ad = String(v.ad || '').trim().slice(0, 60); if (v.id && ad && !market.some((x) => x.id === v.id)) { const m: MarketMadde = { id: v.id, ad, al: false }, mk = String(v.mk || '').trim().slice(0, 20); if (/^\d{4}-\d{2}-\d{2}$/.test(v.gun || '')) m.gun = v.gun; if (['et', 'sut', 'sebze', 'temel', 'diger'].includes(v.kat)) m.kat = v.kat; if (mk) m.mk = mk; market.push(m); } }
   else if (e.tur === 'market_tik') { const m = market.find((x) => x.id === v.id); if (m) m.al = !!v.al; }
   else if (e.tur === 'market_temizle') a.market = market.filter((x) => !x.al);
+  // 0.9.149 tek / toplu madde ve tarif olayları (masaüstü orv-telefon.js OT9.aileOlay, orv-tarif.js TR.olay)
+  else if (e.tur === 'market_sil') a.market = market.filter((x) => x.id !== v.id);
+  else if (e.tur === 'market_duzelt') { const m = market.findIndex((x) => x.id === v.id); if (m >= 0) { const y = { ...market[m] }, ad = String(v.ad || '').trim().slice(0, 60); if (ad) y.ad = ad; maddeAlan(y, v); market[m] = y; } }
+  else if (e.tur === 'market_toplu_sil' || e.tur === 'market_toplu_ata') {
+    const ids = new Set<string>(Array.isArray(v.ids) ? v.ids.slice(0, 200) : []);
+    a.market = e.tur === 'market_toplu_sil' ? market.filter((x) => !ids.has(x.id)) : market.map((x) => { if (!ids.has(x.id)) return x; const y = { ...x }; maddeAlan(y, { kat: v.kat, gun: v.gun }); return y; });
+  } else if (/^tarif_/.test(e.tur)) {
+    const L = a.tarifler; if (!L || !v.id) return;
+    if (e.tur === 'tarif_sil') { a.tarifler = L.filter((x) => x.id !== v.id); return; }
+    const r = tarifTemizle(v), i = L.findIndex((x) => x.id === v.id); if (!r) return;
+    if (e.tur === 'tarif_ekle') { if (i < 0) a.tarifler = [...L, { id: v.id, ...r }]; } else if (i >= 0) a.tarifler = L.map((x, j) => (j === i ? { id: v.id, ...r } : x));
+  }
   else if (e.tur === 'oneri_ekle') { const ad = String(v.ad || '').trim().slice(0, 80); if (v.id && ad && !oneri.some((x) => x.id === v.id)) oneri.push({ id: v.id, ad, fiyat: String(v.fiyat || ''), alt: String(v.alt || ''), otto: '', karar: 'bekliyor', ts: e.ts }); }
   else if (e.tur === 'oneri_karar') { const x = oneri.find((y) => y.id === v.id); if (x && ['bekliyor', 'onay', 'ertele', 'red'].includes(v.karar)) x.karar = v.karar; }
   else if (e.tur === 'ev_ekle') { const ad = String(v.ad || '').trim().slice(0, 80); if (v.id && ad && !ev.some((x) => x.id === v.id)) ev.push({ id: v.id, ad, kim: ['Ortak', 'Çağlar', 'Kübra'].includes(v.kim) ? v.kim : 'Ortak', bitti: false }); }
@@ -141,7 +160,7 @@ function cepUygula(o: Ozet, e: Olay) {
   const kalEkle = (d: number) => { if (K.bak != null) K.bak = Math.round((K.bak + d) * 100) / 100; if (c && c.kal != null) { c.kal += d; c.gunluk = O.cep.kalanGun ? Math.max(0, Math.round(c.kal / O.cep.kalanGun)) : c.gunluk; } };
   const tur = e.tur.replace(/^es_/, '');
   if (tur === 'cep_aktar') { const t = sayi(v.tutar); if (!(t > 0)) return; if (v.yon === 'aile' && K.bak != null && t > K.bak) return; kalEkle(v.yon === 'aile' ? -t : t); }
-  else if (tur === 'cep_tutar') { const t = sayi(v.tutar); if (!/^d{4}-d{2}$/.test(v.ay || '') || v.ay < X.ay || !(t >= 0)) return; if (v.ay === X.ay) { const once = K.aylik ?? 0; if (!v.zaten) kalEkle(t - once); K.aylik = t; } else K.plan = [...K.plan.filter((p) => p[0] !== v.ay), [v.ay, t] as [string, number]].sort((a, b) => a[0].localeCompare(b[0])); }
+  else if (tur === 'cep_tutar') { const t = sayi(v.tutar); if (!/^\d{4}-\d{2}$/.test(v.ay || '') || v.ay < X.ay || !(t >= 0)) return; if (v.ay === X.ay) { const once = K.aylik ?? 0; if (!v.zaten) kalEkle(t - once); K.aylik = t; } else K.plan = [...K.plan.filter((p) => p[0] !== v.ay), [v.ay, t] as [string, number]].sort((a, b) => a[0].localeCompare(b[0])); }
   else if (tur === 'cep_duzelt') { const h = K.h.find((x) => x[0] === v.id && x[5]); const t = sayi(v.tutar); if (!h || !(t > 0)) return; if (h[2] === 'harcama') kalEkle(h[4] - t); else if (h[2] === 'gelir') kalEkle(t - h[4]); h[4] = t; if (v.tarih) h[1] = v.tarih; if (v.not) h[3] = String(v.not); }
   else if (tur === 'cep_sil') { const h = K.h.find((x) => x[0] === v.id && x[5]); if (!h) return; if (h[2] === 'harcama') kalEkle(h[4]); else if (h[2] === 'gelir') kalEkle(-h[4]); K.h = K.h.filter((x) => x !== h); K.sil = [['bekliyor-' + h[0], h[1], h[3], h[4]] as [string, string, string, number], ...K.sil]; }
   else if (tur === 'cep_bakiye') { const t = sayi(v.tutar); if (t >= 0 && K.bak != null) kalEkle(t - K.bak); }
@@ -189,7 +208,7 @@ export function bosOrtak(): Ortak { return { ad: { cagla: 'Çağlar', kubra: 'K�
  *  Bu telefonda girilen son 62 günün şeker ölçümleri de aynı şekilde yeniden uygulanır (lib/bugun yerelSeker). */
 export function gorunum(d: Durum): Ozet {
   const o: Ozet = JSON.parse(JSON.stringify(d.ozet || bosOzet())), k = bugunAnahtari(), sk = sekerSiniri();
-  d.olaylar.filter((e) => !e.sira || e.sira > o.olaySira || bugunIsareti(e, k) || yerelSeker(e, sk)).sort((a, b) => a.ts - b.ts).forEach((e) => uygula(o, e));
+  d.olaylar.filter((e) => hesabinOlayi(e, d.ayar.hesap)).filter((e) => !e.sira || e.sira > o.olaySira || bugunIsareti(e, k) || yerelSeker(e, sk)).sort((a, b) => a.ts - b.ts).forEach((e) => uygula(o, e));
   return o;
 }
 // Görünüm bütün ekranlarda aynı durum nesnesinden bir kez hesaplanır (her kanca ayrı kopya üretmesin)

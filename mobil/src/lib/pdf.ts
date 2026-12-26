@@ -128,7 +128,7 @@ export function ilacHtml(o: Ozet, ay: Date) {
     alinan += ok; gereken += ger; kac.push([m.ad, ger - ok]); satirlar.push([m.id, ok, ger]);
     izg += r + `<td class="n"><b>${ger ? '%' + Math.round((ok / ger) * 100) : '—'}</b></td></tr>`;
   });
-  if (!ilac.length) izg = `<tr><td colspan="${N + 2}" style="color:#9a9aa2;padding:8px 6px">Kayıtlı ilaç yok. Bana Özel › İlaçlarım’dan eklenir.</td></tr>`;
+  if (!ilac.length) izg = `<tr><td colspan="${N + 2}" style="color:#9a9aa2;padding:8px 6px">Kayıtlı ilaç yok. Sağlık › İlaçlarım’dan eklenir.</td></tr>`;
   // Şeker çizelgesi
   const SK = gl.map((d) => (seker[tamAnahtar(d)] ?? null) as number | null), SKx = SK.filter((v): v is number => v != null);
   const ort = SKx.length ? Math.round(SKx.reduce((x, y) => x + y, 0) / SKx.length) : 0, dis = SK.map((v, i) => (v != null && (v > 130 || v < 80) ? i + 1 : 0)).filter(Boolean);

@@ -39,7 +39,7 @@ export function IlacSatiri({ o, i, no, duzenle, ek }: { o: Ozet; i: Ilac; no?: n
       {no != null && <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? R.yesil : R.ic }}><Text style={{ color: ok ? R.zemin : R.yazi, fontSize: 12.5, fontWeight: '800' }}>{no}</Text></View>}
       <View style={{ flex: 1, gap: 1 }}>
         <Text numberOfLines={1} style={{ color: ok ? R.yazi2 : R.yazi, fontSize: 14.5, fontWeight: '600' }}>{i.ad}</Text>
-        <Text numberOfLines={1} style={s.sub}>{alt}</Text>
+        <Text numberOfLines={2} style={s.sub}>{alt}</Text>
       </View>
       <Text style={{ color: ok ? R.yesil : R.yazi, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{i.saat}</Text>
     </View>

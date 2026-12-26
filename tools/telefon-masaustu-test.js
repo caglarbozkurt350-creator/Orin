@@ -12,10 +12,10 @@ function birlestir(eski, metin) {
 }
 function saf() {
   const R = [], t = (n, ok, m) => R.push({ n: 'Tam yayın: ' + n, ok: !!ok, m: ok ? '' : JSON.stringify(m) });
-  const gizli = 'abcdefghijklmnopqrstuvwx', st = { v: 1, V: { a: 1 }, Q: [1], E: { b: 1, a: 2 }, S: { w1: 5, bordro: { net: 3 }, team: { x: 1 }, orvPb: { eposta: 'x' }, bulut: { olaySira: 1 }, z: { apiKey: 'gizli1', sifre: 'gizli2', token: 7, l: [{ access_token: 'gizli3' }], not: 'not sk-ant-' + gizli, ad: 'Ada' } } };
+  const gizli = 'abcdefghijklmnopqrstuvwx', st = { v: 1, V: { a: 1 }, Q: [1], E: { b: 1, a: 2 }, S: { w1: 5, bordro: { net: 3 }, team: { x: 1 }, orvPb: { eposta: 'x' }, bulut: { olaySira: 1 }, z: { apiKey: 'gizli1', sifre: 'gizli2', token: 7, l: [{ access_token: 'gizli3' }], not: 'not sk-ant-' + gizli, ad: 'KalanMetin' } } };
   const b = T.bolumle(st, { 'images:list': { ok: true, items: [{ name: 'a.jpg', klasor: '', url: 'file:///C:/gizliyol' }] } }), tum = JSON.stringify(b);
   t('bölümler', b.E === '{"b":1,"a":2}' && b['S.bordro'] === '{"net":3}' && b['S.w1'] === '5', b);
-  t('parola, anahtar, token gitmez', !/gizli\d|sk-ant|gizliyol/.test(tum) && /Ada/.test(tum), tum);
+  t('parola, anahtar, token gitmez', !/gizli\d|sk-ant|gizliyol/.test(tum) && /KalanMetin/.test(tum), tum);
   t('eski ekip, PocketBase, eşitleme durumu gitmez', !b['S.team'] && !b['S.orvPb'] && !b['S.bulut'] && !b.V && !b.Q, Object.keys(b));
   t('kaynak nesne değişmez', st.S.z.apiKey === 'gizli1', st.S.z);
   const f = T.fark(b, null, '1', 9), g = T.fark(b, f.dizin, '1', 10); t('ilk yayın hepsi + dizin, değişmeyince hiç', f.satir.length === Object.keys(b).length + 1 && !g.satir.length, [f.satir.length, g.satir.length]);
@@ -125,6 +125,13 @@ async function calistir(st, dizin, cikti) {
     const kq = await js(`[TEL.bekleyen().length,D['2031-1-2'],ORV_TEL.hata.slice()]`); t('yazma: yeniden açılınca bekleyenler durur', kq[0] === s.olay.length && kq[1] === 'yillik' && !kq[2].length, kq);
     const g3 = JSON.parse(JSON.stringify(geri)); g3.S.tel = { islendi: Object.fromEntries(s.olay.map(o => [o.id, 1])), cakisma: [], gecmis: [] }; durum(g3); const kb = await js(`(async function(){ORV_TEL.yeni(true);await new Promise(function(r){setTimeout(r,400)});return [TEL.bekleyen().length,D['2031-1-2']===undefined,document.getElementById('telSerit').textContent]})()`);
     t('yazma: bilgisayar işleyince "bekliyor" kalkar', kb[0] === 0 && kb[1] && !/bekliyor/.test(kb[2]), kb); fs.unlinkSync(path.join(dizin, 'kuyruk.js'));
+    // 0.9.150: telefon menüsünden açılan masaüstü sayfaları (tek giriş yolu) açılır, geri tuşu telefona döner
+    durum(geri);
+    for (const id of ['bordro', 'arac', 'ev', 'tasarruf', 'gorseller']) {
+      await w.loadURL('about:blank'); await w.loadFile(path.join(dizin, 'orvane.html'), { hash: id }); await bekle(200);
+      const m = await js(`(function(){var m=[];window.ReactNativeWebView={postMessage:function(x){m.push(JSON.parse(x).t)}};var ak=ORV.aktif();ORV_TEL.geri();return [ak,m,ORV_TEL.hata.slice()]})()`);
+      t('menüden ' + id + ' açılır, geri telefona döner', m[0] === id && m[1].includes('cik') && !m[2].length, m);
+    }
     fs.writeFileSync(path.join(dizin, 'durum.js'), ''); await w.loadFile(path.join(dizin, 'orvane.html')); await bekle(200); t('veri yokken de açılır', (await js('ORV_TEL.hata.length')) === 0 && /henüz veri gelmedi/.test(await js('document.getElementById("telSerit").textContent')), await js('ORV_TEL.hata'));
     if (cikti) fs.writeFileSync(path.join(cikti, 'rapor.json'), JSON.stringify(rapor, null, 1));
   } catch (e) { t('test çalıştı', false, e.stack || e.message); }

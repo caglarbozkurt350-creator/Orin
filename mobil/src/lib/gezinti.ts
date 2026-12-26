@@ -41,3 +41,8 @@ export const kayitBolumu = (b: Durum['kayitBolum']) => koy({ kayitBolum: b });
 export const aileSec = (id: string | null) => koy({ aile: { kat: id } });
 /** Ayarlar › Sekmeler arası geçiş › Önizle: sayfa giriş animasyonunu yeniden oynatır */
 export const gecisOnizle = () => koy({ onizle: D.onizle + 1 });
+
+/** Finans › Bütçe'yi açar (hangi bölüm kaldıysa o değil) */
+export const butceyeGit = () => { aileSec('butce'); ogeSec('butce'); sekmeGit(1); };
+/** Tek Sağlık sayfası (0.9.150): ilaç, şeker, spor, kilo ve bant */
+export const saglikaGit = () => { aileSec('saglik'); ogeSec('saglik'); sekmeGit(1); };

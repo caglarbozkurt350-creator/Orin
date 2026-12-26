@@ -19,11 +19,9 @@ var r2=function(n){return Math.round((+n||0)*100)/100};
 var tst=function(m){try{toast(m)}catch(x){}};
 var yenile=function(){try{ORV.yenile()}catch(x){}};
 var kaydet=function(){try{save()}catch(x){}};
-var OH=window.OrvHesap,AYU=OH.AYLAR,ayAd=OH.ayAd;
-var ayKay=function(ay,d){var x=new Date(+ay.slice(0,4),+ay.slice(5,7)-1+d,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+var OH=window.OrvHesap,AYU=OH.AYLAR,ayAd=OH.ayAd,ayKay=OH.ayKay;
 var tarOk=function(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))};
 var tarYaz=function(s){if(!tarOk(s))return '—';var p=s.split('-');return (+p[2])+' '+AYU[+p[1]-1]+' '+p[0]};
-var gunSay=function(a,b){if(!tarOk(a)||!tarOk(b))return null;var x=a.split('-'),y=b.split('-');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/864e5)};
 var bugun=function(){try{return OA.bugunKey()}catch(x){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}};
 var para=function(n){return (+n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺'};
 var sayiYaz=function(n,k){return (+n).toLocaleString('tr-TR',{maximumFractionDigits:k==null?2:k})};
@@ -117,19 +115,10 @@ FT.gSay=function(){return ((window.S&&S.finans&&S.finans.kayit)||[]).length};
 FT.giderSon=function(oncekiSay){var K=(window.S&&S.finans&&S.finans.kayit)||[];return K.length>oncekiSay?K[K.length-1]:null};
 
 // ---------- Hesaplar (kayda yazılmaz) ----------
-FT.hesap=function(f){var u=FT.birim(f.tur),say=FT.sayac(f.tur),o={birim:u,sayac:say,tuketim:null,gun:null,gunluk:null,birimTutar:null,uyari:[]};
- if(!say)return o;
- if(typeof f.ilkSayac=='number'&&typeof f.sonSayac=='number'){if(f.sonSayac>=f.ilkSayac)o.tuketim=Math.round((f.sonSayac-f.ilkSayac)*1000)/1000;else o.uyari.push('Son sayaç ilk sayaçtan küçük (sayaç değişimi olabilir)')}
- var g=gunSay(f.ilkTarih,f.sonTarih);if(g!=null){if(g>0)o.gun=g;else if(g<0)o.uyari.push('Son okuma tarihi ilk okumadan önce')}
- if(o.tuketim!=null&&o.gun!=null)o.gunluk=o.tuketim/o.gun;
- if(o.tuketim!=null&&o.tuketim>0&&f.tutar>0)o.birimTutar=f.tutar/o.tuketim;
- return o};
+FT.hesap=OH.faturaHesap;
 // Önceki aya ve geçen yılın aynı ayına göre fark (aynı tür; kurum yazılıysa aynı kurum)
-FT.eslesen=function(f,donem){var k=(f.kurum||'').toLowerCase();var L=FT.liste().filter(function(x){return x.id!=f.id&&x.tur==f.tur&&x.donem==donem&&(!k||(x.kurum||'').toLowerCase()==k)});return L[0]||null};
-FT.fark=function(f){var h=FT.hesap(f),o={onceki:null,gecenYil:null};
- var yap=function(b){if(!b)return null;var hb=FT.hesap(b),d={donem:b.donem,tutar:b.tutar,fark:r2(f.tutar-b.tutar),yuzde:b.tutar>0?(f.tutar-b.tutar)/b.tutar*100:null,tuketim:hb.tuketim,tuketimFark:null,tuketimYuzde:null};
-  if(h.tuketim!=null&&hb.tuketim!=null){d.tuketimFark=Math.round((h.tuketim-hb.tuketim)*1000)/1000;d.tuketimYuzde=hb.tuketim>0?(h.tuketim-hb.tuketim)/hb.tuketim*100:null}return d};
- o.onceki=yap(FT.eslesen(f,ayKay(f.donem,-1)));o.gecenYil=yap(FT.eslesen(f,ayKay(f.donem,-12)));return o};
+FT.eslesen=function(f,donem){FT.liste();return OH.faturaEslesen(S,f,donem)};
+FT.fark=function(f){FT.liste();return OH.faturaFark(S,f)};
 
 // ---------- Bağlantılar: Yaklaşan masraflar, Osmangazi karşılaştırması ----------
 // Bekleyen fatura Yaklaşan masraflar'da TEK satır: bir beklenen ödemeye bağlıysa o ödemenin satırı yeter (ikincisi eklenmez).

@@ -10,8 +10,8 @@ function dg(etiket,tik,sinif,ek){return '<button type="button" class="oa-btn sm'
 var RESIM=/\.(jpe?g|png|bmp|webp)$/i;
 
 // ---- PDF sayfalarını çizme (pdfjs; yerel). Taranmış PDF'in okunması ve önizleme için.
-F.pdfCiz=function(veri,adet,olcek){return import(new URL('../node_modules/pdfjs-dist/legacy/build/pdf.mjs',location.href).href).then(function(P){
- P.GlobalWorkerOptions.workerSrc=new URL('../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',location.href).href;
+F.pdfCiz=function(veri,adet,olcek){return import(INFO.pdfjs+'pdf.mjs').then(function(P){
+ P.GlobalWorkerOptions.workerSrc=INFO.pdfjs+'pdf.worker.mjs';
  var gorev=P.getDocument({data:new Uint8Array(veri),isEvalSupported:false,useSystemFonts:false});
  return gorev.promise.then(function(doc){var out=[],n=Math.min(adet||1,doc.numPages),p=Promise.resolve();
   for(var i=1;i<=n;i++)(function(i){p=p.then(function(){return doc.getPage(i)}).then(function(pg_){var v0=pg_.getViewport({scale:1}),s=Math.min(olcek||2,3200/Math.max(v0.width,v0.height)),v=pg_.getViewport({scale:s}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);

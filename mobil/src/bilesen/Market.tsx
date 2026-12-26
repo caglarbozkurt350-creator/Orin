@@ -324,13 +324,13 @@ function EkleCubugu() {
   );
 }
 /** alt: kabuğun menünün (ya da klavyenin) üstünde bıraktığı yükseklik */
-export function MarketAlt({ alt }: { alt: number }) {
+export function MarketAlt({ alt, boy }: { alt: number; boy?: (y: number) => void }) {
   const U = useMarket();
   if (!U.acik) return null;
   const ekle = U.tab === 'market' && !U.gor && !U.sec;
   if (!ekle && !U.geri) return null;
   return (
-    <View style={{ position: 'absolute', left: 12, right: 12, bottom: alt, gap: 8, zIndex: 2 }}>
+    <View onLayout={(e) => boy?.(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 12, right: 12, bottom: alt, gap: 8, zIndex: 2 }}>
       {!!U.geri && (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: R.panel, borderWidth: 1, borderColor: R.cizgi2 }}>
           <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{U.geri}</Text><Bag yazi="Geri al" bas={geriAl} />

@@ -19,6 +19,7 @@ import { esitleSonra } from '@/lib/senk';
 import { R, saydam } from '@/lib/tema';
 import { kisaTarih, tamAnahtar, tl } from '@/lib/zaman';
 import { Alan, Secici } from '@/bilesen/AileOrtak';
+import { YaklasanMasraflar } from '@/bilesen/Yaklasan';
 const ORTAK_KAT = ['Market', 'Ev', 'Fatura', 'Çocuk', 'Sağlık', 'Ulaşım', 'Diğer'];
 const ORTAK_RENK = R.k1;
 const KISI_RENK: Record<Kisi, string> = { cagla: R.k3, kubra: R.k5 };
@@ -255,10 +256,10 @@ export function OrtakButce() {
         </View>
       </KartK></Giris>
 
-      <Giris sira={4}><KartK ad="butceOdeme" baslik="Bekleyen ödemeler" simge={<SimgeKutu ad="odeme" />}>
+      <Giris sira={4}><YaklasanMasraflar yedek={<KartK ad="butceOdeme" baslik="Bekleyen ödemeler" simge={<SimgeKutu ad="odeme" />}>
         {O.odeme.slice(0, 6).map((x, i) => <Satir key={i} ust={i > 0}><View style={{ flex: 1, minWidth: 0 }}><Text style={{ color: R.yazi, fontSize: 13 }}>{x.grup === 'arac' ? 'Araç · ' : x.grup === 'ev' ? 'Ev · ' : ''}{x.ad}</Text><Text style={[s.sub, { fontSize: 12 }, x.gecikti ? { color: R.kotu, fontWeight: '700' } : null]}>{x.gecikti ? 'gecikti · ' : ''}{x.tarih ? kisaTarih(x.tarih) : ''}</Text></View><Text style={{ color: R.kotu, fontSize: 13, fontWeight: '700' }}>{tl(x.tutar)}</Text></Satir>)}
         {!O.odeme.length && <Text style={s.soluk}>Bekleyen ödeme yok.</Text>}
-      </KartK></Giris>
+      </KartK>} /></Giris>
 
       <Giris sira={5}><KartK ad="butceHareket" baslik="Hareketler" simge={<SimgeKutu ad="liste" />}>
         <Bolumler secenek={[['tum', 'Tümü'], ['ortak', 'Ortak'], ['cep', 'Cepler']]} deger={kim} sec={setKim} />

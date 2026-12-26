@@ -289,10 +289,12 @@ function olustur(secenek) {
     liste() {
       ister(); const say = {};
       const kk = {}; // aynı site + kullanıcı adı kaç farklı kaynakta
-      for (const m of META.values()) { if (m.silindi || m.tur === 'api') continue; if (m.ph) say[m.ph] = (say[m.ph] || 0) + 1; const e = eslesme(m.site, m.url, m.kullanici); (kk[e] = kk[e] || new Set()).add(m.kaynak); }
+      for (const m of META.values()) { if (m.silindi || m.tur === 'api') continue; if (m.ph) (say[m.ph] || (say[m.ph] = [])).push(m); const e = eslesme(m.site, m.url, m.kullanici); (kk[e] = kk[e] || new Set()).add(m.kaynak); }
+      // "Tekrar": aynı parola yalnız FARKLI hizmetlerde kullanılıyorsa
+      const tekrarli = new Set(Object.keys(say).filter(p => say[p].length > 1 && !KST.tekHizmet(say[p])));
       const simdi = sec.simdi(), bugun = Date.parse(new Date(simdi).toISOString().slice(0, 10));
       return [...META.entries()].map(([id, m]) => ({ id, site: m.site, url: m.url, kullanici: m.kullanici, kategori: m.kategori, etiketler: m.etiketler || [], olusturma: m.olusturma, degisim: m.degisim,
-        parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && say[m.ph] > 1,
+        parolaDegisim: m.parolaDegisim || m.olusturma, guc: m.tur === 'api' ? null : m.guc, tekrar: m.tur !== 'api' && !m.silindi && !!m.ph && tekrarli.has(m.ph),
         eski: m.tur !== 'api' && Date.parse(m.parolaDegisim || m.olusturma) < simdi - 365 * 864e5,
         ikiKaynak: m.tur !== 'api' && !m.silindi && (kk[eslesme(m.site, m.url, m.kullanici)] || new Set()).size > 1,
         tur: m.tur, platform: KST.platNorm(m.platform) || KST.platTahmin(m.url, m.tur), paket: KST.androidPaket(m.url), dogrulandi: m.dogrulandi || '', ortam: m.tur === 'api' ? (m.ortam || 'canli') : undefined, sonKullanma: m.tur === 'api' ? (m.sonKullanma || '') : undefined,
@@ -300,8 +302,9 @@ function olustur(secenek) {
         kaynak: m.kaynak, silindi: m.silindi || null }))
         .sort((a, b) => String(a.site).localeCompare(String(b.site), 'tr'));
     },
-    kayitAc(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '', gecmisSay: (s.gecmis || []).length }); },
-    parolaGoster(id) { ister(); kimlikDenetle(id); return { parola: gizliOku(id).parola || '', sn: ayar().gosterSn }; },
+    kayitAc(id) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); const s = gizliOku(id); return Object.assign({ id }, m, { ph: undefined, not: s.not || '', gecmisSay: (s.gecmis || []).length,
+      kurtarmaParolaVar: !!s.kurtarmaParola, kurtarmaEposta: s.kurtarmaEposta || '', cihazlar: s.cihazlar || [] }); }, // kurtarma şifresi yalnız göster/kopyala ile verilir
+    parolaGoster(id, alan) { ister(); kimlikDenetle(id); const s = gizliOku(id); return { parola: (alan === 'kurtarma' ? s.kurtarmaParola : s.parola) || '', sn: ayar().gosterSn }; },
     async gecmis(id, parola) {
       ister(); kimlikDenetle(id); if (!(await parolaDogru(parola))) return { hata: 'Ana parola yanlış' };
       return { gecmis: (gizliOku(id).gecmis || []).map(x => ({ parola: x.parola, tarih: x.tarih })) };
@@ -328,7 +331,9 @@ function olustur(secenek) {
       // 0.9.61 · "Güncel" işareti: parola ya da kullanıcı adı değişince kendiliğinden kalkar
       if (!yeni && eskiM.dogrulandi && parola === eskiS.parola && m.kullanici === (eskiM.kullanici || '')) m.dogrulandi = eskiM.dogrulandi;
       if (tur === 'api') { m.ortam = ORTAM.indexOf(o.ortam) >= 0 ? o.ortam : (eskiM.ortam || 'canli'); m.anahtarTarih = o.anahtarTarih != null ? gunTarih(o.anahtarTarih) : (eskiM.anahtarTarih || ''); m.sonKullanma = o.sonKullanma != null ? gunTarih(o.sonKullanma) : (eskiM.sonKullanma || ''); }
-      gizliYaz(id, { parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) });
+      const ek = KST.ekBirlestir(eskiS, o);
+      if (o.kurtarmaEposta != null && ek.kurtarmaEposta && !KST.epostaGecerli(ek.kurtarmaEposta)) throw H('Kurtarma e-postası geçerli bir adres değil');
+      gizliYaz(id, Object.assign({ parola, not: o.not == null ? (eskiS.not || '') : metin(o.not, 5000), gecmis: gecmis.slice(0, GECMIS_EN) }, ek));
       metaYaz(id, m); degisti(id); kaydet();
       return { ok: true, id };
     },
@@ -374,10 +379,15 @@ function olustur(secenek) {
         if (r.m.silindi && !isNaN(Date.parse(r.m.silindi))) m.silindi = String(r.m.silindi);
         const s = { parola: metin(r.s.parola, 1000), not: metin(r.s.not, 5000), gecmis: (Array.isArray(r.s.gecmis) ? r.s.gecmis : []).slice(0, GECMIS_EN).map(x => ({ parola: metin(x && x.parola, 1000), tarih: metin(x && x.tarih, 40) })) };
         m.guc = m.tur === 'api' ? undefined : KSG.hesap(s.parola).seviye; m.ph = phHesap(s.parola);
-        const eski = META.get(r.id);
-        if (eski) { if (Date.parse(m.degisim) <= Date.parse(eski.degisim || 0)) { atla++; continue; } gizliYaz(r.id, s); metaYaz(r.id, m); guncel++; continue; }
+        const eski = META.get(r.id), ek = KST.ekAl(r.s); // karşı tarafın hiç bilmediği alan (eski sürüm) silme sayılmaz
+        if (eski) {
+          const fark = Date.parse(m.degisim) - Date.parse(eski.degisim || 0);
+          if (fark > 0) { gizliYaz(r.id, Object.assign(s, KST.ekAl(gizliOku(r.id)), ek)); metaYaz(r.id, m); guncel++; continue; }
+          if (fark === 0) { const y = gizliOku(r.id), eksik = Object.keys(ek).filter(k => !(k in y)); if (eksik.length) { eksik.forEach(k => { y[k] = ek[k]; }); gizliYaz(r.id, y); guncel++; continue; } }
+          atla++; continue;
+        }
         const p = parmak(m, s); if (var_.has(p)) { atla++; continue; }
-        gizliYaz(r.id, s); metaYaz(r.id, m); var_.set(p, r.id); yeni++;
+        gizliYaz(r.id, Object.assign(s, ek)); metaYaz(r.id, m); var_.set(p, r.id); yeni++;
       }
       if (yeni || guncel) kaydet();
       return { yeni, guncel, atla };
@@ -407,7 +417,7 @@ function olustur(secenek) {
       sec.zamanla(() => { if (panoH !== h) return; panoTemizle(); }, sn * 1000);
       return { ok: true, sn };
     },
-    kopyala(id, alan) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); return K._panoya(alan === 'kullanici' ? (m.kullanici || '') : (gizliOku(id).parola || '')); },
+    kopyala(id, alan) { ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); return K._panoya(alan === 'kullanici' ? (m.kullanici || '') : ((alan === 'kurtarma' ? gizliOku(id).kurtarmaParola : gizliOku(id).parola) || '')); },
     // "Siteyi aç / Programı aç": önce parola ana süreçte panoya (30 sn sonra temizlenir), sonra adres/program açılır. Parola arayüze, adrese ve loga gitmez.
     async siteAc(id) {
       ister(); kimlikDenetle(id); const m = META.get(id); if (!m) throw H('Kayıt bulunamadı'); if (m.silindi) throw H('Kayıt silinmiş');
@@ -484,7 +494,7 @@ function olustur(secenek) {
         if (karar === 'yaz') {
           const m = META.get(mevcut), s = gizliOku(mevcut), tarih = new Date(sec.simdi()).toISOString(), gecmis = (s.gecmis || []).slice();
           if (s.parola && s.parola !== r.parola) gecmis.unshift({ parola: s.parola, not: s.not || '', tarih: m.parolaDegisim || m.olusturma || tarih });
-          gizliYaz(mevcut, { parola: r.parola, not: r.not || s.not || '', gecmis: gecmis.slice(0, GECMIS_EN) });
+          gizliYaz(mevcut, Object.assign({}, s, { parola: r.parola, not: r.not || s.not || '', gecmis: gecmis.slice(0, GECMIS_EN) }));
           metaYaz(mevcut, Object.assign({}, m, { url: r.url || m.url, degisim: tarih, parolaDegisim: s.parola !== r.parola ? tarih : m.parolaDegisim, guc: KSG.hesap(r.parola).seviye, ph: phHesap(r.parola) }));
           sonuc.guncellenen++; degisti(mevcut); return;
         }
@@ -576,7 +586,7 @@ function ipcBagla(o) {
   h('sayfa', (e, v) => { sayfada = !!v; koru(); return { ok: true }; });
   h('liste', () => K.liste());
   h('kayit', (e, id) => K.kayitAc(id));
-  h('goster', (e, id) => K.parolaGoster(id));
+  h('goster', (e, x) => x && typeof x === 'object' ? K.parolaGoster(x.id, x.alan) : K.parolaGoster(x));
   h('gecmis', (e, x) => K.gecmis(x && x.id, x && x.parola));
   h('kaydet', (e, x) => K.kaydetKayit(x));
   h('sil', (e, id) => K.sil(id));

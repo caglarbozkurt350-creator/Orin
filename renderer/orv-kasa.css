@@ -192,3 +192,7 @@ html.orv-acik .ks-btn-yesil{color:#1a6b2e!important;border-color:rgba(26,107,46,
 /* 0.9.63 · Platform */
 .ks-grup{display:flex;align-items:center;gap:8px;padding:10px 6px 2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .ks-plat{font-weight:700}
+/* kurtarma bilgisi ve kullanılan cihazlar */
+.ks-onay{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;cursor:pointer}
+.ks-cihaz summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.ks-cihaz summary::after{content:'▾';opacity:.6}.ks-cihaz[open] summary::after{content:'▴'}
+.ks-cihaz-ic{display:flex;flex-direction:column;gap:4px;padding:10px 4px 0}

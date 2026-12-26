@@ -21,20 +21,16 @@ VR.odemeler=function(){var a=OA.st();if(!Array.isArray(a.odeme))a.odeme=[];retur
 VR.varlik=function(g,id){return VR.st()[g].filter(function(x){return x.id==id})[0]||null};
 VR.adi=function(g,id){var v=VR.varlik(g,id);return v?v.ad:''};
 // ---- tarih
-function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function tar(s){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s||''));return m?new Date(+m[1],+m[2]-1,+m[3]):null}
-VR.ekleGun=function(s,n){var d=tar(s);if(!d)return s;d.setDate(d.getDate()+n);return iso(d)};
-VR.ekleAy=function(s,n){var d=tar(s);if(!d)return s;var g=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);var son=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(g,son));return iso(d)};
-VR.sonraki=function(s,t){return t=='aylik'?VR.ekleAy(s,1):t=='3ay'?VR.ekleAy(s,3):t=='6ay'?VR.ekleAy(s,6):t=='yillik'?VR.ekleAy(s,12):''};
-VR.gunFark=function(s){var d=tar(s),b=tar(OA.bugunKey());return d&&b?Math.round((d-b)/864e5):null};
+// Hesaplar orv-ortak-hesap.js'te (telefonla ortak)
+var OH=window.OrvHesap,iso=OH.iso,tar=OH.tar;
+VR.ekleGun=OH.ekleGun;
+VR.ekleAy=OH.ekleAy;
+VR.sonraki=OH.sonraki;
+VR.gunFark=function(s){return OH.gunFark(s,OA.bugunKey())};
 VR.tarYaz=function(s){var d=tar(s);return d?d.getDate()+' '+AYK[d.getMonth()]+' '+d.getFullYear():'—'};
 function rozet(f){return f==null?['—','n']:f<0?[(-f)+' gün gecikti','r']:f==0?['Bugün','r']:f<=30?[f+' gün','n']:[VR.tarYaz,'n']}
 // ---- yaklaşan / geciken (araç, ev, poliçe bitişi, FuzulEv taksidi)
-VR.yaklasan=function(gun,g,vid){gun=gun==null?30:gun;var L=[],lim=VR.ekleGun(OA.bugunKey(),gun);
- VR.odemeler().forEach(function(o){if(o.odendi||(g&&o.grup!=g)||(vid&&o.varlikId!=vid))return;var tr=/^\d{4}-\d{2}-\d{2}$/.test(String(o.tarih||''))?o.tarih:'';if(tr&&tr>lim)return;/* 0.9.126: grupsuz (Beklenen Gider) ödemeler de; tarihsiz kayıt uydurulmaz, sonda 'tarih girilmemiş' */L.push({tip:'odeme',grup:o.grup||'',id:o.id,ad:o.ad,tutar:o.tutar==null||o.tutar===''||!(+o.tutar>0)?null:+o.tutar,tarih:tr,fark:tr?VR.gunFark(tr):null,varlik:o.grup?VR.adi(o.grup,o.varlikId):'',tekrar:o.tekrar||''})});
- if(!vid&&(!g||g=='ev')&&window.FE&&FE.st){try{FE.st().taksit.forEach(function(q){if(q.odendi||!q.vade)return;var t=String(q.vade).slice(0,10);if(t.length==7)t+='-01';if(t<=lim&&!L.some(function(y){return y.tip=='odeme'&&/fuzul/i.test(y.ad||'')&&y.tarih==t&&(y.tutar==null||q.tutar==null||y.tutar==+q.tutar)}))L.push({tip:'fuzulev',grup:'ev',ad:'FuzulEv taksidi'+(q.no?' · '+q.no:''),tutar:q.tutar==null?null:+q.tutar,tarih:t,fark:VR.gunFark(t),varlik:'FuzulEv'})})}catch(e){}}
- if(window.SIG&&SIG.liste){try{var pol=VR.st().pol;SIG.liste().forEach(function(p){if(p.arsiv||!p.bit)return;var b=pol[p.id],pg=b?b.g:'sigorta';if(g&&pg!=g)return;if(vid&&!(b&&b.id==vid))return;var k=SIG.kalan(p.bit);if(k==null||k>gun)return;var d=SIG.tar(p.bit);L.push({tip:'sigorta',grup:pg,id:p.id,ad:(p.urun||p.tur||'Poliçe')+' bitişi',tutar:null,tarih:d?iso(d):'',fark:k,varlik:b?VR.adi(b.g,b.id):'Sigortalar'})})}catch(e){}}
- return L.sort(function(x,y){return String(x.tarih||'9999').localeCompare(String(y.tarih||'9999'))})};
+VR.yaklasan=function(gun,g,vid){VR.odemeler();VR.st();if(window.FE&&FE.st){try{FE.st()}catch(e){}}if(window.FT&&FT.liste)FT.liste();return OH.yaklasan(S,OA.bugunKey(),gun,g,vid)};
 VR.say=function(g){var L=VR.yaklasan(30,g);return{gec:L.filter(function(x){return x.fark!=null&&x.fark<0}).length,yak:L.filter(function(x){return x.fark==null||x.fark>=0}).length}};
 // ---- varlık ekle / ad düzenle
 VR.varlikDlg=function(g,id){var v=id?VR.varlik(g,id):null,A=VR.AD[g];OA.dlg('<h3>'+(v?A.tek+' bilgisi':A.ekle)+'</h3><label class="oa-zl">Ad<input class="oa-in" id="vrAd" maxlength="60" value="'+E(v?v.ad:'')+'" placeholder="'+(g=='arac'?'ör. Aile aracı':'ör. Oturduğumuz ev')+'"></label><label class="oa-zl">'+(g=='arac'?'Plaka (isteğe bağlı)':'Adres / not (isteğe bağlı)')+'<input class="oa-in" id="vrAy" maxlength="80" value="'+E(v?v.ayrinti||'':'')+'"></label><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="VR.varlikKaydet(\''+g+'\',\''+(v?J(v.id):'')+'\')">Kaydet</button></div>')};
@@ -56,7 +52,7 @@ VR.giderKaydet=function(g,vid,odendi){var v=VR.varlik(g,vid);if(!v)return;var tu
 if(typeof OA.odendi=='function'&&!OA.odendi.__vr){var _od=OA.odendi;OA.odendi=function(id){var o=VR.odemeler().filter(function(x){return x.id==id})[0];if(!o||o.odendi||!o.grup)return _od.apply(this,arguments);
  var bugun=OA.bugunKey(),r=_od.apply(this,arguments);
  try{if(!o.odendi)return r;o.odenTarih=bugun;var K=typeof fnS=='function'?fnS().kayit:[],kr=null;for(var i=K.length-1;i>=0;i--){if(K[i].kalem==o.ad&&K[i].not=='Beklenen ödeme'&&!K[i].odemeId){kr=K[i];break}}if(kr){kr.odemeId=o.id;kr.varlikId=o.varlikId;kr.grup=o.grup}
-  if(o.tekrar){var tid=o.tekrarId||o.id;o.tekrarId=tid;if(!VR.odemeler().some(function(x){return !x.odendi&&x.tekrarId==tid})){var yeni=VR.sonraki(o.tarih,o.tekrar);if(yeni)VR.odemeler().push({id:ID(),ad:o.ad,tutar:o.tutar,tarih:yeni,odendi:false,grup:o.grup,varlikId:o.varlikId,tur:o.tur,tekrar:o.tekrar,tekrarId:tid})}}
+  if(o.tekrar){var yeni=OH.sonrakiOdeme(VR.odemeler(),o,ID());o.tekrarId=o.tekrarId||o.id;if(yeni)VR.odemeler().push(yeni)}
   OA.kaydet();ORV.yenile()}catch(e){if(window.console)console.warn('[araç-ev] ödendi',e)}return r};OA.odendi.__vr=1}
 // ---- poliçe bağı (poliçe verisi SIG'de kalır)
 VR.polBagla=function(g,vid){if(!window.SIG)return;var pol=VR.st().pol,L=SIG.liste().filter(function(p){return !p.arsiv&&!(pol[p.id]&&pol[p.id].id==vid)});

@@ -94,8 +94,8 @@ function Hap({ k, oge }: { k: MenuKat; oge: string | null }) {
 
 /** Masaüstü düzeni alt menü: hap + dock. Hap yüksekliği içerik altına boşluk bırakmak için dışarı verilir (MASAUSTU_MENU_H). */
 export const MASAUSTU_MENU_H = 72 + 8 + 54;
-export function MasaustuMenu({ bildirim }: { bildirim: number }) {
-  const d = useGezinti((x) => x), { kat, oge } = aktifOge(d), k = katBul(kat);
+export function MasaustuMenu({ bildirim, secili }: { bildirim: number; secili?: { kat: string; oge: string } }) {
+  const d = useGezinti((x) => x), { kat, oge } = secili || aktifOge(d), k = katBul(kat);
   const W = Math.min(useWindowDimensions().width - 24, 420), alt = useSafeAreaInsets().bottom;
   const [tetik, setTetik] = useState<Record<string, number>>({});
   return (

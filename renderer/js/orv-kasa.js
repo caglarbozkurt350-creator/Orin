@@ -51,7 +51,7 @@ function yukle(){st.ekran='yukle';ciz();return cagir('durum').then(function(d){s
 function listeYukle(ekran){return cagir('liste').then(function(r){if(r&&r.hata){if(/kilitli/.test(r.hata)){st.ekran='kilit';ciz();return}tst(r.hata);return}st.liste=Array.isArray(r)?r:[];if(ekran)st.ekran=ekran;ciz()})}
 KS.git=function(ekran){if(st.goster&&st.goster.t)clearTimeout(st.goster.t);st.goster=null;st.ekran=ekran;ciz();
  if(ekran=='ayarlar')cagir('disaDurum').then(function(r){st.disaDurum=r&&!r.hata&&!r.yok?r:null;if(st.ekran=='ayarlar'&&st.disaDurum)ciz()});var k=el('ksKok');if(k&&k.scrollIntoView)try{k.scrollTop=0}catch(e){}};
-function ciz(){var k=el('ksKok');if(!k)return;k.innerHTML=icerik();var f=k.querySelector('[data-odak]');if(f)try{f.focus()}catch(e){}}
+function ciz(){var k=el('ksKok');if(!k)return;k.innerHTML=icerik();if(st.ekran=='detay'&&st.form&&st.form.kparTaslak){var kp=el('ksF_kpar');if(kp)kp.value=st.form.kparTaslak}var f=k.querySelector('[data-odak]');if(f)try{f.focus()}catch(e){}}
 KS.ciz=ciz;KS.yukle=function(){return yukle()};
 function icerik(){switch(st.ekran){
  case 'engel':return bilgiEkran('Veri klasörü kullanılamıyor','Ayarlar › Veri ve yedek bölümündeki uyarıyı çöz; kasa veri klasöründe durur.');
@@ -193,14 +193,14 @@ KS.filtreTemizle=function(){st.kaynak='';st.kul=null;st.kulAcik=false;st.kulAra=
 KS.plat=function(p){st.plat=st.plat==p?'':p;ciz()};
 KS.grup=function(){st.grup=!st.grup;ciz()};
 KS.filtre=function(f){st.filtre=st.filtre==f?'':f;ciz()};
-KS.kopyala=function(id,alan){if(!qid(id))return;cagir('kopyala',{id:id,alan:alan}).then(function(r){if(r.hata){tst(r.hata);return}st.pano={ne:alan=='kullanici'?'Kullanıcı adı':'Parola',sn:r.sn||30,bit:Date.now()+(r.sn||30)*1000};var p=el('ksPano');if(p)p.outerHTML=panoBant();else tst((alan=='kullanici'?'Kullanıcı adı':'Parola')+' kopyalandı · '+(r.sn||30)+' sn sonra panodan silinir')})};
+KS.kopyala=function(id,alan){if(!qid(id))return;cagir('kopyala',{id:id,alan:alan}).then(function(r){if(r.hata){tst(r.hata);return}var ne=alan=='kullanici'?'Kullanıcı adı':alan=='kurtarma'?'Kurtarma şifresi':'Parola';st.pano={ne:ne,sn:r.sn||30,bit:Date.now()+(r.sn||30)*1000};var p=el('ksPano');if(p)p.outerHTML=panoBant();else tst(ne+' kopyalandı · '+(r.sn||30)+' sn sonra panodan silinir')})};
 KS.geriAl=function(id){if(!qid(id))return;cagir('geriAl',id).then(function(r){if(r.hata){tst(r.hata);return}tst('Kayıt geri alındı');KS.esPlanla();listeYukle()})};
 
 // ---------- 4 · Detay / düzenle ----------
-KS.yeni=function(tur){st.form={id:null,tur:KST.norm(tur),site:'',url:'',kullanici:'',kategori:'Diğer',etiketler:[],not:'',olusturma:null,degisim:null,parolaDegisim:null,kaynak:st.kaynak||'Elle',platform:'',gecmisSay:0,ortam:'canli',anahtarTarih:'',sonKullanma:''};KS.git('detay')};
+KS.yeni=function(tur){st.form={id:null,tur:KST.norm(tur),site:'',url:'',kullanici:'',kategori:'Diğer',etiketler:[],not:'',olusturma:null,degisim:null,parolaDegisim:null,kaynak:st.kaynak||'Elle',platform:'',gecmisSay:0,ortam:'canli',anahtarTarih:'',sonKullanma:'',kurtarmaEposta:'',cihazlar:[],kurtarmaParolaVar:false};KS.git('detay')};
 function platForm(f){return KST.platNorm(f.platform)||KST.platTahmin(f.url,f.tur)}
 KS.platSec=function(p){var i=el('ksF_par'),v=i?i.value:'';formOku();st.form.platform=p;ciz();var j=el('ksF_par');if(j&&v){j.value=v;j.type='password'}};
-function formOku(){var f=st.form;if(!f)return;var pe=el('ksF_plat');if(pe)f.platform=pe.value;['site','url','kullanici','not'].forEach(function(k){var x=el('ksF_'+({site:'site',url:'url',kullanici:'kul',not:'not'})[k]);if(x)f[k]=x.value});var c=el('ksF_kat');if(c)f.kategori=c.value}
+function formOku(){var f=st.form;if(!f)return;var pe=el('ksF_plat');if(pe)f.platform=pe.value;['site','url','kullanici','not'].forEach(function(k){var x=el('ksF_'+({site:'site',url:'url',kullanici:'kul',not:'not'})[k]);if(x)f[k]=x.value});var c=el('ksF_kat');if(c)f.kategori=c.value;var ke=el('ksF_kep');if(ke)f.kurtarmaEposta=ke.value;var kp=el('ksF_kpar');if(kp)f.kparTaslak=st.goster&&st.goster.i=='ksF_kpar'&&kp.value===st.goster.deger?'':kp.value}
 KS.gozat=function(){cagir('programSec').then(function(r){if(r&&r.yol){formOku();st.form.url=r.yol;ciz()}else if(r&&r.hata)tst(r.hata)})};
 KS.dogrula=function(id,acik){cagir('dogrula',{id:id,acik:acik}).then(function(r){if(r&&r.hata){tst(r.hata);return}KS.esPlanla();st.sor=null;if(st.form&&st.form.id==id)st.form.dogrulandi=r.dogrulandi||'';cagir('liste').then(function(L){if(L&&!L.hata)st.liste=L;formOku();if(st.form&&st.form.id==id)st.form.dogrulandi=r.dogrulandi||'';ciz();tst(acik===false?'Güncel işareti kaldırıldı':'Güncel olarak işaretlendi')})})};
 KS.siteAc=function(id){cagir('siteAc',id).then(function(r){if(r&&r.hata){tst(r.hata);return}st.sor=id;formOku();ciz();tst('Parola kopyalandı, giriş alanına yapıştır · '+ayar().panoSn+' sn sonra panodan silinecek')})};
@@ -217,6 +217,7 @@ function detayEkran(){var f=st.form||{},yeni=!f.id,id=qid(f.id),api=f.tur=='api'
  '<div class="ks-genis"><label class="ks-lbl" for="ksF_par">'+(api?'Anahtar değeri':'Parola')+'</label><div class="ks-sira"><input id="ksF_par" class="ks-in ks-mono" type="password" autocomplete="new-password" spellcheck="false" placeholder="'+(yeni?(api?'Anahtar değeri':'Parola'):'•••••••• (değiştirmek için yaz)')+'" oninput="KS.olc(\'ksF_par\',\'ksOlcF\')">'+
   (yeni?'':'<button type="button" class="ks-btn2" id="ksGoster" onclick="KS.goster()">'+svg('goz',16)+'Göster '+ayar().gosterSn+' sn</button><button type="button" class="ks-btn2" onclick="KS.kopyala(\''+id+'\',\'parola\')">Kopyala</button>')+
   (api?'':'<button type="button" class="ks-btn2" onclick="KS.uretAc(\'detay\')">Üret</button>')+'</div>'+(api?'':olcer('ksOlcF',''))+'<span class="ks-alt">'+(api?'Anahtar değeri parola gibi şifreli saklanır. ':'')+'Gösterilen değer süre dolunca yeniden gizlenir. Kopyalanan değer '+ayar().panoSn+' sn sonra panodan silinir.</span></div>'+
+ (api?'':kurtarmaAlanlari(f,yeni,id))+
  (api?'<div><label class="ks-lbl" for="ksF_ort">Ortam</label><select id="ksF_ort" class="ks-in"><option value="canli"'+(f.ortam!='test'?' selected':'')+'>Canlı</option><option value="test"'+(f.ortam=='test'?' selected':'')+'>Test</option></select></div>'+
   '<div><label class="ks-lbl" for="ksF_kay">Kaynak</label>'+kaynakSecim('ksF_kay',f.kaynak)+'</div>'+
   '<div><label class="ks-lbl" for="ksF_at">Oluşturma tarihi</label><input id="ksF_at" class="ks-in" type="date" value="'+e_(f.anahtarTarih||'')+'"></div>'+
@@ -231,19 +232,35 @@ function detayEkran(){var f=st.form||{},yeni=!f.id,id=qid(f.id),api=f.tur=='api'
  (yeni?'':'<div class="ks-cam ks-bilgi"><div class="ks-lbl">Parola geçmişi</div><span class="ks-alt">Eski parolalar şifreli tutulur (son 5). Göstermek için ana parola yeniden sorulur.</span><button type="button" class="ks-btn2" '+(f.gecmisSay?'':'disabled ')+'onclick="KS.gecmis()">Geçmişi aç ('+(f.gecmisSay||0)+')</button></div>')+
  '<div class="ks-dikey"><button type="button" class="ks-btn ks-tam" onclick="KS.kaydet()">Kaydet</button><div class="ks-sira"><button type="button" class="ks-btn2 ks-esit" onclick="KS.git(\'liste\')">Vazgeç</button>'+(yeni?'':'<button type="button" class="ks-btn2 ks-esit ks-tehlike" onclick="KS.silSor()">Sil…</button>')+'</div>'+
  (yeni?'':'<span class="ks-alt">Silme onay ister; kayıt 30 gün “Silinenler”de şifreli durur, sonra kalıcı silinir.</span>')+'</div></aside></div>'+(st.uret?uretModal():'')+'</div>'}
-KS.goster=function(){var f=st.form;if(!f||!qid(f.id))return;var i=el('ksF_par');if(!i)return;
- if(st.goster){gizle();return}
+// ---------- kurtarma bilgisi ve kullanılan cihazlar (kaydın şifreli gizli parçasında) ----------
+var CIH_L=[];
+function cihazMetin(L){return L&&L.length?L.join(', '):'Cihaz seç…'}
+function kurtarmaAlanlari(f,yeni,id){var sec=f.cihazlar||[];CIH_L=KST.cihazNorm(KST.CIHAZ_HIZLI.concat(sec));
+ var kucuk=sec.map(function(x){return x.toLowerCase()});
+ return '<div class="ks-genis"><label class="ks-lbl" for="ksF_kpar">Kurtarma şifresi (isteğe bağlı)</label><div class="ks-sira"><input id="ksF_kpar" class="ks-in ks-mono" type="password" autocomplete="new-password" spellcheck="false" maxlength="1000" placeholder="'+(f.kurtarmaParolaVar?'•••••••• (değiştirmek için yaz)':'Kurtarma şifresi')+'">'+
+  (f.kurtarmaParolaVar&&!yeni?'<button type="button" class="ks-btn2" id="ksKGoster" onclick="KS.goster(\'kurtarma\')">'+svg('goz',16)+'Göster '+ayar().gosterSn+' sn</button><button type="button" class="ks-btn2" onclick="KS.kopyala(\''+id+'\',\'kurtarma\')">Kopyala</button>':'')+'</div>'+
+  (f.kurtarmaParolaVar&&!yeni?'<label class="ks-onay"><input type="checkbox" id="ksF_kpsil"> Kurtarma şifresini sil (Kaydet’e basınca)</label>':'')+'</div>'+
+ '<div class="ks-genis"><label class="ks-lbl" for="ksF_kep">Kurtarma e-postası (isteğe bağlı)</label><input id="ksF_kep" class="ks-in" type="email" autocomplete="off" spellcheck="false" maxlength="254" value="'+e_(f.kurtarmaEposta||'')+'"></div>'+
+ '<div class="ks-genis"><span class="ks-lbl">Kullanılan cihazlar</span><details class="ks-cihaz" id="ksCihaz"><summary class="ks-in" id="ksCihazOzet">'+e_(cihazMetin(sec))+'</summary><div class="ks-cihaz-ic">'+
+  CIH_L.map(function(c,i){return '<label class="ks-onay"><input type="checkbox" onchange="KS.cihazSec('+i+',this.checked)"'+(kucuk.indexOf(c.toLowerCase())>=0?' checked':'')+'> '+e_(c)+'</label>'}).join('')+
+  '<div class="ks-sira"><input id="ksF_cek" class="ks-in" maxlength="60" placeholder="Başka cihaz adı" aria-label="Başka cihaz adı" onkeydown="if(event.key==\'Enter\'){event.preventDefault();KS.cihazEkle()}"><button type="button" class="ks-btn2" onclick="KS.cihazEkle()">Ekle</button></div></div></details></div>'}
+KS.cihazSec=function(i,acik){var f=st.form,c=CIH_L[i];if(!f||!c)return;var L=(f.cihazlar||[]).filter(function(x){return x.toLowerCase()!=c.toLowerCase()});if(acik)L.push(c);f.cihazlar=KST.cihazNorm(L);var o=el('ksCihazOzet');if(o)o.textContent=cihazMetin(f.cihazlar)};
+KS.cihazEkle=function(){var f=st.form,a=deger('ksF_cek').trim();if(!f||!a)return;if((f.cihazlar||[]).length>=KST.CIHAZ_EN){tst('En çok '+KST.CIHAZ_EN+' cihaz seçilebilir');return}
+ var p=deger('ksF_par');formOku();f.cihazlar=KST.cihazNorm((f.cihazlar||[]).concat([a]));ciz();var j=el('ksF_par');if(j&&p){j.value=p;j.type='password'}var d=el('ksCihaz');if(d)d.open=true};
+KS.goster=function(alan){var f=st.form;if(!f||!qid(f.id))return;var kur=alan=='kurtarma',iid=kur?'ksF_kpar':'ksF_par',bid=kur?'ksKGoster':'ksGoster';var i=el(iid);if(!i)return;
+ if(st.goster){var ayni=st.goster.i==iid;gizle();if(ayni)return}
  // 0.9.62 · Alan kirliyse (yapıştırılan/üretilen değer) kasadan eski değer ÇEKİLMEZ; yalnız görünüm (password/text) değişir. Eski değer yeni değeri ezip kaydedilmesin.
- if(i.value){var yerel=i.type=='password';i.type=yerel?'text':'password';var bb=el('ksGoster');if(bb)bb.innerHTML=yerel?'Gizle':svg('goz',16)+'Göster '+ayar().gosterSn+' sn';return}
- cagir('goster',f.id).then(function(r){if(r.hata){tst(r.hata);return}var i2=el('ksF_par');if(!i2)return;i2.type='text';i2.value=r.parola;KS.olc('ksF_par','ksOlcF');
-  st.goster={deger:r.parola,bit:Date.now()+(r.sn||15)*1000,t:setTimeout(gizle,(r.sn||15)*1000)};r.parola=null;var b=el('ksGoster');if(b)b.textContent='Gizle'})};
-function gizle(){var g=st.goster;st.goster=null;if(g&&g.t)clearTimeout(g.t);var i=el('ksF_par');if(i){if(g&&i.value===g.deger)i.value='';i.type='password';KS.olc('ksF_par','ksOlcF')}var b=el('ksGoster');if(b)b.innerHTML=svg('goz',16)+'Göster '+ayar().gosterSn+' sn'}
+ if(i.value){var yerel=i.type=='password';i.type=yerel?'text':'password';var bb=el(bid);if(bb)bb.innerHTML=yerel?'Gizle':svg('goz',16)+'Göster '+ayar().gosterSn+' sn';return}
+ cagir('goster',kur?{id:f.id,alan:'kurtarma'}:f.id).then(function(r){if(r.hata){tst(r.hata);return}var i2=el(iid);if(!i2)return;i2.type='text';i2.value=r.parola;if(!kur)KS.olc(iid,'ksOlcF');
+  st.goster={i:iid,b:bid,deger:r.parola,bit:Date.now()+(r.sn||15)*1000,t:setTimeout(gizle,(r.sn||15)*1000)};r.parola=null;var b=el(bid);if(b)b.textContent='Gizle'})};
+function gizle(){var g=st.goster;st.goster=null;if(g&&g.t)clearTimeout(g.t);var iid=g&&g.i||'ksF_par';var i=el(iid);if(i){if(g&&i.value===g.deger)i.value='';i.type='password';if(iid=='ksF_par')KS.olc('ksF_par','ksOlcF')}var b=el(g&&g.b||'ksGoster');if(b)b.innerHTML=svg('goz',16)+'Göster '+ayar().gosterSn+' sn'}
 KS.kaydet=function(){var f=st.form||{};var p=deger('ksF_par');
  var api=f.tur=='api',o={id:f.id||undefined,tur:f.tur||'web',site:deger('ksF_site'),url:deger('ksF_url'),kullanici:deger('ksF_kul'),kategori:deger('ksF_kat'),etiketler:deger('ksF_et').split(',').map(function(x){return x.trim()}).filter(Boolean),not:deger('ksF_not'),kaynak:kaynakDeger('ksF_kay')};if(KST.platVar(f.tur)){var pl=deger('ksF_plat');if(pl)o.platform=pl}
  if(api){o.ortam=deger('ksF_ort');o.anahtarTarih=deger('ksF_at');o.sonKullanma=deger('ksF_sk')}
+ if(!api&&el('ksF_kep')){o.kurtarmaEposta=deger('ksF_kep').trim();o.cihazlar=(f.cihazlar||[]).slice();var kp=deger('ksF_kpar'),ks=el('ksF_kpsil');if(ks&&ks.checked)o.kurtarmaParola='';else if(kp)o.kurtarmaParola=kp}
  if(deger('ksF_kay')=='+'&&!o.kaynak){tst('Yeni kaynağın adını yaz');return}
  if(p)o.parola=p;if(!o.site.trim()){tst(api?'Servis adı boş olamaz':'Site adı boş olamaz');return}if(!f.id&&!p){tst(api?'Anahtar değeri boş olamaz':'Parola boş olamaz');return}
- cagir('kaydet',o).then(function(r){o.parola=null;if(r.hata){tst(r.hata);return}if(st.goster)gizle();tst('Kaydedildi');KS.esPlanla();st.form=null;listeYukle('liste')})};
+ cagir('kaydet',o).then(function(r){o.parola=null;o.kurtarmaParola=null;if(r.hata){tst(r.hata);return}if(st.goster)gizle();tst('Kaydedildi');KS.esPlanla();st.form=null;listeYukle('liste')})};
 KS.silSor=function(){var f=st.form;if(!f||!qid(f.id))return;OA.dlg('<h3>Kayıt silinsin mi?</h3><span>'+e_(f.site)+'</span><span class="oa-sub">Kayıt 30 gün “Silinenler”de şifreli durur; bu sürede geri alabilirsin. Sonra kalıcı silinir.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" style="background:#ff3b30;color:#fff" onclick="KS.sil(\''+qid(f.id)+'\')">Sil</button></div>')};
 KS.sil=function(id){OA.dlgKapat();cagir('sil',id).then(function(r){if(r.hata){tst(r.hata);return}tst('Kayıt Silinenler’e taşındı');KS.esPlanla();st.form=null;listeYukle('liste')})};
 KS.gecmis=function(){var f=st.form;if(!f||!qid(f.id))return;OA.dlg('<h3>Parola geçmişi</h3><span class="oa-sub">Eski parolaları göstermek için ana parolanı yeniden gir. Liste '+ayar().gosterSn+' sn sonra kapanır.</span><label class="ks-lbl" for="ksGp">Ana parola</label><input id="ksGp" class="ks-in" type="password" autocomplete="current-password" onkeydown="if(event.key==\'Enter\')KS.gecmisAc()"><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="KS.gecmisAc()">Göster</button></div>');setTimeout(function(){var i=el('ksGp');if(i)i.focus()},50)};

@@ -205,12 +205,12 @@ export function ProjeSil({ kod, bitti }: { kod: string; bitti: () => void }) {
     if (!t.st) return Alert.alert('Silinemiyor', 'Bilgisayardaki veri henüz gelmedi.');
     const { p, kayit } = projeSilP(t.st, kod);
     if (!p.length) return Alert.alert('Silinecek bir şey yok', 'Silme bilgisayarı bekliyor olabilir.');
-    Alert.alert(kod + ' projesi silinsin mi?', 'Bu projeye girilmiş ' + kayit + ' kayıt da silinir.', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Sil', style: 'destructive', onPress: async () => {
+    Alert.alert(kod + ' projesi silinsin mi?', 'Bu projeye girilmiş ' + kayit + ' kayıt da silinir. Silme, bilgisayarda onaylayınca uygulanır.', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'Sil', style: 'destructive', onPress: async () => {
       if (mesgul.current) return;
       mesgul.current = true;
       const oldu = await t.yaz(p);
       mesgul.current = false;
-      if (oldu) { bitti(); Alert.alert('Silme gönderildi', 'Liste, bilgisayar işleyip eşitleyince güncellenir.'); }
+      if (oldu) { bitti(); Alert.alert('Silme gönderildi', 'Bilgisayarda Merkez › Eşitleme\'deki "Telefondan gelenler" kartında onaylayınca silinir.'); }
     } }]);
   };
   return <Dugme yazi="Projeyi sil" tur="tehlike" onPress={sil} />;

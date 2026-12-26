@@ -7,6 +7,7 @@ import { BackHandler, Pressable, Text, TextInput, View } from 'react-native';
 import { AltPencere, Bos } from '@/bilesen/formlar';
 import { Bag, Cip, gonder, gonderHepsi, GecisSatiri, Girdi, GunPenceresi, gunKisa, Kutu, useMarketVeri } from '@/bilesen/MarketOrtak';
 import { AyGorunumu, MenuAna, MenuSecim } from '@/bilesen/Menu';
+import { PlanCubugu, Planlayici } from '@/bilesen/Planlayici';
 import { Tarifler, TarifAktar } from '@/bilesen/Tarifler';
 import { Bolumler, Dugme, Ikon, s } from '@/bilesen/ortak';
 import { uid } from '@/lib/depo';
@@ -18,7 +19,7 @@ import { R, saydam } from '@/lib/tema';
 /** Başlığın sağındaki düğme */
 export function TopluDugme() {
   const U = useMarket();
-  if (U.sec || U.gor === 'toplu' || U.gor === 'aktar' || U.gor === 'ay') return null;
+  if (U.sec || U.gor === 'toplu' || U.gor === 'aktar' || U.gor === 'ay' || U.gor === 'plan') return null;
   return (
     <Pressable onPress={() => marketKoy({ pencere: true })} accessibilityRole="button" accessibilityLabel="Toplu işlemler" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: R.cizgi2, backgroundColor: R.kart, marginBottom: 2 }}>
       <Text style={{ color: R.yazi, fontSize: 13.5, fontWeight: '700' }}>Toplu</Text><Ikon ad="asagi" boy={14} renk={R.yazi} kalin={2.4} />
@@ -283,6 +284,7 @@ export function MenuMarket() {
         : U.gor === 'aktar' ? <TarifAktar o={o} />
         : U.gor === 'tarif' ? <Tarifler />
         : U.gor === 'ay' ? <AyGorunumu />
+        : U.gor === 'plan' ? <Planlayici />
         : U.tab === 'market' ? <MarketSekmesi />
         : U.sec ? <MenuSecim /> : <MenuAna />}
       <TopluPenceresi />
@@ -328,7 +330,8 @@ export function MarketAlt({ alt, boy }: { alt: number; boy?: (y: number) => void
   const U = useMarket();
   if (!U.acik) return null;
   const ekle = U.tab === 'market' && !U.gor && !U.sec;
-  if (!ekle && !U.geri) return null;
+  const plan = U.gor === 'plan';
+  if (!ekle && !plan && !U.geri) return null;
   return (
     <View onLayout={(e) => boy?.(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 12, right: 12, bottom: alt, gap: 8, zIndex: 2 }}>
       {!!U.geri && (
@@ -336,6 +339,7 @@ export function MarketAlt({ alt, boy }: { alt: number; boy?: (y: number) => void
           <Text style={{ flex: 1, color: R.yazi, fontSize: 13.5 }}>{U.geri}</Text><Bag yazi="Geri al" bas={geriAl} />
         </View>
       )}
+      {plan && <PlanCubugu />}
       {ekle && <View style={{ padding: 8, borderRadius: 26, backgroundColor: R.panel, borderWidth: 1, borderColor: saydam(R.ana, 0.25) }}><EkleCubugu /></View>}
     </View>
   );

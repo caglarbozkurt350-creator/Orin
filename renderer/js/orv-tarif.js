@@ -17,8 +17,8 @@ TR.temizle=function(o){if(!o||typeof o!='object')return null;var s=function(x,n)
 TR.olay=function(t,v){var a=OA.st();if(!TR.kimlik(v.id))return true;var i=TR.liste().findIndex(function(x){return x.id==v.id});
  if(t=='tarif_sil'){if(i<0)return true;a.tarifler.splice(i,1);OA.kaydet();return true}
  var r=TR.temizle(v);if(!r)return true;if(t=='tarif_ekle'){if(i>=0||TR.liste().length>=300)return true;r.id=v.id;a.tarifler=a.tarifler||[];a.tarifler.push(r)}else{if(i<0)return true;r.id=v.id;a.tarifler[i]=r}OA.kaydet();return true};
-/** Planlayıcı biçimi: malzeme kişi başı; kaç kişilik yoksa yazıldığı gibi (sabit) */
-TR.planBicimi=function(r){var k=r.kisi||0;return{i:'t:'+r.id,ad:r.ad,og:r.ogun||'',kcal:r.kcal||null,b:null,et:null,sabit:!k,mz:r.mz.map(function(z){return{ad:z.ad,m:z.m?(k?z.m/k:z.m):0,b:z.m?(z.b||''):''}})}};
+/** Planlayıcı biçimi (orv-menuplan-hesap.js, telefonla ortak) */
+TR.planBicimi=OrvMenuPlan.planBicimi;
 TR.anahtar=function(k){if(typeof k=='string'&&k.indexOf('t:')===0){var r=TR.al(k.slice(2));return r?{key:k,ad:r.ad,mz:r.mz,kisi:r.kisi||0}:null}var h=MP.TARIF[+k];return h?{key:String(h.i),ad:h.ad,mz:h.mz,kisi:1}:null};
 /** Menüdeki ad bir tarifle (kullanıcı ya da hazır) eşleşirse */
 TR.adla=function(ad){var k=MM.kucuk(ad).trim();if(!k)return null;var r=TR.liste().filter(function(x){return MM.kucuk(x.ad)==k})[0];if(r)return TR.anahtar('t:'+r.id);var h=MP.TARIF.filter(function(x){return MM.kucuk(x.ad)==k})[0];return h?TR.anahtar(h.i):null};

@@ -82,7 +82,10 @@ export function MenuAna() {
           </View>); })}
       </View>
       <Dugme yazi="Ay görünümü ve haftalık şablon" ikon="gun" tur="ikinci" onPress={() => marketKoy({ gor: 'ay' })} />
-      <View style={[kart(), { paddingVertical: 2 }]}><GecisSatiri yazi={'Tariflerim' + (T ? ' (' + T.length + ')' : '')} bas={() => marketKoy({ gor: 'tarif', tarif: '' })} /></View>
+      <View style={[kart(), { paddingVertical: 2, gap: 0 }]}>
+        <GecisSatiri yazi={'Tariflerim' + (T ? ' (' + T.length + ')' : '')} bas={() => marketKoy({ gor: 'tarif', tarif: '' })} />
+        {!es && <View style={{ borderTopWidth: 1, borderTopColor: R.ic }}><GecisSatiri yazi="Menü Planlayıcı" alt="7 günlük menü ve alışveriş listesi" bas={() => marketKoy({ gor: 'plan' })} /></View>}
+      </View>
       {!es && (
         <View style={[kart(), { paddingVertical: 2 }]}>
           <GecisSatiri yazi="Beslenme notları" acik={bes} bas={() => setBes(!bes)} />

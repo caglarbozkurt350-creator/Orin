@@ -8,6 +8,7 @@ require('child_process').execFileSync(process.execPath, [path.join(R, 'tools/tem
 cp(path.join(R, 'assets/icon.png'), path.join(M, 'assets/icon.png'));
 cp(path.join(R, 'assets/logo.png'), path.join(M, 'assets/logo.png'));
 cp(path.join(R, 'renderer/js/orv-ortak-hesap.js'), path.join(M, 'src/veri/orv-ortak-hesap.js')); // 0.9.153: masaüstüyle ortak hesaplar (elle düzenlenmez; test eşliği denetler)
+cp(path.join(R, 'renderer/js/orv-menuplan-hesap.js'), path.join(M, 'src/veri/orv-menuplan-hesap.js'));
 const acilis = require('../masaustu/acilis'); fs.writeFileSync(acilis.HEDEF, acilis.uret()); // 0.9.146: masaüstünün açılış sahnesi ve sesi
 const pj = JSON.parse(fs.readFileSync(path.join(R, 'package.json'), 'utf8'));
 fs.writeFileSync(path.join(M, 'src/veri/surum.ts'), `// Otomatik üretilir (npm run paylas): masaüstüyle aynı sürüm\nexport const SURUM = '${pj.version}';\n`);

@@ -101,5 +101,16 @@ const path = require('path'), { pathToFileURL } = require('url');
   }
   // 0.9.147 güvenlik iyileştirmesi ve dış kaynak yenileme (sahte depo/sunucu, bellekte)
   await require('./telefon-147-test')(t, path.join(kok));
+  // 0.9.150: cep harçlığı tutarı telefonda eşitlemeden önce de uygulanır (ay deseninde ters bölü eksikti). Bellekte sınama verisi.
+  {
+    const ts = require(path.join(__dirname, '..', 'mobil', 'node_modules', 'typescript')), M = { exports: {} };
+    new Function('module', 'exports', 'require', ts.transpileModule(require('fs').readFileSync(path.join(kok, 'lib/ozet.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(M, M.exports, () => ({}));
+    const cep = () => ({ aile: { ortak: { cep: {}, cepX: { ay: '2000-02', c: { aylik: 1, bak: 10, plan: [], h: [], sil: [] } } } } });
+    const uygulaTutar = ay => { const o = cep(); M.exports.uygula(o, { tur: 'cep_tutar', veri: { ay, tutar: 3 } }); return o.aile.ortak.cepX.c; };
+    const bu = uygulaTutar('2000-02'), sonra = uygulaTutar('2000-03');
+    t('cep_tutar: bu ayın tutarı ve bakiye uygulanır', bu.aylik === 3 && bu.bak === 12, bu);
+    t('cep_tutar: ileri ay plana yazılır', JSON.stringify(sonra.plan) === '[["2000-03",3]]' && sonra.aylik === 1, sonra);
+    t('cep_tutar: geçmiş ve bozuk ay uygulanmaz', ['2000-01', 'dddd-dd', '', '2000-2'].every(ay => { const k = uygulaTutar(ay); return k.aylik === 1 && !k.plan.length; }));
+  }
   console.log(hata ? 'KUYRUK HATA: ' + hata : 'KUYRUK TAMAM'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -29,7 +29,7 @@ var otoKayit=function(r){return !!r&&(r.kaynak=='bakiye'||!!r.kd)};
 TEL.esit=esit;TEL.kopya=kopya;
 
 // ---------- Gizli bilgi (kural 10) ----------
-// tam-yayin.js ile AYNI ölçü (bilgisayar → telefon süzgeci); telefon → bilgisayar yönünde de geçerli. tools/telefon-masaustu-test.js eşliği denetler.
+// tam-yayin.js ile AYNI ölçü (bilgisayar → telefon süzgeci); telefon → bilgisayar yönünde de geçerli. tools/tam-yayin-test.js eşliği denetler.
 TEL.GIZLI_AD=/^(sifre|şifre|parola|password|passwd|pass|pwd|pin|secret|token|jwt|bearer|anahtar|api_?anahtar[ıi]?|oturum|session|cookie)$|(api|access|refresh|secret|private|service)[_-]?(key|token|role)|(sifre|şifre|parola|token|secret)(si|sı|ler|lar)?$/i;
 TEL.GIZLI_DEGER=/sk-ant-|\bsk-[A-Za-z0-9_-]{20,}|sb_secret_|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_|\bAKIA[0-9A-Z]{16}|\bAIza[0-9A-Za-z_-]{30,}|\beyJ[\w-]{10,}\.[\w-]{10,}\.|-----BEGIN [A-Z ]*PRIVATE KEY/;
 var gizliMetin=function(v,a){return typeof v=='string'&&!!v&&(!!(a&&TEL.GIZLI_AD.test(a))||TEL.GIZLI_DEGER.test(v))};

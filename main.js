@@ -139,7 +139,6 @@ function smoke(win) {
     fs.mkdirSync(out, { recursive: true });
     try {
       if (process.env.ORV_SMOKE_TEMA && /^[\w-]+$/.test(process.env.ORV_SMOKE_TEMA)) { try { await win.webContents.executeJavaScript('(function(){var T=ORV.TS;T.durum().ad=' + JSON.stringify(process.env.ORV_SMOKE_TEMA) + ';T.uygula();})()'); await new Promise(s => setTimeout(s, 300)); } catch (e) { errors.push('ORV_SMOKE_TEMA ' + e.message); } } // yalnız ekran görüntüsü için: geçici smoke verisinde tema seçer
-      let telDurum = null; // 0.9.127: sayfa tohumlarının geçici verisi; telefon paketi testi bununla açılır
       const kontrastTum = []; if (process.env.ORV_SMOKE_KONTRAST) { try { await win.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname, 'tools', 'kontrast-denetim.js'), 'utf8')); } catch (e) { errors.push('kontrast ' + e.message); } }
       const shots = await win.webContents.executeJavaScript('window.__smokeRoutes ? window.__smokeRoutes() : []');
       for (const r of shots) {
@@ -148,7 +147,6 @@ function smoke(win) {
         await new Promise(s => setTimeout(s, 150));
         if (process.env.ORV_SMOKE_BOYUT) { try { await win.webContents.capturePage(); } catch (e) {} await new Promise(s => setTimeout(s, 300)); try { await win.webContents.capturePage(); } catch (e) {} await new Promise(s => setTimeout(s, 150)); } // gizli pencerede eski kare gelmesin
         if (process.env.ORV_SMOKE_KONTRAST) { try { kontrastTum.push({ r: r.join('/'), l: await win.webContents.executeJavaScript('window.__kontrastDenetim ? window.__kontrastDenetim() : []') }); } catch (e) {} }
-        try { telDurum = require('./tools/telefon-masaustu-test').birlestir(telDurum, await win.webContents.executeJavaScript('JSON.stringify({v:1,gecmis:1,S:S,E:E,D:D,OT:OT,PR:PR,UP:UP,UM:UM,PS:PS,PT:PT,PL:PL,PA:PA,CL:CL,V:{},WS:WS,RG:RG,res:res})')); } catch (e) { errors.push('telefon durumu ' + e.message); }
         const img = await win.webContents.capturePage();
         fs.writeFileSync(path.join(out, r.join('_').replace(/[^\w.-]/g, '-') + '.png'), img.toPNG());
       }
@@ -159,8 +157,7 @@ function smoke(win) {
       (await bordroOkuTests()).forEach(x => t.push(x));
       (await dokumOkuTests()).forEach(x => t.push(x));
       (await pdfKlasorTests()).forEach(x => t.push(x));
-      if (process.env.ORV_SMOKE_TELDURUM) fs.writeFileSync(process.env.ORV_SMOKE_TELDURUM, JSON.stringify(telDurum)); // yalnız geliştirme: geçici smoke verisi
-      if (!app.isPackaged) (await require('./tools/telefon-masaustu-test').calistir(telDurum, path.join(DATA(), 'telefon'), path.join(out, 'telefon'))).forEach(x => t.push(x));
+      if (!app.isPackaged) (await require('./tools/tam-yayin-test').calistir()).forEach(x => t.push(x));
       belgeTests().forEach(x => t.push(x));
       (await kasaTests()).forEach(x => t.push(x));
       (await yaziliTests()).forEach(x => t.push(x));

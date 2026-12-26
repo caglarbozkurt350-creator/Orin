@@ -21,6 +21,18 @@ async function kutuphane() {
   try { return Object.assign({}, await al('olay'), await al('odeme'), await al('fatura'), await al('duzelt')); } finally { fs.rmSync(d, { recursive: true, force: true }); }
 }
 
+// Menü Planlayıcı üreticisi: çalışma ağacında yoksa telefon dalındaki commit
+const PLAN_REF = '5e44280';
+async function planlayici() {
+  const oku_ = (f) => { if (fs.existsSync(path.join(KOK, f))) return oku(f); return cp.execFileSync('git', ['show', PLAN_REF + ':' + f], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); };
+  let ts, js; try { ts = oku_('mobil/src/lib/menuplan.ts'); js = oku_('mobil/src/veri/orv-menuplan-hesap.js'); } catch (e) { return null; }
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'orvane-plan-'));
+  fs.writeFileSync(path.join(d, 'menuplan.ts'), ts.replace(/^import type .*$/m, ''));
+  fs.writeFileSync(path.join(d, 'hesap.cjs'), js);
+  fs.writeFileSync(path.join(d, 'package.json'), '{"type":"module"}');
+  try { return { P: await import(pathToFileURL(path.join(d, 'menuplan.ts')).href), MH: mod.createRequire(path.join(d, 'x.js'))('./hesap.cjs') }; } finally { fs.rmSync(d, { recursive: true, force: true }); }
+}
+
 // ---------- Ekranların içindeki üreticiler ----------
 /** bas konumundan başlayan ilk `ac` ayracının eşine kadar */
 function es_(k, bas, ac, kapa) {
@@ -162,6 +174,54 @@ function veri() {
       } catch (e) { sorun.push(bicim + ' → ' + e.message); }
     }
     if (sorun.length) { hata++; console.log('  ✗ ' + ad + '\n    ' + sorun.join('\n    ')); } else { gecen++; console.log('  ✓ ' + ad); }
+  }
+  // 0.9.155 · Menü Planlayıcı: telefonun kendi kuralları (lib/menuplan.ts + ortak hesap dosyası); telefon yalnız yerel:1 gönderir
+  const PL = await planlayici();
+  const uygulaYerel = (mplan, parcalar) => {
+    const v = veri(); if (mplan) v.S.orvA.mplan = kop(mplan);
+    const c = masaustu(v); vm.runInContext('OA.st()', c);
+    c.__o = kop([{ id: 'm' + (++no), ts: Date.now(), v: 1, p: L.yerelP(parcalar) }]); vm.runInContext('TEL.isle(__o)', c);
+    return c;
+  };
+  if (!PL) console.log('  - menü planlayıcı atlandı (telefon kodu bu ağaçta yok, ' + PLAN_REF + ' bulunamadı)');
+  else {
+    const { P, MH } = PL, tam = MH.varsayilan();
+    const plan = MH.olustur(tam, MH.tumTarif([]), MH.rng(2 * 7919));
+    const dolu = Object.assign(MH.varsayilan(), { plan, tohum: 2 }), k = Object.keys(plan)[0];
+    const PLAN = [
+      ['plan ayarı ilk kez (kayıt yok)', null, P.mplanP(MH, undefined, { kisi: 3 }), (m) => m.kisi === 3 && m.kcal === 2000],
+      ['plan oluşturma ilk kez (kayıt yok)', null, P.mplanP(MH, undefined, { tohum: 2, plan, alindi: {} }), (m) => m.tohum === 2 && Object.keys(m.plan).length === 14],
+      ['plan oluşturma (tohum + plan)', tam, P.mplanP(MH, tam, { tohum: 2, plan, alindi: {} }), (m) => m.tohum === 2 && Object.keys(m.plan).length === 14],
+      ['kişi', tam, P.mplanP(MH, tam, { kisi: 4 }), (m) => m.kisi === 4],
+      ['kalori', tam, P.mplanP(MH, tam, { kcal: MH.kcalKirp(2630) }), (m) => m.kcal === 2650],
+      ['öğünler', tam, P.mplanP(MH, tam, { og: { k: 1, a: 0, s: 1 } }), (m) => m.og.s === 1 && m.og.a === 0],
+      ['bütçe', tam, P.mplanP(MH, tam, { butce: 3 }), (m) => m.butce === 3],
+      ['beslenme tarzı', tam, P.mplanP(MH, tam, { tarz: 'vejetaryen' }), (m) => m.tarz === 'vejetaryen'],
+      ['dolap', tam, P.mplanP(MH, tam, { dolap: { [MH.DOLAP[0][0]]: 1 } }), (m) => m.dolap[MH.DOLAP[0][0]] === 1],
+      ['tek yemeği değiştirme (kendi tarifi)', dolu, P.mplanP(MH, dolu, { plan: Object.assign({}, plan, { [k]: 't:tr_1-a' }) }), (m) => m.plan[k] === 't:tr_1-a'],
+      ['alındı işareti', dolu, P.mplanP(MH, dolu, { alindi: { 'Domates|adet': 1, 'Deneme otu|': 1 } }), (m) => m.alindi['Domates|adet'] === 1],
+    ];
+    for (const [ad, ham, p, denet] of PLAN) {
+      try {
+        assert.ok(p.length, 'üretici parça yazmadı');
+        const c = uygulaYerel(ham, p), kart = (c.S.tel.cakisma || [])[0];
+        assert.ok(!kart, kart && kart.tur + ': ' + kart.neden + ' ' + JSON.stringify(kart.p));
+        assert.ok(denet(c.S.orvA.mplan), 'masaüstünde uygulanmadı: ' + JSON.stringify(p));
+        console.log('  ✓ ' + ad); gecen++;
+      } catch (e) { hata++; console.log('  ✗ ' + ad + '\n    ' + e.message); }
+    }
+    const KOKY = ['S', 'orvA', 'mplan'], alan = (ad, n) => (ad in tam ? { y: [...KOKY, ad], e: tam[ad], n } : { y: [...KOKY, ad], n });
+    const RED = [alan('kisi', 5), alan('kisi', '2'), alan('kcal', 1210), alan('kcal', 4050), alan('og', { x: 1 }), alan('og', { k: 2 }), alan('butce', 4), alan('tarz', 'baska'), alan('dolap', { Muz: 'x' }),
+      alan('plan', { '7-k': 1 }), alan('plan', { '0-k': 't:a b' }), alan('tohum', 'x'), alan('alindi', { 'Domates': 1 }), alan('fazla', 1), { y: [...KOKY, 'kisi'], e: 2, yok: 1 }, { y: KOKY, e: tam, n: {} },
+      { y: KOKY, e: tam, n: Object.assign(MH.varsayilan(), { kisi: 3 }) }, { y: [...KOKY, 'og', 'k'], e: 1, n: 0 }];
+    try {
+      for (const p of RED) {
+        const c = uygulaYerel(tam, [p]);
+        assert.deepStrictEqual(kop(c.S.orvA.mplan), kop(tam), 'uygulandı: ' + JSON.stringify(p));
+        assert.strictEqual(((c.S.tel.cakisma || [])[0] || {}).tur, 'red', 'reddedilmedi: ' + JSON.stringify(p));
+      }
+      console.log('  ✓ plan: sınır dışı ' + RED.length + ' parça uygulanmaz'); gecen++;
+    } catch (e) { hata++; console.log('  ✗ plan sınırları\n    ' + e.message); }
   }
   // Proje silme telefondan bilerek işaretsiz gelir: onay bekler, bilgisayarda onaylanınca uygulanır
   try {

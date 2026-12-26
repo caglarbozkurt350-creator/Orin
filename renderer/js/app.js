@@ -169,7 +169,7 @@ function dupNote(id){var n=nobj(id),m={id:'n'+(nid++),t:ntitle(n)+' (kopya)',b:n
 // ---------- Görseller (yerel klasör) ----------
 var _il=false;
 function loadImages(){if(!API||!S.path||_il)return;_il=true;API.images(S.path).then(function(r){_il=false;var ch=JSON.stringify(r.items)!=JSON.stringify(IM);IM=r.items;if(ch&&(area=='img'||pg=='proje'))render()},function(){_il=false})}
-function imgsFor(c){var esc2=c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('^'+esc2+'(?![0-9]|\\.[0-9])','i');return IM.filter(function(x){return re.test(x.name)})}
+function imgsFor(c){return OrvHesap.gorselProje(IM,c)}
 
 // ---------- İşlem menüsü (sonradan eklenenler) ----------
 function itemText(ty,id){if(ty=='n'){var n=nobj(id);return n?ntitle(n)+'\n\n'+n.b:''}

@@ -167,5 +167,16 @@ H.tasarrufOneriler=function(S,K,ay,bugun,st){st=st||(S&&S.tasarruf)||{};var es=s
 H.tasarrufEgilim=function(K,ay,n){var bas=H.ayKay(ay,-(n-1)),o={};K.forEach(function(k){var m=aya(k.tarih);if(m<bas||m>ay)return;var a=norm(k.kalem),x=o[a]=o[a]||{ad:k.kalem,t:0};x.t+=+k.tutar||0});
  return Object.keys(o).map(function(a){return{ad:o[a].ad,ort:o[a].t/n,t:o[a].t}}).sort(function(a,b){return b.t-a.t})};
 
+// ---------- Görsel ↔ proje eşleme (items: [{name,klasor,…}] · projeler: [[kod,ad],…]) ----------
+// Dosya adı proje koduyla başlıyorsa o projenindir (kodun ardından rakam ya da ".rakam" gelmemeli)
+H.gorselProje=function(items,kod){var re=new RegExp('^'+String(kod).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9]|\\.[0-9])','i');return dizi(items).filter(function(x){return re.test(x.name)})};
+var kucuk=H.gorselKucuk=function(s){return String(s==null?'':s).toLocaleLowerCase('tr')};
+// Proje karoları: arama varsa kod/ada uyanlar, yoksa görseli olanlar; görsel sayısına göre azalan
+H.gorselProjeler=function(items,projeler,ara){var q=kucuk(ara),say=function(p){return H.gorselProje(items,p[0]).length};
+ return dizi(projeler).filter(function(p){return q?(kucuk(p[0]).indexOf(q)>=0||kucuk(p[1]).indexOf(q)>=0):say(p)>0}).sort(function(a,b){return say(b)-say(a)})};
+// Hiçbir proje koduyla eşlenmeyen görseller (aynı adres ya da aynı klasör+ad eşlendiyse sayılmaz); arama ad ve klasörde
+H.gorselDiger=function(items,projeler,ara){var q=kucuk(ara),es={},anahtar=function(x){return x.url!=null?x.url:(x.klasor||'')+'/'+x.name};
+ dizi(projeler).forEach(function(p){H.gorselProje(items,p[0]).forEach(function(x){es[anahtar(x)]=1})});
+ return dizi(items).filter(function(x){return !es[anahtar(x)]&&(!q||kucuk(x.name).indexOf(q)>=0||kucuk(x.klasor||'').indexOf(q)>=0)})};
 if(typeof module!='undefined'&&module.exports)module.exports=H;else kok.OrvHesap=H;
 })(typeof window!='undefined'?window:this);

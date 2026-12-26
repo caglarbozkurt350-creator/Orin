@@ -63,4 +63,25 @@ for (let i = 0; i < 600; i++) {
 assert.strictEqual(turler.size, 6, 'her öneri kuralı en az bir kez üretilmeli: ' + [...turler].join());
 const tutar = ortam(yeni, veri()).tutarCoz, tutarEski = ortam(eski, veri()).tutarCoz;
 ['', null, '12.500', '12.500,50', '12,5', '1.75', '1,234.50', '₺ 40 TL', 'abc', 7, NaN].forEach(x => [false, true].forEach(f => assert.deepStrictEqual(tutar(x, f), tutarEski(x, f))));
+// Görsel ↔ proje eşleme: eski imgsFor / proje karoları / eşlenmeyenler ile aynı
+const H = require('../renderer/js/orv-ortak-hesap.js');
+const kodlar = ['88.34.01.51', '88.34.01.5', '00.00', '00.00.01', 'Standart (a+b)', 'IŞIK.1', 'İZ.2'];
+const proje = kodlar.map((k, i) => [k, sec(['Komodin', 'IŞIK ünitesi', 'İskele', 'deneme']) + ' ' + i]);
+const eskiImgs = eski('renderer/js/app.js').match(/function imgsFor\(c\)\{.*/)[0];
+const trl = s => String(s == null ? '' : s).toLocaleLowerCase('tr');
+let gorsel = 0;
+for (let i = 0; i < 400; i++) {
+  const IM = []; for (let j = 0; j < r(30); j++) { const klasor = sec(['', 'SY88', 'İş']), name = sec(kodlar.concat('IMG-', 'ışık.1', 'iz.2')) + sec(['', ' montaj', '.1', '7', '_2']) + j + sec(['.jpg', '.png']); IM.push({ name, klasor, url: 'file:///x/' + klasor + '/' + name }); }
+  const imgsFor = vm.runInNewContext('(' + eskiImgs + ')', { IM }), q = trl(sec(['', '', '88', 'komodin', 'IŞIK', 'iz', 'sy88', 'montaj', 'yok']));
+  const es = {}; proje.forEach(p => imgsFor(p[0]).forEach(x => { es[x.url] = 1; }));
+  proje.forEach(p => assert.deepStrictEqual(sade(H.gorselProje(IM, p[0])), sade(imgsFor(p[0]))));
+  const karo = proje.filter(p => q ? (trl(p[0]).indexOf(q) >= 0 || trl(p[1]).indexOf(q) >= 0) : imgsFor(p[0]).length > 0).sort((a, b) => imgsFor(b[0]).length - imgsFor(a[0]).length);
+  const diger = IM.filter(x => !es[x.url] && (!q || trl(x.name).indexOf(q) >= 0 || trl(x.klasor || '').indexOf(q) >= 0));
+  assert.deepStrictEqual(H.gorselProjeler(IM, proje, q), karo);
+  assert.deepStrictEqual(H.gorselDiger(IM, proje, q), diger);
+  // telefon listesinde adres yok (yalnız ad + klasör)
+  assert.deepStrictEqual(H.gorselDiger(IM.map(x => ({ name: x.name, klasor: x.klasor })), proje, q).map(x => x.name), diger.map(x => x.name));
+  gorsel += IM.length;
+}
+console.log(`görsel eşleme eşitliği: ${gorsel} dosya adı — aynı`);
 console.log(`ortak hesap eşitliği: ${say} veri kümesi, ${tek} tekrarlayan, ${kart} öneri kartı — aynı`);

@@ -87,7 +87,7 @@ function sorgu(S, tablo, uid) {
 }
 
 const bugun = (() => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
-const ozet = () => ({ ts: '1', veri: { v: 1, ts: 1, olaySira: 0, gun: {}, proj: [], ayar: {}, aile: { fin: {}, ilac: [], al: {}, seker: { '2000-01-01': 101 } } } });
+const ozet = () => ({ ts: '1', veri: { v: 1, ts: 1, olaySira: 0, gun: {}, proj: [], ayar: {}, aile: { fin: { bu: { gelir: 0, gider: 0, kat: {} }, once: { gelir: 0, gider: 0, kat: {} }, islem: [] }, ilac: [], al: {}, seker: { '2000-01-01': 101 } } } });
 const esSatiri = () => ({ uye: 'B', sahip: 'A', ts: '2', veri: { olaySira: 0, aile: { ilac: [], al: {}, seker: {} } } });
 
 module.exports = async function (t) {

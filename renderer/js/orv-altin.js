@@ -37,7 +37,7 @@ AH.gramOf=function(k){var d=AH.tur(k.tur),m=+k.miktar||0;if(!d)return{gram:null,
 AH.tur=function(id){return AH.TUR.filter(function(x){return x[0]==id})[0]||null};
 AH.ui={edit:null,yeni:false};
 AH.st=function(){var a=OA.st();if(!a.altin||typeof a.altin!='object')a.altin={};if(!Array.isArray(a.altin.kalem))a.altin.kalem=[];return a.altin};
-AH.miktarOku=function(x,birim){var s=String(x==null?'':x).trim().replace(/\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=+s;if(!isFinite(n)||n<=0)return 0;return birim=='adet'?(Math.round(n)==n&&n<=100000?n:0):(n<=100000?Math.round(n*1000)/1000:0)};
+AH.miktarOku=function(x,birim){var n=tutarCoz(x);if(!(n>0))return 0;return birim=='adet'?(Math.round(n)==n&&n<=100000?n:0):(n<=100000?Math.round(n*1000)/1000:0)};
 
 // ---------- Fiyat ----------
 // raw: ana süreçten {ham:{GRA:{Buying,Selling,Change},…},kaynak,tarih}. Döner {t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts} ya da null

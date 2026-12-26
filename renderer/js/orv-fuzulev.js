@@ -34,7 +34,7 @@ FE.tarihOku=function(s){s=String(s==null?'':s).trim();if(FE.tarihOk(s))return s;
 FE.gun=function(a,b){var x=new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)),y=new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10));return Math.round((y-x)/864e5)};
 FE.tarihYaz=function(s){return FE.tarihOk(s)?(+s.slice(8,10))+' '+AY[+s.slice(5,7)-1]+' '+s.slice(0,4):'—'};
 FE.tarihKisa=function(s){return FE.tarihOk(s)?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'—'};
-FE.tutarOku=function(x){var s=String(x==null?'':x).trim();if(s==='')return null;if(typeof GG!='undefined'&&GG.tutarOku){var t=GG.tutarOku(s);return t>0?t:(/^0+([.,]0+)?\s*₺?$/.test(s)?0:NaN)}var n=+s.replace(/\s|₺/g,'').replace(/\./g,'').replace(',','.');return isFinite(n)&&n>=0?r2(n):NaN};
+FE.tutarOku=function(x){if(String(x==null?'':x).trim()==='')return null;var n=tutarCoz(x);return n!=null&&n>=0&&n<=1e8?r2(n):NaN};
 FE.sirala=function(){FE.st().taksit.sort(function(a,b){return (a.no-b.no)||String(a.vade).localeCompare(String(b.vade))})};
 FE.bul=function(id){return FE.st().taksit.filter(function(t){return t.id==id})[0]||null};
 FE.yeniId=function(){return 'ft'+(typeof uid=='function'?uid():Date.now().toString(36)+Math.random().toString(36).slice(2,6))};

@@ -10,9 +10,8 @@ function fnBuAy(){return fnBugun().slice(0,7)}
 function fnAy(t){return String(t||'').slice(0,7)}
 function fnTL(x){return (Math.round(+x||0)).toLocaleString('tr-TR')+' ₺'}
 function fnKur(){var p=fnS().piyasa;return p.tcmb&&p.tcmb.kur&&p.tcmb.kur.usd?p.tcmb.kur.usd.satis:null}
-function fnAyToplam(ay){var f=fnS(),r={ay:ay,benimGelir:0,sirketGelir:0,benimGider:0,isletme:0,kurYok:false};
-f.kayit.forEach(function(k){if(fnAy(k.tarih)!=ay)return;var t=+k.tutar||0;if(k.tur=='gelir'){if(k.kim=='sirket')r.sirketGelir+=t;else r.benimGelir+=t}else{if(k.kim=='sirket')r.isletme+=t;else r.benimGider+=t}});
-r.gelir=r.benimGelir+r.sirketGelir;r.gider=r.benimGider+r.isletme;r.net=r.gelir-r.gider;return r}
+// Hesap ortak dosyada (orv-ortak-hesap.js; telefon da aynısını kullanır)
+function fnAyToplam(ay){return OrvHesap.ayToplam(fnS().kayit,ay)}
 function fnAylar(){var d=new Date(),n=FN.aralik=='yil'?d.getMonth()+1:+FN.aralik||6,r=[];for(var i=n-1;i>=0;i--){var x=new Date(d.getFullYear(),d.getMonth()-i,1);r.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return r}
 function fnAyAd(ay,uzun){var p=ay.split('-');return (uzun?AYU:AYK)[+p[1]-1]+(uzun?' '+p[0]:'')}
 // Kayıt formu

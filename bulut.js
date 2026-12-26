@@ -49,7 +49,7 @@ async function erisim() {
   let s = loadSes(); if (!s) throw new Error('Giriş yapılmadı');
   if (Date.now() > s.exp - 60000) {
     try { const j = await istek('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh } }); s = oturumKaydet(j, s.eposta); }
-    catch (e) { if (!e.offline) saveSes(null); throw e.offline ? e : new Error('Oturum süresi doldu, yeniden giriş yap'); }
+    catch (e) { if (![400, 401, 403].includes(e.status)) throw e; saveSes(null); throw new Error('Oturum süresi doldu, yeniden giriş yap'); } // 500/429/ağ: oturum kalır
   }
   return s;
 }

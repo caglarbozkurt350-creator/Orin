@@ -178,5 +178,10 @@ H.gorselProjeler=function(items,projeler,ara){var q=kucuk(ara),say=function(p){r
 H.gorselDiger=function(items,projeler,ara){var q=kucuk(ara),es={},anahtar=function(x){return x.url!=null?x.url:(x.klasor||'')+'/'+x.name};
  dizi(projeler).forEach(function(p){H.gorselProje(items,p[0]).forEach(function(x){es[anahtar(x)]=1})});
  return dizi(items).filter(function(x){return !es[anahtar(x)]&&(!q||kucuk(x.name).indexOf(q)>=0||kucuk(x.klasor||'').indexOf(q)>=0)})};
+// ---------- Aylık bütçe toplamı (masaüstü fnAyToplam) ----------
+// kayit: S.finans.kayit · ay: 'YYYY-AA'. kim:'sirket' ayrı toplanır. Kur çevrimi yok; kurYok eski biçim için hep false.
+H.ayToplam=function(kayit,ay){var r={ay:ay,benimGelir:0,sirketGelir:0,benimGider:0,isletme:0,kurYok:false};
+(kayit||[]).forEach(function(k){if(String(k.tarih||'').slice(0,7)!=ay)return;var t=+k.tutar||0;if(k.tur=='gelir'){if(k.kim=='sirket')r.sirketGelir+=t;else r.benimGelir+=t}else{if(k.kim=='sirket')r.isletme+=t;else r.benimGider+=t}});
+r.gelir=r.benimGelir+r.sirketGelir;r.gider=r.benimGider+r.isletme;r.net=r.gelir-r.gider;return r};
 if(typeof module!='undefined'&&module.exports)module.exports=H;else kok.OrvHesap=H;
 })(typeof window!='undefined'?window:this);

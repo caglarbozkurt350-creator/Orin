@@ -83,5 +83,22 @@ for (let i = 0; i < 400; i++) {
   assert.deepStrictEqual(H.gorselDiger(IM.map(x => ({ name: x.name, klasor: x.klasor })), proje, q).map(x => x.name), diger.map(x => x.name));
   gorsel += IM.length;
 }
+// Aylık toplam: eski fnAyToplam ile aynı (masaüstünün yeni fnAyToplam'ı da aynı ortak fonksiyonu çağırır)
+const ayFn = kod => kod.match(/function fnAyToplam\(ay\)\{[\s\S]*?(?=\r?\nfunction fnAylar)/)[0];
+const ayEski = ayFn(eski('renderer/js/orv-finans.js')), ayYeni = ayFn(yeni('renderer/js/orv-finans.js'));
+const ayCalis = (kod, f, ay) => vm.runInNewContext('(' + kod + ')', { OrvHesap: H, fnS: () => f, fnAy: t => String(t || '').slice(0, 7) })(ay);
+let aylik = 0;
+for (let i = 0; i < 300; i++) {
+  const f = veri().finans;
+  f.kayit.push({ id: 'z', tutar: sec(['12.5', '', 'abc', undefined, 3.1]), tur: sec(['gelir', 'gider', undefined]), kim: sec(['sirket', undefined]), tarih: sec([AY + '-01', '', undefined]) });
+  for (let d = -13; d <= 1; d++) {
+    const ay = ayKay(d), bekle = sade(ayCalis(ayEski, f, ay));
+    assert.deepStrictEqual(sade(H.ayToplam(f.kayit, ay)), bekle);
+    assert.deepStrictEqual(sade(ayCalis(ayYeni, f, ay)), bekle);
+    aylik++;
+  }
+}
+assert.deepStrictEqual(sade(H.ayToplam(undefined, AY)), { ay: AY, benimGelir: 0, sirketGelir: 0, benimGider: 0, isletme: 0, kurYok: false, gelir: 0, gider: 0, net: 0 });
+console.log(`aylık toplam eşitliği: ${aylik} ay — aynı`);
 console.log(`görsel eşleme eşitliği: ${gorsel} dosya adı — aynı`);
 console.log(`ortak hesap eşitliği: ${say} veri kümesi, ${tek} tekrarlayan, ${kart} öneri kartı — aynı`);

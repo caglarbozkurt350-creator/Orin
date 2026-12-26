@@ -7,8 +7,8 @@ export type MarketDurum = {
   /** Menü & Market sayfası açık (alt ekleme çubuğu ve başlık düğmesi için) */
   acik: boolean;
   tab: 'menu' | 'market';
-  /** '' ana · ay · tarif · toplu (ekle) · aktar (tarif içe aktar) */
-  gor: '' | 'ay' | 'tarif' | 'toplu' | 'aktar';
+  /** '' ana · ay · tarif · toplu (ekle) · aktar (tarif içe aktar) · plan (Menü Planlayıcı) */
+  gor: '' | 'ay' | 'tarif' | 'toplu' | 'aktar' | 'plan';
   /** market gün süzgeci: '' tümü ya da YYYY-AA-GG */
   gun: string;
   /** seçim kipi: seçilen kimlik / gün anahtarı; null = kapalı */

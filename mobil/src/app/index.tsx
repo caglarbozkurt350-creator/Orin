@@ -59,7 +59,7 @@ export default function Kabuk() {
   useEffect(() => { kaydirma.koy(0); }, [sekme, grup]); // yeni sayfa en üstten başlar
   const g = useGorunumAyari(), { cevrim } = useVeri(), { okunmamis } = useBildirimler(), ins = useSafeAreaInsets(), kb = useKlavyeKaydir();
   kaydirma.sc = kb.sc;
-  const mm = useMarket(), [altBoy, setAltBoy] = useState(0), ekleBoy = mm.acik && ((mm.tab === 'market' && !mm.gor && !mm.sec) || !!mm.geri) ? altBoy + 8 : 0; // Menü & Market sabit çubuğunun ölçülen yüksekliği
+  const mm = useMarket(), [altBoy, setAltBoy] = useState(0), ekleBoy = mm.acik && ((mm.tab === 'market' && !mm.gor && !mm.sec) || mm.gor === 'plan' || !!mm.geri) ? altBoy + 8 : 0; // Menü & Market sabit çubuğunun ölçülen yüksekliği
   const [splash, setSplash] = useState(() => g.acilis && !ACILDI);
   const giris = useRef(new Animated.Value(1)).current;
 

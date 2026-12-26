@@ -98,6 +98,13 @@ t('gelir sınırı (kural 6): düzeltmeyle aşılamaz', () => {
   isle(ol([duz('e1', { tutar: [100, 1e6] }, fin('e1'))]));
   assert.strictEqual(fin('e1').tutar, 100); assert.strictEqual(cak()[0].tur, 'red'); delete c.S.bordro;
 });
+sifir([gider('g1', 150)]);
+red('telefonun düzeltme yolundan bütçe kaydı eklenmez', { y: K, k: 'yeni-kayit', ekle: gider('yeni-kayit', 5) }, /desteklenmiyor/);
+t('silinmiş kayıt: telefondan verilen karar eklemez, bilgisayardaki karar geri koyar', () => {
+  sifir([]); isle(ol([duz('g9', { tutar: [150, 200] }, gider('g9', 200))])); const cid = cak()[0].id;
+  isle(ol([{ k: 'TEL.coz', a: [cid, 'tel'] }])); assert.ok(!fin('g9')); assert.strictEqual(bak(), 1000);
+  c.__c = cid; assert.strictEqual(calis('TEL.coz(__c,"tel")'), true); assert.strictEqual(fin('g9').tutar, 200);
+});
 // ---- fazla mesai
 t('fazla mesai: ekle, iki kez, değiştir, çakışma, sil, geri koy', () => {
   sifir(); const g = '2020-1-5', o = ol([{ y: ['OT', g], n: 120 }]);

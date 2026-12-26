@@ -1,4 +1,4 @@
-// Orin 0.4.1: izin günü bilgisi, Günü doldur koruması, takip başlangıcı ayarı, veri klasörü uyarısı
+// Orvane 0.4.1: izin günü bilgisi, Günü doldur koruması, takip başlangıcı ayarı, veri klasörü uyarısı
 var _fillDay041=fillDay;
 fillDay=function(){var k=sel;if(IZL[D[k]]){var m=leaveMin(k);document.getElementById('er').textContent='Bu gün '+IZL[D[k]].toLocaleLowerCase('tr')+': '+(D[k]=='ucretsiz'?'ücretsiz izin, süre 0':'tam gün ('+m+' dk) izin satırında sayılıyor')+'. Ayrıca kayıt gerekmez.';return}_fillDay041()};
 var _gun041=P.gun;

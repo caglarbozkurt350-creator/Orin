@@ -12,10 +12,10 @@ function birlestir(eski, metin) {
 }
 function saf() {
   const R = [], t = (n, ok, m) => R.push({ n: 'Tam yayın: ' + n, ok: !!ok, m: ok ? '' : JSON.stringify(m) });
-  const gizli = 'abcdefghijklmnopqrstuvwx', st = { v: 1, V: { a: 1 }, Q: [1], E: { b: 1, a: 2 }, S: { w1: 5, bordro: { net: 3 }, team: { x: 1 }, orvPb: { eposta: 'x' }, bulut: { olaySira: 1 }, z: { apiKey: 'gizli1', sifre: 'gizli2', token: 7, l: [{ access_token: 'gizli3' }], not: 'not sk-ant-' + gizli, ad: 'Ada' } } };
+  const gizli = 'abcdefghijklmnopqrstuvwx', st = { v: 1, V: { a: 1 }, Q: [1], E: { b: 1, a: 2 }, S: { w1: 5, bordro: { net: 3 }, team: { x: 1 }, orvPb: { eposta: 'x' }, bulut: { olaySira: 1 }, z: { apiKey: 'gizli1', sifre: 'gizli2', token: 7, l: [{ access_token: 'gizli3' }], not: 'not sk-ant-' + gizli, ad: 'KalanMetin' } } };
   const b = T.bolumle(st, { 'images:list': { ok: true, items: [{ name: 'a.jpg', klasor: '', url: 'file:///C:/gizliyol' }] } }), tum = JSON.stringify(b);
   t('bölümler', b.E === '{"b":1,"a":2}' && b['S.bordro'] === '{"net":3}' && b['S.w1'] === '5', b);
-  t('parola, anahtar, token gitmez', !/gizli\d|sk-ant|gizliyol/.test(tum) && /Ada/.test(tum), tum);
+  t('parola, anahtar, token gitmez', !/gizli\d|sk-ant|gizliyol/.test(tum) && /KalanMetin/.test(tum), tum);
   t('eski ekip, PocketBase, eşitleme durumu gitmez', !b['S.team'] && !b['S.orvPb'] && !b['S.bulut'] && !b.V && !b.Q, Object.keys(b));
   t('kaynak nesne değişmez', st.S.z.apiKey === 'gizli1', st.S.z);
   const f = T.fark(b, null, '1', 9), g = T.fark(b, f.dizin, '1', 10); t('ilk yayın hepsi + dizin, değişmeyince hiç', f.satir.length === Object.keys(b).length + 1 && !g.satir.length, [f.satir.length, g.satir.length]);
@@ -61,7 +61,8 @@ async function calistir(st, dizin, cikti) {
       rapor.push(r);
       if (cikti) { await bekle(60); await w.webContents.capturePage(); fs.writeFileSync(path.join(cikti, id + dil + '.png'), (await w.webContents.capturePage()).toPNG()); }
     } }
-    const bl = await js(`(async function(){BEL.sec('Deneme');await new Promise(function(r){setTimeout(r,150)});var c=document.getElementById('ct').textContent;return [/Yükleniyor/.test(c),c.split('deneme-belgesi').length]})()`); t('belge klasörü açılır, dosya adları görünür', !bl[0] && bl[1] >= 3, bl);
+    // 0.9.152: "Son yüklenenler" tasarımla kalktı (akis.md işlev tablosu); ad artık yalnız klasör sayfasının dosya satırında
+    const bl = await js(`(async function(){BEL.sec('Deneme');await new Promise(function(r){setTimeout(r,150)});var c=document.getElementById('ct');return [/Yükleniyor/.test(c.textContent),[].map.call(c.querySelectorAll('.bl-r b'),function(n){return n.textContent}),(c.querySelector('.bl h1')||{}).textContent]})()`); t('belge klasörü açılır, dosya adları görünür', !bl[0] && bl[1].join() === 'deneme-belgesi.txt' && bl[2] === 'Deneme', bl);
     await js(`S.arayuz=undefined;ORV.ydUygula();0`);
     const kasa = rapor.filter(r => r.id === 'kasa')[0], sayfa = rapor.filter(r => r.id !== 'kasa');
     const hedef = id => (id === 'ilac' || id === 'kilo') ? 'saglik' : id; // 0.9.138: ilac ve kilo Sağlık sayfasının bölümü

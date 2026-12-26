@@ -84,7 +84,7 @@ window.__yemek0950Test=function(){var R=[];
   a.market=[{id:'m9',ad:'Z',al:false}];var eS=['market_sil','market_duzelt','market_toplu_sil','market_toplu_ata','tarif_ekle','tarif_duzelt','tarif_sil'].map(function(tur){return OAI.uygula({id:'es'+tur,tur:tur,ts:Date.now(),veri:{id:'m9',ids:['m9'],ad:'Q'}},'es')});
   t('Yeni olaylar eşin telefonundan reddedilir',eS.every(function(x){return x===false})&&a.market.length==1&&a.market[0].ad=='Z'&&!(a.tarifler||[]).length);
   a.tarifler=[{id:'tz',ad:'OZELTARIF',mz:[],plan:true}];a.beslenme={not:'SEKERNOTUISARET',dikkat:[],por:{},su:0};var oz=bulutOzet(),es=JSON.stringify(OAI.esOzet());
-  t('Özet: tarifler ve yetenek Çağlar\'a gider; eşe tarif ve beslenme gitmez',oz.aile.tarifler.length==1&&oz.yetenek.indexOf('market_sil')>=0&&es.indexOf('OZELTARIF')<0&&es.indexOf('SEKERNOTUISARET')<0);
+  t('Özet: tarifler ve yetenek Çağlar\'a gider; eşe tarif gider (salt okunur), beslenme gitmez',oz.aile.tarifler.length==1&&oz.yetenek.indexOf('market_sil')>=0&&es.indexOf('OZELTARIF')>=0&&es.indexOf('SEKERNOTUISARET')<0);
   a.market=[{id:'x1',ad:'<img src=x onerror=alert(1)>',al:false}];a.tarifler=[{id:'tx',ad:'"><img src=y>',mz:[{ad:'<img>'}],plan:true}];MP.ui.tab='mm';ORV.git('market');var i1=!document.querySelector('#ct .mm-reyon img');MP.ui.tab='tarif';TR.ui.id='tx';ORV.git('market');
   t('Kullanıcı metni HTML olarak çalışmaz',i1&&!document.querySelector('#ct .mm-yan img'));
   MP.ui.tab='mm';MM.ui.gor='ay';ORV.git('market');h=ct();t('Ay görünümü ve haftalık şablon',h.indexOf('ym-tablo')>0&&h.indexOf('class="bugun"')>0&&/Haftalık şablon/.test(h));

@@ -127,7 +127,7 @@ if(typeof OAI!='undefined'&&OAI.esOzet){var _be=OAI.esOzet;OAI.esOzet=function()
 BRK.OLAY={birikim_ekle:1};
 BRK.olay=function(e,kaynak){var v=e&&e.veri||{},es=kaynak=='es',k=BRK.kart(v.kart),r;
  if(!e||!e.id)return false;if(!k)r={hata:'Kart bulunamadı'};else if(es&&!k.ortak)r={hata:'Kart eşle ortak değil'};
- else{var tarih=/^\d{4}-\d{2}-\d{2}$/.test(v.tarih||'')&&v.tarih<=bugun()?v.tarih:new Date(e.ts||Date.now()).toISOString().slice(0,10);if(tarih>bugun())tarih=bugun();
+ else{var tarih=/^\d{4}-\d{2}-\d{2}$/.test(v.tarih||'')&&v.tarih<=bugun()?v.tarih:OA.gunKey(new Date(e.ts||Date.now()));if(tarih>bugun())tarih=bugun();
   r=BRK.aktar(k.id,'ekle',tutarOku(v.tutar),{id:'bt'+String(e.id).slice(0,40),tarih:tarih,not:v.not,kaynak:es?'es-telefon':'telefon',kim:es?'Kübra telefondan':'Çağlar telefondan'})}
  if(r.hata){if(typeof BKK!='undefined'&&BKK.not)BKK.not('bn'+e.id,'Telefondan gelen birikim işlemi uygulanmadı',r.hata,0);if(window.console)console.warn('[birikim]',r.hata);return false}
  try{if(ORV.aktif&&ORV.aktif()=='birikim')yenile()}catch(x){}return true};

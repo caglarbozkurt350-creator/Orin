@@ -1,4 +1,4 @@
-// Orin · arayüz ile ana süreç arasındaki güvenli köprü
+// Orvane · arayüz ile ana süreç arasındaki güvenli köprü
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
@@ -12,6 +12,11 @@ contextBridge.exposeInMainWorld('api', {
     save: o => ipcRenderer.invoke('notes:save', o),
     del: o => ipcRenderer.invoke('notes:delete', o)
   },
+  izlenen: {
+    liste: o => ipcRenderer.invoke('izlenen:liste', o), sec: o => ipcRenderer.invoke('izlenen:sec', o),
+    varsayilan: o => ipcRenderer.invoke('izlenen:varsayilan', o), isaretle: o => ipcRenderer.invoke('izlenen:isaretle', o),
+    oku: o => ipcRenderer.invoke('izlenen:oku', o), kopyala: o => ipcRenderer.invoke('izlenen:kopyala', o), ac: o => ipcRenderer.invoke('izlenen:ac', o)
+  },
   belge: {
     liste: () => ipcRenderer.invoke('belge:liste'),
     ekle: o => ipcRenderer.invoke('belge:ekle', o),
@@ -22,7 +27,10 @@ contextBridge.exposeInMainWorld('api', {
     klasorAd: o => ipcRenderer.invoke('belge:klasorAd', o),
     ac: o => ipcRenderer.invoke('belge:ac', o),
     adDegis: o => ipcRenderer.invoke('belge:adDegis', o),
-    notEkle: o => ipcRenderer.invoke('belge:notEkle', o),
+    veri: o => ipcRenderer.invoke('belge:veri', o),
+    sec: () => ipcRenderer.invoke('belge:sec'),
+    klasorAc: o => ipcRenderer.invoke('belge:klasorAc', o),
+    faturaOku: o => ipcRenderer.invoke('fatura:oku', o),
     geriYukle: o => ipcRenderer.invoke('belge:geriYukle', o),
     icerik: o => ipcRenderer.invoke('belge:icerik', o),
     goster: o => ipcRenderer.invoke('belge:goster', o),

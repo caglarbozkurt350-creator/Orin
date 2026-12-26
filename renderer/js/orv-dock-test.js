@@ -36,5 +36,6 @@ window.__dockTest=function(){var R=[],t=function(n,c,m){try{var ok=typeof c=='fu
   if(r.indexOf(false)>=0)throw new Error(r.join(' '));return true},'');
  t('Hareketi azalt: üst bölge kayma animasyonunu durduran CSS kuralı var',function(){var txt='';[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function(x){if(x.type==4&&/prefers-reduced-motion/.test(x.conditionText||''))txt+=x.cssText})}catch(e){}});return /#orvUstIc/.test(txt)});
  t('Hareketi azalt: simge animasyonlarını durduran CSS kuralı var',function(){var txt='';[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function(x){if(x.type==4&&/prefers-reduced-motion/.test(x.conditionText||''))txt+=x.cssText})}catch(e){}});return /ia-/.test(txt)&&/orv-dock8/.test(txt)});
+ t('Yatırım: "100.000,50" yüz bin elli kuruştur; yazarken gruplu sayı bozulmaz',function(){return YT.tutarOku('100.000,50')===100000.5&&YT.tutarOku('1.00')===100&&YT.tutarOku('100.000')===100000&&YT.tutarOku(100000.5)===100000.5},String(YT.tutarOku('100.000,50')));
  return R};
 (function(){var a=window.__asyncTest;window.__asyncTest=function(){return (a?a():Promise.resolve([])).then(function(x){var y;try{y=window.__dockTest()}catch(e){y=[{n:'Dock testi çöktü',ok:false,m:String(e&&e.stack||e)}]}return x.concat(y)})}})();

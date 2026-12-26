@@ -124,6 +124,19 @@ const atar = async (f, ad) => { let h = null; try { await f(); } catch (e) { h =
   d.st = { PR: { SY99: [['99.00.00.01', 'Deneme']] } }; const once = JSON.stringify(d.st);
   vm.runInContext(yukle[0], d); assert.strictEqual(JSON.stringify(d.PR), JSON.stringify(d.st.PR)); assert.strictEqual(JSON.stringify(d.st), once);
 
+  // ---- İzlenen görsel klasörü: yalnız ana süreçte onaylı klasör ----
+  {
+    const izli = path.join(T, 'gorsel-onayli'); yaz('gorsel-onayli/a.jpg'); yaz('gorsel-diger/b.jpg');
+    const diger = path.join(T, 'gorsel-diger');
+    const M = require('../belge-izlenen').kur({ ayarYolu: path.join(T, 'izlenen.json'), varsayilan: () => ({}), izinli: d => d === izli });
+    assert.strictEqual(M.dosyaYolu('gorsel', 'a.jpg', izli), path.join(izli, 'a.jpg'));
+    assert.strictEqual(M.dosyaYolu('gorsel', 'b.jpg', diger), null);
+    assert.strictEqual(M.klasor('gorsel', diger), '');
+    const g = M.liste({ gorsel: diger }).turler.find(x => x.tur === 'gorsel'); assert.strictEqual(g.durum, 'secilmedi');
+    assert.strictEqual(M.isaretle('gorsel', ['b.jpg'], false, diger), false);
+    assert.ok(/izinli:\s*d => klasorler\(\)\.onayli\(d\)/.test(oku('main.js')));
+  }
+
   fs.rmSync(T, { recursive: true, force: true });
   console.log('Güvenlik testleri: tamam');
 })().catch(e => { try { fs.rmSync(T, { recursive: true, force: true }); } catch (x) {} console.error(e); process.exit(1); });

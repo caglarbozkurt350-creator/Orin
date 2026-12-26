@@ -1,6 +1,6 @@
 // Orvane 0.9.12 · Aile Bütçesi kural testleri (yalnız `electron . --smoke`). Uydurma tutarlar, kişisel veri yok; durum sonunda geri alınır.
 // Kapsam: gelir ≤ Net Ödenen + SGK, bakiye bildirimi, kasaya işleme (ekle/düzelt/sil), telefon ve eşten çift sayım, bordro maaşı,
-// kayıt dışı satırı, geçmiş ay net 0, içe aktarma, kuruş yuvarlaması, eksi bakiye, Anasayfa/cep/Otto özetleri, salt okunur denetim.
+// kayıt dışı satırı, geçmiş ay net 0, içe aktarma, kuruş yuvarlaması, eksi bakiye, Anasayfa/cep/telefon özetleri, salt okunur denetim.
 window.__butceKuralTest=function(){var R=[];
  function t(n,c,m){try{var ok=typeof c=='function'?c():c;R.push({n:'Bütçe kuralı: '+n,ok:!!ok,m:ok?'':String(typeof m=='function'?m():m||'beklenmeyen sonuç')})}catch(e){R.push({n:'Bütçe kuralı: '+n,ok:false,m:e.message})}}
  var y={fn:S.finans?JSON.stringify(S.finans):null,a:S.orvA?JSON.stringify(S.orvA):null,br:S.bordro?JSON.stringify(S.bordro):null,ui:JSON.stringify(GG.ui),dv:BKD.DEVIR};BKD.DEVIR='2999-01';
@@ -72,7 +72,7 @@ window.__butceKuralTest=function(){var R=[];
   t('Çağlar’ın telefonu, cep: Çağlar cebi ve Aile Bütçesi bir kez düşer',function(){var e={id:'tel-kural-2',tur:'finans_kayit',ts:Date.now(),veri:{tur:'gider',kim:'cagla',tutar:50,kalem:'Kahve',tarih:bugun,hk:'c'}};bulutUygula(e);bulutUygula(e);return bak('cagla')==950&&bak('aile')==9700&&kay('tel-kural-2').hk=='c'});
   t('Eşin telefonu: aynı harcama iki kez gelse de bir kez işlenir',function(){var e={id:'es-kural-1',tur:'es_harcama',ts:Date.now(),veri:{tutar:70,kasa:'cep',kat:'Market',ad:'Örnek',tarih:bugun}};OAI.uygula(e,'es');OAI.uygula(e,'es');
    return fnS().kayit.filter(function(x){return x.id=='fnes-kural-1'}).length==1&&bak('kubra')==430&&bak('aile')==9630&&OA.bakBeklenen('kubra')==430});
-  t('Otto/telefon özeti (OT9.butceAy) aynı gideri bir kez sayar',function(){var o=OT9.butceAy(ay);return Math.round(o.gider)==370});
+  t('Telefon özeti (OT9.butceAy) aynı gideri bir kez sayar',function(){var o=OT9.butceAy(ay);return Math.round(o.gider)==370});
 
   // ---------- 5) Bordro maaşı ----------
   bugun=yeni();

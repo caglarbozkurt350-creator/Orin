@@ -3075,27 +3075,62 @@ html.oh-az .of-hap.cik{transition:none}
 html.oh-az .gn-cip.of-ustu{transform:none}
 /* ===== 0.9.70 · Belgeler (yalnız Gece) ===== */
 html.yd .bl{padding:22px 26px}
-html.yd .bl-bas{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
-html.yd .bl-bas h1{margin:2px 0 4px;font-size:26px}
-html.yd .bl-izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+html.yd .bl-bas{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+html.yd .bl-bas h1{margin:2px 0 4px;font-size:26px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html.yd .bl-ar,html.yd .bl-ra,html.yd .bl-geri,html.yd .bl-cip{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+html.yd .bl button:disabled,.bl-soru~.acts button:disabled{opacity:.45;cursor:default}
+html.yd .bl-izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
 html.yd .bl-k{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:var(--yd-y1);border:1px solid var(--yd-kenar);cursor:pointer;transition:transform calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1),border-color calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1),background calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1)}
 html.yd .bl-k:hover,html.yd .bl-k:focus-visible{background:var(--yd-y2);border-color:var(--yd-kenar2)}
-html.yd .bl-k.on{border-color:#4d8dff}
-html.yd .bl-k.cop{opacity:.75}
+html.yd .bl-k.cop{border-style:dashed}
 html.yd .bl-k.of-ustu{border-color:#4d8dff;background:rgba(77,141,255,.1);transform:scale(1.03);box-shadow:0 0 0 2px rgba(77,141,255,.45)}
-html.yd .bl-kap{color:#8ff3cf}html.yd.orv-acik .bl-kap{color:var(--g-vurgu)}
-html.yd .bl-s{font-size:12px;opacity:.7}
-html.yd .bl-sb{display:flex;align-items:center;gap:8px;margin:14px 0 0}
-html.yd .bl-h{margin:24px 0 4px;font-size:15px}
-html.yd .bl-l{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-html.yd .bl-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--yd-y1);border:1px solid var(--yd-kenar);cursor:grab;transition:transform calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1),box-shadow calc(var(--t-uzun,320ms)*.55) cubic-bezier(.16,1,.3,1)}
-html.yd .bl-r:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+html.yd .bl-kap{color:#8ff3cf;flex:0 0 auto}html.yd.orv-acik .bl-kap{color:var(--g-vurgu)}
+html.yd .bl-s{font-size:12px;color:var(--yd-metin2)}
+html.yd .bl-h{margin:20px 0 0;font-size:16px}
+html.yd .bl-birak{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:34px 20px;border-radius:18px;border:2px dashed var(--yd-kenar2);background:var(--yd-y1)}
+html.yd .bl-birak>b{font-size:17px}html.yd .bl-birak>span{font-size:12.5px;color:var(--yd-metin2)}
+html.yd .bl-birak.of-ustu{border-color:#4d8dff;background:rgba(77,141,255,.1)}
+html.yd .bl-bn,html.yd .bl-c{border:1px solid var(--yd-kenar);background:var(--yd-y1);border-radius:14px}
+html.yd .bl-bn{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px}
+html.yd .bl-bn>div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px}html.yd .bl-bn span{color:var(--yd-metin2);font-size:12px}
+html.yd .bl-alt,html.yd .bl-yolsat{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 0}
+html.yd .bl-yolsat{margin:0 0 4px}
+html.yd .bl-kok{font-size:12px;color:var(--yd-metin2);min-width:0}
+html.yd .bl code{font:11px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
+html.yd .bl-l,html.yd .bl-yl,.bl-soru .bl-yl{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+html.yd .bl-r{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:var(--yd-y1);border:1px solid var(--yd-kenar)}
+html.yd .bl-r[draggable]{cursor:grab}
 html.yd .bl-r.of-tut{opacity:.55}
-html.yd .bl-ac{flex:1;min-width:0;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
-html.yd .bl-ac span{font-size:12px;opacity:.6}
-html.yd .bl-tn select{background:var(--yd-y2);padding:4px 6px}
+html.yd .bl-ru{display:flex;align-items:center;gap:10px}
+html.yd .bl-ac2{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;word-break:break-word}
+html.yd .bl-ac2 span{font-size:11.5px;color:var(--yd-metin2)}
+html.yd .bl-tn select{width:auto;min-width:96px}
 html.yd .bl-tn .gg-gz{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-html.yd .bl-x{background:transparent;border:1px solid var(--yd-kenar2);color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}
+html.yd .bl-et{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--yd-y2);color:var(--yd-metin2)}
+html.yd .bl-et.ok{color:#2e9e6b}html.yd .bl-et.uy{color:#c98a12}html.yd .bl-et.kt{color:#d5473f}
+html.yd .bl-c{padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px}
+html.yd .bl-c.kt{border-color:#d5473f}
+html.yd .bl-c>header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+html.yd .bl-c>header>div{flex:1;min-width:0;display:flex;flex-direction:column;word-break:break-word}
+html.yd .bl-c>header span:not(.bl-et):not(.bl-kap){font-size:12px;color:var(--yd-metin2)}
+html.yd .bl-yk{font-size:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--yd-kenar);word-break:break-all}
+html.yd .bl-iz{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:14px;align-items:start}
+html.yd .bl-iz-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.bl-yl li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.bl-yl li b{font-size:13px;word-break:break-all;display:block}.bl-yl li span{font-size:11.5px;opacity:.7}
+html.yd aside .bl-yl li{flex-direction:column;align-items:flex-start;gap:0}
+.bl-soru .bl-yl{max-height:40vh;overflow:auto}.bl-soru .bl-yl li>div{flex:1;min-width:0}.bl-soru .bl-yl li select.oa-in{width:170px;flex:0 0 170px;margin:0}.bl-soru .bl-cip{display:flex;gap:6px;flex-wrap:wrap}
+html.yd .bl-ft{display:grid;grid-template-columns:minmax(220px,2fr) minmax(0,3fr);gap:14px;align-items:start}
+html.yd .bl-on img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#fff}
+html.yd .bl .ft-fm .oa-zl>span{display:flex;justify-content:space-between;gap:8px}
+html.yd .bl .oa-zl em{font-style:normal;font-size:11px}html.yd .bl .oa-zl em.ok{color:#2e9e6b}html.yd .bl .oa-zl em.uy{color:#c98a12}
+html.yd .bl .ft-fm .oa-in.bos{border:2px solid #c98a12;background:rgba(201,138,18,.1)}
+html.yd .bl-uy,html.yd .bl-ok{margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(201,138,18,.12)}
+html.yd .bl-ok{background:rgba(46,158,107,.14)}
+html.yd .bl-son{justify-content:flex-end}
+.bl-sor{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.bl-sor form{width:min(360px,92vw)}
+@media (max-width:1100px){html.yd .bl-iz,html.yd .bl-ft{grid-template-columns:minmax(0,1fr)}}
 html.oh-az .bl-k,html.oh-az .bl-r{transition:none}
 html.oh-az .bl-k.of-ustu{transform:none}
 /* ===== 0.9.71 · İş günleri haftalık takvim (yalnız Gece) ===== */
@@ -3210,11 +3245,6 @@ html.orv-acik .sg-a select option{background:#fff;color:#14161c}
 html.orv-acik .sg-k,html.orv-acik .sg-f,html.orv-acik .sg-bos,html.orv-acik .sg-yerel,html.orv-acik .sg-p,html.orv-acik .sg-ke button,html.orv-acik .sg-ek,html.orv-acik .sg-sil{border-color:rgba(20,22,28,.16)}
 html.orv-acik .sg-amber .sg-kal{color:#8a5300}html.orv-acik .sg-gecti .sg-kal{color:#a8322a}
 /* ===== 0.9.78 · Belgeler: klasör içeriği, tam yol, Çöp Kutusu ===== */
-html.yd .bl-kok{margin:4px 0 0;font-size:11.5px;opacity:.75}
-html.yd .bl code,html.yd .bl-yol{font:11px/1.4 ui-monospace,Consolas,monospace;opacity:.7;word-break:break-all}
-html.yd .bl-r2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-html.yd .bl-ac2{flex:1 1 280px;display:flex;flex-direction:column;gap:2px;min-width:0}
-html.yd .bl-ac2 span{font-size:11.5px;opacity:.7}
 /* ===== 0.9.79 · Bildirimler › Geliştirme kartları ===== */
 .gl-sn{border:1px solid var(--cam-kenar,rgba(255,255,255,.09));border-radius:12px;margin:0 0 6px;padding:8px 12px}
 .gl-sn summary{cursor:pointer;font-size:13px}
@@ -4016,7 +4046,7 @@ var S0={w1:525,w2:435,cts:true,hak:14,kul:8,dev:0,ref:5,rap:4,top:true,cak:true,
 
 </script>
 <script data-f="js/app.js">
-// Orin · durum, hesaplar, gezinme, menüler
+// Orvane · durum, hesaplar, gezinme, menüler
 var API=window.api||null,INFO=API?API.info():{version:'dev',smoke:false},APPNAME='Orvane';
 var CONNECTED=false; // eski Sheets bağlantısı kaldırıldı; hep false
 function mk(y,m,d){return y+'-'+m+'-'+d}
@@ -4323,10 +4353,10 @@ if(API&&API.update)API.update.on(function(s){UPD=s;if(s.s=='hazir'){var o=docume
 
 </script>
 <script data-f="js/pages.js">
-// Orin · sayfalar
+// Orvane · sayfalar
 var P={};
 function cm(n){var t=pk(TODAY),h=hireD();if(n==0){calY=t.getFullYear();calM=t.getMonth()}else{var i=calY*12+calM+n;if(i<h.getFullYear()*12+h.getMonth()||i>2027*12+11)return;calY=Math.floor(i/12);calM=i%12}if(area=='cal')render();else if(n==0)nav('cal','takvim')}
-function applyPlan(id){var m=id=='A'?best(kal()):best(Math.max(0,kal()-res)),np={};pick(m).forEach(function(it){it.L.forEach(function(l){np[l[3]]={v:1,s:PL[l[3]]?PL[l[3]].s:0,n:it.n}})});PL=np;PA=id;infoChanged('Orin izin planı (otomatik)');render();save();toast('Plan uygulandı · onay durumlarını güncelle')}
+function applyPlan(id){var m=id=='A'?best(kal()):best(Math.max(0,kal()-res)),np={};pick(m).forEach(function(it){it.L.forEach(function(l){np[l[3]]={v:1,s:PL[l[3]]?PL[l[3]].s:0,n:it.n}})});PL=np;PA=id;infoChanged('Orvane izin planı (otomatik)');render();save();toast('Plan uygulandı · onay durumlarını güncelle')}
 function cyc(k){PL[k].s=(PL[k].s+1)%3;infoChanged('Orin izin planı (otomatik)');render();save()}
 
 P.takvim=function(){var first=new Date(calY,calM,1),dim=new Date(calY,calM+1,0).getDate(),off=(first.getDay()+6)%7,mt=0,er=0;
@@ -4459,7 +4489,7 @@ function pickF(k){API.pickFolder(S[k]).then(function(p){if(p)sx(k,p)})}
 var DI=null,MV=null;
 function dataInfo(){if(API&&API.data)API.data.info().then(function(i){DI=i;if(area=='set'&&(pg=='kur'||pg=='sorun'))render()})}
 function moveData(dir,mode){saveNow();setTimeout(function(){API.data.move(dir,mode).then(function(r){
-if(r.exists){MV=dir;var o=document.getElementById('ov');o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:12px;line-height:1.45">Bu klasörde zaten bir Orin veri dosyası var. Ne yapalım?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt" onclick="cfNo();moveData(MV,\'use\')">Oradakini kullan</button><button class="bt d" onclick="cfNo();moveData(MV,\'overwrite\')">Benimkiyle değiştir</button></div></div>';o.style.display='flex';return}
+if(r.exists){MV=dir;var o=document.getElementById('ov');o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:12px;line-height:1.45">Bu klasörde zaten bir Orvane veri dosyası var. Ne yapalım?</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="bt" onclick="cfNo()">Vazgeç</button><button class="bt" onclick="cfNo();moveData(MV,\'use\')">Oradakini kullan</button><button class="bt d" onclick="cfNo();moveData(MV,\'overwrite\')">Benimkiyle değiştir</button></div></div>';o.style.display='flex';return}
 if(!r.ok){toast('Taşınamadı: '+r.err);return}var wasBl=DI&&DI.blocked;DI=r.info;toast('Veri klasörü: '+r.info.dir);if(mode=='use'||wasBl)setTimeout(function(){location.reload()},600);else render()})},300)}
 function pickData(){API.pickFolder(DI&&DI.dir).then(function(p){if(p)moveData(p)})}
 function resetData(){confirmBox('Veri dosyası varsayılan klasöre geri taşınsın mı?<div class="hn" style="margin-top:6px">'+esc(DI.def)+'</div>',function(){moveData(DI.def,'overwrite')},'Geri taşı')}
@@ -4533,7 +4563,7 @@ function setChanged(){}
 
 </script>
 <script data-f="js/extras.js">
-// Orin · Aşama 4: arama, tema, belgeler, yedek, hatırlatma, gelişim önerileri, dışa aktarma, haberler
+// Orvane · Aşama 4: arama, tema, belgeler, yedek, hatırlatma, gelişim önerileri, dışa aktarma, haberler
 function trl(s){return String(s||'').toLocaleLowerCase('tr')}
 
 // ---------- Ctrl+K arama ----------
@@ -4587,7 +4617,7 @@ if(top&&tn>5)r.push({id:'d-acilis-'+top,t:'En çok açtığın ekran: '+top+' ('
 if(tt&&dig/tt>.08)r.push({id:'d-diger',t:'Diğer ve standart dışı işler sürenin %'+Math.round(dig/tt*100)+'’i. Proje/diğer dağılım grafiği önerilir.',k:'Kullanımına göre'});
 if(hata>3)r.push({id:'d-hata',t:'Geçmiş raporlarda '+hata+' hatalı gün var. Gün sonu hatırlatmasını açık tutmak işe yarar.',k:'Kullanımına göre'});
 return r}
-var WANT_KEY='Orin istenen özellikler (otomatik)';
+var WANT_KEY='Orvane istenen özellikler (otomatik)';
 function sugSet(id,v){S.sg=S.sg||{};if(v)S.sg[id]=v;else delete S.sg[id];if(typeof infoChanged=='function')infoChanged(WANT_KEY);save();render()}
 function sugWant(id,on){sugSet(id,on?'istek':null);if(on)toast('Sonraki sürüm listesine eklendi')}
 function wantedText(){var sg=S.sg||{},all=SUG.concat(S.mysug||[]),w=all.filter(function(x){return sg[x.id]=='istek'});return w.length?w.map(function(x,i){return (i+1)+') '+x.t}).join(' · ')+' · Son güncelleme '+new Date().toLocaleString('tr-TR'):'Seçili istek yok'}
@@ -4627,7 +4657,7 @@ setTimeout(autoBackup,8000);
 
 </script>
 <script data-f="js/stage5.js">
-// Orin · Aşama 5: hafta görünümü, ay sonu özeti, proje grafiği, süre tahmini, kayıt şablonları, bildirimler
+// Orvane · Aşama 5: hafta görünümü, ay sonu özeti, proje grafiği, süre tahmini, kayıt şablonları, bildirimler
 // ---------- Takvim: Ay / Hafta ----------
 var calW=null;
 function monday(k){var d=pk(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d)}
@@ -4690,7 +4720,7 @@ SUG.push({id:'ses',t:'Sesli kayıt: “00.00.00.00 panel 300 dakika” deyince f
 
 </script>
 <script data-f="js/v041.js">
-// Orin 0.4.1: izin günü bilgisi, Günü doldur koruması, takip başlangıcı ayarı, veri klasörü uyarısı
+// Orvane 0.4.1: izin günü bilgisi, Günü doldur koruması, takip başlangıcı ayarı, veri klasörü uyarısı
 var _fillDay041=fillDay;
 fillDay=function(){var k=sel;if(IZL[D[k]]){var m=leaveMin(k);document.getElementById('er').textContent='Bu gün '+IZL[D[k]].toLocaleLowerCase('tr')+': '+(D[k]=='ucretsiz'?'ücretsiz izin, süre 0':'tam gün ('+m+' dk) izin satırında sayılıyor')+'. Ayrıca kayıt gerekmez.';return}_fillDay041()};
 var _gun041=P.gun;
@@ -4743,13 +4773,13 @@ function bulutTamYaz(){if(!API||!API.bulut||!API.bulut.tamDurum)return;call(API.
 function bulutDurum(){if(!API||!API.bulut)return Promise.resolve(null);return call(API.bulut.status()).then(function(s){BL.st=s;return s},function(){return null})}
 function bulutTick(zorla){if(BL.busy){BL.tekrar=1;return Promise.resolve()}if(!API||!API.bulut||(INFO.smoke&&!zorla))return Promise.resolve();if(!BL.st||!BL.st.eposta||!navigator.onLine)return Promise.resolve();
 BL.busy=true;var gelen=0,b0=BLS(),sira0=b0.olaySira,hata0=b0.hata||'';
-// 0.7.20 (Ada): her olay ayrı korunur — bozuk bir olay sırayı tıkamaz, atlanır ve hataya yazılır
+// 0.7.20: her olay ayrı korunur — bozuk bir olay sırayı tıkamaz, atlanır ve hataya yazılır
 return call(API.bulut.pull(BLS().olaySira)).then(function(rows){var bozuk=[];(rows||[]).forEach(function(r){if(r.kaynak=='telefon'){try{bulutUygula({id:r.id,tur:r.tur,veri:r.veri,ts:Date.parse(r.ts)});gelen++}catch(e){bozuk.push((r.tur||'?')+' #'+(r.sira||'?')+': '+(e&&e.message||e))}}BLS().olaySira=Math.max(BLS().olaySira,+r.sira||0)});
 if(bozuk.length){BL.olayHata='Telefondan gelen '+bozuk.length+' işlem uygulanamadı ve atlandı ('+bozuk.join('; ').slice(0,200)+')';if(window.console)console.warn('[bulut] '+BL.olayHata)}
 if(gelen){toast(gelen+' işlem telefondan geldi');if(area=='team'||area=='home'||area=='orv')render()}
 var oz=bulutOzet(),k=JSON.stringify(Object.assign({},oz,{ts:0}));if(!zorla&&k==BL.yayin)return;return call(API.bulut.push(oz)).then(function(){BL.yayin=k})})
 .then(function(){BLS().son=Date.now();BLS().hata=BL.olayHata||'';BL.olayHata=''},function(e){BLS().hata=e.message;if(/giriş|Oturum/i.test(e.message))bulutDurum()})
-// 0.7.20 (Ada): durum dosyası yalnız gerçek değişiklikte yazılır (olay geldi, sıra ilerledi ya da hata değişti); "son eşitleme" zamanı bellekte kalır
+// 0.7.20: durum dosyası yalnız gerçek değişiklikte yazılır (olay geldi, sıra ilerledi ya da hata değişti); "son eşitleme" zamanı bellekte kalır
 .then(function(){var b=BLS();if(gelen||b.olaySira!=sira0||(b.hata||'')!=hata0)save();BL.busy=false;if(BL.tekrar){BL.tekrar=0;setTimeout(bulutTick,300)}if(area=='set'&&pg=='telefon')bulutDurumYaz((b.hata||'')!=hata0)})}
 // Ayarlar › Telefon açıkken her turda sayfa baştan çizilmez (yazı kutuları silinmesin); yalnız durum satırı güncellenir
 function bulutDurumYaz(tam){var e=document.getElementById('blSon');if(tam||!e){render();return}var b=BLS();e.textContent=b.son?new Date(b.son).toLocaleString('tr-TR'):'—'}
@@ -7008,12 +7038,14 @@ var _oaiOz=bulutOzet;bulutOzet=function(){var oz=_oaiOz();try{oz.aile=oz.aile||O
 // Şeker ve spor yalnız eşin kendi kayıtlarıdır (Çağlar'ınkiler gitmez).
 // 0.9.25: istisna — Çağlar'ın günlük adım sayısı (son 7 gün) gider; yürüyüş/aktivite dakikası ve saat gitmez (kullanıcı onayı).
 // 0.9.9: Çağlar'ın ilaçları ve alındı işaretleri eşin telefonuna hiç gönderilmez; eş yalnız kendi ilaçlarını görür (kullanıcı isteği).
+// 0.9.151 (kullanıcı kararı): eş, tarifleri salt okunur görür. İzin listesi: burada sayılmayan alan (kalori, plan, not, maliyet, bilinmeyen) gitmez; tarif_* olayları ES_TUR'da yok.
+OAI.esTarif=function(L){return(L||[]).map(function(x){var r=TR.temizle(x);if(!r||!TR.kimlik(x.id))return null;var o={id:x.id,ad:r.ad,mz:r.mz};['kisi','ogun','yap'].forEach(function(k){if(r[k])o[k]=r[k]});return o}).filter(Boolean)};
 OAI.esOzet=function(){var al=OT9.aile(),a0=OA.st(),sin=OT9.pad(new Date(Date.now()-62*864e5)),sk={},ss={},sp={};
  Object.keys(a0.sekerK||{}).forEach(function(k){if(k>=sin){sk[k]=a0.sekerK[k];if(a0.sekerSaatK&&a0.sekerSaatK[k])ss[k]=a0.sekerSaatK[k]}});al.seker=sk;al.sekerSaat=ss;
  var sin7=OT9.pad(new Date(Date.now()-7*864e5));Object.keys(al.spor||{}).forEach(function(k){var x=al.spor[k];if(/\|kubra$/.test(k))sp[k]=x;else if(/\|cagla$/.test(k)&&k.slice(0,10)>=sin7&&x&&+x.adim>0)sp[k]={adim:+x.adim,dk:0,tur:'',tdk:0}});al.spor=sp;
  al.ortak=OAI.ortak();al.ilac=(al.ilac||[]).filter(function(i){return i.kim==OAI.ES});var idler={};al.ilac.forEach(function(i){idler[i.id]=1});var al2={};Object.keys(al.al||{}).forEach(function(k){if(idler[k.slice(11)])al2[k]=1});al.al=al2;
  // 0.9.148 (kural 10): eşe sağlık randevusu (takvimde tür 'randevu' = "Hastane randevusu") ve beslenme/şeker notu gitmez; eşin kendi randevusu (ekleyen ya da kişi eş) ve diğer etkinlikler kalır. Kayıtlar değişmez.
- delete al.beslenme;delete al.tarifler;al.ortak.takvim=al.ortak.takvim.filter(function(t){return t.tur!='randevu'||t.kim==OAI.ES||t.kisi==OAI.ES});
+ delete al.beslenme;al.tarifler=OAI.esTarif(al.tarifler);al.ortak.takvim=al.ortak.takvim.filter(function(t){return t.tur!='randevu'||t.kim==OAI.ES||t.kisi==OAI.ES});
  return{v:1,rol:'es',olaySira:OAI.ayar().sira||0,bugun:TODAY,aile:al}};
 
 // ---------- Olaylar ----------
@@ -7492,6 +7524,20 @@ TR.sayfa=function(){var U=TR.ui,A=U.aktar;
   '<textarea class="oa-in mm-ta" id="trTa" aria-label="Tarif metni" placeholder="Tarif adı&#10;Malzeme miktar&#10;Kaç kişilik: …&#10;Öğün: …&#10;Yapılışı: …&#10;&#10;Tarif adı …" oninput="TR.aktarOku(this.value)">'+esc(A.metin)+'</textarea></div><div class="mm-sut" id="trOn">'+TR.onizH()+'</div></div>';
  return '<div class="mm-yan mm-tarifler"><div class="mm-sut"><div class="mm-ust"><input class="oa-in" style="flex:1" placeholder="Tarif ara" aria-label="Tarif ara" value="'+esc(U.ara)+'" oninput="TR.ara(this.value)"><button type="button" class="oa-btn ghost sm" onclick="TR.secTog()">'+(U.sec?'Bitti':'Seç')+'</button></div><div id="trL">'+TR.listeH()+'</div>'+
   '<div class="mm-ust">'+(U.sec?'<button type="button" class="oa-btn sm" onclick="TR.secSil()">Seçilenleri kaldır ('+Object.keys(U.sec).length+')</button>':'<button type="button" class="oa-btn sm" onclick="TR.aktarAc()">Tarif içe aktar</button><button type="button" class="oa-btn ghost sm" onclick="TR.duzDlg(\'\')">Elle yeni tarif</button>')+'</div></div><div class="mm-sut">'+TR.detayH()+'</div></div>'};
+
+</script>
+<script data-f="js/orv-tutar.js">
+// Ortak PARA tutarı ayrıştırıcı (0.9.152; gram, adet, pay, oran, kur alanlarında kullanılmaz): "12.500" = 12500, "12.500,50" = 12500.5, "12,5" = 12.5, "1.75" = 1.75, "1,234.50" = 1234.5.
+// Sayı aynen döner; boş → null; okunamayan → NaN. binlik=true: noktalar her zaman binlik ayracıdır (yazarken yeniden okunan alanlar).
+// Yalnız okur: kayıtlı değerler değiştirilmez.
+window.tutarCoz=function(x,binlik){
+ if(typeof x=='number')return isFinite(x)?x:NaN;
+ var s=String(x==null?'':x).replace(/\s|₺|TL$/gi,'');if(!s)return null;
+ var v=s.lastIndexOf(','),n=s.lastIndexOf('.');
+ if(v>n)s=s.replace(/\./g,'').replace(',','.');
+ else if(v>=0)s=s.replace(/,/g,'');
+ else if(binlik||/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ return /^-?(\d+(\.\d*)?|\.\d+)$/.test(s)?+s:NaN};
 
 </script>
 <script data-f="js/orv-butce.js">
@@ -8141,7 +8187,7 @@ BKR.denetle=function(){return BKD.denetle(BKR.st(),GG.buAy())};
 // Veri: S.orvA.altin = {kalem:[{id,tur,miktar,alis,tarih,not,ts}], fiyat:{t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts}} (durum.json).
 //  • miktar: gram türlerinde gram (3 basamağa kadar), adetli türlerde tam sayı adet. alis: toplam alış tutarı (TL, isteğe bağlı).
 //  • Birim fiyat = satış fiyatı (Anasayfa'daki gram altın kartı gibi); "bozdurursan" değeri alış fiyatıyla ayrıca gösterilir.
-//  • Fiyat: Truncgil v4 (ücretsiz; ana süreç 'piyasa:altin'). KARARLAR › 4: Kapalıçarşı tercih edilir → Otto'nun bugünkü piyasa verisi
+//  • Fiyat: Truncgil v4 (ücretsiz; ana süreç 'piyasa:altin'). KARARLAR › 4: Kapalıçarşı tercih edilir → bugünkü eski piyasa kaydı
 //    Kapalıçarşı kaynaklıysa gram ve çeyrek satış fiyatı ondan alınır. Günlük değişim Truncgil'in günlük % değişiminden (▲ / ▼).
 //  • 0.9.15 gram ve ayar: kalem.gram (isteğe bağlı) adetli üründe toplam ağırlık (adet başı ağırlık × adet). Yoksa türün standart ağırlığıyla
 //    GÖSTERİLİR (≈), veriye yazılmaz. Standart ağırlığa eşit girilen gram da yazılmaz (aynı sonuç). kalem.ayar yalnız Bilezik/Takı'da (24/22/18/14);
@@ -8175,13 +8221,14 @@ AH.gramOf=function(k){var d=AH.tur(k.tur),m=+k.miktar||0;if(!d)return{gram:null,
 AH.tur=function(id){return AH.TUR.filter(function(x){return x[0]==id})[0]||null};
 AH.ui={edit:null,yeni:false};
 AH.st=function(){var a=OA.st();if(!a.altin||typeof a.altin!='object')a.altin={};if(!Array.isArray(a.altin.kalem))a.altin.kalem=[];return a.altin};
+// Gram/adet: nokta ondalıktır ("1.754" = 1,754); binlik nokta okuması yalnız para tutarında (tutarCoz burada kullanılmaz)
 AH.miktarOku=function(x,birim){var s=String(x==null?'':x).trim().replace(/\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=+s;if(!isFinite(n)||n<=0)return 0;return birim=='adet'?(Math.round(n)==n&&n<=100000?n:0):(n<=100000?Math.round(n*1000)/1000:0)};
 
 // ---------- Fiyat ----------
 // raw: ana süreçten {ham:{GRA:{Buying,Selling,Change},…},kaynak,tarih}. Döner {t:{tur:{satis,alis,deg,kaynak}},kaynak,tarih,ts} ya da null
 AH.fiyatOku=function(raw){if(!raw||!raw.ham)return null;var t={};AH.TUR.forEach(function(x){var h=raw.ham[x[3]];if(!h)return;var s=+h.Selling||0,a=+h.Buying||0;if(!(s>0||a>0))return;t[x[0]]={satis:r2(s||a),alis:r2(a||s),deg:Math.round((+h.Change||0)*100)/100,kaynak:raw.kaynak||'Truncgil'}});
  if(!t.gram)return null;var f={t:t,kaynak:raw.kaynak||'Truncgil',tarih:String(raw.tarih||''),ts:+raw.alindi||Date.now()};if(raw.eski)f.eski=true;return AH.kapali(f)};
-// Kapalıçarşı tercihi: Otto'nun bugünkü verisi Kapalıçarşı kaynaklıysa gram/çeyrek satış fiyatı ondan
+// Kapalıçarşı tercihi: bugünkü eski piyasa kaydı Kapalıçarşı kaynaklıysa gram/çeyrek satış fiyatı ondan
 AH.kapali=function(f){try{var p=fnS().piyasa||{},o=p.otto,v=o&&o.veri;if(!v||o.gun!=OA.bugunKey()||!/kapal/i.test(String(v.kaynak||'')))return f;
   [['gram','gram_altin'],['ceyrek','ceyrek_altin']].forEach(function(x){var n=+v[x[1]];if(n>0&&f.t[x[0]]){f.t[x[0]].satis=r2(n);f.t[x[0]].kaynak='Kapalıçarşı'}})}catch(e){}return f};
 AH.fiyat=function(){return AH.st().fiyat||null};
@@ -8503,6 +8550,7 @@ var E=function(s){return typeof esc=='function'?esc(s):String(s==null?'':s).repl
 var p2=function(n){return String(n).padStart(2,'0')};
 var r2=function(n){return Math.round((+n||0)*100)/100};
 var tl=function(n){return Math.round(+n||0).toLocaleString('tr-TR')};
+var tlK=function(n){return (+n||0).toLocaleString('tr-TR',{maximumFractionDigits:2})}; // giriş alanları: kuruş yuvarlanmaz
 var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 FE.KALEM='FuzulEv taksiti';
 FE.TUR=['Tasarruf','Tahsisat','Finansman'];
@@ -8520,7 +8568,7 @@ FE.tarihOku=function(s){s=String(s==null?'':s).trim();if(FE.tarihOk(s))return s;
 FE.gun=function(a,b){var x=new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)),y=new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10));return Math.round((y-x)/864e5)};
 FE.tarihYaz=function(s){return FE.tarihOk(s)?(+s.slice(8,10))+' '+AY[+s.slice(5,7)-1]+' '+s.slice(0,4):'—'};
 FE.tarihKisa=function(s){return FE.tarihOk(s)?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'—'};
-FE.tutarOku=function(x){var s=String(x==null?'':x).trim();if(s==='')return null;if(typeof GG!='undefined'&&GG.tutarOku){var t=GG.tutarOku(s);return t>0?t:(/^0+([.,]0+)?\s*₺?$/.test(s)?0:NaN)}var n=+s.replace(/\s|₺/g,'').replace(/\./g,'').replace(',','.');return isFinite(n)&&n>=0?r2(n):NaN};
+FE.tutarOku=function(x){if(String(x==null?'':x).trim()==='')return null;var n=tutarCoz(x);return n!=null&&n>=0&&n<=1e8?r2(n):NaN};
 FE.sirala=function(){FE.st().taksit.sort(function(a,b){return (a.no-b.no)||String(a.vade).localeCompare(String(b.vade))})};
 FE.bul=function(id){return FE.st().taksit.filter(function(t){return t.id==id})[0]||null};
 FE.yeniId=function(){return 'ft'+(typeof uid=='function'?uid():Date.now().toString(36)+Math.random().toString(36).slice(2,6))};
@@ -8739,7 +8787,7 @@ FE.geriAl=function(id){var t=FE.bul(id);if(!t)return;confirmBox(t.no+'. taksit �
 FE.odeDlg=function(id){var t=FE.bul(id);if(!t)return;var bugun=FE.bugun(),tarih=t.odemeTarih||bugun,tutar=t.odenen!=null?t.odenen:t.tutar,yazili=!!FE.kayitBul(t.butceId);
  var buAy=FE.varsayilanYaz(tarih);
  OA.dlg('<h3>'+t.no+'. taksit ödendi</h3><span class="oa-sub">'+E(t.tur)+' · vade '+FE.tarihYaz(t.vade)+'</span>'+
-  '<label class="oa-zl">Ödenen tutar (₺)<input class="oa-in" id="feOt" inputmode="decimal" value="'+(tutar!=null?E(tl(tutar)):'')+'" placeholder="ör. 30.000"></label>'+
+  '<label class="oa-zl">Ödenen tutar (₺)<input class="oa-in" id="feOt" inputmode="decimal" value="'+(tutar!=null?E(tlK(tutar)):'')+'" placeholder="ör. 30.000"></label>'+
   '<label class="oa-zl">Ödeme tarihi<input class="oa-in" id="feOd" type="date" value="'+E(tarih)+'" onchange="FE.odeTarihDegis()"></label>'+
   (yazili?'<span class="oa-sub">Bu taksit Aile Bütçesine zaten yazılı; ikinci kez yazılmaz.</span>':
   '<label class="fe-bk"><input type="checkbox" id="feOb"'+(buAy?' checked':'')+'><span><b>Aile Bütçesine gider olarak yaz</b><small>“'+FE.KALEM+'” · seçilen kasadan düşer. Bankadan içe aktarılan aynı ödeme varsa ikinci kez yazılmaz, ona bağlanır.<span id="feOn">'+(buAy?'':' Ödeme kapanmış (net 0) bir aya ait: varsayılan kapalı; yazılırsa ayın kayıt dışı harcaması dengeler, bakiye değişmez.')+'</span></small></span></label>'+
@@ -8749,14 +8797,14 @@ FE.odeTarihDegis=function(){var d=document.getElementById('feOd'),b=document.get
 FE.odeKaydet=function(id){var g=function(x){var e=document.getElementById(x);return e?(e.type=='checkbox'?e.checked:e.value):''};var tt=g('feOt');if(String(tt).trim()===''&&FE.bul(id)&&FE.bul(id).tutar==null){toast('Ödenen tutarı yaz');return}
  var s=FE.odendi(id,{tutar:tt,odemeTarih:g('feOd'),butce:!!g('feOb'),kasa:g('feOk')||'aile'});if(!s)return;OA.dlgKapat();
  var b=s.butce.durum;toast(s.t.no+'. taksit ödendi'+(b=='yazildi'?' · Aile Bütçesine yazıldı':b=='bagli'?' · bankadan gelen kayda bağlandı (ikinci kez yazılmadı)':b=='zaten'?' · bütçede zaten vardı':''));FE.cizYenile()};
-FE.sozDlg=function(){var s=FE.st().soz;OA.dlg('<h3>FuzulEv sözleşmesi</h3><div class="fe-sd">'+FE.SOZ.map(function(d){var v=s[d[0]];v=v==null?'':d[2]=='tl'?tl(v):String(v);
+FE.sozDlg=function(){var s=FE.st().soz;OA.dlg('<h3>FuzulEv sözleşmesi</h3><div class="fe-sd">'+FE.SOZ.map(function(d){var v=s[d[0]];v=v==null?'':d[2]=='tl'?tlK(v):String(v);
   return '<label class="oa-zl">'+d[1]+'<input class="oa-in" id="feS_'+d[0]+'"'+(d[2]=='tarih'?' type="date"':d[2]=='sayi'?' type="number" min="0" max="600"':d[2]=='tl'?' inputmode="decimal"':'')+' value="'+E(v)+'"></label>'}).join('')+'</div>'+
   '<span class="oa-sub">Bilmediğin alanı boş bırak. Sözleşme bilgilerinin asıl kaydı bu bilgisayarda durur; kendi telefonuna yalnız kendi hesabınla gider, eşine gitmez.</span><div class="acts"><button type="button" class="oa-btn ghost" onclick="OA.dlgKapat()">Vazgeç</button><button type="button" class="oa-btn" onclick="FE.sozDlgKaydet()">Kaydet</button></div>')};
 FE.sozDlgKaydet=function(){var o={};FE.SOZ.forEach(function(d){var e=document.getElementById('feS_'+d[0]);if(e)o[d[0]]=e.value});FE.sozKaydet(o);OA.dlgKapat();toast('Sözleşme kaydedildi');FE.cizYenile();if(typeof pg!='undefined'&&pg=='fuzulev')ORV.yenile()};
 
 // ---------- Menü (0.9.30): Finans › Yatırım içinde, Altın Hesabım sonrasına (sayfa içi bölüm şeridi) ----------
 (function(){var k=ORV.katBul&&(ORV.katBul('finans')||ORV.katBul('aile'));if(!k||k.alt.some(function(a){return a.id=='fuzulev'}))return;var yer=function(id){return k.alt.map(function(a){return a.id}).indexOf(id)};
- var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['team','calisan','otto']})})();
+ var i=yer('altin')>=0?yer('altin'):yer('aylikbutce');k.alt.splice(i+1,0,{id:'fuzulev',ad:'FuzulEv',kisa:'FuzulEv',renk:'#5fe0f5',ust:k.id=='finans'?'yatirim':undefined,hedef:['orv','fuzulev']})})();
 ORV.sayfa('fuzulev',{ciz:FE.sayfa,sonra:function(){},baslik:'Finans › FuzulEv'});
 })();
 
@@ -9331,7 +9379,7 @@ var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','E
 var ayAd=function(a){return a&&/^\d{4}-\d{2}$/.test(a)?AY[+a.slice(5)-1]+' '+a.slice(0,4):'—'};
 // Saf hesap: tutar, yılbaşı fiyatı, bugünkü fiyat → miktar, değer, kazanç. Eksik veri → null (ekranda "—").
 YT.hesap=function(tutar,bas,bugun){if(!(tutar>0)||!(bas>0)||!(bugun>0))return null;var m=tutar/bas,d=m*bugun;return {miktar:m,deger:d,kazanc:d-tutar,yuzde:(d/tutar-1)*100}};
-YT.tutarOku=function(s){var n=parseInt(String(s==null?'':s).replace(/[^\d]/g,''),10);return isFinite(n)&&n>0?Math.min(n,1e12):0};
+YT.tutarOku=function(s){var n=tutarCoz(typeof s=='number'?s:String(s==null?'':s).replace(/[^\d.,]/g,''),true);return n>0?Math.min(n,1e12):0}; // alan yazarken gruplanır: noktalar binlik
 YT.satirlar=function(){var v=YT.veri||{},b=v.bas||{},g=v.bugun||{},t=v.tufe||null,yil=v.yil||new Date().getFullYear();
  var s=function(id,ad,alt,birim,k){var x=b[k]||{},y=g[k]||{};return {id:id,ad:ad,alt:alt,birim:birim,bas:x.v||null,basD:x.d||'',bugun:y.v||null,bugunD:y.d||'',eski:!!y.eski,kaynak:x.k||y.k||''}};
  var L=[s('altin','Gram altın','ons altın ÷ 31,1035','gr','altin'),s('gumus','Gram gümüş','ons gümüş ÷ 31,1035','gr','gumus'),s('bist','BIST 100','Endeks · hisse sepeti','birim','bist'),s('usd','Dolar','ECB referans kuru','$','usd'),s('eur','Euro','ECB referans kuru','€','eur')];
@@ -10059,7 +10107,7 @@ if(typeof OAI!='undefined'&&OAI.esOzet){var _be=OAI.esOzet;OAI.esOzet=function()
 BRK.OLAY={birikim_ekle:1};
 BRK.olay=function(e,kaynak){var v=e&&e.veri||{},es=kaynak=='es',k=BRK.kart(v.kart),r;
  if(!e||!e.id)return false;if(!k)r={hata:'Kart bulunamadı'};else if(es&&!k.ortak)r={hata:'Kart eşle ortak değil'};
- else{var tarih=/^\d{4}-\d{2}-\d{2}$/.test(v.tarih||'')&&v.tarih<=bugun()?v.tarih:new Date(e.ts||Date.now()).toISOString().slice(0,10);if(tarih>bugun())tarih=bugun();
+ else{var tarih=/^\d{4}-\d{2}-\d{2}$/.test(v.tarih||'')&&v.tarih<=bugun()?v.tarih:OA.gunKey(new Date(e.ts||Date.now()));if(tarih>bugun())tarih=bugun();
   r=BRK.aktar(k.id,'ekle',tutarOku(v.tutar),{id:'bt'+String(e.id).slice(0,40),tarih:tarih,not:v.not,kaynak:es?'es-telefon':'telefon',kim:es?'Kübra telefondan':'Çağlar telefondan'})}
  if(r.hata){if(typeof BKK!='undefined'&&BKK.not)BKK.not('bn'+e.id,'Telefondan gelen birikim işlemi uygulanmadı',r.hata,0);if(window.console)console.warn('[birikim]',r.hata);return false}
  try{if(ORV.aktif&&ORV.aktif()=='birikim')yenile()}catch(x){}return true};
@@ -11316,86 +11364,276 @@ OA.aiBas.__gb=1;
 
 </script>
 <script data-f="js/orv-belgeler.js">
-// Orvane 0.9.70 · Belgeler (yalnız Gece teması, pano 13): Veriler\Belgeler\<klasör>\<dosya>. Asıl kaynak klasörün kendisi; durum.json'a yazılmaz; 0.9.84: telefona yalnız adlar gider (içerik gitmez, eşe hiçbiri gitmez).
-// Ekle = içeri KOPYALAR (özgün dosyaya dokunulmaz). Klasörler arası tut-taşı yalnız bu ağaçta (main.js: aynı birimde rename, çakışmada yeniden adlandırma). Hiçbir dosya silinmez: Kaldır → Çöp Kutusu.
-// Her işlemde "Geri al" (hap ve Ctrl+Z). Sürüklemeye klavye yolu: satırdaki "Taşı" listesi.
+// Orvane 0.9.152 · Belgeler (yalnız yeni temada): Veriler\Belgeler\<klasör>\<dosya>. Asıl kaynak klasörün kendisi; durum.json'a belge yazılmaz; telefona yalnız adlar gider.
+// Ekle = içeri KOPYALAR (özgün dosyaya dokunulmaz). Hiçbir dosya silinmez: "Çöp Kutusu'na" taşır. Her işlemde "Geri al" (hap ve Ctrl+Z).
+// Ortak bırakma alanı ve tür sorusu; fatura kaydı önerisi (yerel okuma, onaysız kayıt yok); izlenen klasörler (yalnız bakılır).
+// Dosyanın adı/yeri değişince fatura ve sigortadaki bağ da güncellenir (yalnız bağ alanı).
 (function(){
-var BEL=window.BEL={ui:{veri:null,yuk:false,hata:'',sec:null}};
+var BEL=window.BEL={ui:{veri:null,yuk:false,hata:'',sec:null,ic:null,gor:'ana',izl:null,izlTs:0,izlSec:'',fq:null}};
 function A(){return window.api&&window.api.belge}
+function IZ(){return window.api&&window.api.izlenen}
 function boyut(b){b=+b||0;return b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(Math.round(b/104857.6)/10).toString().replace('.',',')+' MB'}
 function tarih(ts){var d=new Date(ts);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()}
-function ja(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function saat(ts){var d=new Date(ts);return tarih(ts)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function ja(s){return esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
+function ciz(){try{ORV.yenile()}catch(e){}}
+function sayfada(){return !!document.querySelector('.bl')}
+function ikon(d,n){return '<svg width="'+(n||22)+'" height="'+(n||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
+var I_KL='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',I_COP='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',I_DS='<path d="M6 3h8l4 4v14H6ZM14 3v4h4"/>',I_IN='<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>';
+function dg(etiket,tik,sinif,ek){return '<button type="button" class="oa-btn sm'+(sinif?' '+sinif:'')+'" onclick="'+tik+'"'+(ek||'')+'>'+etiket+'</button>'}
+function copAd(){var v=BEL.ui.veri;var c=v&&v.klasorler.filter(function(k){return k.cop})[0];return c?c.ad:'Çöp Kutusu'}
 BEL.yukle=function(sonra){var a=A();if(!a){BEL.ui.hata='Belgeler yalnız masaüstü uygulamasında çalışır.';BEL.ui.yuk=false;return Promise.resolve()}BEL.ui.yuk=true;
  return a.liste().then(function(r){BEL.ui.yuk=false;if(!r||!r.ok){BEL.ui.hata=(r&&r.err)||'Belgeler okunamadı';return}BEL.ui.hata='';BEL.ui.veri=r;if(sonra)sonra()}).catch(function(e){BEL.ui.yuk=false;BEL.ui.hata=e.message})};
 BEL.say=function(k){var v=BEL.ui.veri;var x=v&&v.klasorler.filter(function(y){return y.ad==k})[0];return x?x.say:0};
 function icYukle(){var a=A(),k=BEL.ui.sec;if(!a||!k||!a.icerik){BEL.ui.ic=null;return Promise.resolve()}return a.icerik({klasor:k}).then(function(r){BEL.ui.ic=r&&r.ok?r:null}).catch(function(){BEL.ui.ic=null})}
-function yenile(sonra){return BEL.yukle(function(){icYukle().then(function(){try{ORV.yenile()}catch(e){}if(sonra)sonra()})})}
-function kart(k){var on=BEL.ui.sec==k.ad;return '<div class="bl-k'+(on?' on':'')+(k.cop?' cop':'')+'" data-k="'+esc(k.ad)+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+esc(k.ad)+', '+k.say+' dosya" onclick="BEL.sec(\''+ja(k.ad)+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();BEL.sec(\''+ja(k.ad)+'\')}">'+
- '<span class="bl-kap" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>'+
- '<b>'+esc(k.ad)+'</b><span class="bl-s"><span class="bl-say">'+k.say+'</span> dosya</span></div>'}
-function sat(x,kl){return '<div class="bl-r" draggable="true" data-k="'+esc(x.klasor)+'" data-ad="'+esc(x.ad)+'"><button type="button" class="bl-ac" onclick="BEL.ac(\''+ja(x.klasor)+'\',\''+ja(x.ad)+'\')" title="Aç"><b>'+esc(x.ad)+'</b><span>'+esc(x.klasor)+' · '+boyut(x.boyut)+' · '+tarih(x.ts)+'</span></button>'+
- '<label class="bl-tn"><span class="gg-gz">Taşı</span><select aria-label="'+esc(x.ad)+' dosyasını taşı" onchange="if(this.value){BEL.tasi(\''+ja(x.klasor)+'\',\''+ja(x.ad)+'\',this.value)}"><option value="">Taşı…</option>'+kl.filter(function(k){return k.ad!=x.klasor}).map(function(k){return '<option value="'+esc(k.ad)+'">'+esc(k.ad)+'</option>'}).join('')+'</select></label>'+
- '<button type="button" class="bl-x" aria-label="'+esc(x.ad)+' dosyasını kaldır (Çöp Kutusu)" onclick="BEL.kaldir(\''+ja(x.klasor)+'\',\''+ja(x.ad)+'\')">Kaldır</button></div>'}
-// Klasör içeriği satırı: ad, tam yol, Aç / Klasörde göster / Yeniden adlandır / (Çöp: Geri yükle | diğer: Taşı + Kaldır)
-function satK(x,klasor,cop,kl){var K=ja(klasor),A_=ja(x.ad);return '<div class="bl-r bl-r2"'+(cop?'':' draggable="true" data-k="'+esc(klasor)+'" data-ad="'+esc(x.ad)+'"')+'><div class="bl-ac2"><b>'+esc(x.ad)+'</b><span>'+boyut(x.boyut)+' · '+tarih(x.ts)+(cop&&x.eski?' · eski klasör: '+esc(x.eski):'')+'</span><code class="bl-yol">'+esc(x.yol)+'</code></div>'+
- '<button type="button" class="oa-btn ghost sm" onclick="BEL.ac(\''+K+'\',\''+A_+'\')">Aç</button><button type="button" class="oa-btn ghost sm" onclick="BEL.goster(\''+K+'\',\''+A_+'\')">Klasörde göster</button>'+
- '<button type="button" class="oa-btn ghost sm" onclick="BEL.adAl(\''+K+'\',\''+A_+'\')">Yeniden adlandır</button>'+
- (cop?'<button type="button" class="oa-btn sm" onclick="BEL.geriYukle(\''+A_+'\')">Geri yükle</button>':'<label class="bl-tn"><span class="gg-gz">Taşı</span><select aria-label="'+esc(x.ad)+' dosyasını taşı" onchange="if(this.value){BEL.tasi(\''+K+'\',\''+A_+'\',this.value)}"><option value="">Taşı…</option>'+kl.filter(function(k){return k.ad!=klasor}).map(function(k){return '<option value="'+esc(k.ad)+'">'+esc(k.ad)+'</option>'}).join('')+'</select></label><button type="button" class="bl-x" aria-label="'+esc(x.ad)+' dosyasını kaldır (Çöp Kutusu)" onclick="BEL.kaldir(\''+K+'\',\''+A_+'\')">Kaldır</button>')+'</div>'}
+function yenile(sonra){return BEL.yukle(function(){icYukle().then(function(){ciz();if(sonra)sonra()})})}
+function hata(r,m){toast((r&&r.err)||m)}
+
+// ---------- Kayıt bağları (yalnız {klasor,ad} alanı değişir) ----------
+function faturalar(){var t=window.S&&S.tasarruf;return t&&Array.isArray(t.fatura)?t.fatura:[]}
+function sigortalar(){return window.S&&Array.isArray(S.sigortalar)?S.sigortalar:[]}
+// ad verilmezse klasör adı değişmiştir: o klasördeki bütün bağlar taşınır
+BEL.bagla=function(eskiK,eskiAd,yeniK,yeniAd){var n=0;
+ var uy=function(b){if(b&&b.klasor==eskiK&&(eskiAd==null||b.ad==eskiAd)){b.klasor=yeniK;if(eskiAd!=null)b.ad=yeniAd;n++}};
+ faturalar().forEach(function(f){uy(f.dosya)});sigortalar().forEach(function(p){(p.belge||[]).forEach(uy)});
+ if(n){try{save()}catch(e){}}return n};
+function bagli(k,ad){var ayni=function(b){return b&&b.klasor==k&&b.ad==ad};return faturalar().some(function(f){return ayni(f.dosya)})?'Fatura kaydına bağlı':sigortalar().some(function(p){return (p.belge||[]).some(ayni)})?'Sigorta poliçesine bağlı':''}
+function tasiHam(kaynak,hedef,ad,yeniAd){var a=A(),o={kaynak:kaynak,hedef:hedef,ad:ad};if(yeniAd)o.yeniAd=yeniAd;return a.tasi(o).then(function(r){if(r&&r.ok&&!r.ayni)BEL.bagla(kaynak,ad,hedef,r.ad);return r})}
+function copeAt(liste){return Promise.all((liste||[]).map(function(x){return tasiHam(x.klasor,copAd(),x.ad)})).then(function(){return yenile()})}
+
+// ---------- Sayfa parçaları ----------
+function kart(k){var on=BEL.ui.sec==k.ad&&BEL.ui.gor=='klasor';return '<div class="bl-k'+(on?' on':'')+(k.cop?' cop':'')+'" data-k="'+esc(k.ad)+'" role="button" tabindex="0" aria-label="'+esc(k.ad)+', '+k.say+' dosya" onclick="BEL.sec(\''+ja(k.ad)+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();BEL.sec(\''+ja(k.ad)+'\')}">'+
+ '<span class="bl-kap">'+ikon(k.cop?I_COP:I_KL)+'</span><b>'+esc(k.ad)+'</b><span class="bl-s"><span class="bl-say">'+k.say+'</span> dosya'+(k.cop?' · kalıcı silme yok':'')+'</span></div>'}
+function satir(x,klasor,cop,kl){var K=ja(klasor),Ad=ja(x.ad),b=cop?'':bagli(klasor,x.ad);
+ return '<li class="bl-r"'+(cop?'':' draggable="true" data-k="'+esc(klasor)+'" data-ad="'+esc(x.ad)+'"')+'><div class="bl-ru"><span class="bl-kap">'+ikon(cop?I_COP:I_DS)+'</span><div class="bl-ac2"><b>'+esc(x.ad)+'</b><span>'+(cop&&x.eski?'Eski klasör: '+esc(x.eski)+' · ':'')+boyut(x.boyut)+' · '+tarih(x.ts)+'</span></div>'+(b?'<span class="bl-et">'+b+'</span>':'')+'</div><div class="bl-ra">'+
+ dg('Aç','BEL.ac(\''+K+'\',\''+Ad+'\')','ghost')+dg('Klasörde göster','BEL.goster(\''+K+'\',\''+Ad+'\')','ghost')+dg('Yeniden adlandır','BEL.adAl(\''+K+'\',\''+Ad+'\')','ghost')+
+ (cop?dg('Geri yükle','BEL.geriYukle(\''+Ad+'\')'):'<label class="bl-tn"><span class="gg-gz">Taşı</span><select class="oa-in" aria-label="'+esc(x.ad)+' dosyasını taşı" onchange="if(this.value){BEL.tasi(\''+K+'\',\''+Ad+'\',this.value)}"><option value="">Taşı…</option>'+kl.filter(function(k){return k.ad!=klasor}).map(function(k){return '<option value="'+esc(k.ad)+'">'+esc(k.ad)+'</option>'}).join('')+'</select></label>'+dg(ikon(I_COP,14)+' Çöp Kutusu\'na','BEL.kaldir(\''+K+'\',\''+Ad+'\')','ghost',' aria-label="'+esc(x.ad)+' dosyasını Çöp Kutusu\'na taşı"'))+'</div></li>'}
+var TAD={bordro:['Bordro','Bordro önizlemesine gider'],dokum:['Banka dökümü','Döküm önizlemesine gider'],fatura:['Fatura','Fatura kaydı önerisine gider'],gorsel:['Görseller','İş Günleri › Görseller ile aynı klasör']};
+function yeniler(){return (BEL.ui.izl||[]).filter(function(t){return t.yeni.length&&!t.ertelendi})}
+function anaSayfa(kl){var v=BEL.ui.veri;
+ var h='<header class="bl-bas"><div><h1>Belgeler <span class="bl-et">Telefona yalnız adlar gider</span></h1><p class="oa-sub">Dosyalar bu bilgisayarda tutulur. Eklenen dosya kopyalanır; aslı yerinde kalır. İçerik telefona ve eşe gitmez.</p></div><div class="bl-ar">'+dg('İzlenen klasörler','BEL.gor(\'izlenen\')','ghost')+dg('+ Klasör','BEL.klasorEkle()','ghost')+'</div></header>';
+ h+=yeniler().map(function(t){return '<div class="bl-bn" role="status"><div><b>'+t.yeni.length+' yeni dosya var</b><span>İzlenen klasör: '+TAD[t.tur][0]+'</span></div>'+dg('Sonra','BEL.sonra(\''+t.tur+'\')','ghost')+dg('İncele','BEL.incele(\''+t.tur+'\')')+'</div>'}).join('');
+ h+='<div class="bl-birak" data-birak=""><span class="bl-kap">'+ikon(I_IN,28)+'</span><b>Dosyaları buraya bırak</b><span>Fatura resmi, PDF ya da herhangi bir belge. Nereye konacağı sonra sorulur.</span>'+dg(ikon(I_DS,14)+' Dosya seç','BEL.sorSec()')+'</div>';
+ h+='<h2 class="bl-h">Klasörler</h2><div class="bl-izg">'+kl.map(kart).join('')+'</div>';
+ return h+'<footer class="bl-alt"><span class="bl-kok">Belgeler klasörü: <code>'+esc(v.kok||'')+'</code></span>'+dg('Klasörü aç','BEL.klasorAc(\'\')','ghost')+'</footer>'}
+function klasorSayfa(kl,sec){var u=BEL.ui,c=sec==copAd(),ic=u.ic&&u.ic.klasor==sec?u.ic:null;
+ var h='<header class="bl-bas"><div class="bl-geri">'+dg('‹ Belgeler','BEL.sec(null)','ghost')+'<h1>'+esc(sec)+'</h1></div><div class="bl-ar">'+(c?'':dg('Klasörü yeniden adlandır','BEL.adDegis(\''+ja(sec)+'\')','ghost')+dg('Dosya seç','BEL.ekle(\''+ja(sec)+'\')'))+'</div></header>';
+ if(!ic)return h+'<p class="oa-sub">Yükleniyor…</p>';
+ h+='<div class="bl-yolsat"><span class="bl-kok">Klasör yolu: <code>'+esc(ic.yol)+'</code> · '+ic.dosyalar.length+' dosya</span>'+dg('Klasörde göster','BEL.klasorAc(\''+ja(sec)+'\')','ghost')+'</div>';
+ h+=ic.dosyalar.length?'<ul class="bl-l">'+ic.dosyalar.map(function(x){return satir(x,sec,c,kl)}).join('')+'</ul>':(c?'<p class="oa-sub">Çöp Kutusu boş.</p>':'<div class="bl-birak" data-birak="'+esc(sec)+'"><span class="bl-kap">'+ikon(I_KL,26)+'</span><b>Bu klasörde dosya yok</b><span>Dosyaları buraya bırak; bu klasöre kopyalanır.</span>'+dg('Dosya seç','BEL.ekle(\''+ja(sec)+'\')')+'</div>');
+ h+='<p class="oa-sub">'+(c?'Kalıcı silme yok: "Geri yükle" dosyayı eski klasörüne götürür.':'Dosyayı başka klasör kartına sürükleyerek de taşırsın. Bağlı dosyanın adı ya da yeri değişirse kayıttaki bağ da güncellenir.')+'</p>';
+ return h+'<div class="bl-izg">'+kl.filter(function(k){return k.ad!=sec}).map(kart).join('')+'</div>'}
+function izlenenSayfa(){var u=BEL.ui,L=u.izl;
+ var h='<header class="bl-bas"><div class="bl-geri">'+dg('‹ Belgeler','BEL.gor(\'ana\')','ghost')+'<h1>İzlenen klasörler</h1></div></header><div class="bl-bn"><div><span>Program bu klasörlere yalnız bakar: <b>dosya taşımaz, silmez, adını değiştirmez.</b> Onayladığın belgenin kopyasını alır. Yollar yalnız bu bilgisayarda kalır.</span></div></div>';
+ if(!L)return h+'<p class="oa-sub">Yükleniyor…</p>';
+ h+='<div class="bl-iz"><div class="bl-iz-k">'+L.map(function(t){var n=t.yeni.length,bv=t.durum=='bulundu',et=t.durum=='secilmedi'?['','Seçilmedi']:t.durum=='yok'?['kt','Klasör bulunamadı']:n?['uy',n+' yeni']:['ok','Bulundu'];
+  return '<section class="bl-c'+(t.durum=='yok'?' kt':'')+'" data-tur="'+t.tur+'"><header><span class="bl-kap">'+ikon(I_KL)+'</span><div><b>'+TAD[t.tur][0]+'</b><span>'+TAD[t.tur][1]+'</span></div><span class="bl-et '+et[0]+'">'+et[1]+'</span></header><div class="bl-yk">'+(t.yol?esc(t.yol):'Seçilmedi')+'</div>'+
+  (t.durum=='yok'?'<p class="bl-uy" role="alert">Klasör taşınmış ya da sürücü bağlı değil. Yeni yeri seç.</p>':'')+'<span class="bl-s">Son bakılan: '+(t.bakilan?saat(t.bakilan):'—')+'</span><div class="bl-ra">'+dg('Değiştir','BEL.izlSec(\''+t.tur+'\')',t.durum=='yok'?'':'ghost')+dg('Klasörü aç','BEL.izlAc(\''+t.tur+'\')','ghost',bv?'':' disabled')+dg('Varsayılana dön','BEL.izlVarsayilan(\''+t.tur+'\')','ghost')+(n?dg(n+' yeni dosyayı gör','BEL.ui.izlSec=\''+t.tur+'\';ORV.yenile()','ghost'):'')+'</div></section>'}).join('')+'</div>';
+ var s=L.filter(function(t){return t.yeni.length&&t.tur==u.izlSec})[0]||L.filter(function(t){return t.yeni.length})[0];
+ h+=s?'<aside class="bl-c"><header><div><b>'+s.yeni.length+' yeni dosya var</b></div><span class="bl-et">'+TAD[s.tur][0]+'</span></header><ul class="bl-yl">'+s.yeni.slice(0,30).map(function(d){return '<li><b>'+esc(d.ad)+'</b><span>'+boyut(d.boyut)+' · '+tarih(d.ts)+'</span></li>'}).join('')+'</ul><div class="bl-ra">'+dg('Sonra','BEL.sonra(\''+s.tur+'\')','ghost')+dg('İncele','BEL.incele(\''+s.tur+'\')')+'</div><p class="oa-sub">İncele: dosyalar sırayla açılır; onaysız kayıt yazılmaz. Sonra: bildirim kapanır, bu listede kalır.</p></aside>':'<aside class="bl-c"><p class="oa-sub">Yeni dosya yok.</p></aside>';
+ return h+'</div>'}
 BEL.ciz=function(){var u=BEL.ui;if(!ORV.yd()){return '<section class="bl"><h1>Belgeler</h1><p class="oa-sub">Belgeler yeni arayüz temasında (Gece) açılır: Ayarlar › Görünüm › Arayüz teması.</p></section>'}
- if(!u.veri&&!u.yuk&&!u.hata)BEL.yukle(function(){try{ORV.yenile()}catch(e){}});
- var h='<section class="bl" aria-label="Belgeler"><header class="bl-bas"><div><h1>Belgeler</h1><p class="oa-sub">Dosyalar bu bilgisayarda tutulur · telefona yalnız klasör ve dosya adları gider (içerik gitmez), eşe gitmez · eklenen dosya kopyalanır, özgün dosyaya dokunulmaz</p>'+(u.veri&&u.veri.kok?'<p class="bl-kok">Belgeler klasörü: <code>'+esc(u.veri.kok)+'</code></p>':'')+'</div><div class="bl-ar"><button type="button" class="oa-btn sm" onclick="BEL.klasorEkle()">+ Klasör</button></div></header>';
- if(u.hata)return h+'<p class="oa-sub" role="alert">'+esc(u.hata)+'</p></section>';
- if(!u.veri)return h+'<p class="oa-sub">Yükleniyor…</p></section>';
- var kl=u.veri.klasorler,sec=u.sec&&kl.some(function(k){return k.ad==u.sec})?u.sec:null;
- h+='<div class="bl-izg">'+kl.map(kart).join('')+'</div>';
- if(sec){var c=sec==kl.filter(function(k){return k.cop})[0].ad;h+='<div class="bl-sb"><b>'+esc(sec)+'</b>'+(c?'':'<button type="button" class="oa-btn sm" onclick="BEL.ekle(\''+ja(sec)+'\')">Ekle</button><button type="button" class="oa-btn ghost sm" onclick="BEL.adDegis(\''+ja(sec)+'\')">Yeniden adlandır</button><button type="button" class="oa-btn ghost sm" onclick="BEL.notEkle(\''+ja(sec)+'\')">+ Yeni not (.txt)</button>')+'<button type="button" class="oa-btn ghost sm" onclick="BEL.sec(null)">Kapat</button></div>'}
- if(sec){var ic=u.ic&&u.ic.klasor==sec?u.ic:null;h+='<h2 class="bl-h">'+esc(sec)+(c?' · Çöp Kutusu':'')+'</h2>'+(ic?'<p class="oa-sub">Klasör yolu: <code>'+esc(ic.yol)+'</code>'+(c?' · Kalıcı silme yok: dosyayı "Geri yükle" ile eski klasörüne götürürsün.':'')+'</p>'+(ic.dosyalar.length?'<div class="bl-l">'+ic.dosyalar.map(function(x){return satK(x,sec,c,kl)}).join('')+'</div>':'<p class="oa-sub">Bu klasörde dosya yok.</p>'):'<p class="oa-sub">Yükleniyor…</p>')}
- var L=u.veri.son;h+='<h2 class="bl-h">Son yüklenenler</h2><p class="oa-sub">Taşımak için dosyayı bir klasöre sürükle; ya da "Taşı…" listesini kullan. Dışarıdan dosyayı klasöre bırakırsan kopyalanır.</p>'+
-  (L.length?'<div class="bl-l">'+L.map(function(x){return sat(x,kl)}).join('')+'</div>':'<p class="oa-sub">Henüz belge yok. Bir klasör seçip "Ekle"ye bas ya da dosyayı klasöre bırak.</p>');
- return h+'</section>'};
-BEL.sec=function(k){BEL.ui.sec=BEL.ui.sec==k?null:k;BEL.ui.ic=null;icYukle().then(function(){ORV.yenile()})};
-function onc(k){return BEL.say(k)}
-// Geri al: dosyayı eski klasöre ve eski adına döndürür (silme yok)
-function hapla(r,nereye,say0,metin){var a=A();
- yenile(function(){var kk=document.querySelector('.bl-k[data-k="'+(window.CSS&&CSS.escape?CSS.escape(nereye):nereye)+'"]'),e=kk&&kk.querySelector('.bl-say');
-  ORV.birak(kk,e&&{el:e,a:say0,b:BEL.say(nereye)},metin,function(){a.tasi({kaynak:r.hedef,hedef:r.kaynak,ad:r.ad,yeniAd:r.eski||r.ad}).then(function(){yenile()})})})}
-BEL.tasi=function(kaynak,ad,hedef){var a=A();if(!a||kaynak==hedef)return Promise.resolve();var s0=onc(hedef);
- return a.tasi({kaynak:kaynak,hedef:hedef,ad:ad}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Taşınamadı');return}hapla(r,hedef,s0,hedef+'\'e taşındı')})};
-BEL.kaldir=function(klasor,ad){var a=A();if(!a)return;var c=BEL.ui.veri.klasorler.filter(function(k){return k.cop})[0].ad,s0=onc(c);
- return a.kaldir({klasor:klasor,ad:ad}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Kaldırılamadı');return}hapla(r,c,s0,'Çöp Kutusu\'na taşındı · dosya silinmedi')})};
-// Eklenen kopyayı geri almak = Çöp Kutusu'na taşımak (silme yok)
-BEL.kopyalandi=function(r,klasor,s0){if(!r||!r.ok){if(r&&r.iptal)return;toast((r&&r.err)||'Eklenemedi');return}var n=r.eklenen.length;if(!n){toast('Eklenemedi'+(r.atlanan?' · '+r.atlanan+' öğe dosya değil':''));return}var a=A();
- yenile(function(){var kk=document.querySelector('.bl-k[data-k="'+(window.CSS&&CSS.escape?CSS.escape(klasor):klasor)+'"]'),e=kk&&kk.querySelector('.bl-say');
-  ORV.birak(kk,e&&{el:e,a:s0,b:BEL.say(klasor)},klasor+'\'e '+n+' dosya kopyalandı'+(r.atlanan?' · '+r.atlanan+' atlandı':''),function(){Promise.all(r.eklenen.map(function(x){return a.kaldir({klasor:x.klasor,ad:x.ad})})).then(function(){yenile()})})})};
-BEL.ekle=function(klasor){var a=A();if(!a)return;var s0=onc(klasor);return a.ekle({klasor:klasor}).then(function(r){BEL.kopyalandi(r,klasor,s0)})};
-BEL.klasorEkle=function(){var a=A();if(!a)return;var ad=window.prompt('Yeni klasör adı');if(ad==null)return;a.klasorEkle({ad:ad}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Eklenemedi');return}toast(r.ad+' klasörü eklendi');yenile()})};
-BEL.adDegis=function(k){var a=A();if(!a)return;var y=window.prompt('Klasörün yeni adı',k);if(y==null||y==k)return;a.klasorAd({eski:k,yeni:y}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Değişmedi');return}BEL.ui.sec=r.ad;toast('Klasör yeniden adlandırıldı · içindeki dosyalar aynen duruyor');yenile()})};
-BEL.ac=function(k,ad){var a=A();if(a)a.ac({klasor:k,ad:ad})};
+ if(!u.veri&&!u.yuk&&!u.hata)BEL.yukle(ciz);
+ if(IZ()&&Date.now()-u.izlTs>15000)BEL.izlYukle();
+ var h='<section class="bl" aria-label="Belgeler">';
+ if(u.gor=='fatura'&&u.fq&&BEL.fatura)return h+BEL.fatura.ciz()+'</section>';
+ if(u.hata)return h+'<h1>Belgeler</h1><p class="oa-sub" role="alert">'+esc(u.hata)+'</p></section>';
+ if(!u.veri)return h+'<h1>Belgeler</h1><p class="oa-sub">Yükleniyor…</p></section>';
+ if(u.gor=='izlenen')return h+izlenenSayfa()+'</section>';
+ var kl=u.veri.klasorler,sec=u.gor=='klasor'&&kl.some(function(k){return k.ad==u.sec})?u.sec:null;
+ return h+(sec?klasorSayfa(kl,sec):anaSayfa(kl))+'</section>'};
+BEL.gor=function(g){BEL.ui.gor=g;if(g!='klasor')BEL.ui.sec=null;if(g=='izlenen')BEL.ui.izlTs=0;ciz()};
+BEL.sec=function(k){BEL.ui.sec=k;BEL.ui.gor=k?'klasor':'ana';BEL.ui.ic=null;icYukle().then(ciz)};
+
+// ---------- Ad sorma (Electron'da window.prompt yoktur) ----------
+BEL.sor=function(baslik,deger){return new Promise(function(coz){var o=document.createElement('div');o.className='bl-sor';o.setAttribute('role','dialog');o.setAttribute('aria-label',baslik);
+ o.innerHTML='<form class="oa-dlg"><h3></h3><input class="oa-in" maxlength="80"><div class="acts"><button type="button" class="oa-btn ghost">Vazgeç</button><button type="submit" class="oa-btn">Tamam</button></div></form>';
+ o.querySelector('h3').textContent=baslik;var i=o.querySelector('input');i.value=deger||'';document.body.appendChild(o);
+ var bit=function(v){o.remove();coz(v)};o.querySelector('form').onsubmit=function(e){e.preventDefault();bit(i.value)};o.querySelector('button').onclick=function(){bit(null)};
+ o.onkeydown=function(e){if(e.key=='Escape'){e.stopPropagation();bit(null)}};i.focus();i.select()})};
+
+// ---------- Dosya işlemleri ----------
+function kartEl(k){var q=window.CSS&&CSS.escape?CSS.escape(k):k;return document.querySelector('.bl-k[data-k="'+q+'"]')}
+function hapla(r,nereye,say0,metin){
+ yenile(function(){var kk=kartEl(nereye),e=kk&&kk.querySelector('.bl-say');
+  ORV.birak(kk,e&&{el:e,a:say0,b:BEL.say(nereye)},metin,function(){tasiHam(r.hedef,r.kaynak,r.ad,r.eski||r.ad).then(function(){yenile()})})})}
+BEL.tasi=function(kaynak,ad,hedef){var a=A();if(!a||kaynak==hedef)return Promise.resolve();var s0=BEL.say(hedef);
+ return tasiHam(kaynak,hedef,ad).then(function(r){if(!r||!r.ok){hata(r,'Taşınamadı');return}hapla(r,hedef,s0,hedef+'\'e taşındı')})};
+BEL.kaldir=function(klasor,ad){if(!A())return;var c=copAd(),s0=BEL.say(c);
+ return tasiHam(klasor,c,ad).then(function(r){if(!r||!r.ok){hata(r,'Taşınamadı');return}hapla(r,c,s0,'Çöp Kutusu\'na taşındı · dosya silinmedi')})};
+// Kopyaları geri almak = Çöp Kutusu'na taşımak (silme yok)
+BEL.kopyalandi=function(r,klasor,s0){if(!r||!r.ok){if(r&&r.iptal)return;hata(r,'Eklenemedi');return}var n=r.eklenen.length;if(!n){toast('Eklenemedi'+(r.atlanan?' · '+r.atlanan+' öğe dosya değil':''));return}
+ yenile(function(){var kk=kartEl(klasor),e=kk&&kk.querySelector('.bl-say');
+  ORV.birak(kk,e&&{el:e,a:s0,b:BEL.say(klasor)},klasor+'\'e '+n+' dosya kopyalandı'+(r.atlanan?' · '+r.atlanan+' atlandı':''),function(){copeAt(r.eklenen)})})};
+BEL.ekle=function(klasor){var a=A();if(!a)return;var s0=BEL.say(klasor);return a.ekle({klasor:klasor}).then(function(r){BEL.kopyalandi(r,klasor,s0)})};
+BEL.klasorEkle=function(){var a=A();if(!a)return;BEL.sor('Yeni klasör adı','').then(function(ad){if(ad==null)return;a.klasorEkle({ad:ad}).then(function(r){if(!r||!r.ok){hata(r,'Eklenemedi');return}toast(r.ad+' klasörü eklendi');yenile()})})};
+BEL.klasorAdDegis=function(k,y){return A().klasorAd({eski:k,yeni:y}).then(function(r){if(!r||!r.ok){hata(r,'Değişmedi');return r}BEL.bagla(k,null,r.ad);BEL.ui.sec=r.ad;toast('Klasör yeniden adlandırıldı · içindeki dosyalar aynen duruyor');yenile();return r})};
+BEL.adDegis=function(k){if(!A())return;BEL.sor('Klasörün yeni adı',k).then(function(y){if(y!=null&&y!=k)BEL.klasorAdDegis(k,y)})};
+BEL.ac=function(k,ad){var a=A();if(a)a.ac({klasor:k,ad:ad}).then(function(r){if(r&&!r.ok)hata(r,'Açılamadı')})};
 BEL.goster=function(k,ad){var a=A();if(a&&a.goster)a.goster({klasor:k,ad:ad})};
+BEL.klasorAc=function(k){var a=A();if(a&&a.klasorAc)a.klasorAc({klasor:k})};
 // Yeniden adlandır: uzantı korunur, çakışmada (2); Geri al eski ada döner
-BEL.adAl=function(k,ad){var a=A();if(!a)return;var i=ad.lastIndexOf('.'),taban=i>0?ad.slice(0,i):ad,y=window.prompt('Yeni ad (uzantı korunur)',taban);if(y==null||!y.trim()||y.trim()==taban)return;
- a.adDegis({klasor:k,ad:ad,yeniAd:y.trim()}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Adı değişmedi');return}if(r.ayni)return;yenile(function(){if(ORV.hap)ORV.hap('Yeniden adlandırıldı: '+r.ad,function(){a.adDegis({klasor:k,ad:r.ad,yeniAd:r.eski}).then(function(){yenile()})})})})};
-// Yeni not (.txt): boş dosya; Geri al = Çöp Kutusu'na taşı (silme yok)
-BEL.notEkle=function(k){var a=A();if(!a)return;var y=window.prompt('Yeni not dosyasının adı (.txt)','Yeni not');if(y==null)return;
- a.notEkle({klasor:k,ad:y}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Eklenemedi');return}yenile(function(){if(ORV.hap)ORV.hap(r.ad+' oluşturuldu',function(){a.kaldir({klasor:r.klasor,ad:r.ad}).then(function(){yenile()})})})})};
+BEL.adVer=function(k,ad,yeni){return A().adDegis({klasor:k,ad:ad,yeniAd:yeni}).then(function(r){if(r&&r.ok&&!r.ayni)BEL.bagla(k,ad,k,r.ad);return r})};
+BEL.adAl=function(k,ad){if(!A())return;var i=ad.lastIndexOf('.'),taban=i>0?ad.slice(0,i):ad;BEL.sor('Yeni ad (uzantı korunur)',taban).then(function(y){if(y==null||!y.trim()||y.trim()==taban)return;
+ BEL.adVer(k,ad,y.trim()).then(function(r){if(!r||!r.ok){hata(r,'Adı değişmedi');return}if(r.ayni)return;yenile(function(){if(ORV.hap)ORV.hap('Yeniden adlandırıldı: '+r.ad,function(){BEL.adVer(k,r.ad,r.eski).then(function(){yenile()})})})})})};
 // Çöp Kutusu'ndan eski klasörüne geri yükle; Geri al = tekrar Çöp Kutusu'na
-BEL.geriYukle=function(ad){var a=A();if(!a)return;a.geriYukle({ad:ad}).then(function(r){if(!r||!r.ok){toast((r&&r.err)||'Geri yüklenemedi');return}yenile(function(){if(ORV.hap)ORV.hap(r.ad+' → '+r.eskiKlasor+' klasörüne geri yüklendi',function(){a.kaldir({klasor:r.eskiKlasor,ad:r.ad}).then(function(){yenile()})})})})};
-// ---- Sürükle-bırak
+BEL.geriYukle=function(ad){var a=A();if(!a)return;var c=copAd();return a.geriYukle({ad:ad}).then(function(r){if(!r||!r.ok){hata(r,'Geri yüklenemedi');return}BEL.bagla(c,ad,r.eskiKlasor,r.ad);yenile(function(){if(ORV.hap)ORV.hap(r.ad+' → '+r.eskiKlasor+' klasörüne geri yüklendi',function(){tasiHam(r.eskiKlasor,c,r.ad).then(function(){yenile()})})})})};
+
+// ---------- Tür sorusu (ortak bırakma alanı ve ana ekrandaki "Dosya seç") ----------
+BEL.soru=null;
+BEL.sorSec=function(){var a=A();if(!a||!a.sec)return;a.sec().then(function(r){if(!r||!r.ok){if(r&&!r.iptal)hata(r,'Seçilemedi');return}BEL.sorAc(r.dosyalar)})};
+BEL.sorAc=function(dosyalar){if(!dosyalar||!dosyalar.length||!BEL.ui.veri)return;BEL.soru={d:dosyalar.map(function(x){return {yol:x.yol,ad:x.ad,boyut:x.boyut,k:''}})};soruCiz()};
+function soruKl(){return BEL.ui.veri.klasorler.filter(function(k){return !k.cop})}
+function soruCiz(){var q=BEL.soru;if(!q)return;var kl=soruKl(),n=q.d.length;
+ OA.dlg('<div class="bl-soru"><h3>'+n+' dosya · nereye?</h3><p class="oa-sub">Hepsine aynı</p><div class="bl-cip">'+kl.map(function(k){return dg(esc(k.ad),'BEL.soruHep(\''+ja(k.ad)+'\')','ghost')}).join('')+dg('+ Yeni klasör','BEL.soruYeni()','ghost')+'</div><ul class="bl-yl">'+q.d.map(function(d,i){return '<li><div><b>'+esc(d.ad)+'</b><span>'+boyut(d.boyut)+'</span></div><select class="oa-in" aria-label="'+esc(d.ad)+' için klasör" onchange="BEL.soruSec('+i+',this.value)"><option value="">Tür seç</option>'+kl.map(function(k){return '<option value="'+esc(k.ad)+'"'+(d.k==k.ad?' selected':'')+'>'+esc(k.ad)+'</option>'}).join('')+'</select></li>'}).join('')+'</ul><p class="oa-sub">Fatura seçilenler kopyalandıktan sonra sırayla okunur ve kayıt önerilir.</p></div><div class="acts"><button type="button" class="oa-btn ghost" onclick="BEL.soruVazgec()">Vazgeç</button><button type="button" class="oa-btn" id="blKopyala" onclick="BEL.soruKopyala()"'+(q.d.every(function(d){return d.k})?'':' disabled title="Her dosyanın türü seçilince açılır"')+'>Kopyala</button></div>')}
+BEL.soruSec=function(i,v){if(!BEL.soru)return;BEL.soru.d[i].k=v;soruCiz()};
+BEL.soruHep=function(k){if(!BEL.soru)return;BEL.soru.d.forEach(function(d){d.k=k});soruCiz()};
+BEL.soruYeni=function(){BEL.sor('Yeni klasör adı','').then(function(ad){if(ad==null||!BEL.soru)return;A().klasorEkle({ad:ad}).then(function(r){if(!r||!r.ok){hata(r,'Eklenemedi');return}BEL.yukle(function(){BEL.soruHep(r.ad);ciz()})})})};
+BEL.soruVazgec=function(){BEL.soru=null;OA.dlgKapat()};
+BEL.soruKopyala=function(){var q=BEL.soru,a=A();if(!q||!a||!q.d.every(function(d){return d.k}))return Promise.resolve();BEL.soru=null;OA.dlgKapat();
+ var g={};q.d.forEach(function(d){(g[d.k]=g[d.k]||[]).push(d.yol)});var eklenen=[],atl=0;
+ return Object.keys(g).reduce(function(p,k){return p.then(function(){return a.kopyala({klasor:k,yollar:g[k]}).then(function(r){if(r&&r.ok){eklenen=eklenen.concat(r.eklenen);atl+=r.atlanan}else{atl+=g[k].length;hata(r,'Kopyalanamadı')}})})},Promise.resolve()).then(function(){
+  return yenile(function(){if(!eklenen.length){toast('Eklenemedi'+(atl?' · '+atl+' öğe dosya değil':''));return}
+   var ft=eklenen.filter(function(x){return x.klasor=='Fatura'});
+   ORV.hap(eklenen.length+' dosya kopyalandı · asıllar yerinde'+(atl?' · '+atl+' öğe dosya değildi, atlandı':''),function(){BEL.ui.fq=null;BEL.ui.gor='ana';copeAt(eklenen)});
+   if(ft.length&&BEL.fatura)BEL.fatura.basla(ft)})})};
+
+// ---------- İzlenen klasörler ----------
+function gorselYol(){return (window.S&&S.path)||''}
+BEL.izlYukle=function(){var z=IZ();if(!z)return Promise.resolve();BEL.ui.izlTs=Date.now();
+ return z.liste({gorsel:gorselYol()}).then(function(r){if(!r||!r.ok)return;var oz=function(L){return JSON.stringify((L||[]).map(function(t){return [t.tur,t.yol,t.durum,t.yeni,t.ertelendi]}))},degisti=oz(BEL.ui.izl)!=oz(r.turler);BEL.ui.izl=r.turler;if(degisti&&sayfada())ciz()}).catch(function(){})};
+function turBul(t){return (BEL.ui.izl||[]).filter(function(x){return x.tur==t})[0]}
+BEL.izlSec=function(t){var z=IZ();if(!z)return;
+ if(t=='gorsel'){if(window.API&&API.pickFolder)API.pickFolder(gorselYol()).then(function(p){if(p){ORV.ayar('path',p);BEL.izlYukle()}});return}
+ z.sec({tur:t}).then(function(r){if(!r||!r.ok){if(r&&!r.iptal)hata(r,'Seçilemedi');return}BEL.izlYukle()})};
+BEL.izlVarsayilan=function(t){var z=IZ();if(!z)return;if(t=='gorsel'){ORV.ayar('path','');return BEL.izlYukle()}return z.varsayilan({tur:t}).then(function(){return BEL.izlYukle()})};
+BEL.izlAc=function(t){var z=IZ();if(z)z.ac({tur:t,gorsel:gorselYol()}).then(function(r){if(r&&!r.ok)hata(r,'Açılamadı')})};
+BEL.sonra=function(t){var x=turBul(t);if(!x)return;return IZ().isaretle({tur:t,adlar:x.yeni.map(function(d){return d.ad}),sonra:true,gorsel:gorselYol()}).then(function(){return BEL.izlYukle().then(ciz)})};
+// İncele: dosyalar var olan önizlemelere verilir. İzlenen klasörde hiçbir şey değişmez; fatura için kopya alınır.
+BEL.incele=function(t){var z=IZ(),x=turBul(t);if(!z||!x||!x.yeni.length)return Promise.resolve();var adlar=x.yeni.slice(0,20).map(function(d){return d.ad});
+ var gor=function(L){return z.isaretle({tur:t,adlar:L,gorsel:gorselYol()}).then(function(){return BEL.izlYukle()})};
+ if(t=='gorsel'){return gor(x.yeni.map(function(d){return d.ad})).then(function(){ORV.git('gorseller')})}
+ if(t=='fatura'){var eklenen=[],tamam=[];return adlar.reduce(function(p,ad){return p.then(function(){return z.kopyala({ad:ad}).then(function(r){if(r&&r.ok&&r.eklenen.length){eklenen=eklenen.concat(r.eklenen);tamam.push(ad)}})})},Promise.resolve()).then(function(){return gor(tamam)}).then(function(){return yenile(function(){if(eklenen.length&&BEL.fatura){BEL.fatura.basla(eklenen)}else toast('Kopyalanamadı')})})}
+ var dos=[],tamam2=[];return adlar.reduce(function(p,ad){return p.then(function(){return z.oku({tur:t,ad:ad}).then(function(r){if(r&&r.ok){dos.push(new File([r.veri],r.ad));tamam2.push(ad)}})})},Promise.resolve()).then(function(){return gor(tamam2)}).then(function(){if(!dos.length){toast('Okunamadı');return}
+  if(t=='bordro'){ORV.git('bordro');BR.birak(dos)}else{ORV.git('butce');BD.birak(dos)}})};
+
+// ---------- Sürükle-bırak ----------
 var tut=null;
 function kartOf(e){return e.target.closest&&e.target.closest('.bl-k')}
-document.addEventListener('dragstart',function(e){var r=e.target.closest&&e.target.closest('.bl-r');if(!r)return;tut={k:r.getAttribute('data-k'),ad:r.getAttribute('data-ad')};try{e.dataTransfer.setData('text/plain',tut.ad);e.dataTransfer.effectAllowed='move'}catch(x){}r.classList.add('of-tut')});
-document.addEventListener('dragend',function(){tut=null;[].forEach.call(document.querySelectorAll('.bl-r.of-tut,.bl-k.of-ustu'),function(n){n.classList.remove('of-tut','of-ustu')})});
-document.addEventListener('dragover',function(e){var k=kartOf(e);if(!k)return;var dis=e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],'Files')>=0;if(tut||dis){if(dis&&k.classList.contains('cop'))return;e.preventDefault();k.classList.add('of-ustu')}});
-document.addEventListener('dragleave',function(e){var k=kartOf(e);if(k)k.classList.remove('of-ustu')});
-document.addEventListener('drop',function(e){var k=kartOf(e);if(!k)return;var hedef=k.getAttribute('data-k'),dos=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length;k.classList.remove('of-ustu');
- if(tut){e.preventDefault();var t=tut;tut=null;BEL.tasi(t.k,t.ad,hedef);return}
- if(dos&&!k.classList.contains('cop')){e.preventDefault();var a=A(),y=[].map.call(e.dataTransfer.files,function(f){return a.yol(f)}).filter(Boolean),s0=onc(hedef);if(y.length)a.kopyala({klasor:hedef,yollar:y}).then(function(r){BEL.kopyalandi(r,hedef,s0)})}});
+function alanOf(e){return e.target.closest&&e.target.closest('.bl')&&document.querySelector('.bl [data-birak]')}
+function disdan(e){return e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],'Files')>=0}
+function temizle(){[].forEach.call(document.querySelectorAll('.bl-r.of-tut,.bl-k.of-ustu,.bl-birak.of-ustu'),function(n){n.classList.remove('of-tut','of-ustu')})}
+document.addEventListener('dragstart',function(e){var r=e.target.closest&&e.target.closest('.bl-r');if(!r||!r.getAttribute('data-k'))return;tut={k:r.getAttribute('data-k'),ad:r.getAttribute('data-ad')};try{e.dataTransfer.setData('text/plain',tut.ad);e.dataTransfer.effectAllowed='move'}catch(x){}r.classList.add('of-tut')});
+document.addEventListener('dragend',function(){tut=null;temizle()});
+document.addEventListener('dragover',function(e){var k=kartOf(e),dis=disdan(e);if(k){if(tut||dis){if(dis&&k.classList.contains('cop'))return;e.preventDefault();k.classList.add('of-ustu')}return}
+ var al=dis&&!tut&&alanOf(e);if(al){e.preventDefault();e.dataTransfer.dropEffect='copy';al.classList.add('of-ustu')}});
+document.addEventListener('dragleave',function(e){var k=kartOf(e);if(k)k.classList.remove('of-ustu');else if(!e.relatedTarget)temizle()});
+document.addEventListener('drop',function(e){var k=kartOf(e),a=A(),al=k?null:alanOf(e);if(!k&&!al)return;var fl=e.dataTransfer&&e.dataTransfer.files,dos=fl&&fl.length;temizle();
+ if(tut){if(!k)return;e.preventDefault();var t=tut;tut=null;BEL.tasi(t.k,t.ad,k.getAttribute('data-k'));return}
+ if(!dos||!a||(k&&k.classList.contains('cop')))return;e.preventDefault();
+ var d=[].map.call(fl,function(f){return {yol:a.yol(f),ad:f.name,boyut:f.size}}).filter(function(x){return x.yol});if(!d.length)return;
+ // Klasör kartına (ya da klasör sayfasının içine) bırakınca tür sorulmaz
+ var hedef=k?k.getAttribute('data-k'):al.getAttribute('data-birak')||(BEL.ui.gor=='klasor'?BEL.ui.sec:'');
+ if(hedef){var s0=BEL.say(hedef);a.kopyala({klasor:hedef,yollar:d.map(function(x){return x.yol})}).then(function(r){BEL.kopyalandi(r,hedef,s0)})}else BEL.sorAc(d)});
 // ---- Sayfa ve menü (yalnız Gece'de menüde)
-ORV.sayfa('belgeler',{baslik:'Belgeler',ciz:BEL.ciz});
+ORV.sayfa('belgeler',{baslik:'Belgeler',ciz:function(){return BEL.ciz()}});
 var KAYIT={id:'belgeler',ad:'Belgeler',kisa:'Belgeler',renk:'#8ff3cf',ikon:'klasorA'};
 BEL.menu=function(){var m=ORV.KAT.filter(function(k){return k.id=='merkez'})[0];if(!m)return;var var0=m.alt.some(function(a){return a.id=='belgeler'}),ist=!!(ORV.yd&&ORV.yd());if(ist&&!var0)m.alt.push(KAYIT);else if(!ist&&var0)m.alt=m.alt.filter(function(a){return a.id!='belgeler'})};
 (function(){var y0=ORV.ydUygula;if(typeof y0=='function'&&!y0.__bl){ORV.ydUygula=function(){var x=y0.apply(this,arguments);try{BEL.menu()}catch(e){}return x};ORV.ydUygula.__bl=1}})();
 try{BEL.menu()}catch(e){}
+// Açılışta yalnız bakılır (öneri); hiçbir dosya alınmaz. Testte (smoke) kendiliğinden çalışmaz.
+if(typeof INFO!='undefined'&&INFO&&!INFO.smoke)setTimeout(function(){BEL.izlYukle()},4000);
+})();
+
+</script>
+<script data-f="js/orv-belge-fatura.js">
+// Orvane 0.9.152 · Belgeler › Fatura kaydı önerisi. Dosya bu bilgisayarda okunur (fatura-oku.js); okunamayan alan boş kalır.
+// Onaysız kayıt yok, toplu kaydet yok. Kayıt FT.ekle ile (Finans › Tasarruf › Faturalar) açılır.
+(function(){
+var F={};BEL.fatura=F;
+function A(){return window.api&&window.api.belge}
+function ciz(){try{ORV.yenile()}catch(e){}}
+function q(){return BEL.ui.fq}
+function su(){var x=q();return x&&x.liste[x.i]}
+function dg(etiket,tik,sinif,ek){return '<button type="button" class="oa-btn sm'+(sinif?' '+sinif:'')+'" onclick="'+tik+'"'+(ek||'')+'>'+etiket+'</button>'}
+var RESIM=/\.(jpe?g|png|bmp|webp)$/i;
+
+// ---- PDF sayfalarını çizme (pdfjs; yerel). Taranmış PDF'in okunması ve önizleme için.
+F.pdfCiz=function(veri,adet,olcek){return import(INFO.pdfjs+'pdf.mjs').then(function(P){
+ P.GlobalWorkerOptions.workerSrc=INFO.pdfjs+'pdf.worker.mjs';
+ var gorev=P.getDocument({data:new Uint8Array(veri),isEvalSupported:false,useSystemFonts:false});
+ return gorev.promise.then(function(doc){var out=[],n=Math.min(adet||1,doc.numPages),p=Promise.resolve();
+  for(var i=1;i<=n;i++)(function(i){p=p.then(function(){return doc.getPage(i)}).then(function(pg_){var v0=pg_.getViewport({scale:1}),s=Math.min(olcek||2,3200/Math.max(v0.width,v0.height)),v=pg_.getViewport({scale:s}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    return pg_.render({canvasContext:x,viewport:v,intent:'print'}).promise.then(function(){out.push(c)})})})(i);
+  return p.then(function(){return gorev.destroy()}).then(function(){return out})})})};
+function png(c){return new Promise(function(coz){c.toBlob(function(b){b.arrayBuffer().then(coz)},'image/png')})}
+
+F.basla=function(dosyalar){if(!dosyalar||!dosyalar.length)return Promise.resolve();BEL.ui.fq={liste:dosyalar.map(function(x){return {klasor:x.klasor,ad:x.ad}}),i:0};BEL.ui.gor='fatura';
+ if(window.ORV&&ORV.git&&!document.querySelector('.bl'))ORV.git('belgeler');return oku()};
+function oku(){var s=su();if(!s)return Promise.resolve();s.hal='oku';s.bag=null;s.alan={};s.deger=null;s.onizle='';ciz();var a=A();
+ var bitti=function(r){if(su()!==s)return;if(!r||!r.ok){s.err=(r&&r.err)||'Dosya okunamadı';r={alanlar:{}}}s.alan=r.alanlar||{};s.kucuk=r.kucuk;s.hal=Object.keys(s.alan).length?'form':'okunamadi';ciz()};
+ onizle(s);
+ return a.faturaOku({klasor:s.klasor,ad:s.ad}).then(function(r){
+  if(!r||!r.ok||!r.tarama)return r;
+  return a.veri({klasor:s.klasor,ad:s.ad}).then(function(d){if(!d||!d.ok)return d;return F.pdfCiz(d.veri,2,2.5).then(function(cs){return Promise.all(cs.map(png))}).then(function(B){return a.faturaOku({klasor:s.klasor,ad:s.ad,sayfalar:B})})})
+ }).then(bitti,function(e){bitti({ok:false,err:e&&e.message})})}
+function onizle(s){var a=A();if(RESIM.test(s.ad)){a.icerik({klasor:s.klasor}).then(function(r){var x=r&&r.ok&&r.dosyalar.filter(function(d){return d.ad==s.ad})[0];if(x){s.onizle='file:///'+encodeURI(x.yol.replace(/\\/g,'/')).replace(/#/g,'%23').replace(/\?/g,'%3F');if(su()===s)ciz()}})}
+ else if(/\.pdf$/i.test(s.ad)){a.veri({klasor:s.klasor,ad:s.ad}).then(function(d){if(!d||!d.ok)return;return F.pdfCiz(d.veri,1,1.4).then(function(c){if(c[0]){s.onizle=c[0].toDataURL('image/png');if(su()===s)ciz()}})}).catch(function(){})}}
+
+var ID={tur:'ftTur',donem:'ftDonem',kurum:'ftKurum',tutar:'ftTutar',ilkTarih:'ftIlkT',sonTarih:'ftSonT',ilkSayac:'ftIlkS',sonSayac:'ftSonS',sonOdeme:'ftSonO'};
+function deger(s){if(s.deger)return s.deger;var o={tur:'',donem:'',kurum:'',tutar:'',ilkTarih:'',sonTarih:'',ilkSayac:'',sonSayac:'',sonOdeme:'',kanal:'',kanalDiger:'',onceki:'',destek:'',durum:'bekliyor',odemeTarih:'',not:''};
+ Object.keys(s.alan).forEach(function(k){var v=s.alan[k];o[k]=typeof v=='number'?String(v).replace('.',','):v});return o}
+function eksik(o){return !o.tur?'Fatura türü boş.':!o.donem?'Dönem boş.':!String(o.tutar).trim()?'Tutar boş.':''}
+function etiket(s,k){if(s.elle)return '';return s.alan[k]!=null?'<em class="ok">Dosyadan okundu</em>':'<em class="uy">Okunamadı</em>'}
+function alan(s,o,k,baslik,tip,ek){var bos=!s.elle&&s.alan[k]==null;
+ return '<label class="oa-zl"><span>'+baslik+etiket(s,k)+'</span><input class="oa-in'+(bos?' bos':'')+'" id="'+ID[k]+'" type="'+tip+'" value="'+esc(o[k])+'"'+(bos?' placeholder="Boş · elle yaz"':'')+(ek||'')+'></label>'}
+function form(s){var o=deger(s),say=FT.sayac(o.tur),n=q().liste.length,ek=eksik(o);
+ var turOpt='<option value="">'+(s.alan.tur?'—':'Boş · seç')+'</option>'+FT.TUR.map(function(t){return '<option value="'+t[0]+'"'+(t[0]==o.tur?' selected':'')+'>'+t[1]+'</option>'}).join('');
+ var aday=FT.giderAdaylari();
+ return '<div class="ft-fm" id="ftFm"><p class="bl-uy"><b>Okunamayan alanlar boş ve işaretli.</b> Program tahmin yazmaz. Onaylamadan kayıt açılmaz.</p>'+
+ (aday.length?'<label class="oa-zl">Giderden al (isteğe bağlı)<select class="oa-in" id="ftGa" onchange="BEL.fatura.giderden(this.value)"><option value="">— seç —</option>'+aday.map(function(k){return '<option value="'+esc(k.id)+'"'+(s.bag&&s.bag.id==k.id?' selected':'')+'>'+esc(String(k.tarih||'')+' · '+(k.kalem||'Gider')+' · '+k.tutar)+'</option>'}).join('')+'</select></label>':'')+
+ '<div class="ft-g2"><label class="oa-zl"><span>Fatura türü *'+etiket(s,'tur')+'</span><select class="oa-in'+(!s.elle&&!s.alan.tur?' bos':'')+'" id="ftTur" onchange="FT.turDegis()">'+turOpt+'</select></label>'+alan(s,o,'donem','Dönem (ay) *','month')+'</div>'+
+ '<div class="ft-g2">'+alan(s,o,'kurum','Kurum / abonelik adı','text',' maxlength="60"')+alan(s,o,'tutar','Fatura tutarı (₺) *','text',' inputmode="decimal"')+'</div>'+
+ '<div class="ft-g2 ft-sy"'+(say?'':' hidden')+'>'+alan(s,o,'ilkTarih','İlk okuma tarihi','date')+alan(s,o,'sonTarih','Son okuma tarihi','date')+'</div>'+
+ '<div class="ft-g2 ft-sy"'+(say?'':' hidden')+'>'+alan(s,o,'ilkSayac','İlk sayaç <i id="ftBr1">('+esc(FT.birim(o.tur))+')</i>','text',' inputmode="decimal"')+alan(s,o,'sonSayac','Son sayaç <i id="ftBr2">('+esc(FT.birim(o.tur))+')</i>','text',' inputmode="decimal"')+'</div>'+
+ '<div class="ft-g2">'+alan(s,o,'sonOdeme','Son ödeme tarihi','date')+'<label class="oa-zl">Faturanın geldiği yer<select class="oa-in" id="ftKanal" onchange="FT.kanalDegis()"><option value="">—</option>'+FT.KANAL.map(function(k){return '<option value="'+k[0]+'"'+(k[0]==o.kanal?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></label></div>'+
+ '<label class="oa-zl" id="ftKdW"'+(o.kanal=='diger'?'':' hidden')+'>Gelen yer (elle)<input class="oa-in" id="ftKd" maxlength="40" value="'+esc(o.kanalDiger)+'"></label>'+
+ '<div class="ft-g2"><label class="oa-zl">Önceki aydan kalan (₺, alacaksa eksi)<input class="oa-in" id="ftOnc" inputmode="decimal" value="'+esc(o.onceki)+'"></label><label class="oa-zl">Devlet desteği (₺)<input class="oa-in" id="ftDes" inputmode="decimal" value="'+esc(o.destek)+'"></label></div>'+
+ '<div class="ft-g2"><label class="oa-zl">Durum<select class="oa-in" id="ftDur" onchange="FT.durDegis()"><option value="bekliyor"'+(o.durum!='odendi'?' selected':'')+'>Bekliyor</option><option value="odendi"'+(o.durum=='odendi'?' selected':'')+'>Ödendi</option></select></label><label class="oa-zl">Not<input class="oa-in" id="ftNot" maxlength="300" value="'+esc(o.not)+'"></label></div>'+
+ '<label class="oa-zl" id="ftOdW"'+(o.durum=='odendi'?'':' hidden')+'>Ödeme tarihi<input class="oa-in" id="ftOdT" type="date" value="'+esc(o.odemeTarih)+'"></label>'+
+ '<span id="ftEr" class="ft-er" role="alert"></span></div><div class="bl-ra bl-son">'+dg('Yalnız dosyayı sakla','BEL.fatura.sakla()','ghost')+(n>1?dg('Kalanları sonra yap','BEL.fatura.bitir()','ghost'):'')+'<span class="oa-sub" id="blEksik">'+ek+'</span>'+dg('Vazgeç','BEL.fatura.bitir()','ghost')+dg(n>1&&q().i<n-1?'Onayla, sonrakine geç':'Onayla ve kaydet','BEL.fatura.onayla()','',' id="blOnay"'+(ek?' disabled':''))+'</div><p class="oa-sub">Kayıt: Finans › Tasarruf › Faturalar</p>'}
+// "Giderden al": bağ yalnız bu öneri satırında tutulur
+F.giderden=function(gid){var s=su();if(!s)return;var o=FT.giderdenDoldur(gid);s.bag=o?o.bag:null;F.yaz()};
+// Yazılan değerler sayfa yeniden çizilse de kalır
+F.yaz=function(){var s=su();if(!s||s.hal!='form'||!document.getElementById('ftFm'))return;s.deger=FT.formOku();var e=eksik(s.deger),b=document.getElementById('blOnay'),m=document.getElementById('blEksik');if(b)b.disabled=!!e;if(m)m.textContent=e};
+['input','change'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest('.bl #ftFm'))F.yaz()})});
+
+F.ciz=function(){var s=su(),x=q();if(!s)return '';var n=x.liste.length;
+ var h='<header class="bl-bas"><div class="bl-geri">'+dg('‹ Belgeler','BEL.fatura.bitir()','ghost')+'<h1>'+(s.hal=='sonuc'?(s.kayit?'Kaydedildi':'Dosya saklandı'):'Fatura kaydı önerisi')+'</h1><span class="bl-et ok">Bu bilgisayarda okunur · ağa gitmez</span></div>'+(n>1?'<span class="bl-et">Fatura '+(x.i+1)+' / '+n+' · sırayla</span>':'')+'</header>';
+ var sol='<div class="bl-c bl-on"><header><div><b>'+esc(s.ad)+'</b><span>Belgeler › '+esc(s.klasor)+' · kopya</span></div>'+dg('Aç','BEL.ac(\''+esc(s.klasor.replace(/'/g,"\\'"))+'\',\''+esc(s.ad.replace(/'/g,"\\'"))+'\')','ghost')+'</header>'+(s.onizle?'<img alt="Fatura görüntüsü" src="'+esc(s.onizle)+'">':'<p class="oa-sub">Fatura görüntüsü / ilk sayfa</p>')+(s.kucuk?'<p class="bl-uy">Görsel küçük: daha yakın ya da büyük çek.</p>':'')+'<p class="oa-sub">Okunan değerleri görüntüyle karşılaştır.</p></div>';
+ var sag;
+ if(s.hal=='oku')sag='<p class="oa-sub" role="status">Okunuyor… (bu bilgisayarda; bir dakikayı bulabilir)</p><div class="bl-ra">'+dg('Yalnız dosyayı sakla','BEL.fatura.sakla()','ghost')+'</div>';
+ else if(s.hal=='okunamadi')sag='<h3>Dosya okunamadı</h3><p class="bl-uy">'+esc(s.err||'Taranmış PDF ya da bulanık resim. Alanları elle yazabilirsin.')+'</p><div class="bl-ra">'+dg('Yalnız dosyayı sakla','BEL.fatura.sakla()')+dg('Elle doldur (tüm alanlar)','BEL.fatura.elle()','ghost')+'</div>';
+ else if(s.hal=='ayni'){var f=FT.bul(s.ayniId)||{};sag='<h3>Bu fatura kayıtlı olabilir</h3><p class="bl-uy">Aynı tür, dönem ve kurum için kayıt var.</p><div class="bl-c"><b>'+esc(FT.turAd(f.tur))+' · '+esc(f.donem||'')+'</b><span>'+esc(f.kurum||'—')+' · '+esc(String(f.tutar).replace('.',','))+' ₺ · '+(f.durum=='odendi'?'Ödendi':'Bekliyor')+'</span></div><div class="bl-ra">'+dg('Var olan kaydı aç','FT.dlg(\''+esc(s.ayniId)+'\')','ghost')+dg('Yalnız dosyayı sakla','BEL.fatura.sakla()')+dg('Yine de yeni kayıt aç','BEL.fatura.onayla(true)','ghost')+dg('Forma dön','BEL.fatura.don()','ghost')+'</div>'}
+ else if(s.hal=='sonuc')sag=(s.kayit?'<p class="bl-ok">Finans › Tasarruf › Faturalar\'a eklendi. Dosya kayda bağlı.</p><div class="bl-ra">'+dg('Kaydı aç','FT.dlg(\''+esc(s.kayit)+'\')','ghost')+'</div>':'<p class="bl-ok">Dosya Belgeler › '+esc(s.klasor)+' klasöründe. Kayıt açılmadı.</p>')+'<div class="bl-ra">'+dg('Bitti','BEL.fatura.bitir()')+'</div>';
+ else sag=form(s);
+ return h+'<div class="bl-ft">'+sol+'<div class="bl-c">'+sag+'</div></div>'};
+F.elle=function(){var s=su();if(!s)return;s.elle=true;s.hal='form';ciz()};
+F.don=function(){var s=su();if(!s)return;s.hal='form';ciz()};
+F.bitir=function(){BEL.ui.fq=null;BEL.ui.gor='ana';ciz()};
+function sonraki(){var x=q(),s=su();if(x.i<x.liste.length-1){x.i++;return oku()}s.hal='sonuc';ciz();return Promise.resolve()}
+// Geri al: kayıt kaldırılır (gider kaydı varsa yerinde kalır), kopya Çöp Kutusu'na gider
+function geriAl(s,id){if(id){var r=FT.sil(id);if(r&&r.giderKaldi)toast('Fatura kaydı kaldırıldı · gider kaydı yerinde duruyor')}
+ BEL.fatura.bitir();var a=A();var c=BEL.ui.veri&&BEL.ui.veri.klasorler.filter(function(k){return k.cop})[0];if(!c)return;a.tasi({kaynak:s.klasor,hedef:c.ad,ad:s.ad}).then(function(r){if(r&&r.ok)BEL.bagla(s.klasor,s.ad,c.ad,r.ad);BEL.yukle(ciz)})}
+F.sakla=function(){var s=su();if(!s)return Promise.resolve();s.kayit='';var p=sonraki();ORV.hap('Dosya saklandı · kayıt yok',function(){geriAl(s,'')});return p};
+F.onayla=function(yine){var s=su();if(!s)return Promise.resolve();if(s.hal=='form')F.yaz();var o=s.deger||deger(s);if(eksik(o))return Promise.resolve();
+ var c=FT.temizle(o),d=FT.dogrula(c);if(d.hata){var e=document.getElementById('ftEr');if(e)e.textContent=d.hata;return Promise.resolve()}
+ if(!yine){var es=FT.eslesen({id:'',tur:c.tur,kurum:c.kurum},c.donem);if(es){s.ayniId=es.id;s.hal='ayni';ciz();return Promise.resolve()}}
+ var g={};Object.keys(o).forEach(function(k){g[k]=o[k]});g.dosya={klasor:s.klasor,ad:s.ad};g.bag=s.bag||null;
+ var r=FT.ekle(g);if(r.hata){toast(r.hata);return Promise.resolve()}FT.d=null;var f=r.fatura;s.kayit=f.id;var p=sonraki();
+ ORV.hap('Fatura kaydı eklendi'+(r.uyari&&r.uyari.length?' · uyarı: '+r.uyari.join(' · '):''),function(){geriAl(s,f.id)});
+ if(r.soru)FT.bagSor(f.id,r.soru,true);else if(f.durum!='odendi'&&!f.bag){var B=FT.benzerler(f);if(B.length)FT.bagSor(f.id,B)}
+ return p};
 })();
 
 </script>
@@ -11565,7 +11803,7 @@ SIG.kalan=function(bit,bugun){var b=SIG.tar(bit);if(!b)return null;return Math.r
 // 'bos' (tarih yok) | 'gecti' (<0) | 'amber' (0..30) | 'tamam'
 SIG.durum=function(p,bugun){var k=SIG.kalan(p.bit,bugun);return k==null?'bos':k<0?'gecti':k<=30?'amber':'tamam'};
 SIG.kalanYaz=function(p,bugun){var k=SIG.kalan(p.bit,bugun);return k==null?'Bitiş tarihi girilmemiş':k<0?'Süresi '+(-k)+' gün önce doldu':k==0?'Bugün bitiyor':k+' gün kaldı'};
-SIG.sayi=function(v){if(v===''||v==null)return null;var n=+String(v).replace(',','.');return isFinite(n)?n:null};
+SIG.sayi=function(v){var n=tutarCoz(v);return n==null||isNaN(n)?null:n};
 SIG.hasarOzet=function(p){var h=p.hasar||[],t=0;h.forEach(function(x){var n=SIG.sayi(x.odeme);if(n)t+=n});return {say:h.length,toplam:t}};
 SIG.limitYaz=function(t){var n=SIG.sayi(t.limit);return n?SIG.para(n)+' '+(t.para||'TL'):'limitsiz / belirtilmemiş'}; // 0 ya da boş: "0 ₺" yazılmaz
 SIG.para=function(n){return (Math.round(n*100)/100).toLocaleString('tr-TR')};
@@ -11984,7 +12222,7 @@ FT.turDegis=function(){var t=al('ftTur'),say=FT.sayac(t);[].forEach.call(documen
 FT.kanalDegis=function(){var e=document.getElementById('ftKdW');if(e)e.hidden=al('ftKanal')!='diger'};
 FT.durDegis=function(){var e=document.getElementById('ftOdW');if(e)e.hidden=al('ftDur')!='odendi'};
 FT.giderdenDoldur=function(gid){if(!gid){return}var o=FT.giderdenAl(gid);if(!o)return;var s=function(i,v){var e=document.getElementById(i);if(e)e.value=v==null?'':v};
- s('ftTur',o.tur);FT.turDegis();s('ftDonem',o.donem);s('ftTutar',String(o.tutar).replace('.',','));s('ftDur','odendi');FT.durDegis();s('ftOdT',o.odemeTarih||'');s('ftNot',o.not);FT.d.bag=o.bag};
+ s('ftTur',o.tur);FT.turDegis();s('ftDonem',o.donem);s('ftTutar',String(o.tutar).replace('.',','));s('ftDur','odendi');FT.durDegis();s('ftOdT',o.odemeTarih||'');s('ftNot',o.not);if(FT.d)FT.d.bag=o.bag;return o};
 FT.formOku=function(){return {tur:al('ftTur'),donem:al('ftDonem'),kurum:al('ftKurum'),tutar:al('ftTutar'),ilkTarih:al('ftIlkT'),sonTarih:al('ftSonT'),ilkSayac:al('ftIlkS'),sonSayac:al('ftSonS'),sonOdeme:al('ftSonO'),kanal:al('ftKanal'),kanalDiger:al('ftKd'),onceki:al('ftOnc'),destek:al('ftDes'),durum:al('ftDur'),odemeTarih:al('ftOdT'),not:al('ftNot')}};
 FT.formKaydet=function(){var o=FT.formOku(),d=FT.d||{},r;o.dosya=d.dosya;if(d.bag!==undefined&&!d.id)o.bag=d.bag;
  r=d.id?FT.guncelle(d.id,o):FT.ekle(o);if(r.hata){var e=document.getElementById('ftEr');if(e)e.textContent=r.hata;return}

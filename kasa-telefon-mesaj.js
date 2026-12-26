@@ -1,5 +1,5 @@
 // Orvane 0.9.156 · Kasa "Telefonla aç" (protokol v1), bilgisayar tarafı: mesaj biçimi ve şifreleme. SAF modül: dosya, ağ ve Electron yok.
-// WIP: henüz hiçbir yerden yüklenmiyor; vektör testi yazılmadı.
+// Henüz hiçbir yerden yüklenmiyor. Vektör testi: tools/kasa-telefon-mesaj-test.js.
 // Telefonla ortak test vektörleri: tools/fixtures/kasa-telefon-vektor.json. Yalnız Node `crypto`; anahtar/sır loga ya da hata metnine yazılmaz.
 // T(a,b,…) = her alan için uint32BE(uzunluk)‖bayt (metin UTF-8, ikili ham, sayı ondalık metin). JSON ikilileri base64, QR base64url.
 'use strict';
@@ -35,8 +35,8 @@ function kanalCoz(k, aad, s) {
   if (typeof s !== 'string' || s.length > 4096) throw gecersiz();
   const b = Buffer.from(s, 'base64'); if (b.length < 29) throw gecersiz();
   const d = crypto.createDecipheriv('aes-256-gcm', k, b.subarray(0, 12), { authTagLength: 16 }); d.setAAD(aad); d.setAuthTag(b.subarray(12, 28));
-  const pt = Buffer.concat([d.update(b.subarray(28)), d.final()]);
-  try { const o = JSON.parse(pt.toString('utf8')); if (!o || typeof o !== 'object') throw gecersiz(); return o; } finally { pt.fill(0); }
+  let pt; try { pt = Buffer.concat([d.update(b.subarray(28)), d.final()]); const o = JSON.parse(pt.toString('utf8')); if (!o || typeof o !== 'object') throw gecersiz(); return o; }
+  catch (e) { throw gecersiz(); } finally { if (pt) pt.fill(0); } // çözülen metin hata iletisine taşınmaz
 }
 
 // ---------- QR ----------
@@ -75,6 +75,7 @@ function ac1Dogrula(p, m) {
 }
 /** o: { istekId, skP, nP, amac, pcAd, saat, kalanSn } */
 function ac2Uret(p, i, o) {
+  if (!AMACLAR.includes(o.amac)) throw gecersiz();
   const epkP = acikAnahtar(o.skP), alan = [i.eid, i.epkT, i.nT, o.istekId, epkP, o.nP, o.amac, o.pcAd, o.saat, o.kalanSn];
   const z = ortakSir(o.skP, i.epkT), ikm = Buffer.concat([z, p]), th = sha(T(...alan));
   const anahtar = { th, amac: o.amac, istekId: o.istekId, kTp: hkdf(ikm, th, 'orvk-tel-ac-tp'), kPt: hkdf(ikm, th, 'orvk-tel-ac-pt'), sayi: 10 + (hkdf(ikm, th, 'orvk-tel-sayi').readUInt32BE(0) % 90) };

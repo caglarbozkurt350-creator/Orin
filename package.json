@@ -76,6 +76,7 @@
       "guvenlik.js",
       "kasa.js",
       "kasa-lan.js",
+      "kasa-telefon-mesaj.js",
       "onayli-surumler.json",
       "surum-notlari/*.md"
     ],

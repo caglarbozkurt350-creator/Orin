@@ -49,6 +49,7 @@ export function TelEsles({ geri, sistemde }: { geri: () => void; sistemde: <T>(f
     const kTel = rastgele(32); let kPc: Uint8Array | null = null;
     try { await sistemde(() => kTelYaz(b64(kTel))); }
     catch { kTel.fill(0); setCalisiyor(false); setMes('Parmak izi olmadı. Yeniden dene.'); return; }
+    let yazildi: TelKayit | null = null;
     try {
       setMes('Bilgisayarda kodu onayla.');
       const kurulu = (await KASA.durum()).kurulu;
@@ -56,14 +57,18 @@ export function TelEsles({ geri, sistemde }: { geri: () => void; sistemde: <T>(f
       kPc = y.kPc;
       const eid = b64(b.o.eid), ipler = [b.hedef.ip, ...y.adresler.filter(x => x !== b.hedef.ip)];
       const k: TelKayit = { v: 1, eid, p: b64(b.a.p), ipler, port: b.qr.port, pcAd: b.a.pcAd, tarih: new Date().toLocaleDateString('tr-TR') };
-      await telKayitYaz(k);
+      await telKayitYaz(k); yazildi = k;
       let ek = '';
       if (kurulu) {
         if (kPc && KASA.acikMi()) { await kasaYedekle('eslesme'); await KASA.masaustuBagla(kPc, kTel, eid); }
         else ek = ' Telefon kasasını bilgisayardan kurtarma kurulmadı; yeniden eşleştir.';
       }
       setKayit(k); setMes('Eşleştirildi.' + ek);
-    } catch { await telSil(); setKayit(null); setMes(OLMADI); }
+    } catch {
+      // kayıt yazıldıktan sonraki hata eşleşmeyi silmez: bilgisayar telefonu eşli biliyor
+      if (yazildi) { setKayit(yazildi); setMes('Eşleştirildi. Telefon kasasını bilgisayardan kurtarma kurulamadı; yeniden eşleştir.'); }
+      else { await telSil(); setKayit(null); setMes(OLMADI); }
+    }
     finally { kTel.fill(0); kPc?.fill(0); birak(); setCalisiyor(false); }
   };
 

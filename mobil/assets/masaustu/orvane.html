@@ -4705,6 +4705,7 @@ function setTrack(v){v=v.trim();if(v&&!hireOk(v)){toast('Tarihi gg.aa.yyyy biçi
 function dataWarnCheck(){if(!API||!API.data||INFO.smoke)return;API.data.info().then(function(i){DI=i;var w=i.warn;if(!w)return;var o=document.getElementById('ov');
 if(w.kind=='newerDefault'){o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:8px;line-height:1.45">Varsayılan klasörde daha yeni veri bulundu.</div><div class="hn" style="margin-bottom:12px">Seçili klasör: '+esc(w.dir)+' ('+new Date(w.cusTime).toLocaleString('tr-TR')+')<br>Varsayılan: '+new Date(w.defTime).toLocaleString('tr-TR')+'<br>Daha yeniyi seçili klasöre alalım mı? Diğeri yedek olarak kalır.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="bt" onclick="API.data.dismiss();cfNo()">Şimdi değil</button><button class="bt p" onclick="adoptData()">Yeniyi kullan</button></div></div>';o.style.display='flex'}
 else if(w.kind=='unreadable'){o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:8px;line-height:1.45">Veri klasörü bilgisi okunamadı.</div><div class="hn" style="margin-bottom:12px">'+esc(w.file||'konum.json')+'<br>Verilerin karışmasın diye şu an <b style="font-weight:500;color:#fff">kayıt yapılmıyor</b> (varsayılan klasöre yazılmaz). Orvane’yi kapatıp yeniden aç; sürerse klasörü yeniden seç.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="bt" onclick="API.data.dismiss();cfNo()">Tamam</button><button class="bt p" onclick="cfNo();nav(\'set\',\'kur\')">Klasörü seç</button></div></div>';o.style.display='flex'}
+else if(w.kind=='latedir'){o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:8px;line-height:1.45">Veri klasörü sonradan bulundu.</div><div class="hn" style="margin-bottom:12px">'+esc(w.dir)+'<br>Orvane açılırken klasör yoktu ve boş açıldı. Gerçek verilerinin üstüne yazılmasın diye <b style="font-weight:500;color:#fff">kayıt yapılmıyor</b>; boş ekranda girdiklerin saklanmaz.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="bt" onclick="cfNo()">Şimdi değil</button><button class="bt p" onclick="location.reload()">Verilerimi yükle</button></div></div>';o.style.display='flex'}
 else if(w.kind=='missing'){o.innerHTML='<div class="dl"><div style="color:#fff;margin-bottom:8px;line-height:1.45">Seçtiğin veri klasörü bulunamadı.</div><div class="hn" style="margin-bottom:12px">'+esc(w.dir)+'<br>Verilerin karışmasın diye şu an <b style="font-weight:500;color:#fff">kayıt yapılmıyor</b> (varsayılan klasöre yazılmaz). Klasör bağlıysa (ör. harici disk, OneDrive) Orvane’yi yeniden başlat ya da klasörü yeniden seç.</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="bt" onclick="API.data.dismiss();cfNo()">Tamam</button><button class="bt p" onclick="cfNo();nav(\'set\',\'kur\')">Klasörü seç</button></div></div>';o.style.display='flex'}})}
 function adoptData(){API.data.adopt().then(function(r){cfNo();if(r.ok){toast('Daha yeni veri alındı');setTimeout(function(){location.reload()},500)}else toast('Alınamadı: '+r.err)})}
 setTimeout(dataWarnCheck,1200);
@@ -7536,7 +7537,10 @@ GG.ayKay=function(ay,d){var x=new Date(+ay.slice(0,4),+ay.slice(5,7)-1+d,1);retu
 GG.ayAd=function(ay){return AY[+ay.slice(5,7)-1]+' '+ay.slice(0,4)};
 GG.kayitlar=function(){return (typeof fnS=='function'?fnS().kayit:[]).filter(function(k){return k&&k.kim!='sirket'})};
 GG.kd=function(k){return k.tur=='gider'&&(k.kalem==GG.KD||(!!k.kd&&k.kaynak=='bakiye'&&/^Kayıt dışı/.test(k.kalem||'')))};
-GG.kdHer=function(k){return k.kaynak=='bakiye'||!!k.kd||k.kalem==GG.KD||k.kalem==GG.KDG};
+// Program kaydı kalem adından değil işaretten tanınır: kd ya da kaynak 'bakiye'; banka dökümündeki kayıt dışı satırı da program kaydıdır (elle seçildiyse 'elle').
+// Elle / telefondan "Kayıt dışı harcama" seçilen kayıt kullanıcı kaydıdır: toplamda sayılır ama bakiyeye işlenir ve dengeleme ona dokunmaz.
+GG.prog=function(k){return !!k.kd||k.kaynak=='bakiye'||(k.kaynak=='banka'&&!k.elle&&(k.kalem==GG.KD||k.kalem==GG.KDG))};
+GG.kdHer=GG.prog;
 GG.kisi=function(k){if(GG.KISI[k.kisi])return k.kisi;if(/^es-/.test(k.kaynak||'')||k.hk=='e')return 'kubra';if(k.hk=='c'||k.tur=='gelir'||k.kaynak=='telefon')return 'cagla';return 'ortak'};
 GG.kasa=function(k){return k.hk=='c'?'cagla':k.hk=='e'?'kubra':'aile'};
 GG.kaynak=function(k){if(/^br\d{4}-\d{2}$/.test(k.id||''))return 'bordro';if(k.bakEk=='duzeltme')return 'duzeltme';return GG.KAYNAK[k.kaynak]?k.kaynak:'masaustu'};
@@ -7561,11 +7565,12 @@ GG.ekle=function(o){var t=GG.tutarOku(o.tutar);if(!t){toast('Tutarı yaz');retur
 GG.guncelle=function(id,o){var r=GG.bul(id);if(!r)return null;
  if(GG.kilit(r)){r.not=String(o.not||'').slice(0,200);if(GG.KISI[o.kisi])r.kisi=o.kisi;save();return r}
  var t=GG.tutarOku(o.tutar);if(!t){toast('Tutarı yaz');return null}
- var tarih=/^\d{4}-\d{2}-\d{2}$/.test(o.tarih||'')?o.tarih:r.tarih,eski=GG.islenen(r),eTur=r.tur,eT=+r.tutar||0;
+ var tarih=/^\d{4}-\d{2}-\d{2}$/.test(o.tarih||'')?o.tarih:r.tarih,eski=GG.islenen(r),eTur=r.tur,eT=+r.tutar||0,onceProg=GG.prog(r);
  r.tur=o.tur=='gelir'?'gelir':'gider';r.tutar=t;r.kalem=String(o.kalem||'Diğer').slice(0,40);r.tarih=tarih;r.not=String(o.not||'').slice(0,200);
  if(GG.KISI[o.kisi])r.kisi=o.kisi;if(o.kasa=='cagla')r.hk='c';else if(o.kasa=='kubra')r.hk='e';else delete r.hk;
  // Kayıt dışı harcama başka kaleme taşındıysa (ör. fiş bulundu → Market) artık kayıt dışı sayılmaz; bildirilen bakiyenin içinde kalır (bakEk)
  if(r.kd&&r.kalem!=GG.KD&&r.kalem!=GG.KDG)delete r.kd;
+ if(!onceProg&&r.kaynak=='banka'&&(r.kalem==GG.KD||r.kalem==GG.KDG))r.elle=1; // banka kaydında kalemi kullanıcı seçti
  if(eski){OA.bakIsle(eski.k,-GG.isaret(eTur)*eT);var k=GG.bakAnahtar(GG.kasa(r));if(OA.bakIsle(k,GG.isaret(r.tur)*t).length)r[eski.alan]=k;else delete r[eski.alan]}
  save();return r};
 GG.silKayit=function(id){var r=GG.bul(id);if(!r||GG.kilit(r))return false;var eski=GG.islenen(r);if(eski)OA.bakIsle(eski.k,-GG.isaret(r.tur)*(+r.tutar||0));
@@ -8046,7 +8051,7 @@ BKR.ayNet=function(ay,haric){return r2(GG.kayitlar().filter(function(k){return a
 // Kapalı ay: içinde bulunulan aydan önce, en az bir kaydı olan ve net 0 olan ay (banka dökümüyle eşitlenmiş)
 BKR.kapali=function(ay,haric){return /^\d{4}-\d{2}$/.test(ay||'')&&ay<GG.buAy()&&ay<BKD.DEVIR&&GG.kayitlar().some(function(k){return ayK(k.tarih)==ay&&k.id!=haric})&&Math.abs(BKR.ayNet(ay,haric))<0.01};
 // dNet: ayın (gelir − gider) değişimi. Kayıt dışı harcama dNet kadar artar/azalır; karşılanamayan kısım döner (0 = net 0 korundu).
-BKR.dengele=function(ay,dNet){dNet=r2(dNet);if(!dNet)return 0;var L=GG.kayitlar().filter(function(k){return ayK(k.tarih)==ay&&GG.kd(k)}).sort(function(x,y){return (+y.tutar||0)-(+x.tutar||0)});
+BKR.dengele=function(ay,dNet){dNet=r2(dNet);if(!dNet)return 0;var L=GG.kayitlar().filter(function(k){return ayK(k.tarih)==ay&&GG.kd(k)&&GG.prog(k)}).sort(function(x,y){return (+y.tutar||0)-(+x.tutar||0)});
  // 0.9.13: program kaydı değişince eski tutar kayıtta kalır (k.eski: [{t, ts}]; kullanıcı kuralı: girilen veri kaybolmaz)
  var iz=function(k){k.eski=(Array.isArray(k.eski)?k.eski:[]).concat([{t:r2(k.tutar),ts:Date.now()}]).slice(-20)};
  if(dNet>0){if(L.length){iz(L[0]);L[0].tutar=r2((+L[0].tutar||0)+dNet);return 0}
